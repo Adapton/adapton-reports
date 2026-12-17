@@ -137,6 +137,8 @@ function plot(){
  const keys=selected?[selected.left,selected.right]:demand.selectedIndex===3?['Before','After']:demand.selectedIndex?['Fresh',demand.value]:Object.keys(p.y)
  const color=k=>palette[Object.keys(p.y).indexOf(k)]
  el('guide').textContent=p.guide
+ el('probe').hidden=!p.probe
+ el('probe').textContent=p.probe||''
  el('source').href=p.url
  el('source').textContent=model?'Original timings':'Before timings'
  el('after').href=p.after

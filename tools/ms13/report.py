@@ -84,6 +84,34 @@ for k in names:
     (removals if k in LEVELS else blocks)(k)
 assert sum(map(len,data.values())) == 160
 
+def annotate_typescript():
+    with (here/'raw/ts-repeat.csv').open() as f:
+        repeats = list(csv.DictReader(f))
+    with (here/'raw/ts-work.csv').open() as f:
+        work = {(int(r['n']), int(r['edits']),r['demand']): (int(r['merges']),int(r['elements']))
+                for r in csv.DictReader(f)}
+    assert len(repeats)==640 and len(work)==36
+    for p in data['TypeScript']:
+        n = p['values']['Fresh']
+        d = p['label'].split(' · ')[1]
+        field = {'All':'all_ns','First 256':'one_ns','10%':'tenth_ns'}[d]
+        init, first = work[n,0,d], work[n,1,d]
+        ratios = []
+        for pair in range(8):
+            def sample(v):
+                rows = [r for r in repeats if int(r['n'])==n and int(r['pair'])==pair
+                        and int(r['edits'])==16 and r['variant']==v]
+                assert sorted(int(r['seed']) for r in rows)==[11,12,13,14,15]
+                return median(int(r[field]) for r in rows)
+            ratios.append(sample('after')/sample('before'))
+        p['probe'] = (f"Build · {init[0]} merges emit {init[1]:,} values. "
+                      f"First repair · {first[0]-init[0]} merges emit {first[1]-init[1]:,}. "
+                      f"At 16 edits After won {sum(r<1 for r in ratios)} of 8 repeat pairs "
+                      f"(median After / Before {median(ratios):.2f}×).")
+
+
+annotate_typescript()
+
 title = 'Why does a merge sort miss its crossover?'
 subtitle = 'Before and after changes to merging and reuse across thirteen languages'
 css = (reports/'010/index.html').read_text().split('<style>')[1].split('</style>')[0]

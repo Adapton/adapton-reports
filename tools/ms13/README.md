@@ -38,3 +38,13 @@ for the per-run projection and [removals.py](../ms12/removals.py) for the
 original harness. Changing K can change the returned prefix. The page
 flags unequal lengths and reports both counts. These comparisons reuse
 Report 012 measurements and have no new driver patch.
+
+## TypeScript sensitivity check
+
+With a clean built TypeScript checkout at the linked revision, run
+`taskset -c 3 python3 tools/ms13/probe.py /path/to/adapton-ts` from the
+reports repository. Choose an available logical CPU. Node 24.24.0 was
+used here. The script applies the patch to a temporary driver and writes
+[paired observations](raw/ts-repeat.csv) and [untimed work counts](raw/ts-work.csv).
+The eight pairs alternate process order and have a shorter checkpoint
+schedule than the main study. The chart retains the original timings.
