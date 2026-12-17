@@ -64,7 +64,8 @@ def explorer(data):
 #cost-chart .start-key{cursor:help}
 #cost-chart .start-key:focus-visible{outline:2px solid var(--teal)}
 #cost-chart .start-key.active text{font-weight:bold;fill:var(--ink)}
-#cost-chart .zero{cursor:help}
+#cost-chart :is(.zero,.tie){cursor:help}
+#cost-chart .tie:is(:hover,:focus-visible) circle:last-child{stroke:var(--ink);stroke-width:2.2}
 @media print{#cost-tip,#cost-hint{display:none}}
 #cost-panel summary{margin-top:12px}
 @media(max-width:650px){
@@ -87,7 +88,7 @@ def explorer(data):
 </div>
 <p id="depth-guide"><b>Depth sweep.</b> Keep the same 4,096 definitions and edits. For each AST level K, try six trie depths D (0, 3, 5, 7, 9 and 11). Each additional bit of a name’s hash doubles the number of possible leaves. D0 puts every name in one leaf. D7 gives 128 possible leaves. With 4,096 distinct names that averages 32 per leaf, but eight recurring names can occupy at most eight leaves. In the B series, we choose D to keep the mean leaf size fixed as the program grows.</p>
 <div id="cross-note" aria-live="polite"></div>
-<small id="cost-hint">Hover or tap a starting point at edit 0 for the first-run cost. Use the legend to isolate overlapping points.</small>
+<small id="cost-hint">Hover or tap a starting point at edit 0 for the first-run cost. Use the legend to isolate overlapping starts. Hover, tap or focus a crossover dot for the first whole edit that saves time.</small>
 <div id="cost-view"><div id="cost-tip" role="tooltip" hidden></div>
 <div style="overflow:auto"><svg id="cost-chart" role="group" aria-label="Cumulative milliseconds by edits"  viewBox="0 0 760 416">PREVIEW</svg></div></div>
 <h3>Find a crossover</h3>
@@ -242,9 +243,40 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideInitial()})
 chart.parentElement.onscroll=hideInitial
 window.addEventListener('resize',hideInitial)
 
+function tieInfo(points){
+ chart.querySelectorAll('.tie').forEach((el,i)=>{
+  const {x,early,late}=points[i],whole=Math.floor(x)+1
+  const ms=t=>fmt(t)+' ms'
+  const total=ms(early.B+x*early.A)
+  const saved=ms((whole-x)*(early.A-late.A))
+  const heading='Tie at '+fmt(x)+' edits · '+total
+  const description=late.k+' saves '+saved+' at edit '+whole
+  const row=p=>`<div class="initial" style="border-color:${p.c}">${p.k}</div>
+    <div>Initial cost <span>${ms(p.B)}</span></div><div>Per edit <span>${ms(p.A)}</span></div>`
+  function show(){
+   hideInitial()
+   tip.innerHTML=`<b>${heading}</b>${row(early)}${row(late)}
+    <small>${early.k} starts ${ms(early.B===late.B?0:late.B-early.B)} ahead. ${late.k} saves ${ms(early.A-late.A)} per edit.</small>
+    <small><b>First strict saving</b> · ${description}.</small>
+    <small>Linear estimate${x>30?' · beyond 30 measured edits':''}</small>`
+   tip.hidden=false
+   const box=view.getBoundingClientRect(),dot=el.getBoundingClientRect()
+   const left=dot.left-box.left+dot.width/2,top=dot.top-box.top+dot.height/2
+   const side=left+tip.offsetWidth+16<=box.width?left+16:left-tip.offsetWidth-16
+   tip.style.left=Math.max(0,Math.min(side,box.width-tip.offsetWidth))+'px'
+   tip.style.top=Math.max(0,Math.min(top-tip.offsetHeight/2,box.height-tip.offsetHeight))+'px'
+  }
+  el.setAttribute('aria-label',early.k+' and '+late.k+'. '+heading+'. '+description)
+  el.setAttribute('aria-describedby','cost-tip')
+  el.onpointerenter=el.onfocus=el.onclick=show
+  el.onpointerleave=el.onblur=hideInitial
+  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}}
+ })
+}
+
 function plot(){
  hideInitial()
- const starts=[]
+ const starts=[],points=[]
  const rows=data[work.value],span=+horizon.value
  by('group-view').hidden=!selected
  by('cross-note').textContent=!selected?'':selected.x===null?'No crossing with fresh checking':
@@ -263,20 +295,24 @@ function plot(){
  const [b,a]=rows[keys[0]]
  keys.forEach((k,i)=>{
   const [B,A]=rows[k],c=k==='Fresh'?colors[0]:selected?colors[i+1]:colors[i],x=20+i*(selected?280:105)
-  starts.push({i,k,c,B,y:Y(B),build:rows[k][2],output:rows[k][3]})
+  starts.push({i,k,c,B,A,y:Y(B),build:rows[k][2],output:rows[k][3]})
   svg+=`<g class="start-key" role="button" tabindex="0"><rect x="${x-4}" y="4" width="103" height="34" fill="transparent"/>`+
    line(x,21,x+18,21,c,3)+text(x+23,26,k,'start')+'</g>'
   svg+=line(X(0),Y(B),X(span),Y(total(k,span)),c,2.6)
   const cross=selected?selected.x:(B-b)/(a-A)
-  if(i && cross>=0 && cross<=span && Number.isFinite(cross))
-    svg+=`<circle cx="${X(cross)}" cy="${Y(total(k,cross))}" r="4.5" fill="${c}" stroke="white"><title>${k} · ${fmt(cross)} edits</title></circle>`
+  if(i && cross>=0 && cross<=span && Number.isFinite(cross)){
+   const [early,late]=a>A?[starts[0],starts[i]]:[starts[i],starts[0]]
+   points.push({x:cross,early,late,y:total(k,cross),c})
+  }
   const win=!i?'—':B<b?'0':A<a?Math.floor(cross)+1:'Never'
   html+=`<tr><td style="border-left:4px solid ${c}">${k}</td><td>${B.toFixed(3)}</td><td>${A.toFixed(4)}</td><td>${win}</td><td>${total(k,span).toFixed(2)}</td></tr>`
  })
  by('cost-chart').classList.toggle('group',!selected)
  for(const p of starts)svg+=`<circle cx="78" cy="${p.y}" r="4.3" fill="${p.c}" stroke="var(--paper)" stroke-width="1.3"/>`
  chart.innerHTML=svg+'<rect class="zero" x="65" width="26" y="65" height="301" fill="transparent"/>'
+ chart.insertAdjacentHTML('beforeend',points.map(p=>`<g class="tie" tabindex="0" role="button" transform="translate(${X(p.x)} ${Y(p.y)})"><circle r="9" fill="transparent"/><circle r="4.5" fill="${p.c}" stroke="white"/></g>`).join(''))
  initialInfo(starts,rows.Fresh[0])
+ tieInfo(points)
  by('cost-rows').innerHTML=html
  by('last-cost').textContent='ms at '+span+' edits'
 }
