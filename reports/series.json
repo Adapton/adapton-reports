@@ -79,5 +79,14 @@
     "date": "2026-12-17",
     "kind": "Implementation study",
     "blurb": "Read a trie node when an AST step first needs it, cache it through the rest of the chunk and write each changed path once at exit. Explore AST level and trie depth together in OCaml and Rust, including edits that redirect thousands of reads."
+  },
+  {
+    "n": 11,
+    "wip": true,
+    "title": "When does incremental type checking pay off across ports?",
+    "subtitle": "One crossover explorer for eleven languages",
+    "date": "2026-12-17",
+    "kind": "Implementation study",
+    "blurb": "Explore the tradeoff between the first check and later edits. New Python and TypeScript runs vary both AST chunk size and trie depth. Compare those patterns with OCaml and Rust, or revisit the original nine graph-only sweeps."
   }
 ]

@@ -7,20 +7,26 @@ def leaf_label(mean):
   raise ValueError("Mean leaf size must be a power of two")
  return f'B{mean.bit_length()-1}'
 
-def cumulative(panels,grids):
+def costs(rows):
+ first=median(v['initialfresh'] for v in rows.values())
+ fresh=median(v['editfresh'] for v in rows.values())
+ return {'Fresh':[first/1000,fresh/1000],**{k:[v['first']/1000,v['full']/1000,v['build']/1000,v['output']/1000] for k,v in rows.items()}}
+
+def depth_data(grids):
  data={}
- def add(key,rows):
-  first=median(v['initialfresh'] for v in rows.values())
-  fresh=median(v['editfresh'] for v in rows.values())
-  data[key]={'Fresh':[first/1000,fresh/1000],**{k:[v['first']/1000,v['full']/1000,v['build']/1000,v['output']/1000] for k,v in rows.items()}}
- for shape in ['large','small']:
-  for n in [4096,1024,256,64]:
-   add(f'OCaml · {shape} · {n:,}',{f'{name} {leaf_label(b)}':d[shape,n,m,k] for b,d in panels.items() for m,k,name in [('cache',6,'K6'),('cache',4,'K4'),('cache',2,'K2'),('cache',0,'K0'),('fine',0,'Fine')]})
  for l,lang in [('ml','OCaml'),('rs','Rust')]:
   for shape in ['large','shadow','scope']:
    points=[(int(m.split('@')[1]),k,g) for (s,n,m,k),g in grids[l].items() if s==shape]
-   add(f'{lang} · {shape} · 4,096 · depth sweep',
+   data[f'{lang} · {shape} · 4,096 · depth sweep']=costs(
        {f'K{k} D{h}':g for h,k,g in sorted(points)})
+ return data
+
+def cumulative(panels,grids):
+ data={}
+ for shape in ['large','small']:
+  for n in [4096,1024,256,64]:
+   data[f'OCaml · {shape} · {n:,}']=costs({f'{name} {leaf_label(b)}':d[shape,n,m,k] for b,d in panels.items() for m,k,name in [('cache',6,'K6'),('cache',4,'K4'),('cache',2,'K2'),('cache',0,'K0'),('fine',0,'Fine')]})
+ data.update(depth_data(grids))
  return explorer(data)
 
 def preview(data):
@@ -35,11 +41,14 @@ def preview(data):
   result+=f'<line x1="45" x2="725" y1="{350-scale*b:.2f}" y2="{350-scale*(b+50*a):.2f}" stroke="{color}" stroke-width="6"/>'
  return result+'<text x="45" y="388">0</text><text x="620" y="388">50 edits</text>'
 
-def explorer(data):
- return """<h2 id="cumulative">Crossover explorer · When does reuse pay off?</h2>
+def explorer(data,intro=None,guide=None):
+ default_intro="""<h2 id="cumulative">Crossover explorer · When does reuse pay off?</h2>
 <p><b>Y = AX + B.</b> At zero edits the user has already waited B milliseconds for the first result, including DCG setup when present. Every edit adds A milliseconds for repair and output, or for one fresh check. The lower line has delivered all answers in less total time. A dot marks equality with fresh checking in a group view, or equality between the two selected methods in a pair view. The table gives the first whole edit with a strict saving.</p>
 <p>Start with K6 and compare leaf sizes. Switch to a fixed leaf size to compare AST levels. <b>K and B are base-2 exponents.</b> K6 targets 2⁶ = 64 definitions per AST chunk on average. Actual chunk sizes depend on the symbol levels. B5 means 2⁵ = 32 bindings per trie leaf on average. The four leaf settings B1, B3, B5 and B6 correspond to 2, 8, 32 and 64 bindings. In the cost equation, B is the initial time in milliseconds. Each panel uses its own measured first fresh check, pooled over configurations, so the intercept can differ slightly from the steady-state fresh cost assumed in <a href="#measure">Appendix A</a>. Straight lines project constant median edit costs beyond the 30 observed edits. They exclude user think time.</p>
-<p><b>Read the default plot.</b> For 4,096 large definitions in OCaml, fresh checking costs 5.36 + 3.49X ms. At K6, B6 starts lower than B5 (15.34 versus 18.96 ms), but adds more per edit (2.53 versus 2.14 ms). Both first beat fresh checking at edit 11. By edit 50 B5 saves about 16 ms over B6. The table shows more precision. Crossover calculations use the underlying measurements.</p>
+<p><b>Read the default plot.</b> For 4,096 large definitions in OCaml, fresh checking costs 5.36 + 3.49X ms. At K6, B6 starts lower than B5 (15.34 versus 18.96 ms), but adds more per edit (2.53 versus 2.14 ms). Both first beat fresh checking at edit 11. By edit 50 B5 saves about 16 ms over B6. The table shows more precision. Crossover calculations use the underlying measurements.</p>"""
+ languages='<label>Language <select id="language"></select></label>' if intro else ''
+ default_guide="""<p id="depth-guide"><b>Depth sweep.</b> Keep the same 4,096 definitions and edits. For each AST level K, try six trie depths D (0, 3, 5, 7, 9 and 11). Each additional bit of a name’s hash doubles the number of possible leaves. D0 puts every name in one leaf. D7 gives 128 possible leaves. With 4,096 distinct names that averages 32 per leaf, but eight recurring names can occupy at most eight leaves. In the B series, we choose D to keep the mean leaf size fixed as the program grows.</p>"""
+ return (intro or default_intro)+"""
 <style>
 #cost-panel select{max-width:100%}
 #cost-panel .controls{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;font-size:.91em}
@@ -81,18 +90,18 @@ def explorer(data):
 </style>
 <div class="trace" id="cost-panel">
 <div class="controls">
-<label>Workload <select id="work" aria-describedby="depth-guide"></select></label>
+LANGUAGES<label>Workload <select id="work" aria-describedby="depth-guide"></select></label>
 <label>Hold fixed <select id="fixed"></select></label>
 <label>Edits shown <select id="horizon"></select></label>
 <button type="button" id="group-view" hidden>Show group</button>
 </div>
-<p id="depth-guide"><b>Depth sweep.</b> Keep the same 4,096 definitions and edits. For each AST level K, try six trie depths D (0, 3, 5, 7, 9 and 11). Each additional bit of a name’s hash doubles the number of possible leaves. D0 puts every name in one leaf. D7 gives 128 possible leaves. With 4,096 distinct names that averages 32 per leaf, but eight recurring names can occupy at most eight leaves. In the B series, we choose D to keep the mean leaf size fixed as the program grows.</p>
+GUIDE
 <div id="cross-note" aria-live="polite"></div>
 <small id="cost-hint">Hover or tap a starting point at edit 0 for the first-run cost. Use the legend to isolate overlapping starts. Hover, tap or focus a crossover dot for the first whole edit that saves time.</small>
 <div id="cost-view"><div id="cost-tip" role="tooltip" hidden></div>
 <div style="overflow:auto"><svg id="cost-chart" role="group" aria-label="Cumulative milliseconds by edits"  viewBox="0 0 760 416">PREVIEW</svg></div></div>
 <h3>Find a crossover</h3>
-<p>Select a row to plot the two methods. An arrow points from the earlier winner to the later winner. Initial costs are the two line heights at zero edits, in the same order as the methods. They include the first output. The right column gives the first whole edit at which the second method costs less. A † marks a crossing beyond the 30 measured edits.</p>
+<p>Select a row to plot the two methods. An arrow points from the earlier winner to the later winner. Initial costs are the two line heights at zero edits, in the same order as the methods. OUTPUTNOTEThe right column gives the first whole edit at which the second method costs less. A † marks a crossing beyond the measured edit sequence.</p>
 <div class="controls">
 <label>Compare <select id="cross-mode"><option value="fresh">Against fresh</option><option value="pairs">Between incremental settings</option><option value="all">All crossings</option><option value="none">No crossing with fresh</option></select></label>
 <label>Filter <select id="cross-filter"><option value="">All workloads</option></select></label>
@@ -111,11 +120,14 @@ const workloads=Object.keys(data), spans=[10,50,100,500,2000,10000]
 const mode=by('cross-mode'),filter=by('cross-filter'),order=by('cross-order'),list=by('cross-rows')
 const fmt=x=>x.toLocaleString('en-US',{maximumSignificantDigits:6})
 const costAt=(w,k,x)=>data[w][k][0]+x*data[w][k][1]
+const language=by('language'),lang=w=>w.split(' · ')[0]
+const legacy=w=>w.endsWith('graph only')
+const measured=w=>legacy(w)?9:30
 const comparisons=[]
 let selected=null, returnGroup, returnSpan
 // Each workload has its own fresh baseline. Compare each unordered pair once.
 for(const w of workloads){
- filter.add(new Option(w,w))
+
  const keys=Object.keys(data[w])
  for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){
   let left=keys[i],right=keys[j]
@@ -129,7 +141,7 @@ for(const w of workloads){
  }
 }
 function browse(){
- const matches=comparisons.filter(r=>(!filter.value||r.w===filter.value)&&
+ const matches=comparisons.filter(r=>(!language||lang(r.w)===language.value)&&(!filter.value||r.w===filter.value)&&
    (mode.value==='all'?r.x!==null:r.kind===mode.value))
  matches.sort((a,b)=>(order.value==='work'&&a.w.localeCompare(b.w))||
    (order.value==='late'?b.x-a.x:a.x-b.x)||a.id-b.id)
@@ -140,13 +152,13 @@ function browse(){
   const label=left+separator+right
   const initial=[left,right].map(k=>data[w][k][0].toFixed(3)).join(separator)
   const win=x===null?(data[w][right][0]<data[w][left][0]?'0':'Never'):Math.floor(x)+1
-  return `<tr data-id="${r.id}" class="${selected===r?'chosen':''}"><td><button type="button" aria-label="Plot ${w}, ${label}">${w}</button></td><td>${label}</td><td>${initial}</td><td>${x===null?'—':fmt(x)+(x>30?' †':'')}</td><td>${x===null?'—':fmt(costAt(w,left,x))}</td><td>${win}</td></tr>`
+  return `<tr data-id="${r.id}" class="${selected===r?'chosen':''}"><td><button type="button" aria-label="Plot ${w}, ${label}">${w}</button></td><td>${label}</td><td>${initial}</td><td>${x===null?'—':fmt(x)+(x>measured(w)?' †':'')}</td><td>${x===null?'—':fmt(costAt(w,left,x))}</td><td>${win}</td></tr>`
  }).join('')
  list.parentElement.parentElement.scrollTop=0
 }
 function groups(preferred){
  const keys=Object.keys(data[work.value]).slice(1)
- const groups=[...new Set(keys.flatMap(k=>k.split(' ')))]
+ const groups=legacy(work.value)?['All K']:[...new Set(keys.flatMap(k=>k.split(' ')))]
  options(fixed,groups)
  if(groups.includes(preferred))fixed.value=preferred
 }
@@ -191,7 +203,22 @@ function reset(){
  horizon.value=spans.includes(span)?span:50
  plot()
 }
-options(work,workloads)
+function switchLanguage(){
+ const subset=workloads.filter(w=>!language||lang(w)===language.value)
+ options(work,subset)
+ options(filter,['',...subset])
+ filter.options[0].text='All workloads'
+ if(language){
+  const preferred=subset.find(w=>w.includes('large')&&!legacy(w))||subset.find(w=>w.includes('large'))
+  work.value=preferred||subset[0]
+  fixed.value=''
+  returnGroup=null
+  mode.value='fresh'
+ }
+ reset()
+ if(language&&!comparisons.some(r=>lang(r.w)===language.value&&r.kind==='fresh'))mode.value='none'
+ browse()
+}
 
 const chart=by('cost-chart'), tip=by('cost-tip'), view=by('cost-view')
 function hideInitial(){
@@ -208,6 +235,7 @@ function initialInfo(starts,fresh){
   const row=p=>`<div class="initial" style="border-color:${p.c}"><span>${p.k}</span><span>${value(p.B)}</span></div>`
   tip.innerHTML='<small>First result · 0 edits</small>'+row(point)+
    (point.k==='Fresh'?'<div>From scratch, without DCG setup</div>':
+    legacy(work.value)?`<div>Graph build · excludes output retrieval</div><small>${value(Math.abs(delta))} ${delta<0?'less':'more'} than fresh</small>`:
     `<div>Build and check <span>${value(point.build)}</span></div>
      <div>Retrieve output <span>${value(point.output)}</span></div>
      <small>${value(Math.abs(delta))} ${delta<0?'less':'more'} than fresh</small>
@@ -258,7 +286,7 @@ function tieInfo(points){
    tip.innerHTML=`<b>${heading}</b>${row(early)}${row(late)}
     <small>${early.k} starts ${ms(early.B===late.B?0:late.B-early.B)} ahead. ${late.k} saves ${ms(early.A-late.A)} per edit.</small>
     <small><b>First strict saving</b> · ${description}.</small>
-    <small>Linear estimate${x>30?' · beyond 30 measured edits':''}</small>`
+    <small>Linear estimate${x>measured(work.value)?' · beyond '+measured(work.value)+' measured edits':''}</small>`
    tip.hidden=false
    const box=view.getBoundingClientRect(),dot=el.getBoundingClientRect()
    const left=dot.left-box.left+dot.width/2,top=dot.top-box.top+dot.height/2
@@ -278,10 +306,13 @@ function plot(){
  hideInitial()
  const starts=[],points=[]
  const rows=data[work.value],span=+horizon.value
+ if(language)by('depth-guide').textContent=legacy(work.value)?
+  'Graph only · 9 edits. Vary K with the original checker. Incremental costs exclude output retrieval.':
+  'First result and every repair include output retrieval · 30 edits. Hold K fixed to vary trie depth D, or hold D fixed to vary chunk level K.'
  by('group-view').hidden=!selected
  by('cross-note').textContent=!selected?'':selected.x===null?'No crossing with fresh checking':
-  `Equal at ${fmt(selected.x)} edits · ${fmt(costAt(selected.w,selected.left,selected.x))} ms${selected.x>30?' · projected beyond 30 edits':''}${selected.x>span?' · outside the displayed range':''}`
- const keys=selected?[selected.left,selected.right]:['Fresh',...Object.keys(rows).filter(k=>k.split(' ').includes(fixed.value))]
+  `Equal at ${fmt(selected.x)} edits · ${fmt(costAt(selected.w,selected.left,selected.x))} ms${selected.x>measured(work.value)?' · projected beyond '+measured(work.value)+' edits':''}${selected.x>span?' · outside the displayed range':''}`
+ const keys=selected?[selected.left,selected.right]:['Fresh',...Object.keys(rows).filter(k=>legacy(work.value)||k.split(' ').includes(fixed.value))]
  const total=(k,x)=>costAt(work.value,k,x)
  const ymax=Math.max(...keys.map(k=>total(k,span)))*1.06
  const X=x=>78+650*x/span,Y=y=>352-272*y/ymax
@@ -320,7 +351,10 @@ work.onchange=reset
 fixed.onchange=reset
 horizon.onchange=plot
 by('group-view').onclick=reset
-reset()
-browse()
+if(language){
+ options(language,[...new Set(workloads.map(lang))])
+ language.onchange=switchLanguage
+}
+switchLanguage()
 })()
-</script>""".replace('PREVIEW',preview(data)).replace('DATA',json.dumps(data))
+</script>""".replace('LANGUAGES',languages).replace('GUIDE',guide or default_guide).replace('OUTPUTNOTE','' if intro else 'They include the first output. ').replace('PREVIEW',preview(data)).replace('DATA',json.dumps(data))
