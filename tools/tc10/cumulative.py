@@ -32,6 +32,10 @@ def cumulative(panels,grids):
 #cost-panel .cross-list{max-height:360px;border-block:1px solid var(--line);margin-top:10px}
 #cost-panel .cross-list th{position:sticky;top:0;background:var(--paper);z-index:1}
 #cross-rows tr{cursor:pointer}
+#cost-panel .cross-list :is(td,th){padding:7px 6px}
+#cost-panel .cross-list :is(td,th):first-child{white-space:normal;min-width:150px}
+#cost-panel .cross-list th{white-space:normal}
+#cost-panel .cross-list td:nth-child(3){font-weight:600}
 #cross-rows tr:is(:hover,:focus-within,.chosen){background:color-mix(in srgb,var(--teal) 12%,transparent)}
 #cross-rows tr.chosen{box-shadow:inset 4px 0 var(--teal)}
 #cross-rows button{background:transparent;border:0;color:var(--link);padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}
@@ -72,16 +76,16 @@ def cumulative(panels,grids):
 <div id="cost-view"><div id="cost-tip" role="tooltip" hidden></div>
 <div style="overflow:auto"><svg id="cost-chart" role="group" aria-label="Cumulative milliseconds by edits"  viewBox="0 0 760 416"></svg></div></div>
 <h3>Find a crossover</h3>
-<p>Select a row to plot the two methods. Each comparison uses one workload. The right column gives the first whole edit at which the second method costs less. A † marks a crossing beyond the 30 measured edits.</p>
+<p>Select a row to plot the two methods. An arrow points from the earlier winner to the later winner. Initial costs are the two line heights at zero edits, in the same order as the methods. They include the first output. The right column gives the first whole edit at which the second method costs less. A † marks a crossing beyond the 30 measured edits.</p>
 <div class="controls">
 <label>Compare <select id="cross-mode"><option value="fresh">Against fresh</option><option value="pairs">Between incremental settings</option><option value="all">All crossings</option><option value="none">No crossing with fresh</option></select></label>
 <label>Filter <select id="cross-filter"><option value="">All workloads</option></select></label>
 <label>Order <select id="cross-order"><option value="edit">Earliest first</option><option value="work">Workload</option><option value="late">Latest first</option></select></label>
 <small id="cross-count" aria-live="polite"></small>
 </div>
-<div class="scroll cross-list"><table aria-label="Crossover comparisons"><thead><tr><th>Workload</th><th>Earlier → later winner</th><th>Edits at tie</th><th>ms at tie</th><th>First saving</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
+<div class="scroll cross-list"><table aria-label="Crossover comparisons"><thead><tr><th>Workload</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>First saving</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
 <details open><summary>Costs for the plotted methods</summary>
-<div class="scroll"><table><thead><tr><th>Method</th><th>B · first ms</th><th>A · ms/edit</th><th>First saving</th><th id="last-cost"></th></tr></thead><tbody id="cost-rows"></tbody></table></div></details></div>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Initial ms · 0 edits</th><th>A · ms/edit</th><th>First saving</th><th id="last-cost"></th></tr></thead><tbody id="cost-rows"></tbody></table></div></details></div>
 <script>
 (()=>{
 const data=DATA, by=id=>document.getElementById(id), work=by('work'), fixed=by('fixed'), horizon=by('horizon')
@@ -114,11 +118,13 @@ function browse(){
  matches.sort((a,b)=>(order.value==='work'&&a.w.localeCompare(b.w))||
    (order.value==='late'?b.x-a.x:a.x-b.x)||a.id-b.id)
  by('cross-count').textContent=matches.length.toLocaleString('en-US')+' rows'
- list.innerHTML=matches.length===0?'<tr><td colspan="5">No matches. Try another workload or comparison.</td></tr>':matches.map(r=>{
+ list.innerHTML=matches.length===0?'<tr><td colspan="6">No matches. Try another workload or comparison.</td></tr>':matches.map(r=>{
   const {w,left,right,x}=r
-  const label=x===null?left+' vs '+right:left+' → '+right
+  const separator=x===null?' vs ':' → '
+  const label=left+separator+right
+  const initial=[left,right].map(k=>data[w][k][0].toFixed(3)).join(separator)
   const win=x===null?(data[w][right][0]<data[w][left][0]?'0':'Never'):Math.floor(x)+1
-  return `<tr data-id="${r.id}" class="${selected===r?'chosen':''}"><td><button type="button" aria-label="Plot ${w}, ${label}">${w}</button></td><td>${label}</td><td>${x===null?'—':fmt(x)+(x>30?' †':'')}</td><td>${x===null?'—':fmt(costAt(w,left,x))}</td><td>${win}</td></tr>`
+  return `<tr data-id="${r.id}" class="${selected===r?'chosen':''}"><td><button type="button" aria-label="Plot ${w}, ${label}">${w}</button></td><td>${label}</td><td>${initial}</td><td>${x===null?'—':fmt(x)+(x>30?' †':'')}</td><td>${x===null?'—':fmt(costAt(w,left,x))}</td><td>${win}</td></tr>`
  }).join('')
  list.parentElement.parentElement.scrollTop=0
 }
