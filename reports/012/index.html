@@ -1,0 +1,287 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When does a merge sort recover its first-run cost? · Adapton implementation notes</title>
+<style>
+:root{--bg:#fbfaf7;--paper:white;--ink:#1f2328;--muted:#56616d;--line:#e3e0d8;--accent:#6d28d9;--teal:#0e7490;--link:#1d4ed8;--old:#ac510a}
+@media(prefers-color-scheme:dark){:root{--bg:#15171a;--paper:#1d2024;--ink:#e8e6e3;--muted:#b1b8c2;--line:#39414a;--accent:#c4b5fd;--teal:#67e8f9;--link:#93c5fd;--old:#fbbf24}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 system-ui,sans-serif}main{max-width:1020px;margin:auto;padding:32px 16px 80px}
+h1{font-size:2em;line-height:1.2;margin:0 0 8px}h2{font-size:1.35em;margin:44px 0 10px;border-top:2px solid var(--line);padding-top:9px}h2 a{text-decoration:none;color:var(--muted)}h3{font-size:1.07em;margin:22px 0 4px}
+p,li{max-width:78ch}a{color:var(--link);text-underline-offset:3px}li{margin:7px 0}small,figcaption,.meta,th{color:var(--muted)}.meta{margin:0 0 10px;font-size:.93em}
+aside,figure,pre{background:var(--paper);border:1px solid var(--line);padding:14px 17px;margin:18px 0;border-radius:9px;break-inside:avoid}aside{border-left:4px solid var(--accent)}aside p{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:.91em;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}tr:hover{background:var(--paper)}
+.scroll,pre{overflow:auto}code{font: .9em/1.55 ui-monospace,monospace}pre code{font-size:14px}summary{cursor:pointer;color:var(--link)}.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}svg{width:100%;display:block}svg text{fill:var(--muted);font:13px system-ui}figcaption{font-size:.9em;margin-top:9px}.plots b{margin-left:12px}nav{line-height:2}nav a{margin-right:13px}
+@media(max-width:710px){.plots{grid-template-columns:1fr}figure{padding:9px}h1{font-size:1.72em}}
+@media print{:root{--bg:white;--ink:black;--paper:white;--muted:#444;--line:#ccc;--accent:#452490;--old:#974400;--teal:#07596a;--link:#234}body{font-size:11pt}pre{white-space:pre-wrap}h2,h3{break-after:avoid}.scroll{overflow:visible}table{font-size:9pt}td,th{padding:4px}}
+
+#settings,#totals{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:.91em;margin:12px 0}select{background:var(--paper);color:var(--ink);padding:5px 8px;border:1px solid var(--muted);border-radius:5px;font:inherit}h2,h3{scroll-margin-top:10px}nav{max-width:860px}.legend{font-size:.9em;color:var(--muted)}.split{display:grid;grid-template-columns:1fr 1fr;gap:15px}.split p{margin:0}figure svg{max-width:850px}details{margin:18px 0}summary{font-weight:600}@media(max-width:650px){.split{grid-template-columns:1fr}figure svg{min-width:570px}figure{overflow-x:auto}}
+
+#detail{min-height:4em;margin:8px 0}#step{accent-color:var(--teal)}#operation{max-width:100%}
+
+svg g[fill] > text{fill:inherit}
+#cost-panel label{display:inline-block;margin:4px 8px 5px 0}#cost-panel select{max-width:100%;font:inherit;padding:3px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{scroll-margin-top:12px}
+.trace{padding:1em;border:1px solid var(--muted);border-radius:10px;margin:1.3em 0}
+.trace button{background:var(--paper);color:var(--ink);border:1px solid var(--muted);border-radius:6px;padding:.5em .8em;font:inherit;cursor:pointer}
+.trace button:disabled{opacity:.5;cursor:default}.trace input{width:100%;accent-color:var(--teal)}.trace p{margin:.65em 0}
+.trace code{overflow-wrap:anywhere}.columns{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+@media(max-width:620px){.columns{grid-template-columns:1fr;gap:0}}
+.wip{color:#b45309;font-weight:600}@media(prefers-color-scheme:dark){.wip{color:#f2cc60}}
+
+.controls,#legend{display:flex;align-items:center;gap:9px 16px;flex-wrap:wrap;font-size:.93em}
+#cost-panel input{width:auto;margin:0 5px 0 0}
+#legend button,#cross-rows button{border:0;padding:2px 0;text-align:left}
+#legend button{border-bottom:3px solid var(--c)}
+#legend button:hover,#cross-rows button{color:var(--link);text-decoration:underline}
+#cost-chart{display:block;min-width:540px;width:100%;fill:var(--muted);font:14px system-ui}
+#cost-chart circle{cursor:help}
+#cost-chart circle:is(:focus,:hover){stroke:var(--ink);stroke-width:2.5}
+#cost-view{position:relative}
+#cost-tip{position:absolute;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 24px #0002;pointer-events:none;padding:10px 14px;width:min(275px,100%);font-size:14px;line-height:1.5;z-index:3}
+#note{color:var(--teal);font-weight:600}
+.cross-list{max-height:365px;margin:12px 0}
+.cross-list th{position:sticky;top:0;background:var(--paper);z-index:1;white-space:normal}
+#cross-rows tr{cursor:pointer}
+#cross-rows tr:is(:hover,.chosen,:focus-within){background:color-mix(in srgb,var(--teal) 12%,transparent)}
+#cross-rows .chosen{box-shadow:inset 3px 0 var(--teal)}
+#cross-rows td:nth-child(2),.cross-list th:nth-child(2){text-align:left}
+#cross-rows td:last-child{text-align:center}
+@media(max-width:600px){#cost-panel{padding:9px}}
+</style></head><body><main>
+<p class="meta"><a href="../">Adapton implementation notes</a> · Report 012 · 17 December 2026 · <span class="wip">work in progress</span></p>
+<h1>When does a merge sort recover its first-run cost?</h1><p class="meta">SUBWhen does a merge sort recover its first-run cost?</p>
+<nav><a href="#cumulative">Explorer</a><a href="#methods">What was measured?</a><a href="#discussion">Discussion</a><a href="#preliminary">Preliminary findings</a></nav>
+<h2 id="cumulative">Crossover explorer</h2>
+<p>Start with <b>All</b> to compare complete sorted outputs. Then ask for a prefix. How much sooner does reuse pay off when the caller needs only the first few values?</p>
+<section class="trace" id="cost-panel">
+<div class="controls">
+<label>Language <select id="language"></select></label>
+<label>Values and setting <select id="work"></select></label>
+<label>Demand <select id="demand"></select></label>
+<label>Edits shown <select id="horizon"></select></label>
+<button id="group-view" hidden>Show group</button>
+</div>
+<p id="guide"></p><p id="note" aria-live="polite"></p>
+<div id="legend"></div>
+<div id="cost-view"><div role="tooltip" id="cost-tip" hidden></div>
+<div class="scroll"><svg id="cost-chart" viewBox="0 0 760 360" role="group" aria-label="Cumulative merge sort time in milliseconds by edit count"><polyline points="70,289.40 109,272.12 148,255.00 226,229.08 382,176.84 694,42.98" fill="none" stroke="#d65363" stroke-width="6"/><polyline points="70,293.86 109,292.92 148,290.80 226,289.76 382,285.18 694,274.26" fill="none" stroke="#008877" stroke-width="6"/><polyline points="70,290.96 109,290.64 148,290.54 226,287.82 382,284.32 694,273.72" fill="none" stroke="#3288d6" stroke-width="6"/><polyline points="70,289.06 109,285.78 148,284.04 226,277.72 382,263.50 694,232.24" fill="none" stroke="#c27c18" stroke-width="6"/></svg></div></div>
+<small>Hover, tap or focus a marker for details. Legend labels show first-run costs. Hollow circles mark ties with Fresh or between the selected lines.</small>
+<h3>Find a crossover</h3>
+<p>Choose a row to load its plot. An arrow points to the method that takes the lead. 🏆 marks the earliest crossing against that starting method at the same size and setting. A link in the last column jumps to that winner. Times at edit zero follow the methods in order.</p>
+<div class="controls">
+<label>Compare <select id="cross-mode"><option value="fresh">Against fresh</option><option value="pairs">Other pairs</option><option value="all">All crossings</option><option value="none">No crossing with fresh</option></select></label>
+<label>Filter <select id="cross-filter"></select></label>
+<label>Order <select id="cross-order"><option value="early">Earliest first</option><option value="late">Latest first</option><option value="size">Input size</option></select></label>
+<label><input type="checkbox" id="winners-only">🏆 Winners only <span id="winner-count"></span></label>
+<small id="cross-count"></small>
+</div>
+<div class="scroll cross-list"><table><thead><tr><th>Setting</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>Trophy?</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
+<details open><summary>Costs for the plotted methods</summary><div class="scroll"><table><thead><tr><th>Method</th><th>Initial ms</th><th id="end-title"></th><th>Saving vs Fresh at end (ms)</th></tr></thead><tbody id="cost-rows"></tbody></table></div></details>
+<a id="source">Source for this setting ↗</a>
+</section>
+<h2 id="methods">What was measured?</h2>
+<p><b>Ten block-based ports.</b> Each trial starts with a fresh graph and a balanced merge tree over 256-value blocks. Each edit puts a new minimum in one block. The graph supplies the first 256 values, the first 10%, or the whole result. Fresh sorts the entire input after every edit. The points at 0, 1, 2, 4, 8 and 16 edits are medians of five independent runs per checkpoint. The elapsed time includes the initial demand. Since checkpoints start separate runs, a later median can be lower.</p>
+<p><b>Lean 4.</b> The evaluator runs a balanced merge expression for both strategies, with full output at every demand. The incremental version memoizes subtrees of eight or more values and reads the leaves through named cells. The sizes are smaller and edits replace individual values.</p>
+<p><b>Rust and Fumola.</b> These are estimates from the published lines in Hazel Reports 094 and 092. Each line starts at the cost of the first demand and adds a constant repair cost per removal. We recover approximate milliseconds from the SVG endpoints and labeled axes. K is a level threshold, with a target of 2<sup>K</sup> elements per chunk. First chunk requests a single output chunk. The percentage settings request that share of the output. Fresh uses the array sort and Tree fresh uses the eager tree sort.</p>
+<h2 id="discussion">Discussion</h2>
+<h3>How much comes from asking for less?</h3>
+<p>When a prefix wins at edit zero, no edit has yet reused a previous result. The demand already avoids work. To isolate the benefit of reuse more closely, compare complete outputs first. A fresh algorithm that computes only the same prefix would be a stronger control for partial demand.</p>
+<p>For measured runs, the explorer interpolates between adjacent checkpoints and shows each change of lead. A fractional crossing estimates a tie, and a later interval can reverse it. No crossing means the lines did not cross in the displayed experiment. Differences in workloads, runtimes and machines prevent a language ranking.</p>
+<h2 id="preliminary">Preliminary findings</h2>
+<h3>OCaml · A prefix wins immediately</h3>
+<p>At 4,096 values the first 256 took 0.56 ms and the complete incremental output took 0.80 ms. Fresh took 0.78 ms. By the first edit the complete incremental result was ahead too, at 0.96 ms against 1.64 ms.</p>
+<h3>Lean 4 · Two edits change the result</h3>
+<p>At 32 values the graph still trailed at one edit. At two edits it took 1.91 ms against 2.44 ms for fresh merge sort. The graph stayed ahead at the remaining checkpoints.</p>
+<p><a href="#cumulative">Back to the explorer ↑</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/ms12">Data and reproduction</a></p>
+</main><script>(()=>{
+const data={"OCaml": [{"label": "4,096", "url": "https://github.com/Adapton/adapton-ml/blob/379629292df81f3fa8c90b921b6a9fd0cb2adb87/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.780106, 1.643896, 2.500057, 3.795862, 6.407976, 13.100863], "First 256": [0.556946, 0.603914, 0.710011, 0.761986, 0.990868, 1.536846], "10%": [0.701904, 0.718117, 0.722885, 0.859022, 1.034021, 1.563787], "All": [0.796795, 0.960827, 1.048088, 1.363993, 2.074957, 3.638029]}}, {"label": "8,192", "url": "https://github.com/Adapton/adapton-ml/blob/379629292df81f3fa8c90b921b6a9fd0cb2adb87/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [1.639843, 3.316164, 4.85301, 8.637905, 14.585018, 28.145075], "First 256": [1.17898, 1.319885, 1.326084, 1.309872, 1.588106, 1.957178], "10%": [1.360893, 1.617193, 1.56498, 1.895905, 2.35796, 2.89607], "All": [1.738071, 1.993895, 2.399921, 3.207922, 4.400015, 7.110119]}}, {"label": "16,384", "url": "https://github.com/Adapton/adapton-ml/blob/379629292df81f3fa8c90b921b6a9fd0cb2adb87/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [4.751921, 7.132053, 10.228872, 17.853022, 33.580065, 72.58296], "First 256": [3.235817, 2.269983, 2.532005, 2.9881, 4.05407, 3.477812], "10%": [4.159212, 3.185987, 3.436089, 3.705978, 6.416082, 7.442951], "All": [5.347967, 4.348993, 5.217075, 6.375074, 9.021044, 16.538143]}}, {"label": "32,768", "url": "https://github.com/Adapton/adapton-ml/blob/379629292df81f3fa8c90b921b6a9fd0cb2adb87/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [7.194042, 14.72187, 22.669077, 43.846846, 70.199013, 145.451069], "First 256": [4.640102, 5.242109, 4.860878, 4.870176, 5.439997, 5.915165], "10%": [8.90708, 9.592056, 7.415056, 8.718014, 9.38201, 17.590046], "All": [10.138988, 9.826183, 11.658907, 14.451027, 22.536993, 29.563904]}}], "Rust": [{"label": "50,000 · K10", "url": "https://github.com/Adapton/adapton-rs/blob/0f490c59095e6af158b29ab7768b3e3903592280/docs/report94/figure-2.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [5.835, 52.575], "Tree fresh": [6.33, 56.94], "First chunk": [8.28, 15.18], "2%": [8.715, 14.625], "10%": [10.155, 17.34], "25%": [11.37, 18.93], "50%": [11.295, 18.72], "All": [16.53, 25.365]}}, {"label": "50,000 · K12", "url": "https://github.com/Adapton/adapton-rs/blob/0f490c59095e6af158b29ab7768b3e3903592280/docs/report94/figure-3.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [5.73, 51.54], "Tree fresh": [6.21, 55.83], "First chunk": [6.945, 15.3], "2%": [7.29, 16.815], "10%": [7.29, 16.515], "25%": [8.55, 19.665], "50%": [8.55, 19.92], "All": [10.32, 23.235]}}, {"label": "100,000 · K12", "url": "https://github.com/Adapton/adapton-rs/blob/0f490c59095e6af158b29ab7768b3e3903592280/docs/report94/figure-4.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [11.85, 106.56], "Tree fresh": [12.81, 115.38], "First chunk": [14.52, 22.14], "2%": [14.52, 22.32], "10%": [16.65, 25.38], "25%": [16.29, 24.93], "50%": [25.02, 38.31], "All": [25.95, 39.33]}}, {"label": "100,000 · K14", "url": "https://github.com/Adapton/adapton-rs/blob/0f490c59095e6af158b29ab7768b3e3903592280/docs/report94/figure-5.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [11.85, 106.71], "Tree fresh": [12.81, 115.2], "First chunk": [14.97, 42.15], "2%": [15.72, 48.18], "10%": [15.87, 45.78], "25%": [16.02, 46.11], "50%": [21.09, 61.44], "All": [21.21, 61.98]}}, {"label": "500,000 · K12", "url": "https://github.com/Adapton/adapton-rs/blob/0f490c59095e6af158b29ab7768b3e3903592280/docs/report94/figure-6.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [59.7, 537.3], "Tree fresh": [64.5, 581.1], "First chunk": [99.3, 131.4], "2%": [102.15, 134.85], "10%": [112.2, 144.6], "25%": [257.85, 330.45], "50%": [265.65, 336.75], "All": [260.85, 333.3]}}, {"label": "500,000 · K16", "url": "https://github.com/Adapton/adapton-rs/blob/0f490c59095e6af158b29ab7768b3e3903592280/docs/report94/figure-7.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [61.05, 550.05], "Tree fresh": [64.35, 578.85], "First chunk": [109.05, 329.25], "2%": [114.75, 348.45], "10%": [119.25, 341.4], "25%": [147.3, 411.0], "50%": [138.6, 433.05], "All": [153.0, 427.95]}}, {"label": "1,000,000 · K12", "url": "https://github.com/Adapton/adapton-rs/blob/0f490c59095e6af158b29ab7768b3e3903592280/docs/report94/figure-8.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [119.4, 1074.6], "Tree fresh": [128.4, 1156.2], "First chunk": [170.4, 215.4], "2%": [175.8, 220.5], "10%": [472.2, 551.1], "25%": [462.3, 539.1], "50%": [465.6, 544.5], "All": [465.3, 546.6]}}, {"label": "1,000,000 · K16", "url": "https://github.com/Adapton/adapton-rs/blob/0f490c59095e6af158b29ab7768b3e3903592280/docs/report94/figure-9.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [115.875, 1043.25], "Tree fresh": [133.5, 1202.625], "First chunk": [199.125, 368.625], "2%": [212.625, 381.0], "10%": [214.125, 390.75], "25%": [297.75, 596.625], "50%": [300.0, 598.125], "All": [294.375, 584.625]}}], "Lean 4": [{"label": "32", "url": "https://github.com/Adapton/adapton-lean/blob/309799737c9403a37d4bcd5016da0614e596b338/bench/samples.csv", "kind": "lean", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.756064, 1.348326, 2.440769, 3.556221, 6.174099, 13.229849], "All": [0.965679, 1.409768, 1.914271, 3.044071, 4.239132, 7.307378]}}, {"label": "64", "url": "https://github.com/Adapton/adapton-lean/blob/309799737c9403a37d4bcd5016da0614e596b338/bench/samples.csv", "kind": "lean", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [1.512751, 3.269258, 4.905375, 8.390043, 14.568198, 26.911011], "All": [1.928975, 2.749455, 3.538962, 4.817662, 7.596797, 14.745398]}}, {"label": "128", "url": "https://github.com/Adapton/adapton-lean/blob/309799737c9403a37d4bcd5016da0614e596b338/bench/samples.csv", "kind": "lean", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [4.025234, 7.878202, 11.023068, 19.093609, 36.482003, 65.854895], "All": [4.942799, 6.602782, 7.343121, 10.682914, 17.747578, 28.855717]}}, {"label": "256", "url": "https://github.com/Adapton/adapton-lean/blob/309799737c9403a37d4bcd5016da0614e596b338/bench/samples.csv", "kind": "lean", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [10.199717, 19.171122, 29.651566, 49.395167, 87.638894, 181.223788], "All": [12.006429, 15.209746, 18.0114, 24.06957, 35.763826, 61.858663]}}], "Fumola": [{"label": "50,000 · K8", "url": "https://github.com/Adapton/Fumola/blob/7ba76803ffa35271d4f5991e1689b738522ad015/docs/report92/figure-2.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [771.0, 6933.0], "Tree fresh": [1152.0, 10356.0], "First chunk": [1287.0, 1542.0], "2%": [1410.0, 1677.0], "10%": [1716.0, 2094.0], "25%": [2079.0, 2535.0], "50%": [2112.0, 2562.0], "All": [3003.0, 3531.0]}}, {"label": "50,000 · K12", "url": "https://github.com/Adapton/Fumola/blob/7ba76803ffa35271d4f5991e1689b738522ad015/docs/report92/figure-3.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [538.0, 4842.0], "Tree fresh": [878.0, 7906.0], "First chunk": [1126.0, 2746.0], "2%": [1118.0, 2798.0], "10%": [1154.0, 2844.0], "25%": [1350.0, 3354.0], "50%": [1390.0, 3484.0], "All": [1632.0, 3978.0]}}, {"label": "100,000 · K8", "url": "https://github.com/Adapton/Fumola/blob/7ba76803ffa35271d4f5991e1689b738522ad015/docs/report92/figure-6.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [1270.0, 11440.0], "Tree fresh": [1860.0, 16740.0], "First chunk": [2175.0, 2475.0], "2%": [2350.0, 2670.0], "10%": [2815.0, 3190.0], "25%": [2635.0, 2995.0], "50%": [4670.0, 5255.0], "All": [4710.0, 5300.0]}}, {"label": "100,000 · K12", "url": "https://github.com/Adapton/Fumola/blob/7ba76803ffa35271d4f5991e1689b738522ad015/docs/report92/figure-7.svg", "kind": "model", "x": [0, 8], "y": {"Fresh": [1245.0, 11215.0], "Tree fresh": [1880.0, 16940.0], "First chunk": [1925.0, 2860.0], "2%": [2130.0, 3025.0], "10%": [2455.0, 3680.0], "25%": [2535.0, 3675.0], "50%": [3575.0, 5650.0], "All": [3950.0, 6170.0]}}], "Haskell": [{"label": "4,096", "url": "https://github.com/Adapton/adapton-hs/blob/8895ea3427f98fcb170de56677eca38ee70184f3/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [1.304305, 2.919838, 4.614609, 7.590444, 13.593343, 24.841695], "First 256": [0.250466, 0.389724, 0.342995, 0.425456, 0.686825, 0.983634], "10%": [0.265318, 0.398032, 0.411238, 0.530056, 0.823565, 1.610717], "All": [2.208176, 2.471613, 3.147546, 4.59213, 7.373655, 13.777395]}}, {"label": "8,192", "url": "https://github.com/Adapton/adapton-hs/blob/8895ea3427f98fcb170de56677eca38ee70184f3/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [3.662949, 7.064463, 11.928794, 18.448831, 32.632118, 61.299479], "First 256": [0.519325, 0.58389, 0.544368, 0.714855, 0.956492, 1.749409], "10%": [0.633904, 0.773508, 0.985726, 1.08684, 2.104021, 3.306795], "All": [5.67567, 8.684416, 10.692055, 12.910578, 18.922655, 33.630118]}}, {"label": "16,384", "url": "https://github.com/Adapton/adapton-hs/blob/8895ea3427f98fcb170de56677eca38ee70184f3/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [11.058742, 20.713607, 28.69716, 47.81916, 95.828213, 187.68076], "First 256": [0.909754, 1.071113, 1.084189, 1.212164, 2.130354, 2.740156], "10%": [2.247763, 2.753758, 3.340523, 3.534699, 5.024379, 8.597032], "All": [18.720509, 28.335334, 31.199955, 35.635994, 55.432129, 95.827973]}}, {"label": "32,768", "url": "https://github.com/Adapton/adapton-hs/blob/8895ea3427f98fcb170de56677eca38ee70184f3/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [27.379394, 56.318498, 82.255854, 143.464325, 263.380368, 526.912546], "First 256": [2.868138, 2.705288, 2.977054, 3.190198, 3.339722, 5.682135], "10%": [6.441733, 6.348421, 10.414214, 9.563523, 15.179808, 18.729716], "All": [66.852288, 71.792001, 80.488878, 92.509723, 127.905857, 211.354966]}}], "Racket": [{"label": "4,096", "url": "https://github.com/Adapton/adapton-rkt/blob/ad22019d89405656bbf42cf39bb19f4be603b345/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.418978, 0.839122, 1.324184, 2.129783, 4.516622, 7.934217], "First 256": [0.450382, 0.514666, 0.548172, 0.807959, 1.479661, 1.322237], "10%": [0.445282, 0.529712, 0.688412, 0.763846, 1.027398, 1.571908], "All": [0.670647, 0.743081, 0.837423, 1.074602, 1.598892, 3.062398]}}, {"label": "8,192", "url": "https://github.com/Adapton/adapton-rkt/blob/ad22019d89405656bbf42cf39bb19f4be603b345/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.921372, 1.844962, 3.515514, 5.096491, 8.789418, 17.690858], "First 256": [1.265974, 1.103893, 1.217733, 1.405207, 1.571954, 1.825367], "10%": [1.199363, 1.191658, 1.473031, 1.980065, 1.909041, 2.373923], "All": [1.300931, 1.577378, 2.163753, 2.905093, 4.208679, 6.218283]}}, {"label": "16,384", "url": "https://github.com/Adapton/adapton-rkt/blob/ad22019d89405656bbf42cf39bb19f4be603b345/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [2.143903, 5.592002, 6.034166, 15.824798, 24.130658, 51.143921], "First 256": [2.378856, 1.937213, 2.354119, 2.251535, 2.934519, 4.669347], "10%": [2.809424, 2.42049, 3.554593, 2.939368, 3.949889, 5.56627], "All": [3.320188, 3.833317, 5.035132, 4.85902, 14.321507, 20.837273]}}, {"label": "32,768", "url": "https://github.com/Adapton/adapton-rkt/blob/ad22019d89405656bbf42cf39bb19f4be603b345/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [5.391044, 9.394161, 15.419184, 25.617208, 62.904298, 86.25073], "First 256": [3.878793, 3.841839, 4.412864, 4.293754, 4.917752, 5.23927], "10%": [6.834161, 7.519344, 7.430128, 7.73872, 10.070816, 15.706247], "All": [7.079361, 10.416749, 11.015232, 16.280198, 19.179671, 32.350814]}}], "Motoko": [{"label": "4,096", "url": "https://github.com/Adapton/adapton-mo/blob/7cce80d3a33f20a59f9c20bc20e5009af982aa19/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [2.023543, 3.669424, 4.936436, 8.391555, 14.914195, 30.817609], "First 256": [1.670378, 1.92535, 1.936236, 2.452666, 2.91561, 4.347824], "10%": [1.682606, 2.097109, 1.996806, 2.780128, 3.199156, 4.563275], "All": [2.351401, 2.890759, 3.041325, 3.951105, 6.642111, 10.441757]}}, {"label": "8,192", "url": "https://github.com/Adapton/adapton-mo/blob/7cce80d3a33f20a59f9c20bc20e5009af982aa19/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [4.084014, 7.866011, 11.933922, 18.608009, 37.092839, 70.775894], "First 256": [3.391968, 3.506717, 4.095448, 4.040178, 4.563415, 6.840589], "10%": [4.722188, 4.259132, 4.251985, 5.732377, 6.39991, 8.443291], "All": [5.205732, 6.124808, 6.999194, 8.354897, 12.060164, 21.990082]}}, {"label": "16,384", "url": "https://github.com/Adapton/adapton-mo/blob/7cce80d3a33f20a59f9c20bc20e5009af982aa19/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [8.148658, 15.777622, 26.007408, 38.861887, 75.43742, 137.721798], "First 256": [6.368872, 6.441265, 6.967988, 7.74888, 9.187779, 10.80078], "10%": [10.242349, 8.313831, 9.634405, 11.936486, 13.206563, 17.675285], "All": [10.945861, 12.077956, 14.904349, 17.823089, 26.41379, 40.612471]}}, {"label": "32,768", "url": "https://github.com/Adapton/adapton-mo/blob/7cce80d3a33f20a59f9c20bc20e5009af982aa19/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [16.978501, 33.870714, 49.817414, 91.48744, 143.848093, 277.497433], "First 256": [14.110727, 13.28959, 14.483656, 13.565993, 13.539638, 15.601149], "10%": [18.648656, 19.179254, 20.505304, 22.541228, 24.221712, 33.238407], "All": [24.227184, 25.728987, 28.051487, 33.853077, 47.620328, 79.70387]}}], "TypeScript": [{"label": "4,096", "url": "https://github.com/Adapton/adapton-ts/blob/f62991e913108c86440f384abc47e8a0a0d6a4ff/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.743771, 1.639211, 2.26144, 3.983748, 6.782053, 12.797998], "First 256": [0.658079, 0.699096, 0.812203, 0.979495, 1.140035, 1.518646], "10%": [0.699202, 0.732965, 0.874171, 0.969569, 1.421709, 1.877883], "All": [1.06405, 1.332805, 1.388321, 1.604657, 2.415508, 3.903022]}}, {"label": "8,192", "url": "https://github.com/Adapton/adapton-ts/blob/f62991e913108c86440f384abc47e8a0a0d6a4ff/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [1.601866, 3.430292, 4.975056, 8.295621, 15.676357, 28.228392], "First 256": [1.332439, 1.32955, 1.3564, 1.63112, 1.984993, 2.233509], "10%": [1.487338, 1.608458, 1.772338, 1.956649, 2.835235, 3.476849], "All": [1.793591, 2.274739, 2.464305, 3.36459, 5.769696, 7.452073]}}, {"label": "16,384", "url": "https://github.com/Adapton/adapton-ts/blob/f62991e913108c86440f384abc47e8a0a0d6a4ff/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [3.940606, 7.293215, 11.248708, 18.799196, 34.068618, 64.17078], "First 256": [3.031626, 2.769252, 2.908536, 2.883928, 4.182489, 3.818046], "10%": [3.567913, 4.760465, 4.829756, 4.407605, 5.058633, 6.91675], "All": [4.566216, 4.889529, 6.297935, 7.961013, 11.950144, 17.170312]}}, {"label": "32,768", "url": "https://github.com/Adapton/adapton-ts/blob/f62991e913108c86440f384abc47e8a0a0d6a4ff/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [8.160835, 16.207775, 25.225941, 41.036304, 71.428305, 139.432629], "First 256": [5.608852, 5.797558, 5.158762, 5.942357, 6.153746, 6.24152], "10%": [7.654546, 8.917951, 8.729239, 9.112201, 12.325635, 14.026378], "All": [10.145743, 11.325578, 13.169018, 17.345364, 22.250816, 35.586887]}}], "Python": [{"label": "4,096", "url": "https://github.com/Adapton/adapton-py/blob/df7e29869b03456923e3737e41b28c853d15a5bb/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.678984, 1.328647, 2.273657, 3.423097, 6.511521, 11.58436], "First 256": [0.986496, 1.099148, 1.559854, 2.723914, 2.770932, 3.880191], "10%": [1.340361, 1.556424, 1.881705, 2.083735, 3.014189, 7.402464], "All": [0.990358, 1.195659, 1.477377, 2.303435, 2.942722, 5.284723]}}, {"label": "8,192", "url": "https://github.com/Adapton/adapton-py/blob/df7e29869b03456923e3737e41b28c853d15a5bb/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [1.486002, 2.889937, 4.280517, 6.95428, 12.361246, 25.113761], "First 256": [2.542206, 3.171593, 2.824517, 3.053173, 4.214956, 6.466123], "10%": [2.617445, 3.715555, 4.061061, 4.271494, 5.891619, 9.331204], "All": [2.156507, 2.806786, 3.000972, 3.960822, 5.56565, 9.526813]}}, {"label": "16,384", "url": "https://github.com/Adapton/adapton-py/blob/df7e29869b03456923e3737e41b28c853d15a5bb/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [3.622199, 6.652168, 10.407908, 16.143695, 30.335938, 62.040952], "First 256": [6.044676, 5.860634, 5.412597, 6.131339, 7.163482, 14.33091], "10%": [7.605685, 8.971216, 8.863586, 11.841543, 13.568099, 20.257612], "All": [4.951707, 6.161808, 7.56781, 8.641791, 15.421052, 24.145003]}}, {"label": "32,768", "url": "https://github.com/Adapton/adapton-py/blob/df7e29869b03456923e3737e41b28c853d15a5bb/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [7.805155, 15.035827, 22.317067, 38.818098, 72.139948, 138.078922], "First 256": [14.751428, 16.148274, 12.823085, 15.630064, 15.448862, 29.978062], "10%": [15.097595, 17.190081, 17.053401, 20.206415, 30.598641, 44.196124], "All": [16.761757, 16.897365, 20.307202, 23.583894, 30.280879, 46.750477]}}], "Scala": [{"label": "4,096", "url": "https://github.com/Adapton/adapton-scala/blob/ae0e4c9a371ca338543ea2ec083db7ee4a4aead9/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.729477, 1.657783, 2.409321, 3.770077, 6.480304, 15.042026], "First 256": [1.10468, 1.545661, 1.59114, 2.123292, 2.967484, 3.749611], "10%": [1.184413, 1.725165, 1.939508, 2.463476, 3.64617, 5.818809], "All": [1.76032, 2.337565, 2.914124, 5.04829, 8.539373, 13.104702]}}, {"label": "8,192", "url": "https://github.com/Adapton/adapton-scala/blob/ae0e4c9a371ca338543ea2ec083db7ee4a4aead9/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [1.446144, 2.611351, 4.439655, 5.243932, 14.31288, 21.801941], "First 256": [1.058045, 1.127118, 1.505805, 1.608962, 1.271966, 2.933787], "10%": [1.45761, 1.496474, 1.838495, 1.762502, 2.702381, 3.982617], "All": [1.892115, 1.947624, 3.338815, 4.005085, 6.565752, 9.398878]}}, {"label": "16,384", "url": "https://github.com/Adapton/adapton-scala/blob/ae0e4c9a371ca338543ea2ec083db7ee4a4aead9/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [2.772591, 4.311324, 7.330699, 12.923567, 20.857276, 41.438142], "First 256": [1.985025, 1.634937, 2.263449, 2.458081, 2.258923, 2.660546], "10%": [2.786672, 2.441292, 3.246081, 3.435962, 4.108287, 5.59707], "All": [3.424447, 3.679549, 4.993633, 8.533908, 9.441706, 16.345056]}}, {"label": "32,768", "url": "https://github.com/Adapton/adapton-scala/blob/ae0e4c9a371ca338543ea2ec083db7ee4a4aead9/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [5.476366, 10.416542, 17.40528, 27.823893, 49.191338, 91.130131], "First 256": [3.807581, 3.464545, 3.7405, 3.946006, 3.734481, 5.309442], "10%": [6.097211, 6.319378, 6.725927, 7.111355, 8.886557, 12.846126], "All": [7.590247, 10.912402, 11.746979, 12.712459, 21.755014, 33.389379]}}], "Swift": [{"label": "4,096", "url": "https://github.com/Adapton/adapton-swift/blob/6d0647a1eb5da95477f5e38cc72327058a09a430/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.181056, 0.385576, 0.560635, 0.897341, 1.637713, 3.17346], "First 256": [0.237256, 0.278637, 0.312235, 0.382202, 0.52216, 0.803409], "10%": [0.252633, 0.28026, 0.354347, 0.483318, 0.663602, 0.857351], "All": [0.332238, 0.391144, 0.45627, 0.638272, 0.918862, 1.744005]}}, {"label": "8,192", "url": "https://github.com/Adapton/adapton-swift/blob/6d0647a1eb5da95477f5e38cc72327058a09a430/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.468875, 0.838733, 1.353646, 2.251177, 3.97473, 7.635403], "First 256": [0.556513, 0.595105, 0.610782, 0.657332, 0.839426, 1.187032], "10%": [0.721549, 0.636098, 0.76209, 0.964448, 1.121773, 1.540087], "All": [0.706319, 0.830596, 0.985271, 1.266218, 1.875557, 2.894096]}}, {"label": "16,384", "url": "https://github.com/Adapton/adapton-swift/blob/6d0647a1eb5da95477f5e38cc72327058a09a430/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.962201, 2.041241, 2.838921, 4.725304, 9.119899, 18.018293], "First 256": [1.124589, 1.215771, 1.193622, 1.233383, 1.518789, 1.828324], "10%": [1.371006, 1.368084, 1.492698, 1.787334, 2.121014, 2.733842], "All": [1.489287, 1.962936, 2.242083, 2.790267, 3.823227, 6.564847]}}, {"label": "32,768", "url": "https://github.com/Adapton/adapton-swift/blob/6d0647a1eb5da95477f5e38cc72327058a09a430/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [2.156053, 4.214387, 6.270065, 10.624741, 18.766196, 38.127132], "First 256": [2.093288, 2.158064, 2.209978, 2.790759, 2.705221, 2.933758], "10%": [2.786604, 3.358105, 3.156518, 3.703277, 4.314048, 5.09424], "All": [3.290739, 3.791193, 4.754196, 6.788885, 7.998967, 12.366963]}}], "Julia": [{"label": "4,096", "url": "https://github.com/Adapton/adapton-jl/blob/6b908c0ad95c2af6d89cf273e69862b277018236/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.052085, 0.096823, 0.164711, 0.325293, 0.593827, 0.928755], "First 256": [0.191927, 0.157114, 0.180908, 0.285164, 0.279284, 0.433725], "10%": [0.142428, 0.153801, 0.183297, 0.244573, 0.26289, 0.40945], "All": [0.165645, 0.195842, 0.294427, 0.343599, 0.488772, 0.969438]}}, {"label": "8,192", "url": "https://github.com/Adapton/adapton-jl/blob/6b908c0ad95c2af6d89cf273e69862b277018236/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.080454, 0.135338, 0.206162, 0.433679, 1.01344, 1.535674], "First 256": [0.164043, 0.205212, 0.321802, 0.242759, 0.379822, 0.36728], "10%": [0.174683, 0.279459, 0.232426, 0.299964, 0.538185, 0.591303], "All": [0.316447, 0.267883, 0.317784, 0.345609, 0.551844, 0.811831]}}, {"label": "16,384", "url": "https://github.com/Adapton/adapton-jl/blob/6b908c0ad95c2af6d89cf273e69862b277018236/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.134915, 0.317989, 0.588783, 0.828421, 1.49919, 3.275402], "First 256": [0.318096, 0.399721, 0.435578, 0.417872, 0.511258, 0.813147], "10%": [0.508699, 0.599342, 0.570319, 0.61519, 0.672148, 1.105904], "All": [0.51919, 0.531937, 0.784839, 0.886515, 1.082294, 1.793792]}}, {"label": "32,768", "url": "https://github.com/Adapton/adapton-jl/blob/6b908c0ad95c2af6d89cf273e69862b277018236/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.375256, 0.943303, 1.259403, 1.863608, 3.425919, 8.12049], "First 256": [0.873511, 1.483124, 1.700675, 1.292423, 0.87668, 1.590318], "10%": [1.118536, 1.891476, 1.213504, 1.540606, 1.404922, 2.779297], "All": [1.232682, 2.829105, 1.594078, 2.727752, 2.308741, 4.062717]}}], "Elixir": [{"label": "4,096", "url": "https://github.com/Adapton/adapton-ex/blob/562623aebbfb10d9ce35a158d01d7ee6dbe1acbc/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.35587, 0.740663, 1.176344, 1.934904, 3.521342, 8.954781], "First 256": [0.624305, 0.703667, 0.797293, 1.023098, 1.294438, 2.020824], "10%": [0.64454, 0.821611, 0.98995, 1.127414, 1.463328, 2.248628], "All": [0.851754, 1.139506, 1.283236, 1.753772, 3.473922, 7.141793]}}, {"label": "8,192", "url": "https://github.com/Adapton/adapton-ex/blob/562623aebbfb10d9ce35a158d01d7ee6dbe1acbc/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [0.75566, 1.702189, 3.104231, 4.397546, 9.04138, 23.640792], "First 256": [1.612564, 1.390197, 1.570587, 1.717483, 2.191186, 4.24475], "10%": [1.766001, 1.935515, 1.840821, 2.311726, 3.831564, 4.505968], "All": [2.348995, 2.540594, 3.92215, 3.94765, 6.621518, 11.00131]}}, {"label": "16,384", "url": "https://github.com/Adapton/adapton-ex/blob/562623aebbfb10d9ce35a158d01d7ee6dbe1acbc/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [2.475548, 5.907742, 7.185998, 12.456907, 26.48625, 55.514612], "First 256": [3.26589, 3.646458, 3.829563, 4.424331, 4.649772, 6.062661], "10%": [4.247103, 5.240654, 4.907668, 7.138081, 6.379266, 9.71389], "All": [5.357811, 6.877468, 8.068953, 9.259387, 19.569199, 22.381363]}}, {"label": "32,768", "url": "https://github.com/Adapton/adapton-ex/blob/562623aebbfb10d9ce35a158d01d7ee6dbe1acbc/bench/samples.csv", "kind": "blocks", "x": [0, 1, 2, 4, 8, 16], "y": {"Fresh": [4.522988, 8.82908, 15.491022, 20.690792, 51.322496, 103.339889], "First 256": [6.492953, 7.234646, 6.972453, 7.271834, 8.140348, 9.959673], "10%": [9.901138, 9.750633, 13.586161, 11.175272, 14.549046, 19.749242], "All": [13.482012, 12.99211, 15.8946, 21.605233, 33.539395, 59.702116]}}]}
+const el=id=>document.getElementById(id)
+const language=el('language'),work=el('work'),demand=el('demand'),horizon=el('horizon')
+const mode=el('cross-mode'),filter=el('cross-filter'),order=el('cross-order'),only=el('winners-only')
+const table=el('cross-rows'),chart=el('cost-chart'),tip=el('cost-tip'),view=el('cost-view')
+const palette=['#d65363','#008877','#3288d6','#c27c18','#b65eb3','#789741','#816dd6','#168eaf']
+const fmt=n=>n.toLocaleString('en-US',{maximumSignificantDigits:5})
+const ms=n=>fmt(n)+' ms'
+const options=(e,items)=>e.replaceChildren(...items.map(s=>new Option(s,s)))
+let panels,comparisons,selected
+const panel=()=>panels.find(p=>p.label===work.value)
+function cost(p,key,t){
+ const i=p.x.findIndex(x=>x>=t),y=p.y[key]
+ if(i===0)return y[0]
+ return y[i-1]+(y[i]-y[i-1])*(t-p.x[i-1])/(p.x[i]-p.x[i-1])
+}
+// Retain reversals. At a tie checkpoint, compare the nearest nonzero differences.
+function crossings(p,a,b){
+ const found=[]
+ let last=null
+ p.x.forEach((x,i)=>{
+  const diff=p.y[a][i]-p.y[b][i]
+  if(diff===0)return
+  if(last && Math.sign(last.diff)!==Math.sign(diff)){
+   const t=last.i+1<i?p.x[last.i+1]:last.x+(x-last.x)*last.diff/(last.diff-diff)
+   const [left,right]=diff>0?[a,b]:[b,a]
+   found.push({p,left,right,t,from:last.x,to:x})
+  }
+  last={i,x,diff}
+ })
+ return found
+}
+function build(){
+ panels=data[language.value]
+ options(work,panels.map(p=>p.label))
+ options(filter,['All settings',...panels.map(p=>p.label)])
+ comparisons=[]
+ const best=new Map()
+ panels.forEach((p,index)=>{
+  p.index=index
+  const keys=Object.keys(p.y)
+  keys.forEach((a,i)=>keys.slice(i+1).forEach(b=>{
+   const found=crossings(p,a,b)
+   if(!found.length && !i)found.push({p,left:a,right:b,t:null})
+   for(const r of found){
+    r.id=comparisons.length
+    r.kind=r.t===null?'none':i?'pairs':'fresh'
+    comparisons.push(r)
+    const key=index+'|'+r.left
+    if(r.t!==null&&(!best.has(key)||best.get(key).t>r.t))best.set(key,r)
+   }
+  }))
+ })
+ for(const r of comparisons)r.best=best.get(r.p.index+'|'+r.left)
+ mode.value=comparisons.some(r=>r.kind==='fresh')?'fresh':'none'
+ configure()
+ browse()
+}
+function configure(){
+ const p=panel()
+ options(demand,['Show all',...Object.keys(p.y).slice(1)])
+ options(horizon,p.kind==='model'?[2,4,8]:p.x.slice(1))
+ horizon.value=p.x.at(-1)
+ group()
+}
+function group(){
+ selected=null
+ demand.disabled=false
+ el('group-view').hidden=true
+ table.querySelector('.chosen')?.classList.remove('chosen')
+ plot()
+}
+function browse(){
+ const visible=comparisons.filter(r=>(filter.selectedIndex===0||filter.value===r.p.label)&&
+   (mode.value==='all'?r.t!==null:r.kind===mode.value))
+ const won=r=>r.best?.t===r.t
+ const winners=visible.filter(won)
+ el('winner-count').textContent='('+winners.length+')'
+ const rows=only.checked?winners:visible
+ rows.sort((a,b)=>(order.value==='size'&&a.p.index-b.p.index)||
+    (order.value==='late'?b.t-a.t:a.t-b.t)||a.id-b.id)
+ el('cross-count').textContent=rows.length+(rows.length===1?' row':' rows')
+ table.innerHTML=rows.map(r=>{
+  const {id,p,left,right,t,best}=r,sep=t===null?' vs ':' → '
+  const win=won(r)?'<span title="Earliest crossover" aria-label="Earliest crossover">🏆</span>':
+    best?`<button data-winner="${best.id}" title="Jump to ${best.left} → ${best.right} at ${fmt(best.t)} edits">${order.value==='late'?'↓':'↑'} ${best.right}</button>`:'—'
+  return `<tr data-id="${id}" class="${selected===r?'chosen':''}"><td><button aria-label="Plot ${p.label} ${left+sep+right}">${p.label}</button></td>
+    <td>${left+sep+right}</td><td>${fmt(p.y[left][0])+sep+fmt(p.y[right][0])}</td>
+    <td>${t===null?'—':fmt(t)}</td><td>${t===null?'—':fmt(cost(p,left,t))}</td><td>${win}</td></tr>`
+ }).join('')||'<tr><td colspan="6">No matching rows. Try a different comparison or filter.</td></tr>'
+ table.closest('.scroll').scrollTop=0
+}
+table.onclick=e=>{
+ const row=e.target.closest('tr[data-id]')
+ if(!row)return
+ const jump=e.target.closest('[data-winner]')
+ const r=comparisons[jump?.dataset.winner??row.dataset.id]
+ if(jump && mode.value!==r.kind && mode.value!=='all'){mode.value=r.kind;browse()}
+ work.value=r.p.label
+ configure()
+ selected=r
+ demand.disabled=true
+ demand.add(new Option('Selected pair','pair'))
+ demand.value='pair'
+ el('group-view').hidden=false
+ const target=table.querySelector(`tr[data-id="${r.id}"]`)
+ target.classList.add('chosen')
+ if(jump){
+  target.scrollIntoView({block:'center'})
+  target.querySelector('button').focus({preventScroll:true})
+ }
+ plot()
+ el('cost-panel').scrollIntoView({block:'start'})
+}
+function hide(){tip.hidden=true}
+function bind(node,html){
+ node.setAttribute('aria-label',html.replace(/<[^>]*>/g,' '))
+ node.setAttribute('aria-describedby','cost-tip')
+ node.onfocus=node.onpointerenter=node.onclick=()=>{
+  tip.innerHTML=html
+  tip.hidden=false
+  const box=view.getBoundingClientRect(),dot=node.getBoundingClientRect()
+  const x=dot.left+dot.width/2-box.left,y=dot.top-box.top
+  tip.style.left=Math.max(0,Math.min(x+tip.offsetWidth+14<box.width?x+14:x-tip.offsetWidth-14,box.width-tip.offsetWidth))+'px'
+  tip.style.top=Math.max(0,Math.min(y-tip.offsetHeight/2,box.height-tip.offsetHeight))+'px'
+ }
+ node.onblur=node.onpointerleave=hide
+}
+function plot(){
+ hide()
+ const p=panel(),limit=+horizon.value,model=p.kind==='model'
+ const keys=selected?[selected.left,selected.right]:demand.selectedIndex?[ 'Fresh',demand.value]:Object.keys(p.y)
+ const color=k=>palette[Object.keys(p.y).indexOf(k)]
+ el('guide').textContent=model?'Removal series · Approximate linear projections from the published plots. Fresh sorts an array. Tree fresh sorts the tree from scratch.':
+    p.kind==='lean'?'Full demand · Both programs run in the Lean evaluator. Markers show independent checkpoint medians.':
+    'Point replacements · Each marker is a median of five runs. Fresh sorts every value, even for a prefix comparison.'
+ el('source').href=p.url
+ el('note').textContent=!selected?'':selected.t===null?'No change of lead in the recorded range.':
+  `${selected.left} → ${selected.right} · Tie near ${fmt(selected.t)} edits · ${ms(cost(p,selected.left,selected.t))}${selected.t>limit?' · outside this view':''}`
+ const xs=[...p.x.filter(x=>x<limit),limit]
+ const max=Math.max(...keys.flatMap(k=>xs.map(x=>cost(p,k,x))))*1.06
+ const X=x=>85+645*x/limit,Y=y=>295-250*y/max
+ let svg='<text x="85" y="22">Cumulative time (ms)</text><text x="407" y="349" text-anchor="middle">Edits so far</text>'
+ const info=[]
+ function point(x,y,c,html,tie=false){
+  svg+=`<circle tabindex="0" cx="${X(x)}" cy="${Y(y)}" r="${tie?6:4.5}" fill="${tie?'var(--paper)':c}" stroke="${tie?c:'var(--paper)'}" stroke-width="${tie?2.6:1.3}"/>`
+  info.push(html)
+ }
+ for(let i=0;i<=5;i++){
+  const t=i*max/5
+  svg+=`<path d="M85 ${Y(t)}H730" stroke="#8996a670"/><text x="74" y="${Y(t)+5}" text-anchor="end">${+t.toPrecision(3)}</text>`
+ }
+ for(let x=0;x<=limit;x+=Math.max(1,limit/8))svg+=`<text x="${X(x)}" y="319" text-anchor="middle">${x}</text>`
+ el('legend').replaceChildren()
+ for(const k of keys){
+  const c=color(k)
+  svg+=`<polyline points="${xs.map(t=>X(t)+','+Y(cost(p,k,t))).join(' ')}" stroke="${c}" stroke-width="2.7" fill="none" ${k.includes('resh')?'stroke-dasharray="7 4"':''}/>`
+  const key=document.createElement('button')
+  key.textContent=k
+  key.style.setProperty('--c',c)
+  el('legend').append(key)
+  const detail=t=>`<b>${k} · ${t===0?'First result':t+' edits'}</b><br>${ms(cost(p,k,t))} cumulative<br>${model?'Published line estimate':'Median of five runs'}${k==='Fresh'?'':'<br>Fresh at this point · '+ms(cost(p,'Fresh',t))}`
+  bind(key,detail(0))
+  for(const t of xs)point(t,cost(p,k,t),c,detail(t))
+ }
+ for(const k of keys.slice(1)){
+  for(const r of crossings(p,keys[0],k)){
+   if(r.t>limit)continue
+   const {left,right,t,from,to}=r
+   const at=model?Math.floor(t)+1:to
+   const delta=cost(p,left,at)-cost(p,right,at)
+   point(t,cost(p,k,t),color(k),`<b>${left} → ${right}</b><br>Estimated tie at ${fmt(t)} edits · ${ms(cost(p,k,t))}<br>Initial costs · ${ms(p.y[left][0])} and ${ms(p.y[right][0])}<br>${model?'Projected':'Sampled'} at edit ${at} · ${right} saves ${ms(delta)}${model?'':'<br>Interpolated between edits '+from+' and '+to}`,true)
+  }
+ }
+ chart.innerHTML=svg
+ chart.querySelectorAll('circle').forEach((node,i)=>bind(node,info[i]))
+ el('end-title').textContent='ms at '+limit+' edits'
+ el('cost-rows').innerHTML=keys.map(k=>`<tr><td style="border-left:4px solid ${color(k)}">${k}</td><td>${fmt(p.y[k][0])}</td><td>${fmt(cost(p,k,limit))}</td><td>${k==='Fresh'?'—':fmt(cost(p,'Fresh',limit)-cost(p,k,limit))}</td></tr>`).join('')
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#legend button,#cost-chart circle'))hide()})
+chart.parentElement.onscroll=hide
+window.onresize=hide
+options(language,Object.keys(data))
+language.onchange=build
+work.onchange=configure
+demand.onchange=horizon.onchange=plot
+mode.onchange=filter.onchange=order.onchange=only.onchange=browse
+el('group-view').onclick=configure
+build()
+})()
+</script></body></html>

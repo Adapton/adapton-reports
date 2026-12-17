@@ -88,5 +88,14 @@
     "date": "2026-12-17",
     "kind": "Implementation study",
     "blurb": "Explore the tradeoff between the first check and later edits. New Python and TypeScript runs vary both AST chunk size and trie depth. Compare those patterns with OCaml and Rust, or revisit the original nine graph-only sweeps."
+  },
+  {
+    "n": 12,
+    "wip": true,
+    "title": "When does a merge sort recover its first-run cost?",
+    "subtitle": "Cumulative sorting time across thirteen languages and 56 input settings",
+    "date": "2026-12-17",
+    "kind": "Implementation study",
+    "blurb": "Compare a fresh sort with incremental merge sort after each edit. Explore a prefix or demand every element. The measured curves can cross more than once."
   }
 ]
