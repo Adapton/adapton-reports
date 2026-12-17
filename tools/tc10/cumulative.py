@@ -12,7 +12,7 @@ def cumulative(panels,grids):
  def add(key,rows):
   first=median(v['initialfresh'] for v in rows.values())
   fresh=median(v['editfresh'] for v in rows.values())
-  data[key]={'Fresh':[first/1000,fresh/1000],**{k:[v['first']/1000,v['full']/1000] for k,v in rows.items()}}
+  data[key]={'Fresh':[first/1000,fresh/1000],**{k:[v['first']/1000,v['full']/1000,v['build']/1000,v['output']/1000] for k,v in rows.items()}}
  for shape in ['large','small']:
   for n in [4096,1024,256,64]:
    add(f'OCaml · {shape} · {n:,}',{f'{name} {leaf_label(b)}':d[shape,n,m,k] for b,d in panels.items() for m,k,name in [('cache',6,'K6'),('cache',4,'K4'),('cache',2,'K2'),('cache',0,'K0'),('fine',0,'Fine')]})
@@ -37,6 +37,16 @@ def cumulative(panels,grids):
 #cross-rows button{background:transparent;border:0;color:var(--link);padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px}
 #cost-panel .cross-list td:nth-child(2),#cost-panel .cross-list th:nth-child(2){text-align:left}
 #cross-note{color:var(--teal);font-weight:600;margin:.5em 0}
+#cost-view{position:relative}
+#cost-tip{position:absolute;z-index:2;pointer-events:none;width:min(305px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);box-shadow:0 5px 22px #0002;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+#cost-tip div{display:flex;justify-content:space-between;gap:8px}
+#cost-tip .initial{border-left:4px solid;padding-left:7px;font-weight:700;margin:5px 0}
+#cost-tip small{display:block;margin-top:6px}
+#cost-chart .start-key{cursor:help}
+#cost-chart .start-key:focus-visible{outline:2px solid var(--teal)}
+#cost-chart .start-key.active text{font-weight:bold;fill:var(--ink)}
+#cost-chart .zero{cursor:help}
+@media print{#cost-tip,#cost-hint{display:none}}
 #cost-panel summary{margin-top:12px}
 @media(max-width:650px){
  #cost-panel{padding:10px}
@@ -58,7 +68,9 @@ def cumulative(panels,grids):
 </div>
 <p id="depth-guide"><b>Depth sweep.</b> Keep the same 4,096 definitions and edits. For each AST level K, try six trie depths D (0, 3, 5, 7, 9 and 11). Each additional bit of a name’s hash doubles the number of possible leaves. D0 puts every name in one leaf. D7 gives 128 possible leaves. With 4,096 distinct names that averages 32 per leaf, but eight recurring names can occupy at most eight leaves. In the B series, we choose D to keep the mean leaf size fixed as the program grows.</p>
 <div id="cross-note" aria-live="polite"></div>
-<div style="overflow:auto"><svg id="cost-chart" role="img" aria-label="Cumulative milliseconds by edits"  viewBox="0 0 760 416"></svg></div>
+<small id="cost-hint">Hover or tap a starting point at edit 0 for the first-run cost. Use the legend to isolate overlapping points.</small>
+<div id="cost-view"><div id="cost-tip" role="tooltip" hidden></div>
+<div style="overflow:auto"><svg id="cost-chart" role="group" aria-label="Cumulative milliseconds by edits"  viewBox="0 0 760 416"></svg></div></div>
 <h3>Find a crossover</h3>
 <p>Select a row to plot the two methods. Each comparison uses one workload. The right column gives the first whole edit at which the second method costs less. A † marks a crossing beyond the 30 measured edits.</p>
 <div class="controls">
@@ -159,7 +171,59 @@ function reset(){
 }
 options(work,workloads)
 
+const chart=by('cost-chart'), tip=by('cost-tip'), view=by('cost-view')
+function hideInitial(){
+ tip.hidden=true
+ chart.querySelectorAll('.active').forEach(el=>el.classList.remove('active'))
+}
+function initialInfo(starts,fresh){
+ const keys=chart.querySelectorAll('.start-key')
+ function show(point,nearby){
+  hideInitial()
+  keys[point.i].classList.add('active')
+  const delta=point.B-fresh
+  const value=x=>x.toFixed(3)+' ms'
+  const row=p=>`<div class="initial" style="border-color:${p.c}"><span>${p.k}</span><span>${value(p.B)}</span></div>`
+  tip.innerHTML='<small>First result · 0 edits</small>'+row(point)+
+   (point.k==='Fresh'?'<div>From scratch, without DCG setup</div>':
+    `<div>Build and check <span>${value(point.build)}</span></div>
+     <div>Retrieve output <span>${value(point.output)}</span></div>
+     <small>${value(Math.abs(delta))} ${delta<0?'less':'more'} than fresh</small>
+     <small>Separate medians may not sum to the total.</small>`)+
+   (nearby.length?'<small>Nearby starts · select a legend label for details</small>'+nearby.map(row).join(''):'')
+  tip.hidden=false
+  const box=view.getBoundingClientRect(),scale=chart.getBoundingClientRect().width/760
+  const start=chart.getBoundingClientRect().left-box.left+78*scale
+  tip.style.left=Math.max(0,Math.min(start+16,box.width-tip.offsetWidth))+'px'
+  tip.style.top=Math.max(0,Math.min(point.y*scale-tip.offsetHeight/2,box.height-tip.offsetHeight))+'px'
+ }
+ keys.forEach((el,i)=>{
+  const point=starts[i]
+  el.setAttribute('aria-label',point.k+', first result at zero edits, '+point.B.toFixed(3)+' milliseconds')
+  el.setAttribute('aria-describedby','cost-tip')
+  el.onpointerenter=el.onfocus=el.onclick=()=>show(point,[])
+  el.onpointerleave=el.onblur=hideInitial
+  el.onkeydown=e=>{
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();show(point,[])}
+  }
+ })
+ const axis=chart.querySelector('.zero')
+ axis.onpointermove=axis.onclick=e=>{
+  const y=new DOMPoint(e.clientX,e.clientY).matrixTransform(chart.getScreenCTM().inverse()).y
+  const close=starts.filter(p=>Math.abs(p.y-y)<=13).sort((a,b)=>Math.abs(a.y-y)-Math.abs(b.y-y))
+  if(close.length)show(close[0],close.slice(1))
+  else hideInitial()
+ }
+ axis.onpointerleave=hideInitial
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#cost-chart .zero,#cost-chart .start-key'))hideInitial()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideInitial()})
+chart.parentElement.onscroll=hideInitial
+window.addEventListener('resize',hideInitial)
+
 function plot(){
+ hideInitial()
+ const starts=[]
  const rows=data[work.value],span=+horizon.value
  by('group-view').hidden=!selected
  by('cross-note').textContent=!selected?'':selected.x===null?'No crossing with fresh checking':
@@ -178,7 +242,9 @@ function plot(){
  const [b,a]=rows[keys[0]]
  keys.forEach((k,i)=>{
   const [B,A]=rows[k],c=k==='Fresh'?colors[0]:selected?colors[i+1]:colors[i],x=20+i*(selected?280:105)
-  svg+=line(x,21,x+18,21,c,3)+text(x+23,26,k,'start')
+  starts.push({i,k,c,B,y:Y(B),build:rows[k][2],output:rows[k][3]})
+  svg+=`<g class="start-key" role="button" tabindex="0"><rect x="${x-4}" y="4" width="103" height="34" fill="transparent"/>`+
+   line(x,21,x+18,21,c,3)+text(x+23,26,k,'start')+'</g>'
   svg+=line(X(0),Y(B),X(span),Y(total(k,span)),c,2.6)
   const cross=selected?selected.x:(B-b)/(a-A)
   if(i && cross>=0 && cross<=span && Number.isFinite(cross))
@@ -187,7 +253,9 @@ function plot(){
   html+=`<tr><td style="border-left:4px solid ${c}">${k}</td><td>${B.toFixed(3)}</td><td>${A.toFixed(4)}</td><td>${win}</td><td>${total(k,span).toFixed(2)}</td></tr>`
  })
  by('cost-chart').classList.toggle('group',!selected)
- by('cost-chart').innerHTML=svg
+ for(const p of starts)svg+=`<circle cx="78" cy="${p.y}" r="4.3" fill="${p.c}" stroke="var(--paper)" stroke-width="1.3"/>`
+ chart.innerHTML=svg+'<rect class="zero" x="65" width="26" y="65" height="301" fill="transparent"/>'
+ initialInfo(starts,rows.Fresh[0])
  by('cost-rows').innerHTML=html
  by('last-cost').textContent='ms at '+span+' edits'
 }
