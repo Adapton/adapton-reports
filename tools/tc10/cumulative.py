@@ -21,9 +21,24 @@ def cumulative(panels,grids):
    points=[(int(m.split('@')[1]),k,g) for (s,n,m,k),g in grids[l].items() if s==shape]
    add(f'{lang} · {shape} · 4,096 · depth sweep',
        {f'K{k} D{h}':g for h,k,g in sorted(points)})
- return """<h3 id="cumulative">Crossover plots · How long has the user waited?</h3>
+ return explorer(data)
+
+def preview(data):
+ # Static first group for the series index and readers without JavaScript.
+ workload,rows=next(iter(data.items()))
+ fixed=list(rows)[1].split()[0]
+ group={k:v for k,v in rows.items() if k=='Fresh' or k.split()[0]==fixed}
+ scale=260/max(b+50*a for b,a,*_ in group.values())
+ colors=['#d65363','#008877','#3288d6','#c27c18','#b65eb3','#8796a6','#79ac36']
+ result=f'<title>{workload} · {fixed} · cumulative time</title><path d="M45 45V350H725" stroke="currentColor" fill="none"/>'
+ for color,(name,(b,a,*_)) in zip(colors,group.items()):
+  result+=f'<line x1="45" x2="725" y1="{350-scale*b:.2f}" y2="{350-scale*(b+50*a):.2f}" stroke="{color}" stroke-width="6"/>'
+ return result+'<text x="45" y="388">0</text><text x="620" y="388">50 edits</text>'
+
+def explorer(data):
+ return """<h2 id="cumulative">Crossover explorer · When does reuse pay off?</h2>
 <p><b>Y = AX + B.</b> At zero edits the user has already waited B milliseconds for the first result, including DCG setup when present. Every edit adds A milliseconds for repair and output, or for one fresh check. The lower line has delivered all answers in less total time. A dot marks equality with fresh checking in a group view, or equality between the two selected methods in a pair view. The table gives the first whole edit with a strict saving.</p>
-<p>Start with K6 and compare leaf sizes. Switch to a fixed leaf size to compare AST levels. <b>K and B are base-2 exponents.</b> K6 targets 2⁶ = 64 definitions per AST chunk on average. Actual chunk sizes depend on the symbol levels. B5 means 2⁵ = 32 bindings per trie leaf on average. The four leaf settings B1, B3, B5 and B6 correspond to 2, 8, 32 and 64 bindings. In the cost equation, B is the initial time in milliseconds. Each panel uses its own measured first fresh check, pooled over configurations, so the intercept can differ slightly from the steady-state fresh cost assumed in §5. Straight lines project constant median edit costs beyond the 30 observed edits. They exclude user think time.</p>
+<p>Start with K6 and compare leaf sizes. Switch to a fixed leaf size to compare AST levels. <b>K and B are base-2 exponents.</b> K6 targets 2⁶ = 64 definitions per AST chunk on average. Actual chunk sizes depend on the symbol levels. B5 means 2⁵ = 32 bindings per trie leaf on average. The four leaf settings B1, B3, B5 and B6 correspond to 2, 8, 32 and 64 bindings. In the cost equation, B is the initial time in milliseconds. Each panel uses its own measured first fresh check, pooled over configurations, so the intercept can differ slightly from the steady-state fresh cost assumed in <a href="#measure">Appendix A</a>. Straight lines project constant median edit costs beyond the 30 observed edits. They exclude user think time.</p>
 <p><b>Read the default plot.</b> For 4,096 large definitions in OCaml, fresh checking costs 5.36 + 3.49X ms. At K6, B6 starts lower than B5 (15.34 versus 18.96 ms), but adds more per edit (2.53 versus 2.14 ms). Both first beat fresh checking at edit 11. By edit 50 B5 saves about 16 ms over B6. The table shows more precision. Crossover calculations use the underlying measurements.</p>
 <style>
 #cost-panel select{max-width:100%}
@@ -74,7 +89,7 @@ def cumulative(panels,grids):
 <div id="cross-note" aria-live="polite"></div>
 <small id="cost-hint">Hover or tap a starting point at edit 0 for the first-run cost. Use the legend to isolate overlapping points.</small>
 <div id="cost-view"><div id="cost-tip" role="tooltip" hidden></div>
-<div style="overflow:auto"><svg id="cost-chart" role="group" aria-label="Cumulative milliseconds by edits"  viewBox="0 0 760 416"></svg></div></div>
+<div style="overflow:auto"><svg id="cost-chart" role="group" aria-label="Cumulative milliseconds by edits"  viewBox="0 0 760 416">PREVIEW</svg></div></div>
 <h3>Find a crossover</h3>
 <p>Select a row to plot the two methods. An arrow points from the earlier winner to the later winner. Initial costs are the two line heights at zero edits, in the same order as the methods. They include the first output. The right column gives the first whole edit at which the second method costs less. A † marks a crossing beyond the 30 measured edits.</p>
 <div class="controls">
@@ -272,4 +287,4 @@ by('group-view').onclick=reset
 reset()
 browse()
 })()
-</script>""".replace('DATA',json.dumps(data))
+</script>""".replace('PREVIEW',preview(data)).replace('DATA',json.dumps(data))

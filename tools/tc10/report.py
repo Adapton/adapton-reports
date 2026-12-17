@@ -56,7 +56,12 @@ def cuts():
 title='How many times should a chunk read a trie node?'
 subtitle='Chunk-local caching in hash_trie and loop for incremental typing and evaluation'
 blurb='Read a trie node when an AST step first needs it, cache it through the rest of the chunk and write each changed path once at exit. Explore AST level and trie depth together in OCaml and Rust, including edits that redirect thousands of reads.'
-body=(here/'body.html').read_text().replace('<!--results-->',results()).replace('<!--comparison-->',comparison()).replace('<!--graph-->',graph()).replace('<!--cuts-->',cuts()).replace('<!--argument-->',argument())
+def appendix(html):
+    import re
+    return re.sub(r'(<\/?h)([234])(?=[ >])',lambda m:m[1]+str(int(m[2])+1),html)
+
+explorer, comparison_notes = comparison()
+body=(here/'body.html').read_text().replace('<!--results-->',appendix(results())).replace('<!--comparison-->',appendix(comparison_notes)).replace('<!--explorer-->',explorer).replace('<!--graph-->',graph()).replace('<!--cuts-->',cuts()).replace('<!--argument-->',argument())
 wip=True
 status=' · <span class="wip">work in progress</span>' if wip else ''
 page=f'''<!doctype html><html lang="en"><head><meta charset="utf-8">

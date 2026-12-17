@@ -52,7 +52,7 @@ def curves(grids):
  return cumulative(panels,grids),out
 
 def comparison():
- out="""<h2 id="grid">8. How coarse should each layer be?</h2>
+ out="""<h2 id="grid">D. How coarse should each layer be?</h2>
 <p><b>General-chunked</b> runs the ordinary checker with the cached trie. Two local decisions determine how much work shares one dependency. A loop boundary commits all pending paths together. Inside that batch a leaf is the smallest map that can be read or rewritten independently.</p>
 <ul><li><b>AST level K.</b> Start at the first stable symbol and wherever the symbol’s whole level reaches K. Larger K means coarser traversal. The five levels below averaged 1, 7.9, 30.3, 132.1 and 409.6 definitions per chunk on this input.</li>
 <li><b>Trie depth D.</b> Branch on D hash bits, then keep all remaining key–type pairs together in an ordinary OCaml list or Rust vector inside one DCG leaf. Smaller D means coarser leaves. D0 uses a single map. D11 is the driver default here. No leaf occupancy test or traversal count determines either cut.</li></ul>
@@ -78,7 +78,7 @@ def comparison():
  out+=table('Port|Input|Best build|ms|Best repair|µs|Same K at D11 µs|Fresh µs|Payback edits',rows)
  out+='<p>Build and repair minima are selected separately. Payback includes the construction cost of the repair setting. A dash means the median repair did not beat fresh checking. Closely spaced minima are descriptive, with no claim of significance.</p>'+figures
  combined,lines=curves(grids)
- out=out.replace("<p><b>General-chunked",combined+"<p><b>General-chunked")+lines
+ out+=lines
  out+="""<h3 id="matched">When does bespoke win?</h3>
 <p>In a separate matched run at the default depth, <b>bespoke</b> resolves each use to a chunk and offset. The checker reads that slot directly. Initial resolution is timed. Literal edits leave the plan intact. A spelling edit triggers a new plan and a comparison with the old one. Both approaches use the same local cuts, cached result handles and full output demand.</p>
 <p>For K0, K3 and K6 we paired small and large expressions, eight recurring names, and changes in scope at 256, 1,024 and 4,096 definitions. We also changed the head of a dependent chain at 256 and 1,024. Bespoke built faster in all 84 pairs and repaired faster in 83. The exception was OCaml scope at K6 and 4,096 definitions. The baseline from <a href="../003/">Report 003</a> uses a direct named destination per definition and requires unique names in this comparison.</p>"""
@@ -112,4 +112,4 @@ B   x = 1        ← toggle just this binder between x and u
  out+=table('Port|N|K|v5 bespoke µs|General-chunked µs',[[languages[l],n,k,*[round(med(times[l,n,k,m]),1) for m in ['v5','cache']]] for l,n,k,m0 in sorted(times) if m0=='v5'])
  out+='<p><b>Decision.</b> Keep both controls. A replacement standard should first specify what an editor can observe, including target identities where demanded, then distinguish that test from agreement on a particular graph history. Preserve the v5 fixtures while testing candidates across ports. The two thresholds here are experimental.</p>'
  out+='<p><a href="https://github.com/Adapton/adapton-consensus/tree/main/tools/tc10/comparison">Compressed observations</a> · <a href="https://github.com/Adapton/adapton-consensus/tree/main/tools/tc10#two-thresholds-and-bespoke-controls">Reproduction commands</a></p>'
- return out
+ return combined,out
