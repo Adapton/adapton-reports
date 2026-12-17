@@ -14,7 +14,7 @@ identifies the merge helper. Its calling driver lives in the same checkout
 at `bench/main.jl`. Use two clean checkouts of the same revision and
 apply the corresponding [patch](patches) in the second checkout with
 `git apply /path/to/tools/ms13/patches/ts.patch` for TypeScript, for example.
-These are experiments confined to the benchmark drivers.
+The patches change only the benchmark drivers. Python and TypeScript have since merged their history-preserving changes. Use the pinned earlier revisions to reproduce the original comparisons.
 
 Follow the [original benchmark commands](../ms12/README.md) in both
 checkouts. Preserve both CSV files under [raw](raw) as KEY-before.csv
