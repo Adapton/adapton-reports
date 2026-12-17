@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TITLE · Adapton implementation notes</title>
+<style>STYLE
+.controls,#legend{display:flex;align-items:center;gap:9px 16px;flex-wrap:wrap;font-size:.93em}
+.impl td,.impl th{text-align:left;white-space:normal;vertical-align:top}.impl{min-width:510px}
+#outputs{color:var(--muted);font-size:.9em}
+#cost-panel input{width:auto;margin:0 5px 0 0}
+#legend button,#cross-rows button{border:0;padding:2px 0;text-align:left}
+#legend button{border-bottom:3px solid var(--c)}
+#legend button:hover,#cross-rows button{color:var(--link);text-decoration:underline}
+#cost-chart{display:block;min-width:540px;width:100%;fill:var(--muted);font:14px system-ui}
+#cost-chart circle{cursor:help}
+#cost-chart circle:is(:focus,:hover){stroke:var(--ink);stroke-width:2.5}
+#cost-view{position:relative}
+#cost-tip{position:absolute;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 24px #0002;pointer-events:none;padding:10px 14px;width:min(275px,100%);font-size:14px;line-height:1.5;z-index:3}
+#note{color:var(--teal);font-weight:600}
+.cross-list{max-height:365px;margin:12px 0}
+.cross-list th{position:sticky;top:0;background:var(--paper);z-index:1;white-space:normal}
+#cross-rows tr{cursor:pointer}
+#cross-rows tr:is(:hover,.chosen,:focus-within){background:color-mix(in srgb,var(--teal) 12%,transparent)}
+#cross-rows .chosen{box-shadow:inset 3px 0 var(--teal)}
+#cross-rows td:nth-child(2),.cross-list th:nth-child(2){text-align:left}
+#cross-rows td:last-child{text-align:center}
+@media(max-width:600px){#cost-panel{padding:9px}}
+</style></head><body><main>
+<p class="meta"><a href="../">Adapton implementation notes</a> · Report 013 · 17 December 2026 · <span class="wip">work in progress</span></p>
+<h1>TITLE</h1><p class="meta">SUBTITLE</p>
+<nav><a href="#cumulative">Explorer</a><a href="#methods">What was measured?</a><a href="#discussion">Discussion</a><a href="#preliminary">Preliminary findings</a></nav>
+<h2 id="cumulative">Crossover explorer</h2>
+<p>A missing crossover can mean that reuse wins from the start. In <a href="../012/#cumulative">Report 012</a>, TypeScript won every prefix comparison at every sampled edit. Python lost every full-output comparison. What changes when we change the merge itself?</p>
+<p>Try <button data-try="TypeScript" data-index="0">TypeScript · 4,096</button> <button data-try="Python" data-index="0">Python · 4,096</button> <button data-try="Julia" data-index="6">Julia · 16,384</button></p>
+<section class="trace" id="cost-panel">
+<div class="controls">
+<label>Language <select id="language"></select></label>
+<label>Values and demand <select id="work"></select></label>
+<label>Lines <select id="demand"></select></label>
+<label>Edits shown <select id="horizon"></select></label>
+<button id="group-view" hidden>Show all three</button>
+</div>
+<p><span id="guide"></span> <a id="method-link" href="#methods">How this setting works</a></p><p id="outputs"></p><p id="note" aria-live="polite"></p>
+<div id="legend"></div>
+<div id="cost-view"><div role="tooltip" id="cost-tip" hidden></div>
+<div class="scroll"><svg id="cost-chart" viewBox="0 0 760 360" role="group" aria-label="Cumulative merge sort time in milliseconds by edit count">PREVIEW</svg></div></div>
+<small>Hover, tap or focus a marker for details or a legend label for first-run costs. Hollow circles mark ties with Fresh or between the selected lines.</small>
+<p><b id="result"></b></p><p id="lead"></p><h3>Find a crossover</h3>
+<p>Choose a row to load its plot. An arrow points to the method that takes the lead. 🏆 marks the earliest crossing against that starting method at the same size, demand and comparison category. A link in the last column jumps to that winner. Initial times follow the method order. Choose “No crossing with fresh” to see who stayed ahead.</p>
+<div class="controls">
+<label>Compare <select id="cross-mode"><option value="fresh">Against fresh</option><option value="pairs">Before vs After</option><option value="all">All crossings</option><option value="none">No crossing with fresh</option></select></label>
+<label>Filter <select id="cross-filter"></select></label>
+<label>Order <select id="cross-order"><option value="early">Earliest first</option><option value="late">Latest first</option><option value="size">Input size</option></select></label>
+<label><input type="checkbox" id="winners-only">🏆 Winners only <span id="winner-count"></span></label>
+<small id="cross-count"></small>
+</div>
+<div class="scroll cross-list"><table><thead><tr><th>Setting</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>Trophy?</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
+<details open><summary>Costs for the plotted methods</summary><div class="scroll"><table><thead><tr><th>Method</th><th>Initial values</th><th>Initial ms</th><th id="end-title"></th><th>Saving vs Fresh at end (ms)</th></tr></thead><tbody id="cost-rows"></tbody></table></div></details>
+<a id="source">Raw timings ↗</a> · <a id="after"></a> · <a id="patch"></a> · <a id="driver">Benchmark code ↗</a> · <a href="#methods">All settings</a>
+</section>
+<h2 id="discussion">Discussion</h2>
+<h3>Why a crossover goes missing</h3>
+<p>Start with the gap at edit zero. Then ask whether repairs save enough to close it. An expensive build can pay off quickly if the caller asks for a short prefix. A full result can be harder. Even when only one leaf changes, the root may have to emit every value again. Each edit here introduces a new minimum, so it also changes the front of the output.</p>
+<p>In the 4,096-value TypeScript rerun, the original full sort with reuse starts about 0.29 ms behind Fresh and leads by the first edit. With preallocation the initial costs are within 0.02 ms. A tiny change in that first measurement can turn a crossing into a continuous lead. In Python the original full-output method trails at all six checkpoints across all four sizes. Those are two different reasons to see an empty list of crossings.</p>
+<h3>Change the merge</h3>
+<p><b>TypeScript.</b> The output length is known before each merge. We replaced repeated array pushes with indexed writes into an array of exactly that length. At 4,096 values, full-output time through edit 16 fell from 4.76 to 2.73 ms. At 8,192 it rose from 9.47 to 11.51 ms. At 32,768 the first 256 values took about 77% longer. Preallocation changes how the runtime stores the array as well as how it grows. We did not isolate allocation or compilation time. Keep the original as a control and profile the short prefixes before adopting this change.</p>
+<p><b>Python.</b> The original merge advances a Python iterator for each emitted value. Fresh uses a native sort. Joining the two sorted lists, calling <code>list.sort()</code> and trimming the tail lets the native sort exploit the two existing runs. It also processes values a short prefix could skip. For All, the revised method led at every sampled point from edit one onward at every size. At 4,096 it took 4.51 ms through edit 16, against 16.86 ms before and 13.07 ms for Fresh. This is the strongest candidate for a follow-up on real edit traces.</p>
+<h3>Trade fewer graph nodes for more local work</h3>
+<p>With 4,096 inputs the original balanced tree has 16 leaf sorts and 15 joins. Grouping four cells under each leaf leaves four sorts and three joins. It still reads all 16 input cells. Repairing a single leaf now sorts 1,024 values instead of 256. The measurements below describe the net effect. They cannot separate sorting, allocation, graph maintenance and garbage collection.</p>
+<p><b>Julia.</b> At 16,384, grouping the cells moved the first observed full-output lead from edit eight to edit two. At 4,096, the grouped version never led and took 4.8 times the original time at edit 16. The new leaf materializes a vector of blocks before concatenation. Try copying directly into one typed buffer and repeat in fresh processes to test the small-size penalty.</p>
+<p><b>Scala.</b> Grouping four vectors brought the 4,096-value full result from behind to ahead at edit 16. At 16,384 the grouped version changed leaders repeatedly. Measure vector construction separately and use longer JVM warm-ups before selecting a threshold.</p>
+<p><b>Elixir.</b> Combining four lists in a leaf reduced initial full-output time by about 47% at 32,768. The grouped version used 24% less cumulative time there at edit 16. At 4,096, First 256 got slower. Try two cells per leaf for that prefix.</p>
+<p><b>Swift.</b> The grouped leaf flattens four arrays and sorts the result. Initial full-output time fell at all four sizes, yet cumulative time after 16 edits rose at all four. The first result and repeated repairs favor different choices.</p>
+<p><b>Haskell.</b> The original leaf can consume just the requested prefix of a lazy sort. Grouping introduces a traversal of four cells and a longer input list. First 256 at 8,192 took over twice as long at edit 16. Keep small leaves for this case.</p>
+<p><b>Racket.</b> The grouped leaf appends four lists before sorting. At 32,768 it roughly halved the 10% time and increased full-output time by 35% at edit 16. A threshold chosen only on full demand would miss the prefix result.</p>
+<p><b>Motoko.</b> The grouped leaf copies four blocks into one array before bottom-up sorting. At 8,192 and 16,384 full-output time fell by about 22% and 23% at edit 16. The smallest input regressed. Measure the copy separately inside the same WASI runtime.</p>
+<p><b>OCaml.</b> Sorting the concatenated array at a changed leaf made First 256 slower at every size through edit 16. The original already finished full demand in at most 28% of Fresh’s total time. Retain the finer graph here.</p>
+<p><b>Lean 4.</b> Naming fewer subtrees reduces graph construction in the evaluator. At 32 values, full time through edit 16 increased by about a third. Direct evaluation below the new cutoff repeats work that the old nodes could reuse.</p>
+<h3>Try finer named chunks</h3>
+<p><b>Rust.</b> Finer chunks lowered the projected full-output total after eight removals at three sizes. At one million values the finer tree had 238 chunks instead of 18 and the total rose. A smaller changed chunk can come with a much larger tree.</p>
+<p><b>Fumola.</b> Moving from K12 to K8 reduced the projected full-output total by about a third at 50,000 and barely moved it at 100,000. At 50,000 the first chunk shrank from 3,520 values to 232. Compare All when the caller needs exactly the same answer.</p>
+<h2 id="methods">Methods and explorer settings</h2>
+<p>Select a language, then a size and demand. <b>Lines</b> shows all three methods, either variant against Fresh, or the two variants together. <b>Edits shown</b> zooms the graph. The crossover list always covers the full range. Choose a row to isolate a pair or use the last column to jump to its earliest winner. The trophy rewards an early crossing, even if the lead later reverses. A continuous lead earns no crossing trophy.</p>
+<p>The dashed line is a fresh full sort. Blue shows the candidate and green the original. The cumulative totals include the initial run. Hollow markers estimate equal costs by linear interpolation between points where the lead changes. The first observed lead is a checkpoint, which can be later than the estimated tie. A lead at the last sample says nothing about later edits.</p>
+<h3 id="blocks">Point replacements</h3>
+<p>Ten implementations sort 4,096 to 32,768 integers in 256-value input cells. Each edit replaces the first value of cell (11 + 37i) modulo the cell count with −i−1, starting at i = 0. <b>First 256</b> asks for 256 sorted values, <b>10%</b> rounds down, and <b>All</b> requests every value. Each variant uses the same merge policy across its demands. Fresh sorts everything even when a prefix would suffice. The drivers compare each output against the appropriate part of the full result.</p>
+<p>Each point times a separate sequence of 0, 1, 2, 4, 8 or 16 edits. The original and patched drivers use the same inputs, seeds and edit order. For each size we discard the first seed and take the median of the next five runs per variant. Fresh pools its ten observations. The drivers rotate method order. Independent samples can dip even though an individual clock never runs backward. These are exploratory measurements on a shared machine. The variants ran in separate processes and small differences may reflect machine load.</p>
+<h3 id="lean">Lean 4</h3>
+<p>The evaluator runs full sorts of 32, 64, 128 and 256 values. Before names subtrees of eight or more values. After raises that minimum to sixteen. Each edit changes one input cell. Fresh evaluates the same merge without reuse. The driver checks complete results against a separate sort and uses the same six checkpoints and five retained seeds.</p>
+<h3 id="removals">Rust and Fumola</h3>
+<p>These are projections using <a href="../012/#removals">Report 012’s removal measurements</a>. We pair the larger K at each size with the smaller K. K targets about 2<sup>K</sup> values per input chunk. The first chunk and percentage settings request output by chunk boundaries, so the exact lengths can differ. The explorer prints both actual lengths. All returns the entire sorted stream.</p>
+<p>Each projected total adds the median initial build to the number of edits times the median repair cost. Each of three runs contributes the median of eight independent removals from the original graph, excluding the special root removal. Fresh uses the pooled median full-sort cost at that size for the build and every edit. These straight lines estimate repeated costs, with no observed sequence of eight successive repairs.</p>
+<h2 id="preliminary">Appendix · Preliminary findings</h2>
+<h3>Rechecking the TypeScript result</h3>
+<p>In Report 012 at 4,096 values, All trailed at zero, led at one, trailed at two and led again at four. The rerun led at every sampled edit after zero. All eight prefix curves in the earlier study led throughout. We keep the original observations in <a href="../012/#cumulative">Report 012</a> and the new controls here so the before and after builds share the same measurement session.</p>
+<p><a href="#cumulative">Back to the explorer ↑</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/ms13">Data and reproduction</a></p>
+</main><script>SCRIPT</script></body></html>

@@ -1,0 +1,13 @@
+--- a/bench/Benchmark.scala
++++ b/bench/Benchmark.scala
+@@ -21,7 +21,9 @@
+     val g = Engine()
+     val cells = xs.zipWithIndex.map((x,i) => g.cell("x"+i,x))
+     def build(i: Int,l: Int,r: Int): g.Thunk[Block] =
+-      if l+1==r then g.thunk("t"+i,cells(l))(g.get(cells(l)).sorted)
++      if l+4==r then
++        val group = cells.slice(l,r)
++        g.thunk("t"+i,group)(group.flatMap(x => g.get(x)).sorted)
+       else
+         val mid = (l+r)/2
+         val a = build(i*2,l,mid)

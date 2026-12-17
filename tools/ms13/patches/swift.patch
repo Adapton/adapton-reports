@@ -1,0 +1,15 @@
+--- a/bench/main.swift
++++ b/bench/main.swift
+@@ -23,9 +23,9 @@
+   let g = Engine()
+   let cells = xs.enumerated().map { g.cell("x\($0.offset)", $0.element) }
+   func build(_ i: Int, _ l: Int, _ r: Int) -> Thunk<Block> {
+-    if l + 1 == r {
+-      let x = cells[l]
+-      return g.thunk("t\(i)", x) { $0.get(x).sorted() }
++    if l + 4 == r {
++      let x = Array(cells[l..<r])
++      return g.thunk("t\(i)", x) { engine in x.flatMap { engine.get($0) }.sorted() }
+     }
+     let mid = (l + r) / 2
+     let a = build(i * 2, l, mid)

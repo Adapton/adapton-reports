@@ -1,0 +1,15 @@
+--- a/bench/main.jl
++++ b/bench/main.jl
+@@ -3,9 +3,9 @@
+ include("merge.jl")
+
+ function build(g,cells,i,l,r,k)
+-    if l+1 == r
+-        c = cells[l]
+-        return thunk!(() -> sort(readcell(g,c)),g,"t$i",c)
++    if l+4 == r
++        c = cells[l:r-1]
++        return thunk!(() -> sort!(reduce(vcat, [readcell(g,x) for x in c])),g,"t$i",c)
+     end
+     mid = (l+r)÷2
+     a = build(g,cells,2i,l,mid,k)

@@ -97,5 +97,14 @@
     "date": "2026-12-17",
     "kind": "Implementation study",
     "blurb": "Compare a fresh sort with incremental merge sort after each edit. Explore a prefix or demand every element. The measured curves can cross more than once."
+  },
+  {
+    "n": 13,
+    "wip": true,
+    "title": "Why does a merge sort miss its crossover?",
+    "subtitle": "Before and after changes to merging and reuse across thirteen languages",
+    "date": "2026-12-17",
+    "kind": "Implementation study",
+    "blurb": "A curve can stay ahead or fall behind without ever crossing. Compare the original merge sort with a candidate change at each size and demand."
   }
 ]

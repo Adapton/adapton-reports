@@ -1,0 +1,11 @@
+--- a/bench/Main.hs
++++ b/bench/Main.hs
+@@ -28,7 +28,7 @@
+ program :: Int -> [Block] -> [Edit] -> A [Block]
+ program cap input edits = do
+   cells <- forM (zip [0::Int ..] input) $ \(i,xs) -> cell ("x" ++ show i) xs
+-  let build i [c] = thunk ("t" ++ show i) c $ \x -> take cap . sort <$> get x
++  let build i cs | length cs == 4 = thunk ("t" ++ show i) cs $ \xs -> take cap . sort . concat <$> mapM get xs
+       build i cs = do
+         let (ls,rs) = splitAt (length cs `div` 2) cs
+         l <- build (2*i) ls

@@ -1,0 +1,19 @@
+--- a/Crossover.lean
++++ b/Crossover.lean
+@@ -14,13 +14,13 @@
+ def cellName (i : Nat) := txt s!"x{i}"
+ def nodeName (i : Nat) := txt s!"t{i}"
+
+--- Generate a balanced sort over 2^depth integers. Below eight elements
+--- merge directly. At and above eight reuse named subtrees on the DCG side.
++-- Generate a balanced sort over 2^depth integers. Below sixteen elements
++-- merge directly. At and above sixteen reuse named subtrees on the DCG side.
+ def tree (xs : Array Nat) (dcg : Bool) (lo id : Nat) : Nat → Exp
+   | 0 => cons (if dcg then get (cellName lo) else n xs[lo]!) nil
+   | d+1 =>
+     let body := ap (v "merge") [tree xs dcg lo (2*id) d, tree xs dcg (lo+2^d) (2*id+1) d]
+-    if dcg && d >= 2 then force (put (nodeName id) (thunk body)) else body
++    if dcg && d >= 3 then force (put (nodeName id) (thunk body)) else body
+
+ def trial (depth seed edits : Nat) (dcg : Bool) : Exp × List (List Nat) := Id.run do
+   let size := 2^depth

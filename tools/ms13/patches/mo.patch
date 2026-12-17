@@ -1,0 +1,14 @@
+--- a/bench/Bench.mo
++++ b/bench/Bench.mo
+@@ -56,7 +56,10 @@
+     let cells = P.Array_tabulate<Text>(xs.size(),func i = g.cell("x"#A.decimal(i),xs[i]));
+     func build(i : Nat,l : Nat,r : Nat) : Text {
+       let name = "t"#A.decimal(i);
+-      if (l+1 == r) return g.thunk(name,cells[l],func() = sort(g.get(cells[l])));
++      if (l+4 == r) return g.thunk(name,cells[l],func() {
++        let parts = P.Array_tabulate<Block>(4,func j = g.get(cells[l+j]));
++        sort(P.Array_tabulate<Int>(1024,func j = parts[j/256][j%256]))
++      });
+       let mid = (l+r)/2;
+       let a = build(2*i,l,mid);
+       let b = build(2*i+1,mid,r);

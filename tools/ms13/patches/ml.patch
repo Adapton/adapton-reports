@@ -1,0 +1,20 @@
+--- a/bench/main.ml
++++ b/bench/main.ml
+@@ -1,7 +1,7 @@
+ open Adapton
+
+ let sort a = Array.sort Int.compare a; a
+-let leaf c = sort (Array.copy (get c))
++let leaf cs = sort (Array.concat (Stdlib.List.map get cs))
+
+ let join (left, right, cap) =
+   let a = force left in
+@@ -23,7 +23,7 @@
+   let cells = Array.mapi (fun i x -> cell (Symbol.text ("x" ^ string_of_int i)) x) xs in
+   let rec build i lo hi =
+     let name = Symbol.text ("t" ^ string_of_int i) in
+-    if hi - lo = 1 then thunk name leaf cells.(lo)
++    if hi - lo = 4 then thunk name leaf (Array.to_list (Array.sub cells lo 4))
+     else
+       let mid = (lo + hi) / 2 in
+       let left = build (2*i) lo mid in

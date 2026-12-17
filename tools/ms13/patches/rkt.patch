@@ -1,0 +1,21 @@
+--- a/bench/main.rkt
++++ b/bench/main.rkt
+@@ -7,15 +7,15 @@
+           [(or (null? b) (and (pair? a) (<= (car a) (car b))))
+            (cons (car a) (loop (cdr a) b (sub1 n)))]
+           [else (cons (car b) (loop a (cdr b) (sub1 n)))])))
+-(define (leaf x) (sort (get x) <))
++(define (leaf xs) (sort (append-map get xs) <))
+ (define (join a b k) (merge-prefix (force a) (force b) k))
+ (define (run xs edits cap)
+   (define cells (for/vector ([x xs] [i (in-naturals)]) (cell (format "x~a" i) x)))
+   (define (build i l r)
+     (define mid (quotient (+ l r) 2))
+     (define name (format "t~a" i))
+-    (if (= (add1 l) r)
+-        (thunk name leaf (vector-ref cells l))
++    (if (= (+ l 4) r)
++        (thunk name leaf (for/list ([j (in-range l r)]) (vector-ref cells j)))
+         (thunk name join (build (* 2 i) l mid) (build (add1 (* 2 i)) mid r) cap)))
+   (define root (build 1 0 (length xs)))
+   (cons (force root)

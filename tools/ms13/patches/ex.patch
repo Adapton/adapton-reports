@@ -1,0 +1,15 @@
+--- a/bench/main.exs
++++ b/bench/main.exs
+@@ -6,9 +6,9 @@
+   defp merge([x | xs], [y | _] = b, k) when x <= y, do: [x | merge(xs, b, k - 1)]
+   defp merge(a, [y | ys], k), do: [y | merge(a, ys, k - 1)]
+
+-  defp build(g, cells, i, l, r, _cap) when l + 1 == r do
+-    x = elem(cells, l)
+-    thunk(g, "t#{i}", x, fn -> Enum.sort(get(g, x)) end)
++  defp build(g, cells, i, l, r, _cap) when l + 4 == r do
++    x = for j <- l..(r-1), do: elem(cells, j)
++    thunk(g, "t#{i}", x, fn -> Enum.sort(Enum.flat_map(x, &get(g, &1))) end)
+   end
+
+   defp build(g, cells, i, l, r, cap) do
