@@ -1,0 +1,150 @@
+--- a/adapton/engine.py
++++ b/adapton/engine.py
+@@ -105,7 +105,8 @@
+     @contextmanager
+     def timed(self, span: str):
+         before = self.counts()
+-        self._event("timeBegin", span=span)
++        if self._logging:
++            self._event("timeBegin", span=span)
+         try:
+             yield
+         finally:
+@@ -143,7 +144,8 @@
+         v = project(self.peek(c))
+         if self._logging or self._stack:
+             e = self._link((c.name, "Now", self._clock), "get", v, project, label)
+-            self._event("addEdge", edgeId=e.id)
++            if self._logging:
++                self._event("addEdge", edgeId=e.id)
+         self._counts[1] += 1
+         return v
+
+@@ -219,19 +221,23 @@
+             self._stack[-1].trace.append(e)
+         if self._logging or self._stack:
+             self._readers[dst[0]][e.id] = e
+-            self._edge_record(e)
++            if self._logging:
++                self._edge_record(e)
+         return e
+
+     def _unlink(self, n):
+         for e in n.trace:
+             del self._readers[e.target[0]][e.id]
+-            self._event("removeEdge", edgeId=e.id)
++            if self._logging:
++                self._event("removeEdge", edgeId=e.id)
+         n.trace.clear()
+
+     def _mark(self, e, dirty):
+         e.dirty = dirty
+-        self._event("edgeSignaled" if dirty else "edgeAligned", edgeId=e.id)
+-        self._edge_record(e)
++        if self._logging:
++            self._event("edgeSignaled" if dirty else "edgeAligned", edgeId=e.id)
++        if self._logging:
++            self._edge_record(e)
+
+     @staticmethod
+     def _holds(e, n):
+@@ -250,7 +256,8 @@
+                 if e.kind == "put" and e.source is TOP:
+                     continue
+                 if not started:
+-                    self._event("signalingBegin", nodeId=n.id)
++                    if self._logging:
++                        self._event("signalingBegin", nodeId=n.id)
+                     started = True
+                 if e.dirty or (
+                     self._holds(e, n) if direct else not e.kind.startswith("force")
+@@ -260,7 +267,8 @@
+                 if e.source is not TOP:
+                     work.append((e.source[0], False))
+         if started:
+-            self._event("signalingEnd", nodeId=n.id)
++            if self._logging:
++                self._event("signalingEnd", nodeId=n.id)
+
+     def _allocate(self, x, key, body=None, poke=False):
+         self._clock += 1
+@@ -283,8 +291,10 @@
+                 if not self._logging:
+                     self._unlink(old)
+             self._nodes[x] = n
+-            self._node_record(n)
+-            self._event("pokeNode" if poke else "addNode", nodeId=n.id)
++            if self._logging:
++                self._node_record(n)
++            if self._logging:
++                self._event("pokeNode" if poke else "addNode", nodeId=n.id)
+         else:
+             n = old
+         if not poke:
+@@ -326,18 +336,24 @@
+         )
+         if not cached:
+             if reuse is None:
+-                self._event("addEdge", edgeId=e.id)
+-            self._event("forceBegin", edgeId=e.id, cacheMiss=True)
++                if self._logging:
++                    self._event("addEdge", edgeId=e.id)
++            if self._logging:
++                self._event("forceBegin", edgeId=e.id, cacheMiss=True)
+             self._counts[3] += 1
+         else:
+-            self._event("forceBegin", edgeId=e.id, cacheHit=cached[0])
++            if self._logging:
++                self._event("forceBegin", edgeId=e.id, cacheHit=cached[0])
+             stale = any(a.dirty for a in n.trace)
+             if stale:
+-                self._event("repairBegin", nodeId=n.id)
++                if self._logging:
++                    self._event("repairBegin", nodeId=n.id)
+             if not stale or self._repair(n):
+                 if stale:
+-                    self._event("repairEnd", nodeId=n.id, outcome="aligned")
+-                self._event("forceEnd", edgeId=e.id)
++                    if self._logging:
++                        self._event("repairEnd", nodeId=n.id, outcome="aligned")
++                if self._logging:
++                    self._event("forceEnd", edgeId=e.id)
+                 self._counts[5] += 1
+                 return cached[1]
+             self._unlink(n)
+@@ -345,9 +361,12 @@
+             self._clock += 1
+             n.id = (x, "Now", self._clock)
+             n.result = None
+-            self._node_record(n)
+-            self._event("addNode", nodeId=n.id)
+-            self._event("repairEnd", nodeId=old_id, outcome="reevaluated")
++            if self._logging:
++                self._node_record(n)
++            if self._logging:
++                self._event("addNode", nodeId=n.id)
++            if self._logging:
++                self._event("repairEnd", nodeId=old_id, outcome="reevaluated")
+             self._counts[4] += 1
+         if n in self._stack:
+             raise ValueError(f"Cyclic demand for {x}")
+@@ -365,11 +384,15 @@
+             self._scope = outer
+         self._clock += 1
+         n.result = (self._clock, v)
+-        self._node_record(n)
+-        self._event("forceEnd", edgeId=e.id)
++        if self._logging:
++            self._node_record(n)
++        if self._logging:
++            self._event("forceEnd", edgeId=e.id)
+         e.kind, e.seen, e.start, e.end, e.dirty = "force", v, start, self._clock, False
+         if any(a.dirty for a in n.trace):
+             self._mark(e, True)
+-        self._event("updateEdge", edgeId=e.id)
+-        self._edge_record(e)
++        if self._logging:
++            self._event("updateEdge", edgeId=e.id)
++        if self._logging:
++            self._edge_record(e)
+         return v

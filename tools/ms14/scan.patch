@@ -1,0 +1,51 @@
+--- a/adapton/engine.py
++++ b/adapton/engine.py
+@@ -26,6 +26,13 @@
+     if isinstance(a, tuple):
+         return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
+     return a == b
++
++
++def _dirty(trace):
++    for edge in trace:
++        if edge.dirty:
++            return True
++    return False
+
+
+ def identity(x):
+@@ -303,14 +310,12 @@
+                 if e.kind == "force":
+                     # Recursive demand may replace this observation.
+                     seen = e.seen
+-                    if not _same(self._demand(target, e), seen) or any(
+-                        a.dirty for a in target.trace
+-                    ):
++                    if not _same(self._demand(target, e), seen) or _dirty(target.trace):
+                         return False
+                 elif not self._holds(e, target):
+                     return False
+                 self._mark(e, False)
+-            if not any(e.dirty for e in n.trace):
++            if not _dirty(n.trace):
+                 return True
+
+     def _demand(self, n, reuse=None):
+@@ -331,7 +336,7 @@
+             self._counts[3] += 1
+         else:
+             self._event("forceBegin", edgeId=e.id, cacheHit=cached[0])
+-            stale = any(a.dirty for a in n.trace)
++            stale = _dirty(n.trace)
+             if stale:
+                 self._event("repairBegin", nodeId=n.id)
+             if not stale or self._repair(n):
+@@ -368,7 +373,7 @@
+         self._node_record(n)
+         self._event("forceEnd", edgeId=e.id)
+         e.kind, e.seen, e.start, e.end, e.dirty = "force", v, start, self._clock, False
+-        if any(a.dirty for a in n.trace):
++        if _dirty(n.trace):
+             self._mark(e, True)
+         self._event("updateEdge", edgeId=e.id)
+         self._edge_record(e)

@@ -1,0 +1,20 @@
+--- a/adapton/engine.py
++++ b/adapton/engine.py
+@@ -149,7 +149,7 @@
+
+     def thunk(self, name: str, fn: Callable[..., T], *args) -> Thunk[T]:
+         x = call(self._scope, name)
+-        self._allocate(x, (fn, args), lambda: fn(*args))
++        self._allocate(x, (fn, args), fn)
+         return Thunk(x)
+
+     def memo(self, name: str, fn: Callable[..., T], *args) -> T:
+@@ -356,7 +356,7 @@
+         self._scope = n.scope
+         self._stack.append(n)
+         try:
+-            v = n.body()
++            v = n.body(*n.key[1])
+         except BaseException:
+             self._unlink(n)
+             raise

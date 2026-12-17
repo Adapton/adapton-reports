@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TITLE · Adapton implementation notes</title>
+<style>STYLE
+.controls,#legend{display:flex;align-items:center;gap:9px 16px;flex-wrap:wrap;font-size:.93em}
+.impl td,.impl th{text-align:left;white-space:normal;vertical-align:top}.impl{min-width:510px}
+#outputs{color:var(--muted);font-size:.9em}
+#cost-panel input{width:auto;margin:0 5px 0 0}
+#legend button,#cross-rows button{border:0;padding:2px 0;text-align:left}
+#legend button{border-bottom:3px solid var(--c)}
+#legend button:hover,#cross-rows button{color:var(--link);text-decoration:underline}
+#cost-chart{display:block;min-width:540px;width:100%;fill:var(--muted);font:14px system-ui}
+#cost-chart circle{cursor:help}
+#cost-chart circle:is(:focus,:hover){stroke:var(--ink);stroke-width:2.5}
+#cost-view{position:relative}
+#cost-tip{position:absolute;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 24px #0002;pointer-events:none;padding:10px 14px;width:min(275px,100%);font-size:14px;line-height:1.5;z-index:3}
+#note{color:var(--teal);font-weight:600}
+.cross-list{max-height:365px;margin:12px 0}
+.cross-list th{position:sticky;top:0;background:var(--paper);z-index:1;white-space:normal}
+#cross-rows tr{cursor:pointer}
+#cross-rows tr:is(:hover,.chosen,:focus-within){background:color-mix(in srgb,var(--teal) 12%,transparent)}
+#cross-rows .chosen{box-shadow:inset 3px 0 var(--teal)}
+#cross-rows td:nth-child(2),.cross-list th:nth-child(2){text-align:left}
+#cross-rows td:last-child{text-align:center}
+@media(max-width:600px){#cost-panel{padding:9px}}
+
+#profile{border-top:1px solid #8885;border-bottom:1px solid #8885;padding:1em 0;margin:1em 0;font-variant-numeric:tabular-nums}
+#phase-title{margin:0}.barrow,.meter{display:grid;grid-template-columns:4em 1fr 7em;align-items:center;gap:.6em;margin:.55em 0;font-size:.93em}
+.meter{grid-template-columns:12em 1fr 5em}
+.barrow>b:last-child,.meter>b{text-align:right}.track{display:flex;background:#8882;height:1.1em;border-radius:4px;overflow:hidden}
+.c0{background:#9576c8}.c1{background:#388bd2}.c2{background:#de9730}.c3{background:#0b9b85}
+#phase-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(198px,1fr));gap:.6em;margin:1em 0;font-size:.82em}
+#phase-cells>div{border:1px solid #8885;padding:.6em .75em;border-radius:6px}
+#phase-cells i{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:.5em}
+#basis,#units,#probe,#history-line,#deepbody{font-size:.88em}
+#sample{max-width:9em}#curve-heading{margin:1em 0 .2em}
+[hidden]{display:none!important}
+@media(max-width:500px){.meter{grid-template-columns:9em 1fr 4em}.barrow{font-size:.8em}#phase-cells{grid-template-columns:1fr}.controls label{max-width:100%}.controls select{max-width:100%}}
+</style></head><body><main>
+<p class="meta"><a href="../">Adapton implementation notes</a> · Report 014 · 17 December 2026 · <span class="wip">work in progress</span></p>
+<h1>TITLE</h1><p class="meta">SUBTITLE</p>
+<nav><a href="#cumulative">Explorer</a><a href="#lifetime-study">Python cycles</a><a href="#methods">Methods</a><a href="#discussion">Discussion</a><a href="#verification">History checks</a></nav>
+<h2 id="cumulative">Crossover explorer</h2>
+<p>A Python merge sort can finish while its graph stays alive. Start with <b>Break both cycles</b> to see how much memory the next run inherits. Then compare the time spent on each phase across the flock.</p>
+<p>Explore <button data-try="Swift" data-index="9">Swift · All</button> <button data-try="Swift" data-index="10">Swift · First 256</button> <button data-try="Rust" data-index="0">Rust · tree edits</button> <button data-try="Python" data-index="10" data-study="5">Python · graph lifetime</button></p>
+<section class="trace" id="cost-panel">
+<div class="controls">
+<label>Language <select id="language"></select></label>
+<label id="experiment-label">Experiment <select id="experiment"></select></label>
+<label>Values and demand <select id="work"></select></label>
+<label>Lines <select id="demand"></select></label>
+<label>Edits shown <select id="horizon"></select></label>
+<button id="group-view" hidden>Reset lines</button>
+</div>
+<p><span id="guide"></span> <a id="method-link" href="#methods">How this setting works</a></p><p id="history-line" hidden><span id="history-counts"></span> <a href="#history">How we checked</a></p><p id="probe" hidden></p><p id="outputs"></p><p id="note" aria-live="polite"></p>
+<div id="profile">
+<div class="controls"><h3 id="phase-title"></h3><label>Profile <select id="sample"></select></label></div>
+<div id="phase-bars" aria-hidden="true"></div><div id="phase-cells"></div>
+<p id="basis"></p><p id="units"></p>
+<details id="lifetime" open hidden><summary>Python · What survived the final demand?</summary>
+<p>Five separate 16-edit runs at 32,768 inputs with automatic cyclic collection paused for the retention check. The caller kept only a weak reference to the engine. A forced collection reclaimed every survivor.</p>
+<div class="scroll"><table><thead><tr><th>Lifetime check</th><th>Before</th><th>After</th></tr></thead><tbody id="lifedata"></tbody></table></div>
+<small>Counts for engines, medians for other rows. Allocator requests come from a separate trace. <a href="#lifetime-study">How the cycles arise</a></small></details>
+<details id="deep" hidden><summary>Inside Python · Adopted merge with the original engine</summary>
+<p>Separate 16-edit profiles at this size and demand. Each share is the median over five seeds. These runs keep the same Python baseline across all experiments.</p>
+<div id="deepbody"></div></details>
+<small><a href="#methods">How to read the profiles</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/ms14/raw">Phase samples</a></small></div>
+<h3 id="curve-heading"></h3><div id="legend"></div>
+<div id="cost-view"><div role="tooltip" id="cost-tip" hidden></div>
+<div class="scroll"><svg id="cost-chart" viewBox="0 0 760 360" role="group" aria-label="Cumulative merge sort time in milliseconds by edit count"></svg></div></div>
+<small>Hover, tap or focus a marker for details or a legend label for first-run costs. Hollow circles mark ties with Fresh or between the selected lines.</small>
+<p><b id="result"></b></p><p id="lead"></p><h3>Find a crossover</h3>
+<p>Choose a row to load its plot. An arrow points to the method that takes the lead. 🏆 marks the earliest crossing against that starting method at the same size, demand and comparison category. A link in the last column jumps to that winner. Initial times follow the method order. Choose the “No crossing” option to see who stayed ahead.</p>
+<div class="controls">
+<label>Compare <select id="cross-mode"><option value="fresh">Against fresh</option><option value="pairs">Before vs After</option><option value="all">All crossings</option><option value="none">No crossing with fresh</option></select></label>
+<label>Filter <select id="cross-filter"></select></label>
+<label>Order <select id="cross-order"><option value="early">Earliest first</option><option value="late">Latest first</option><option value="size">Input size</option></select></label>
+<label><input type="checkbox" id="winners-only">🏆 Winners only <span id="winner-count"></span></label>
+<small id="cross-count"></small>
+</div>
+<div class="scroll cross-list"><table><thead><tr><th>Setting</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>Trophy?</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
+<details open><summary>Costs for the plotted methods</summary><div class="scroll"><table><thead><tr><th>Method</th><th>Initial values</th><th>Initial ms</th><th id="end-title"></th><th><span id="reference">Saving vs Fresh at end (ms)</span></th></tr></thead><tbody id="cost-rows"></tbody></table></div></details>
+<span id="evidence"><a id="hist-file">History digests</a> · <a id="repeat-file">Repeat timings</a> · </span><a id="source">Raw timings ↗</a> · <a id="after"></a> · <a id="patch"></a> · <a id="driver">Benchmark code ↗</a> · <a href="#methods">All settings</a>
+</section>
+<h2 id="discussion">Discussion</h2>
+<h3 id="lifetime-study">Python · What keeps a finished graph alive?</h3>
+<p><strong>Two independent cycles delayed collection.</strong> In the fixed-block benchmark the engine owns nodes, and each thunk’s arguments include the engine. The nested <code>build</code> function also captures itself, the cells and the engine so it can construct the tree recursively. Returning sorted values leaves both cycles behind.</p>
+<p>We ran five seeds and three demands at 32,768 values. With automatic cyclic collection paused, the original engine was still alive after all 15 trials. Deleting the recursive binding alone left all 383 nodes attached. Clearing the node and reader tables alone released the nodes but kept the engine alive. Breaking both cycles released every engine immediately on CPython. A forced collection reclaimed every survivor in each of the other versions.</p>
+<p>For full output, the median traced memory remaining after dropping the results fell from 2,570,401 to 118,816 bytes. Peak traced memory stayed near 6.9 MB and the two versions requested almost the same total bytes. Earlier release matters most when another graph follows.</p>
+<p><strong>What happens across sessions?</strong> With ordinary collection enabled, each process built 32 independent graphs, ran 16 edits per graph and checked First 256 against a fresh sort. Breaking both cycles won all eight paired batches. Median elapsed time fell from 440 to 365 ms. Median time in cyclic collection fell from 80 to 18 ms. At the end of each batch five original engines were still alive, compared with zero after cleanup. These totals include output checks and exclude the final forced collection. The same seed and edit sequence were used throughout.</p>
+<p>In the broader grid, breaking both cycles won 24 of 32 First 256 pairs and 14 of 32 full-output pairs. Stable reclamation is the reason to use this change. <a href="https://github.com/Adapton/adapton-py/pull/8">Python PR #8</a> puts both cleanup steps in a <code>finally</code> block for the disposable benchmark and checks reachability in CI. A live graph needs its nodes and readers for later edits. Clearing a live graph would destroy that ability.</p>
+<h3>Does allocating less help?</h3>
+<p>Checking whether history recording was enabled before calling the recording helpers reduced median Python allocator requests from 47,396 to 37,446 for First 256 at 32,768 inputs. Requested bytes fell from 6.51 to 5.17 MB, yet the patch won just 18 of 32 First 256 timing pairs. Replacing generator expressions with a short loop won 19. Storing the thunk function directly and reusing the arguments in its key saved about 75 KB of peak traced memory but won only nine full-output pairs. All three changes left the engine cycles intact.</p>
+<p>Open <b>Inside Python</b> in the explorer. In the original engine with the adopted merge, local sorting and merging accounted for a median 78% of profiled time for All at 32,768 values and 48% for First 256. Reducing demand leaves a larger share of the work in the engine. A separate run with garbage collection callbacks explained one apparent setup cost. For seed 15 at First 256, collection took 23.23 ms of the 24.22 ms spent in setup.</p>
+<h3>Swift, Motoko and Rust · Which gains repeated?</h3>
+<p><b>Swift.</b> Bulk appending the remaining slice won 28 of 32 full-output process pairs. The unchanged Fresh code was also 8–12% slower in the candidate processes across sizes. To check the result, we compiled both merges into one executable and alternated their order on identical inputs. Bulk append won 116 of 160 full-output pairs. The median time ratio at each size ranged from 0.91 to 0.95. First 256 had much smaller gains. Swift is the strongest next candidate for full sorting.</p>
+<p><b>Motoko.</b> Caching the child lengths won 12 of 32 First 256 pairs, 15 of 32 at 10% and 10 of 32 for All. The earlier suggestion of a general prefix improvement did not hold up.</p>
+<p><b>Rust.</b> Keeping spare vector capacity avoided 1,294 shrinking reallocations in each standard trace. Ordinary allocation counts stayed the same. Live requested bytes rose by 32,671 at the last checkpoint of each trace. The candidate won 10 of 16 timing pairs on each. Median tree time fell from 2.543 to 2.395 ms, while list time barely moved, from 2.543 to 2.527 ms. This is a space and time tradeoff.</p>
+<h3>What the same number of events can hide</h3>
+<p>At 32,768 values all ten fixed-block ports recorded 3,594 events per 16-edit run for each demand. They can still move very different amounts of data. In OCaml with the adopted merge, repairs averaged 10.02 ms for All and 1.02 ms for First 256. In TypeScript those averages were 21.15 and 1.38 ms. Julia, Elixir, Scala and Haskell showed the same direction. An event count alone misses the work inside each thunk.</p>
+<p>Use the profile selector to inspect individual seeds. In Racket’s original full-output run, one edit took over 150 ms on each of two seeds. A separate run with GC readings did not reproduce either delay. We cannot assign those pauses to signaling or collection. In Lean, a repair includes evaluation in the object language and building a derivation. Rust and Fumola put the cost of restoring full output in their repair spans. Those spans include local sorting, too.</p>
+<h2 id="methods">Methods and explorer settings</h2>
+<p>Choose a language and workload. Python’s <b>Experiment</b> switches between a local merge, three engine changes and two ways to end a session. Each engine or lifetime trial starts from the adopted Python merge. <b>Profile</b> selects the arithmetic mean or an individual observation. The two stacked bars share a scale. <b>Edits shown</b> changes both the bars and the line chart. The cost table and crossover list refer to the chart. <b>Lines</b> isolates curves while the bars retain both variants.</p>
+<p>Profiles come from newly instrumented runs. The local merge curves reproduce the independent <a href="../013/#methods">Report 013 timing samples</a>. The five additional Python curves use new runs with phase instrumentation off. Each fixed-block point is the median of five trials after warmup. Fresh pools both sets. Each point starts from scratch, so adjacent medians can decrease. The chart interpolates a tie only where the lead changes. Its crossover list spans the entire measured range.</p>
+<h3 id="blocks">Ten fixed-block ports</h3>
+<p>We used four sizes from 4,096 to 32,768 integers, seed 10 for warmup and seeds 11–15 for measurement. Each edit replaces the first value in block (11 + 37i) modulo the block count with a new minimum. First 256 asks for a fixed prefix, 10% rounds down and All requests the entire result. The driver checks every demanded output against the matching prefix of a full fresh sort.</p>
+<p>Setup builds cells and thunks. First demand runs the initial sort. Edits include the writes and signaling. Repairs cover subsequent root demands, including validation, equality checks and local work. Haskell forces each row before continuing. Motoko uses host timestamps around WASI markers. Marker overhead, garbage collection and scheduling can fall inside any phase. Separate processes shared a machine. Use the repeats to assess gains.</p>
+<h3 id="lean">Lean 4</h3>
+<p>Lean checks full output at 32, 64, 128 and 256 values. We timed the setup bindings, first expression and each edit and force separately while threading the evaluator state. Each split execution checked its results against the reference sort and its complete exported history against the original single expression.</p>
+<h3 id="traces">Rust and Fumola</h3>
+<p>The tree and list versions each use the v6 sequence of 24 removals and replacements on 300 values at K2 and seed 10. We measured input construction, output construction, edits and repairs. The profile averages 16 retained Rust runs or five Fumola runs per variant. Only named spans count. The separate Rust allocator build tracks process-wide requested bytes immediately after each demand, including driver state. It cannot measure allocator fragmentation or resident memory.</p>
+<h3 id="verification">What counts as a matching history?</h3>
+<p id="history">The local changes use <a href="../013/#verification">Report 013’s paired history checks</a>. For each of five additional Python changes, 60 histories matched the published Python digests over ordered events, node versions and edges, including status. Each variant checked 1,020 outputs in each of the two recording modes. The three engine patches also passed the port’s unit tests, all eight v6 manifest cases and 155 bounded histories with 4,499 demands. Teardown happens after the last observation. Matching histories say nothing about the possibility of reusing a graph that has been dismantled.</p>
+<p>The time per event divides the full profiled total by the event count from the corresponding logged history. It summarizes elapsed time for that workload. It includes application work that never appears in a graph record. We do not use it as a unit price for a graph operation.</p>
+<h3>Python diagnostics</h3>
+<p>CPython 3.12 ran the profiles separately. Function shares use exclusive times from cProfile, so helper calls and local work are charged once. The equality category counts the engine’s equality helper. The residual includes graph construction, other helpers and runtime work. The collection share uses callback intervals in a separate run after an explicit collection. The 32-session test uses automatic collection throughout the batch. Weak references observe liveness without keeping an engine alive.</p>
+<p>Tracemalloc measured peak and retained Python allocations. Memray recorded Python allocator requests, including reallocations, in a separate run. Requested bytes count repeated requests and do not measure the live heap. All memory diagnostics exclude input preparation. The 16-edit repeat comparisons alternate process order for eight pairs and compare five-seed medians. The Swift same-process check uses eight pairs per seed. These measurements have no pass or fail threshold.</p>
+<p><a href="#cumulative">Back to the explorer ↑</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/ms14">Data, patches and reproduction</a></p>
+</main><script>SCRIPT</script></body></html>

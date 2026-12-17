@@ -1,0 +1,17 @@
+--- a/bench/main.py
++++ b/bench/main.py
+@@ -23,10 +23,14 @@
+         mid = (lo+hi)//2
+         return g.thunk(f"t{i}", join, g, build(2*i,lo,mid), build(2*i+1,mid,hi), cap)
+     root = build(1,0,len(xs))
++    del build
+     rows = [g.force(root)]
+     for i, x in edits:
+         g.put(cells[i], x)
+         rows.append(g.force(root))
++    # Only after the last demand of a disposable benchmark graph.
++    g._nodes.clear()
++    g._readers.clear()
+     return rows
+
+ def plain(xs, edits):

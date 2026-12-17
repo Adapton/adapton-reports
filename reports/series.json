@@ -106,5 +106,14 @@
     "date": "2026-12-17",
     "kind": "Implementation study",
     "blurb": "Compare merge-sort timings before and after local changes. Explore which changes saved time while preserving the recorded DCG history."
+  },
+  {
+    "n": 14,
+    "wip": true,
+    "title": "Where does merge sort spend its time?",
+    "subtitle": "A phase profile across thirteen languages and five Python experiments",
+    "date": "2026-12-17",
+    "kind": "Implementation study",
+    "blurb": "Separate the first demand from later edits and repairs. Follow up on Swift, Motoko and Rust, then test changes inside the Python engine."
   }
 ]

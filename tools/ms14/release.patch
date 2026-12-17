@@ -1,0 +1,12 @@
+--- a/bench/main.py
++++ b/bench/main.py
+@@ -27,6 +27,9 @@
+     for i, x in edits:
+         g.put(cells[i], x)
+         rows.append(g.force(root))
++    # Only after the last demand of a disposable benchmark graph.
++    g._nodes.clear()
++    g._readers.clear()
+     return rows
+
+ def plain(xs, edits):
