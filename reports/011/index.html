@@ -28,7 +28,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{scroll-margin-top:12px}
 </style></head>
 <body><main id="top"><p class="meta"><a href="../">Adapton implementation notes</a> · Report 011 · 17 December 2026 · Implementation study · <span class="wip">work in progress</span></p>
 <h1>When does incremental type checking pay off across ports?</h1><p class="meta">One crossover explorer for eleven languages</p>
-<nav><a href="#cumulative">Explorer</a><a href="#design">What we measured</a><a href="#preliminary">Preliminary findings</a><a href="#sources">Reproduction</a></nav>
+<nav><a href="#cumulative">Explorer</a><a href="#design">What we measured</a><a href="#discussion">Discussion</a><a href="#preliminary">Preliminary findings</a><a href="#sources">Reproduction</a></nav>
 <h2 id="cumulative">Crossover explorer</h2>
 <p>Pick a language, then a workload. The line starts at the first check and adds the median cost of one edit each time. A dot marks equal cumulative time. Select a row below the plot to compare two methods directly.</p>
 <p><b>K6</b> targets 2⁶ = 64 definitions per AST chunk on average. A <b>depth sweep</b> varies the number of hash bits used to split the environment. D0 keeps all names in one leaf. D9 allows 512 leaves. Start with Python, hold K6 fixed and switch from large to scope to see what happens when names repeat.</p>
@@ -39,6 +39,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{scroll-margin-top:12px}
 #cost-panel .cross-list{max-height:360px;border-block:1px solid var(--line);margin-top:10px}
 #cost-panel .cross-list th{position:sticky;top:0;background:var(--paper);z-index:1}
 #cross-rows tr{cursor:pointer}
+#cross-rows .jump{white-space:nowrap}
+#cross-rows button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#cross-rows td:last-child{text-align:center}
+#cost-panel .cross-list th:last-child{text-align:center}
 #cost-panel .cross-list :is(td,th){padding:7px 6px}
 #cost-panel .cross-list :is(td,th):first-child{white-space:normal;min-width:150px}
 #cost-panel .cross-list th{white-space:normal}
@@ -84,14 +88,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{scroll-margin-top:12px}
 <div id="cost-view"><div id="cost-tip" role="tooltip" hidden></div>
 <div style="overflow:auto"><svg id="cost-chart" role="group" aria-label="Cumulative milliseconds by edits"  viewBox="0 0 760 416"><title>Python · large · 1,024 · depth sweep · K6 · cumulative time</title><path d="M45 45V350H725" stroke="currentColor" fill="none"/><line x1="45" x2="725" y1="345.20" y2="90.00" stroke="#d65363" stroke-width="6"/><line x1="45" x2="725" y1="342.54" y2="264.77" stroke="#008877" stroke-width="6"/><line x1="45" x2="725" y1="341.76" y2="238.09" stroke="#3288d6" stroke-width="6"/><line x1="45" x2="725" y1="334.89" y2="176.64" stroke="#c27c18" stroke-width="6"/><line x1="45" x2="725" y1="323.86" y2="138.93" stroke="#b65eb3" stroke-width="6"/><text x="45" y="388">0</text><text x="620" y="388">50 edits</text></svg></div></div>
 <h3>Find a crossover</h3>
-<p>Select a row to plot the two methods. An arrow points from the earlier winner to the later winner. Initial costs are the two line heights at zero edits, in the same order as the methods. The right column gives the first whole edit at which the second method costs less. A † marks a crossing beyond the measured edit sequence.</p>
+<p>Select a row to plot the two methods. An arrow points from the earlier winner to the later winner. Initial costs are the two line heights at zero edits, in the same order as the methods. “First saving” gives the first whole edit at which the second method costs less. A † marks a crossing beyond the measured edit sequence.</p>
+<p><b>🏆 Earliest crossover.</b> For the same workload and starting method, the earliest tie wins. Exact ties share the trophy. Select a method in “Beaten by” to jump to its row and plot it. A dash means no setting crossed Fresh.</p>
 <div class="controls">
 <label>Compare <select id="cross-mode"><option value="fresh">Against fresh</option><option value="pairs">Between incremental settings</option><option value="all">All crossings</option><option value="none">No crossing with fresh</option></select></label>
 <label>Filter <select id="cross-filter"><option value="">All workloads</option></select></label>
 <label>Order <select id="cross-order"><option value="edit">Earliest first</option><option value="work">Workload</option><option value="late">Latest first</option></select></label>
 <small id="cross-count" aria-live="polite"></small>
 </div>
-<div class="scroll cross-list"><table aria-label="Crossover comparisons"><thead><tr><th>Workload</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>First saving</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
+<div class="scroll cross-list"><table aria-label="Crossover comparisons"><thead><tr><th>Workload</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>First saving</th><th>Beaten by</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
 <details open><summary>Costs for the plotted methods</summary>
 <div class="scroll"><table><thead><tr><th>Method</th><th>Initial ms · 0 edits</th><th>A · ms/edit</th><th>First saving</th><th id="last-cost"></th></tr></thead><tbody id="cost-rows"></tbody></table></div></details></div>
 <script>
@@ -123,19 +128,35 @@ for(const w of workloads){
   comparisons.push({id:comparisons.length,w,left,right,kind,x:valid?x:null})
  }
 }
+// Rank unrounded crossing times against a common baseline, independent of display order.
+const best=new Map()
+const contest=r=>JSON.stringify([r.w,r.left])
+for(const r of comparisons){
+ if(r.x===null)continue
+ const key=contest(r)
+ if(!best.has(key)||r.x<best.get(key).x)best.set(key,r)
+}
+function beatenBy(r){
+ const first=best.get(contest(r))
+ if(!first)return '<span title="No crossover with Fresh">—</span>'
+ if(r.x===first.x)return '<span role="img" aria-label="Earliest crossover" title="Earliest crossover">🏆</span>'
+ const direction=r.x===null?'↗':order.value==='late'?'↓':'↑'
+ const hint=`Plot ${first.left} → ${first.right} at ${fmt(first.x)} edits · ${r.w}`
+ return `<button type="button" class="jump" data-winner="${first.id}" title="${hint}" aria-label="${hint}">${direction} ${first.right}</button>`
+}
 function browse(){
  const matches=comparisons.filter(r=>(!language||lang(r.w)===language.value)&&(!filter.value||r.w===filter.value)&&
    (mode.value==='all'?r.x!==null:r.kind===mode.value))
  matches.sort((a,b)=>(order.value==='work'&&a.w.localeCompare(b.w))||
    (order.value==='late'?b.x-a.x:a.x-b.x)||a.id-b.id)
  by('cross-count').textContent=matches.length.toLocaleString('en-US')+' rows'
- list.innerHTML=matches.length===0?'<tr><td colspan="6">No matches. Try another workload or comparison.</td></tr>':matches.map(r=>{
+ list.innerHTML=matches.length===0?'<tr><td colspan="7">No matches. Try another workload or comparison.</td></tr>':matches.map(r=>{
   const {w,left,right,x}=r
   const separator=x===null?' vs ':' → '
   const label=left+separator+right
   const initial=[left,right].map(k=>data[w][k][0].toFixed(3)).join(separator)
   const win=x===null?(data[w][right][0]<data[w][left][0]?'0':'Never'):Math.floor(x)+1
-  return `<tr data-id="${r.id}" class="${selected===r?'chosen':''}"><td><button type="button" aria-label="Plot ${w}, ${label}">${w}</button></td><td>${label}</td><td>${initial}</td><td>${x===null?'—':fmt(x)+(x>measured(w)?' †':'')}</td><td>${x===null?'—':fmt(costAt(w,left,x))}</td><td>${win}</td></tr>`
+  return `<tr data-id="${r.id}" class="${selected===r?'chosen':''}"><td><button type="button" aria-label="Plot ${w}, ${label}">${w}</button></td><td>${label}</td><td>${initial}</td><td>${x===null?'—':fmt(x)+(x>measured(w)?' †':'')}</td><td>${x===null?'—':fmt(costAt(w,left,x))}</td><td>${win}</td><td>${beatenBy(r)}</td></tr>`
  }).join('')
  list.parentElement.parentElement.scrollTop=0
 }
@@ -151,7 +172,7 @@ function selectedGroup(other,r){
  if(tokens.includes(preferred))return preferred
  return tokens.find(t=>r.right.split(' ').includes(t))||tokens[0]
 }
-function choose(r){
+function choose(r,jump=false){
  selected=r
  work.value=r.w
  const other=r.left==='Fresh'?r.right:r.left
@@ -165,11 +186,29 @@ function choose(r){
  options(horizon,[...new Set([...spans,span])].sort((a,b)=>a-b))
  horizon.value=span
  list.querySelector('.chosen')?.classList.remove('chosen')
- list.querySelector(`tr[data-id="${r.id}"]`).classList.add('chosen')
+ const target=list.querySelector(`tr[data-id="${r.id}"]`)
+ target.classList.add('chosen')
+ if(jump){
+  const box=list.closest('.cross-list')
+  const header=list.parentElement.tHead.offsetHeight
+  box.scrollTop+=target.getBoundingClientRect().top-box.getBoundingClientRect().top-(box.clientHeight+header-target.offsetHeight)/2
+  box.scrollLeft=0
+  target.querySelector('button').focus({preventScroll:true})
+ }
  plot()
  by('cost-panel').scrollIntoView({block:'start'})
 }
 list.onclick=e=>{
+ const jump=e.target.closest('[data-winner]')
+ if(jump){
+  const winner=comparisons[jump.dataset.winner]
+  if(mode.value==='none'){
+   mode.value='fresh'
+   browse()
+  }
+  choose(winner,true)
+  return
+ }
  const row=e.target.closest('tr[data-id]')
  if(row)choose(comparisons[row.dataset.id])
 }
@@ -337,6 +376,21 @@ by('group-view').onclick=reset
 if(language){
  options(language,[...new Set(workloads.map(lang))])
  language.onchange=switchLanguage
+ document.addEventListener('click',e=>{
+   const link=e.target.closest('a[data-work]')
+   if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+   const w=link.dataset.work
+   language.value=lang(w)
+   switchLanguage()
+   work.value=filter.value=w
+   groups(link.dataset.level)
+   if(!comparisons.some(r=>r.w===w&&r.kind==='fresh'))mode.value='none'
+   reset()
+   browse()
+   e.preventDefault()
+   fixed.focus({preventScroll:true})
+   by('cost-panel').scrollIntoView({block:'start'})
+ })
 }
 switchLanguage()
 })()
@@ -347,13 +401,19 @@ switchLanguage()
 <p><b>What changes?</b> Definitions alternate between a literal and a consumer of that literal and the previous consumer. Large uses distinct names and six conditional terms per consumer. Shadow uses eight recurring names and a single addition. Both edit a literal without changing its type, switch it to a float, then restore it. Scope uses the same eight names but first hides a binder, so a use may resolve to an earlier definition.</p>
 <p><b>Nine graph-only sweeps.</b> The <a href="../002/">original experiment</a> varies K alone on small and large programs. It times graph construction and repair, then checks the output separately. Python and TypeScript offer both experiments. The workload label identifies which one you are viewing. Comparisons always stay within a single workload and language.</p>
 <p><b>Coverage.</b> Lean 4 and Fumola have type-checking history drivers. We have no comparable paired timings for them yet. The new adapters exercise existing engines and leave the <a href="https://github.com/Adapton/adapton-consensus/pull/25">v6 proposal</a> open. Agreement on type codes and error counts alone cannot establish that two uses resolve to the same binder.</p>
+<h2 id="discussion">Discussion</h2>
+<h3 id="depth-and-names">Why did one leaf win for eight names and lose for large programs?</h3>
+<p>All four ports showed the same reversal. In both shadow and scope, the lowest median repair time including output came from <b>D0</b>, a single leaf. In large, the lowest came from <b>the deepest trie we tested</b>, D9 for Python and TypeScript and D11 for OCaml and Rust. The best AST level varied across ports.</p>
+<p>Select a result to open the depth sweep at its winning K. Each link holds the AST chunks fixed so you can compare depths. These settings minimize time per edit. The 🏆 marks the setting that overtakes the same baseline first.</p>
+<ul><li><b>Python</b> · <a href="#cost-panel" data-work="Python · large · 1,024 · depth sweep" data-level="K3">large K3 D9</a>, <a href="#cost-panel" data-work="Python · shadow · 1,024 · depth sweep" data-level="K6">shadow K6 D0</a>, <a href="#cost-panel" data-work="Python · scope · 1,024 · depth sweep" data-level="K6">scope K6 D0</a></li><li><b>TypeScript</b> · <a href="#cost-panel" data-work="TypeScript · large · 1,024 · depth sweep" data-level="K0">large K0 D9</a>, <a href="#cost-panel" data-work="TypeScript · shadow · 1,024 · depth sweep" data-level="K6">shadow K6 D0</a>, <a href="#cost-panel" data-work="TypeScript · scope · 1,024 · depth sweep" data-level="K6">scope K6 D0</a></li><li><b>OCaml</b> · <a href="#cost-panel" data-work="OCaml · large · 4,096 · depth sweep" data-level="K3">large K3 D11</a>, <a href="#cost-panel" data-work="OCaml · shadow · 4,096 · depth sweep" data-level="K5">shadow K5 D0</a>, <a href="#cost-panel" data-work="OCaml · scope · 4,096 · depth sweep" data-level="K7">scope K7 D0</a></li><li><b>Rust</b> · <a href="#cost-panel" data-work="Rust · large · 4,096 · depth sweep" data-level="K3">large K3 D11</a>, <a href="#cost-panel" data-work="Rust · shadow · 4,096 · depth sweep" data-level="K5">shadow K5 D0</a>, <a href="#cost-panel" data-work="Rust · scope · 4,096 · depth sweep" data-level="K9">scope K9 D0</a></li></ul>
+<p><b>Consider Rust.</b> In shadow at K5, repair took 0.022 ms with D0 and 0.077 ms with D11. In large at K3, D0 took 7.51 ms and D11 took 0.36 ms. The direction changes even when we keep K fixed within each comparison.</p>
+<p><b>What might explain this?</b> A longer path costs more reads and writes. With eight recurring names a single leaf stays small, and a chunk can reuse the same local copy. With thousands of distinct names the leaf grows. Splitting it can reduce copying and keep a change to one name from disturbing readers of unrelated names. These timings combine those costs.</p>
+<p><b>What would separate the effects?</b> Large changes both the number of names and the size of each expression. Repeat both expression sizes with eight names and with distinct names, keeping definition count, edit positions and K fixed. Count trie nodes visited, bucket entries copied and chunks rerun. Intermediate name counts could show where another level starts to pay for itself.</p>
 <h2 id="preliminary">Preliminary findings</h2>
 <h3>Python · Does the fastest repair repay its build first?</h3>
 <p>On large bodies, K3 D9 took 2.50 ms per edit, just ahead of K6 D0 at 2.65 ms. But the first results cost 83.66 and 12.69 ms respectively. K6 D0 beats fresh checking at the first edit. For K3 D9 to overtake K6 D0 would take about 475 edits, far beyond the 30 measured. Choose “Between incremental settings” to inspect that crossing.</p>
 <h3>TypeScript · What if the lines never meet?</h3>
 <p>On large bodies the fresh checker took 0.82 ms per edit. Even the fastest incremental setting took 1.28 ms and started higher. Try “No crossing with fresh” to see why. With recurring names, K6 D0 edged ahead on repair time in shadow, but the projected saving starts only at edit 224. Changing which binder is visible in scope erased that advantage.</p>
-<h3>How much carries across ports?</h3>
-<p>In all four depth sweeps, D0 gave the lowest observed median repair cost for both eight-name workloads. The deepest tested trie gave the lowest for large bodies. Name diversity and expression size vary together here. Holding one fixed while changing the other would help separate their effects.</p>
 <h2 id="sources">Reproduction and limits</h2>
 <p>Each new setting ran in five processes, with 30 edits per process. We checked every result against a fresh traversal. The graph-only archive uses three trials of nine edits. We take the median edit within a trial and then the median across trials. Fresh first and edit times are pooled separately by taking medians across settings. The dagger marks projections past the measured sequence.</p>
 <p>The new adapters precompute symbol levels and hash bits, force chunk handles in order and use native maps for buckets. A full pass over handles still costs time when most chunks are clean. The original drivers use different schedules and data structures. Runtime warm-up, machines and problem sizes differ, so use the plots to compare settings within a port.</p>
