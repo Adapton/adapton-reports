@@ -298,7 +298,7 @@ function plot(){
  by('group-view').hidden=!selected
  by('cross-note').textContent=!selected?'':selected.x===null?'No crossing with fresh checking':
   `Equal at ${fmt(selected.x)} edits · ${fmt(costAt(selected.w,selected.left,selected.x))} ms${selected.x>measured(work.value)?' · projected beyond '+measured(work.value)+' edits':''}${selected.x>span?' · outside the displayed range':''}`
- const keys=selected?[selected.left,selected.right]:['Fresh',...Object.keys(rows).filter(k=>legacy(work.value)||k.split(' ').includes(fixed.value))]
+ const keys=selected?[selected.left,selected.right]:['Fresh',...Object.keys(rows).filter(k=>k!=='Fresh'&&(legacy(work.value)||k.split(' ').includes(fixed.value)))]
  const total=(k,x)=>costAt(work.value,k,x)
  const ymax=Math.max(...keys.map(k=>total(k,span)))*1.06
  const X=x=>78+650*x/span,Y=y=>352-272*y/ymax
