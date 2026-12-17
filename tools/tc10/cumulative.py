@@ -108,7 +108,7 @@ GUIDE
 <div style="overflow:auto"><svg id="cost-chart" role="group" aria-label="Cumulative milliseconds by edits"  viewBox="0 0 760 416">PREVIEW</svg></div></div>
 <h3>Find a crossover</h3>
 <p>Select a row to plot the two methods. An arrow points from the earlier winner to the later winner. Initial costs are the two line heights at zero edits, in the same order as the methods. OUTPUTNOTE“First saving” gives the first whole edit at which the second method costs less. A † marks a crossing beyond the measured edit sequence.</p>
-<p><b>🏆 Earliest crossover.</b> For the same workload and starting method, the earliest tie wins. Exact ties share the trophy. Select a method in “Beaten by” to jump to its row and plot it. A dash means no setting crossed Fresh.</p>
+<p><b>🏆 Earliest crossover.</b> For the same workload and starting method, the earliest tie wins. Exact ties share the trophy. Select a method in “Trophy?” to jump to its row and plot it. A dash means no setting crossed Fresh.</p>
 <div class="controls">
 <label>Compare <select id="cross-mode"><option value="fresh">Against fresh</option><option value="pairs">Between incremental settings</option><option value="all">All crossings</option><option value="none">No crossing with fresh</option></select></label>
 <label>Filter <select id="cross-filter"><option value="">All workloads</option></select></label>
@@ -116,7 +116,7 @@ GUIDE
 <label class="winners"><input type="checkbox" id="winners-only">🏆 Winners only <span id="winner-count"></span></label>
 <small id="cross-count" aria-live="polite"></small>
 </div>
-<div class="scroll cross-list"><table aria-label="Crossover comparisons"><thead><tr><th>Workload</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>First saving</th><th>Beaten by</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
+<div class="scroll cross-list"><table aria-label="Crossover comparisons"><thead><tr><th>Workload</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>First saving</th><th>Trophy?</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
 <details open><summary>Costs for the plotted methods</summary>
 <div class="scroll"><table><thead><tr><th>Method</th><th>Initial ms · 0 edits</th><th>A · ms/edit</th><th>First saving</th><th id="last-cost"></th></tr></thead><tbody id="cost-rows"></tbody></table></div></details></div>
 <script>

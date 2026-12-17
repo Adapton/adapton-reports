@@ -91,7 +91,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{scroll-margin-top:12px}
 <div style="overflow:auto"><svg id="cost-chart" role="group" aria-label="Cumulative milliseconds by edits"  viewBox="0 0 760 416"><title>Python · large · 1,024 · depth sweep · K6 · cumulative time</title><path d="M45 45V350H725" stroke="currentColor" fill="none"/><line x1="45" x2="725" y1="345.20" y2="90.00" stroke="#d65363" stroke-width="6"/><line x1="45" x2="725" y1="342.54" y2="264.77" stroke="#008877" stroke-width="6"/><line x1="45" x2="725" y1="341.76" y2="238.09" stroke="#3288d6" stroke-width="6"/><line x1="45" x2="725" y1="334.89" y2="176.64" stroke="#c27c18" stroke-width="6"/><line x1="45" x2="725" y1="323.86" y2="138.93" stroke="#b65eb3" stroke-width="6"/><text x="45" y="388">0</text><text x="620" y="388">50 edits</text></svg></div></div>
 <h3>Find a crossover</h3>
 <p>Select a row to plot the two methods. An arrow points from the earlier winner to the later winner. Initial costs are the two line heights at zero edits, in the same order as the methods. “First saving” gives the first whole edit at which the second method costs less. A † marks a crossing beyond the measured edit sequence.</p>
-<p><b>🏆 Earliest crossover.</b> For the same workload and starting method, the earliest tie wins. Exact ties share the trophy. Select a method in “Beaten by” to jump to its row and plot it. A dash means no setting crossed Fresh.</p>
+<p><b>🏆 Earliest crossover.</b> For the same workload and starting method, the earliest tie wins. Exact ties share the trophy. Select a method in “Trophy?” to jump to its row and plot it. A dash means no setting crossed Fresh.</p>
 <div class="controls">
 <label>Compare <select id="cross-mode"><option value="fresh">Against fresh</option><option value="pairs">Between incremental settings</option><option value="all">All crossings</option><option value="none">No crossing with fresh</option></select></label>
 <label>Filter <select id="cross-filter"><option value="">All workloads</option></select></label>
@@ -99,7 +99,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}h2{scroll-margin-top:12px}
 <label class="winners"><input type="checkbox" id="winners-only">🏆 Winners only <span id="winner-count"></span></label>
 <small id="cross-count" aria-live="polite"></small>
 </div>
-<div class="scroll cross-list"><table aria-label="Crossover comparisons"><thead><tr><th>Workload</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>First saving</th><th>Beaten by</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
+<div class="scroll cross-list"><table aria-label="Crossover comparisons"><thead><tr><th>Workload</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>First saving</th><th>Trophy?</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
 <details open><summary>Costs for the plotted methods</summary>
 <div class="scroll"><table><thead><tr><th>Method</th><th>Initial ms · 0 edits</th><th>A · ms/edit</th><th>First saving</th><th id="last-cost"></th></tr></thead><tbody id="cost-rows"></tbody></table></div></details></div>
 <script>
