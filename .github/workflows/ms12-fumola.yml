@@ -1,0 +1,84 @@
+name: Report 012 Fumola measurements
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  FUMOLA_REF: 7ba76803ffa35271d4f5991e1689b738522ad015
+jobs:
+  compiler:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Adapton/Fumola
+          ref: ${{ env.FUMOLA_REF }}
+          persist-credentials: false
+      - run: rustup toolchain install nightly --profile minimal
+      - run: cargo +nightly build --release -p fumola_jit --features run --bin fumola-mixed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fumola-mixed
+          path: target/release/fumola-mixed
+          retention-days: 2
+  measure:
+    needs: compiler
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [50000, 100000]
+        level: [8, 12]
+        trial: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Adapton/Fumola
+          ref: ${{ env.FUMOLA_REF }}
+          path: fumola
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: fumola-mixed
+          path: fumola/target/release
+      - name: Run all six demands on the same runner
+        env:
+          N: ${{ matrix.size }}
+          K: ${{ matrix.level }}
+          TRIAL: ${{ matrix.trial }}
+        run: |
+          ulimit -s unlimited
+          chmod +x fumola/target/release/fumola-mixed
+          PYTHONPATH=tools/ms12 python3 -u - <<'PY' | tee "sample-$N-$K-$TRIAL.jsonl"
+          from removals import DEMANDS, run
+          from pathlib import Path
+          import os, json
+          n, k, rnd = [int(os.environ[name]) for name in ('N','K','TRIAL')]
+          shift = 2*rnd
+          for d in DEMANDS[shift:] + DEMANDS[:shift]:
+              print(json.dumps(run('fumola', Path('fumola').resolve(), n, k, d, rnd)))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-${{ matrix.size }}-${{ matrix.level }}-${{ matrix.trial }}
+          path: sample-*.jsonl
+  combine:
+    needs: measure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sample-*
+          merge-multiple: true
+      - run: |
+          cat sample-*.jsonl > fumola.jsonl
+          test "$(wc -l < fumola.jsonl)" = 72
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ms12-fumola
+          path: fumola.jsonl

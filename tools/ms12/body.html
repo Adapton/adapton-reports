@@ -3,6 +3,8 @@
 <title>TITLE · Adapton implementation notes</title>
 <style>STYLE
 .controls,#legend{display:flex;align-items:center;gap:9px 16px;flex-wrap:wrap;font-size:.93em}
+.impl td,.impl th{text-align:left;white-space:normal;vertical-align:top}.impl{min-width:510px}
+#outputs{color:var(--muted);font-size:.9em}
 #cost-panel input{width:auto;margin:0 5px 0 0}
 #legend button,#cross-rows button{border:0;padding:2px 0;text-align:left}
 #legend button{border-bottom:3px solid var(--c)}
@@ -26,7 +28,7 @@
 <h1>TITLE</h1><p class="meta">SUBTITLE</p>
 <nav><a href="#cumulative">Explorer</a><a href="#methods">What was measured?</a><a href="#discussion">Discussion</a><a href="#preliminary">Preliminary findings</a></nav>
 <h2 id="cumulative">Crossover explorer</h2>
-<p>Start with <b>All</b> to compare complete sorted outputs. Then ask for a prefix. How much sooner does reuse pay off when the caller needs only the first few values?</p>
+<p>Start with <b>All</b> to compare complete sorted outputs. Then ask for a prefix. Does asking for fewer values change when reuse pays off?</p>
 <section class="trace" id="cost-panel">
 <div class="controls">
 <label>Language <select id="language"></select></label>
@@ -35,11 +37,11 @@
 <label>Edits shown <select id="horizon"></select></label>
 <button id="group-view" hidden>Show group</button>
 </div>
-<p id="guide"></p><p id="note" aria-live="polite"></p>
+<p><span id="guide"></span> <a id="method-link" href="#methods">How this setting works</a></p><p id="outputs"></p><p id="note" aria-live="polite"></p>
 <div id="legend"></div>
 <div id="cost-view"><div role="tooltip" id="cost-tip" hidden></div>
 <div class="scroll"><svg id="cost-chart" viewBox="0 0 760 360" role="group" aria-label="Cumulative merge sort time in milliseconds by edit count">PREVIEW</svg></div></div>
-<small>Hover, tap or focus a marker for details. Legend labels show first-run costs. Hollow circles mark ties with Fresh or between the selected lines.</small>
+<small>Hover, tap or focus a marker for details or a legend label for first-run costs. Hollow circles mark ties with Fresh or between the selected lines.</small>
 <h3>Find a crossover</h3>
 <p>Choose a row to load its plot. An arrow points to the method that takes the lead. 🏆 marks the earliest crossing against that starting method at the same size and setting. A link in the last column jumps to that winner. Times at edit zero follow the methods in order.</p>
 <div class="controls">
@@ -50,21 +52,69 @@
 <small id="cross-count"></small>
 </div>
 <div class="scroll cross-list"><table><thead><tr><th>Setting</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>Trophy?</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
-<details open><summary>Costs for the plotted methods</summary><div class="scroll"><table><thead><tr><th>Method</th><th>Initial ms</th><th id="end-title"></th><th>Saving vs Fresh at end (ms)</th></tr></thead><tbody id="cost-rows"></tbody></table></div></details>
-<a id="source">Source for this setting ↗</a>
+<details open><summary>Costs for the plotted methods</summary><div class="scroll"><table><thead><tr><th>Method</th><th>Initial values</th><th>Initial ms</th><th id="end-title"></th><th>Saving vs Fresh at end (ms)</th></tr></thead><tbody id="cost-rows"></tbody></table></div></details>
+<a id="source">Raw timings ↗</a> · <a id="driver">Benchmark code ↗</a> · <a href="#methods">All settings</a>
 </section>
-<h2 id="methods">What was measured?</h2>
-<p><b>Ten block-based ports.</b> Each trial starts with a fresh graph and a balanced merge tree over 256-value blocks. Each edit puts a new minimum in one block. The graph supplies the first 256 values, the first 10%, or the whole result. Fresh sorts the entire input after every edit. The points at 0, 1, 2, 4, 8 and 16 edits are medians of five independent runs per checkpoint. The elapsed time includes the initial demand. Since checkpoints start separate runs, a later median can be lower.</p>
-<p><b>Lean 4.</b> The evaluator runs a balanced merge expression for both strategies, with full output at every demand. The incremental version memoizes subtrees of eight or more values and reads the leaves through named cells. The sizes are smaller and edits replace individual values.</p>
-<p><b>Rust and Fumola.</b> These are estimates from the published lines in Hazel Reports 094 and 092. Each line starts at the cost of the first demand and adds a constant repair cost per removal. We recover approximate milliseconds from the SVG endpoints and labeled axes. K is a level threshold, with a target of 2<sup>K</sup> elements per chunk. First chunk requests a single output chunk. The percentage settings request that share of the output. Fresh uses the array sort and Tree fresh uses the eager tree sort.</p>
+<h2 id="methods">Methods and explorer settings</h2>
+<p>Each language uses one incremental merge strategy across its demand settings. Demand changes where the merge stops. The solid lines show the cost of building and then repairing a demanded computation graph (DCG). Dashed lines show what it costs to start over. Lower is faster.</p>
+<h3>Reading the controls</h3>
+<ul>
+<li><b>Language</b> selects one implementation. Each has its own runtime and fresh baseline. Compare lines within a setting. The timings do not rank languages.</li>
+<li><b>Values and setting</b> selects the initial number of input values. A suffix such as K12 also selects how the implementation groups those values into chunks. The three workload descriptions below give the available sizes and edits.</li>
+<li><b>Demand</b> selects one method alongside Fresh. <b>Show all</b> overlays every line. <b>All</b> requests every sorted value from the DCG. <b>Selected pair</b> appears after choosing a crossover row. <b>Show group</b> returns to the overlay.</li>
+<li><b>Edits shown</b> sets the plot’s right edge and the final column in the cost comparison. At zero edits each method has already produced its first result. Every later cost includes that first run. Positive savings mean the method has spent fewer milliseconds than Fresh. Changing the horizon leaves the crossover search over the full range intact.</li>
+</ul>
+<h3 id="blocks">Fixed blocks · ten languages</h3>
+<p>OCaml, Haskell, Racket, Motoko, TypeScript, Python, Scala, Swift, Julia and Elixir each sort 4,096, 8,192, 16,384 or 32,768 values. A balanced binary tree combines sorted blocks of 256 values. Each edit replaces the first value of one block with a new global minimum. That changes even the shortest prefix. The graph keeps unaffected results between edits.</p>
+<ul>
+<li><b>Fresh</b> sorts the full input from scratch at every step. It serves as the reference even when the graph returns fewer values.</li>
+<li><b>First 256</b> returns exactly 256 values. Each internal merge produces at most 256 sorted values, drawn from both children.</li>
+<li><b>10%</b> applies the same rule with the input size divided by ten and rounded down. The four sizes give 409, 819, 1,638 and 3,276 values respectively.</li>
+<li><b>All</b> takes the same merge to completion. This gives Fresh and the graph the same output requirement.</li>
+</ul>
+<p>Each point at 0, 1, 2, 4, 8 or 16 edits is the median total time for five seeds after a warm-up. Each checkpoint starts a new trial. Within a trial the same input and edits feed all methods in rotating order. Timing includes applying the edits and producing the outputs. Each prefix is checked against the corresponding full sort after timing. Separate trials can make a later median lower than an earlier one.</p>
+<details><summary>Merge routine and fresh baseline for each block-based language</summary>
+<div class="scroll"><table class="impl"><thead><tr><th>Language</th><th>Incremental merge for every demand</th><th>Fresh baseline</th></tr></thead>
+<tbody>
+<tr><td>OCaml</td><td>Advance two array indices as the output array fills.</td><td><code>Array.sort</code></td></tr>
+<tr><td>Haskell</td><td>Take a prefix from a lazy merge of two lists.</td><td><code>Data.List.sort</code></td></tr>
+<tr><td>Racket</td><td>Compare list heads and build a list up to the cap.</td><td><code>sort</code></td></tr>
+<tr><td>Motoko</td><td>Fill an array from the smaller of two current values.</td><td>Bottom-up merge sort</td></tr>
+<tr><td>TypeScript</td><td>Append the smaller current value and advance its index.</td><td>Numeric <code>Array.sort</code></td></tr>
+<tr><td>Python</td><td>Read a bounded prefix from <code>heapq.merge</code> with <code>islice</code>.</td><td><code>sorted</code></td></tr>
+<tr><td>Scala</td><td>Advance through two vectors, building the requested prefix.</td><td><code>Vector.sorted</code></td></tr>
+<tr><td>Swift</td><td>Append from two sorted arrays until the cap or end.</td><td><code>Array.sorted</code></td></tr>
+<tr><td>Julia</td><td>Scan forward in groups, copying any remaining tail up to the cap.</td><td><code>sort!</code></td></tr>
+<tr><td>Elixir</td><td>Merge list heads recursively with a remaining count.</td><td><code>Enum.sort</code></td></tr>
+</tbody></table></div></details>
+<h3 id="lean">Lean 4 · evaluator cost</h3>
+<p>Lean evaluates the same stable list merge on 32, 64, 128 or 256 values. <b>Fresh</b> evaluates a new sort expression after each edit. <b>All</b> reads named cells and caches subtrees spanning at least eight values. Each edit replaces one value with a new minimum and forces the root again. Both produce complete outputs. The same six checkpoints and five measured seeds apply. The clock covers evaluation, with program generation and result checks outside it.</p>
+<h3 id="removals">Rust and Fumola · named chunks and removals</h3>
+<p>Both use a balanced merge over a stream of named chunks. A symbol’s level determines where a new chunk begins. <b>K</b> sets the boundary threshold, so K8 targets about 256 values per chunk, K10 about 1,024, K12 about 4,096, K14 about 16,384 and K16 about 65,536. Actual sizes vary. Symbols at level K + 8 or higher leave placeholders when removed, keeping those boundaries stable.</p>
+<ul>
+<li><b>Rust</b> tests 50,000 values at K10 and K12, 100,000 at K12 and K14, and 500,000 and 1,000,000 at K12 and K16.</li>
+<li><b>Fumola</b> tests 50,000 and 100,000 values at K8 and K12 using the compiled evaluator.</li>
+<li><b>Fresh</b> performs an eager merge sort on the entire array. <b>Tree fresh</b> sorts chunks and merges the complete tree from scratch. Neither retains a graph.</li>
+<li><b>First chunk</b> stops after the first sorted output chunk. <b>All</b> forces the entire output tree.</li>
+<li><b>2%, 10%, 25% and 50%</b> target a share of the input chunk count. The driver rounds the target down to at least one chunk, then rounds up to a power of two to choose a stopping level. After taking the first chunk, it stops before the next chunk above that level. Two percentages can therefore return identical prefixes. The explorer shows the actual number of values at edit zero.</li>
+</ul>
+<p>For example, Rust at 50,000 values and K10 starts with 54 chunks. First chunk and 2% both return 478 values. The 10% setting returns 8,146 values. At one million values and K12, 10% reaches the end of the stream. Inspect the output counts before interpreting a difference in timing.</p>
+<p><b>How to read the removal lines.</b> Each line projects the initial cost plus the number of removals times a typical repair cost. The horizontal choices are 2, 4 and 8 removals. The initial run includes building the graph and forcing the requested output tree. Rust also materializes and checks the initial output inside that timer. Fumola stops the initial timer before those checks. Repair timing ends when the output tree has been forced. Each measurement removes one value from the original graph, demands the result, then restores the graph. A point at eight estimates eight typical repairs. It does not measure eight successive deletions from a shrinking input.</p>
+<p>For each demand we use the median first run across three rounds. We take the median of eight sampled repairs per round, then the median across rounds. We exclude the separate root removal. The fresh lines repeat the median full-sort cost at every step, pooling the baseline measurements for that size and K. These projections use raw timings from this rerun.</p>
+<h3>Finding a crossover</h3>
+<p>A hollow circle marks an estimated tie. The table gives the earlier leader → the later leader, their initial costs in that order, and the edit count and cumulative time at the tie. For checkpoint runs we draw straight segments between medians and keep every change of lead. A fractional tie lies between edits. Hover, tap or focus a marker to inspect the comparison.</p>
+<ul>
+<li><b>Against fresh</b> compares each method with the Fresh line. <b>Other pairs</b> compares methods that both differ from Fresh, including Tree fresh where available. <b>All crossings</b> combines these lists. <b>No crossing with fresh</b> lists pairs that never exchanged the lead in range. Either method can be ahead throughout.</li>
+<li><b>Filter</b> limits the table to a single size and K or searches all settings of the selected language. <b>Order</b> sorts by earliest tie, latest tie or input size.</li>
+<li><b>Trophy?</b> marks the earliest takeover of a given earlier leader at that same setting, including exact ties for earliest. A link jumps to the winning row. <b>Winners only</b> counts and shows the trophy rows matching the current comparison and filter. A trophy does not guarantee the lowest final cost.</li>
+</ul>
 <h2 id="discussion">Discussion</h2>
-<h3>How much comes from asking for less?</h3>
-<p>When a prefix wins at edit zero, no edit has yet reused a previous result. The demand already avoids work. To isolate the benefit of reuse more closely, compare complete outputs first. A fresh algorithm that computes only the same prefix would be a stronger control for partial demand.</p>
-<p>For measured runs, the explorer interpolates between adjacent checkpoints and shows each change of lead. A fractional crossing estimates a tie, and a later interval can reverse it. No crossing means the lines did not cross in the displayed experiment. Differences in workloads, runtimes and machines prevent a language ranking.</p>
+<h3>What changed in Python and Julia?</h3>
+<p>The old Python benchmark switched to built-in sorting whenever both child runs fit. Julia switched to a merge from both ends for complete runs. This mixed the effect of demand with the effect of changing algorithms. Python now uses <code>heapq.merge</code> with <code>islice</code> at every internal node. Julia always scans forward. The other ports already kept the same merge strategy across demands.</p>
+<p>For Python at 4,096 values and 16 edits, First 256 took <b>FIRST256 ms</b>, 10% took <b>TENTH ms</b> and All took <b>FULLRUN ms</b>. Fresh took <b>SCRATCH ms</b>. The shorter prefixes win here while full demand trails Fresh. Even a short prefix still requires sorting the initial blocks. The saving comes from how far each merge proceeds and what later repairs reuse.</p>
+<p>When a prefix wins at edit zero there has been no reuse across edits. A fresh sort that stops at the same prefix would help separate those effects. Small leads can also reflect timing variation on a shared host. In particular, two settings that return the same values can have different measured times.</p>
 <h2 id="preliminary">Preliminary findings</h2>
-<h3>OCaml · A prefix wins immediately</h3>
-<p>At 4,096 values the first 256 took 0.56 ms and the complete incremental output took 0.80 ms. Fresh took 0.78 ms. By the first edit the complete incremental result was ahead too, at 0.96 ms against 1.64 ms.</p>
-<h3>Lean 4 · Two edits change the result</h3>
-<p>At 32 values the graph still trailed at one edit. At two edits it took 1.91 ms against 2.44 ms for fresh merge sort. The graph stayed ahead at the remaining checkpoints.</p>
+<h3>Why we reran the benchmarks</h3>
+<p>In the <a href="https://github.com/Adapton/adapton-reports/tree/3743eb3417bd3637ee783962e9226d3e03a55cee/tools/ms12">earlier snapshot</a>, Python at 4,096 values and 16 edits spent 7.40 ms on 10% and 5.28 ms on All. The full sort could take a faster code path. The new run holds the algorithm fixed. It also replaces the Rust and Fumola estimates read from published figures with projections from the underlying benchmark programs.</p>
 <p><a href="#cumulative">Back to the explorer ↑</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/ms12">Data and reproduction</a></p>
 </main><script>SCRIPT</script></body></html>

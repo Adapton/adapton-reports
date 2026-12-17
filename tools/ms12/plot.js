@@ -74,7 +74,7 @@ function group(){
 function browse(){
  const visible=comparisons.filter(r=>(filter.selectedIndex===0||filter.value===r.p.label)&&
    (mode.value==='all'?r.t!==null:r.kind===mode.value))
- const won=r=>r.best?.t===r.t
+ const won=r=>r.t!==null && r.best?.t===r.t
  const winners=visible.filter(won)
  el('winner-count').textContent='('+winners.length+')'
  const rows=only.checked?winners:visible
@@ -84,7 +84,7 @@ function browse(){
  table.innerHTML=rows.map(r=>{
   const {id,p,left,right,t,best}=r,sep=t===null?' vs ':' → '
   const win=won(r)?'<span title="Earliest crossover" aria-label="Earliest crossover">🏆</span>':
-    best?`<button data-winner="${best.id}" title="Jump to ${best.left} → ${best.right} at ${fmt(best.t)} edits">${order.value==='late'?'↓':'↑'} ${best.right}</button>`:'—'
+    t!==null && best?`<button data-winner="${best.id}" title="Jump to ${best.left} → ${best.right} at ${fmt(best.t)} edits">${order.value==='late'?'↓':'↑'} ${best.right}</button>`:'—'
   return `<tr data-id="${id}" class="${selected===r?'chosen':''}"><td><button aria-label="Plot ${p.label} ${left+sep+right}">${p.label}</button></td>
     <td>${left+sep+right}</td><td>${fmt(p.y[left][0])+sep+fmt(p.y[right][0])}</td>
     <td>${t===null?'—':fmt(t)}</td><td>${t===null?'—':fmt(cost(p,left,t))}</td><td>${win}</td></tr>`
@@ -132,10 +132,15 @@ function plot(){
  const p=panel(),limit=+horizon.value,model=p.kind==='model'
  const keys=selected?[selected.left,selected.right]:demand.selectedIndex?[ 'Fresh',demand.value]:Object.keys(p.y)
  const color=k=>palette[Object.keys(p.y).indexOf(k)]
- el('guide').textContent=model?'Removal series · Approximate linear projections from the published plots. Fresh sorts an array. Tree fresh sorts the tree from scratch.':
+ el('guide').textContent=model?'Removal model · Three runs per demand. Percentages target chunks. See the actual initial value counts below.':
     p.kind==='lean'?'Full demand · Both programs run in the Lean evaluator. Markers show independent checkpoint medians.':
     'Point replacements · Each marker is a median of five runs. Fresh sorts every value, even for a prefix comparison.'
  el('source').href=p.url
+ el('driver').href=p.driver
+ const count=k=>p.values[k].toLocaleString('en-US')
+ const counts=keys.map(k=>k+' → '+count(k)).join(' · ')
+ el('outputs').textContent=(model?p.chunks+' input chunks. ':'')+'Initial output in values · '+counts
+ el('method-link').href=model?'#removals':p.kind==='lean'?'#lean':'#blocks'
  el('note').textContent=!selected?'':selected.t===null?'No change of lead in the recorded range.':
   `${selected.left} → ${selected.right} · Tie near ${fmt(selected.t)} edits · ${ms(cost(p,selected.left,selected.t))}${selected.t>limit?' · outside this view':''}`
  const xs=[...p.x.filter(x=>x<limit),limit]
@@ -160,7 +165,7 @@ function plot(){
   key.textContent=k
   key.style.setProperty('--c',c)
   el('legend').append(key)
-  const detail=t=>`<b>${k} · ${t===0?'First result':t+' edits'}</b><br>${ms(cost(p,k,t))} cumulative<br>${model?'Published line estimate':'Median of five runs'}${k==='Fresh'?'':'<br>Fresh at this point · '+ms(cost(p,'Fresh',t))}`
+  const detail=t=>`<b>${k} · ${t===0?'First result':t+' edits'}</b><br>${ms(cost(p,k,t))} cumulative<br>Initial output · ${count(k)} values<br>${model?'Projection from measured costs':'Median of five runs'}${k==='Fresh'?'':'<br>Fresh at this point · '+ms(cost(p,'Fresh',t))}`
   bind(key,detail(0))
   for(const t of xs)point(t,cost(p,k,t),c,detail(t))
  }
@@ -168,7 +173,7 @@ function plot(){
   for(const r of crossings(p,keys[0],k)){
    if(r.t>limit)continue
    const {left,right,t,from,to}=r
-   const at=model?Math.floor(t)+1:to
+   const at=model?Math.min(p.x.at(-1),Math.floor(t)+1):to
    const delta=cost(p,left,at)-cost(p,right,at)
    point(t,cost(p,k,t),color(k),`<b>${left} → ${right}</b><br>Estimated tie at ${fmt(t)} edits · ${ms(cost(p,k,t))}<br>Initial costs · ${ms(p.y[left][0])} and ${ms(p.y[right][0])}<br>${model?'Projected':'Sampled'} at edit ${at} · ${right} saves ${ms(delta)}${model?'':'<br>Interpolated between edits '+from+' and '+to}`,true)
   }
@@ -176,7 +181,7 @@ function plot(){
  chart.innerHTML=svg
  chart.querySelectorAll('circle').forEach((node,i)=>bind(node,info[i]))
  el('end-title').textContent='ms at '+limit+' edits'
- el('cost-rows').innerHTML=keys.map(k=>`<tr><td style="border-left:4px solid ${color(k)}">${k}</td><td>${fmt(p.y[k][0])}</td><td>${fmt(cost(p,k,limit))}</td><td>${k==='Fresh'?'—':fmt(cost(p,'Fresh',limit)-cost(p,k,limit))}</td></tr>`).join('')
+ el('cost-rows').innerHTML=keys.map(k=>`<tr><td style="border-left:4px solid ${color(k)}">${k}</td><td>${count(k)}</td><td>${fmt(p.y[k][0])}</td><td>${fmt(cost(p,k,limit))}</td><td>${k==='Fresh'?'—':fmt(cost(p,'Fresh',limit)-cost(p,k,limit))}</td></tr>`).join('')
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#legend button,#cost-chart circle'))hide()})

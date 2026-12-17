@@ -1,40 +1,71 @@
-"""Freeze the input data from local checkouts at their recorded revisions."""
+"""Validate the timing matrix and build explorer panels from the frozen reruns."""
+import csv
+import json
 from pathlib import Path
-import json, re, subprocess, sys
-here=Path(__file__).resolve().parent
-ports=Path(sys.argv[1])
-sources={}
-for key in ('ml','hs','py','ts','rkt','ex','jl','scala','mo','swift','lean','rs','fumola'):
-    root=ports/key if key!='fumola' else Path(sys.argv[2])
-    repo='adapton-'+key if key!='fumola' else 'Fumola'
-    rev=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
-    prefix=f'https://github.com/Adapton/{repo}/blob/{rev}/'
-    def read(path):
-        return subprocess.check_output(['git','show','HEAD:'+path],cwd=root,text=True)
-    if key not in ('rs','fumola'):
-        path='bench/samples.csv'
-        sources[key]=prefix+path
-        (here/'raw'/f'{key}.csv').write_text(read(path))
-        continue
-    # Published SVGs have rounded tooltip text. Read the line geometry at
-    # the two endpoints against the labeled axes to recover approximate costs.
-    panels=[]
-    for index in (range(2,10) if key=='rs' else (2,3,6,7)):
-        path=f'docs/report{94 if key=="rs" else 92}/figure-{index}.svg'
-        svg=read(path)
-        k,size=re.search(r'K = (\d+), ([\d,]+) elements',svg).groups()
-        limit,unit=re.search('y="124.0" text-anchor="end">([.0-9]+) (ms|s)<',svg).groups()
-        scale=float(limit)*(1000 if unit=='s' else 1)/400
-        colors=['#c2410c','#a16207','#bcd4f6','#8db5ee','#5f95e3','#3874d6','#1f55b8','#173a80']
-        lines=re.findall('<polyline points="([^"]+)" fill="none" stroke="([^"]+)"',svg)
-        assert [color for _,color in lines]==colors
-        endpoints=[]
-        for points,_ in lines:
-            xy=[tuple(map(float,p.split(','))) for p in points.split()]
-            assert [x for x,y in xy]==[80+87.5*i for i in range(9)]
-            costs=[(520-y)*scale for x,y in xy]
-            assert max(abs(t-costs[0]-i*(costs[-1]-costs[0])/8) for i,t in enumerate(costs))<.11*scale
-            endpoints.append([round(costs[0],6),round(costs[-1],6)])
-        panels.append(dict(label=f'{size} · K{k}',url=prefix+path,endpoints=endpoints))
-    sources[key]=panels
-(here/'sources.json').write_text(json.dumps(sources,indent=2)+'\n')
+from statistics import median
+from removals import COUNT, DEMANDS, LEVELS, ROUNDS
+
+ROOT = Path(__file__).resolve().parent
+RAW = ROOT/'raw'
+URL = 'https://github.com/Adapton/adapton-reports/blob/main/tools/ms12/raw/'
+LABELS = ['First chunk','2%','10%','25%','50%','All']
+
+
+def checkpoints(key):
+    lean = key == 'lean'
+    fields = {'Fresh':'fresh_ns','All':'dcg_ns'} if lean else {
+        'Fresh':'sort_ns','First 256':'one_ns','10%':'tenth_ns','All':'all_ns'}
+    with (RAW/f'{key}.csv').open() as f:
+        rows = [{k:int(v) for k,v in row.items()} for row in csv.DictReader(f)]
+    assert len(rows) == 120
+    panels = []
+    for size in ([32,64,128,256] if lean else [4096,8192,16384,32768]):
+        x = [0,1,2,4,8,16]
+        y = {k:[] for k in fields}
+        for edit in x:
+            group = [r for r in rows if r['size']==size and r['edits']==edit]
+            assert sorted(r['seed'] if lean else r['round']+10 for r in group)==[11,12,13,14,15]
+            for label,field in fields.items():
+                assert all(r[field]>0 for r in group)
+                y[label].append(median(r[field] for r in group)/1e6)
+        values = dict.fromkeys(fields,size)
+        if not lean:
+            values.update({'First 256':256,'10%':size//10})
+        panels.append(dict(label=f'{size:,}',url=URL+key+'.csv',kind='lean' if lean else 'blocks',
+                           x=x,y=y,values=values))
+    return panels
+
+
+def projections(key):
+    rows = [json.loads(s) for s in (RAW/f'{key}.jsonl').read_text().splitlines()]
+    assert len(rows) == ROUNDS*len(DEMANDS)*sum(map(len,LEVELS[key].values()))
+    panels = []
+    for n,levels in LEVELS[key].items():
+        for k in levels:
+            sample = [r for r in rows if (r['n'],r['K'])==(n,k)]
+            assert len({r['chunks'] for r in sample}) == 1
+            assert all(r['ok'] and not r['wrong'] and r['exit']==0 and
+                       r['shape']=='balanced' and r['cmp']=='nat' and r['sticky_above']==8
+                       and len(r['stream_us'])==COUNT+1 and min(r['stream_us'])>0
+                       and min(r['build'],r['plain'],r['ptsort'])>0 for r in sample)
+            def line(first, step):
+                return [first/1000,(first+COUNT*step)/1000]
+            y,values = {},{}
+            for label,col in [('Fresh','plain'),('Tree fresh','ptsort')]:
+                plain = median(r[col] for r in sample)
+                y[label] = line(plain,plain)
+                values[label] = n
+            for label,d in zip(LABELS,DEMANDS,strict=True):
+                group = [r for r in sample if r['frac']==d]
+                assert sorted(r['round'] for r in group)==list(range(ROUNDS))
+                counts = {r['delems'] for r in group}
+                assert len(counts)==1 and 0<min(counts)<=n
+                values[label] = counts.pop()
+                # Index zero is the special root deletion. The other edits
+                # each start from the original graph in a scratch scope.
+                y[label] = line(median(r['build'] for r in group),
+                                median(median(r['stream_us'][1:]) for r in group))
+            assert values['All']==n
+            panels.append(dict(label=f'{n:,} · K{k}',chunks=sample[0]['chunks'],values=values,
+                               url=URL+key+'.jsonl',kind='model',x=[0,COUNT],y=y))
+    return panels
