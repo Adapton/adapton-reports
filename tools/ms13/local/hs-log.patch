@@ -1,0 +1,41 @@
+--- a/src/Adapton.hs
++++ b/src/Adapton.hs
+@@ -10,6 +10,7 @@
+ import Data.Maybe
+ import Data.Char (ord)
+ import Numeric (showHex)
++import qualified Data.ByteString.Char8 as BS
+ import qualified Data.Map.Strict as M
+ import qualified Data.IntMap.Strict as I
+
+@@ -37,13 +38,13 @@
+   { mode :: Mode, clock :: !Int, serial :: !Int, scope :: Name,
+     nodes :: M.Map Name (Int,Node), edges :: I.IntMap Edge,
+     readers :: M.Map Name [Int], frames :: [(Id,[Int])],
+-    counts :: ![Int], events :: [String], versions :: [String], changes :: [String] }
++    counts :: ![Int], events :: [BS.ByteString], versions :: [BS.ByteString], changes :: [BS.ByteString] }
+ newtype A a = A (State Graph a) deriving (Functor,Applicative,Monad,MonadState Graph)
+
+ run :: Mode -> A a -> (a,String)
+-run m (A program) = (a,obj [("events",arr $ reverse $ events g),
+-                            ("nodes",arr $ reverse $ versions g),
+-                            ("edges",arr $ reverse $ changes g)])
++run m (A program) = (a,obj [("events",arr $ map BS.unpack $ reverse $ events g),
++                            ("nodes",arr $ map BS.unpack $ reverse $ versions g),
++                            ("edges",arr $ map BS.unpack $ reverse $ changes g)])
+   where (a,g) = runState program (Graph m 0 1001 "" M.empty I.empty M.empty [] (replicate 6 0) [] [] [])
+
+ call :: Name -> Name -> Name
+@@ -80,10 +81,10 @@
+ space x = x
+ nid :: Id -> String
+ nid (x,m) = arr [q (space x),q "Now",show m]
+-record :: (Graph -> String -> Graph) -> Fields -> A ()
++record :: (Graph -> BS.ByteString -> Graph) -> Fields -> A ()
+ record add fields = do
+   m <- gets clock
+-  modify' $ \g -> if mode g == History then add g (obj (("metaTime",show m):fields)) else g
++  modify' $ \g -> if mode g == History then let bytes = BS.pack (obj (("metaTime",show m):fields)) in bytes `seq` add g bytes else g
+ event :: String -> Fields -> A ()
+ event k fs = record (\g x -> g{events=x:events g}) (("type",q k):fs)
+ each :: String -> Int -> A ()

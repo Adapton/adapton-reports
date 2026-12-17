@@ -30,11 +30,11 @@ def add(k, label, kind, x, counts, lines, guide):
         code=base+('ms12/collect.py' if model else 'ms13/patches/'+k+'.patch')))
 
 
-def blocks(k):
+def blocks(k,raw=here/'raw'):
     lean = k == 'lean'
     group = {}
     for version in ('before','after'):
-        with (here/'raw'/f'{k}-{version}.csv').open() as f:
+        with (raw/f'{k}-{version}.csv').open() as f:
             rows = [{a:int(b) for a,b in r.items()} for r in csv.DictReader(f)]
         assert len(rows) == 120
         group[version] = rows
@@ -134,11 +134,14 @@ def annotate_history():
 
 annotate_history()
 
+from local.panels import extend
+extend(data,names,blocks,base,source)
+
 title = 'Why does a merge sort miss its crossover?'
-subtitle = 'Before and after changes to merging and reuse across thirteen languages'
+subtitle = 'Measuring local optimizations and checking DCG histories across thirteen languages'
 css = (reports/'010/index.html').read_text().split('<style>')[1].split('</style>')[0]
 page = (here/'body.html').read_text().replace('TITLE',title).replace('SUBTITLE',subtitle).replace('STYLE',css)
-p = data['TypeScript'][0]
+p = data['OCaml'][0]
 preview = ''
 scale = 240 / max(map(max,p['y'].values()))
 for color,y in zip(['#d65363','#008877','#3288d6'],p['y'].values()):
@@ -149,5 +152,5 @@ page = page.replace('PREVIEW',preview).replace('SCRIPT',(here/'plot.js').read_te
 path = reports/'series.json'
 entries = [e for e in json.loads(path.read_text()) if e['n']!=13]
 entries.append(dict(n=13,wip=True,title=title,subtitle=subtitle,date='2026-12-17',kind='Implementation study',
-    blurb='A curve can stay ahead or fall behind without ever crossing. Compare the original merge sort with a candidate change at each size and demand.'))
+    blurb='Compare merge-sort timings before and after local changes. Explore which changes saved time while preserving the recorded DCG history.'))
 path.write_text(json.dumps(entries,indent=2,ensure_ascii=False)+'\n')

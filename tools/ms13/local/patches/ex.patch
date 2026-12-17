@@ -1,0 +1,12 @@
+--- a/bench/main.exs
++++ b/bench/main.exs
+@@ -1,7 +1,7 @@
+ defmodule Benchmark do
+   import Adapton
+   defp merge(_, _, 0), do: []
+-  defp merge([], b, k), do: Enum.take(b, k)
+-  defp merge(a, [], k), do: Enum.take(a, k)
++  defp merge([], b, k), do: if(length(b) <= k, do: b, else: Enum.take(b, k))
++  defp merge(a, [], k), do: if(length(a) <= k, do: a, else: Enum.take(a, k))
+   defp merge([x | xs], [y | _] = b, k) when x <= y, do: [x | merge(xs, b, k - 1)]
+   defp merge(a, [y | ys], k), do: [y | merge(a, ys, k - 1)]

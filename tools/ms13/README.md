@@ -7,7 +7,9 @@ python3 tools/ms13/report.py
 python3 tools/make_report_site.py _site
 ```
 
-## Reproduce a pair
+See [the eleven new local changes](local) for their patches, repeat runs, and DCG checks. The instructions below cover the earlier experiments.
+
+## Reproduce an earlier pair
 
 Use the revisions in [sources.json](../ms12/sources.json). The Julia link
 identifies the merge helper. Its calling driver lives in the same checkout

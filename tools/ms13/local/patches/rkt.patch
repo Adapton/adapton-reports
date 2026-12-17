@@ -1,0 +1,14 @@
+--- a/bench/main.rkt
++++ b/bench/main.rkt
+@@ -3,8 +3,9 @@
+ (define (merge-prefix a b cap)
+   (let loop ([a a] [b b] [n cap])
+     (cond [(zero? n) null]
+-          [(and (null? a) (null? b)) null]
+-          [(or (null? b) (and (pair? a) (<= (car a) (car b))))
++          [(null? a) (if (<= (length b) n) b (take b n))]
++          [(null? b) (if (<= (length a) n) a (take a n))]
++          [(<= (car a) (car b))
+            (cons (car a) (loop (cdr a) b (sub1 n)))]
+           [else (cons (car b) (loop a (cdr b) (sub1 n)))])))
+ (define (leaf x) (sort (get x) <))

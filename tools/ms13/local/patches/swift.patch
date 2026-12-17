@@ -1,0 +1,23 @@
+--- a/bench/main.swift
++++ b/bench/main.swift
+@@ -8,14 +8,18 @@
+   var j = 0
+   var out = Block()
+   out.reserveCapacity(min(cap, a.count + b.count))
+-  while i + j < cap && (i < a.count || j < b.count) {
+-    if j == b.count || (i < a.count && a[i] <= b[j]) {
++  while i + j < cap && i < a.count && j < b.count {
++    if a[i] <= b[j] {
+       out.append(a[i])
+       i += 1
+     } else {
+       out.append(b[j])
+       j += 1
+     }
++  }
++  if out.count < cap {
++    let rest = i == a.count ? b[j...] : a[i...]
++    out.append(contentsOf: rest.prefix(cap - out.count))
+   }
+   return out
+ }

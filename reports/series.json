@@ -102,9 +102,9 @@
     "n": 13,
     "wip": true,
     "title": "Why does a merge sort miss its crossover?",
-    "subtitle": "Before and after changes to merging and reuse across thirteen languages",
+    "subtitle": "Measuring local optimizations and checking DCG histories across thirteen languages",
     "date": "2026-12-17",
     "kind": "Implementation study",
-    "blurb": "A curve can stay ahead or fall behind without ever crossing. Compare the original merge sort with a candidate change at each size and demand."
+    "blurb": "Compare merge-sort timings before and after local changes. Explore which changes saved time while preserving the recorded DCG history."
   }
 ]

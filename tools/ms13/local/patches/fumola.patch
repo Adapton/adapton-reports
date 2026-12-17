@@ -1,0 +1,14 @@
+--- a/fumola/collections/levelTree.fumola
++++ b/fumola/collections/levelTree.fumola
+@@ -1036,7 +1036,10 @@
+   /// orders values by their built-in order only, and calls nothing back), and every merge above the chunks by `le`.
+   /// Ties keep the stable merge's order (arraySort breaks them by symbol). Inductive naming only, as the bench uses.
+   func sortByLe<X>(a : [(X, Symbol)], le : (X, X) -> Bool) : [(X, Symbol)] {
+-    if (a.size() <= 1) a else {
++    if (a.size() <= 1) a
++    else if (a.size() == 2) {
++      if (le(a[0].0, a[1].0)) a else [a[1], a[0]]
++    } else {
+       let (l, r) = prim "arraySplitAt" (a, a.size() / 2);
+       mergeByLe(sortByLe(l, le), sortByLe(r, le), 0, 0, [], le)
+     }

@@ -1,0 +1,23 @@
+--- a/bench/Benchmark.scala
++++ b/bench/Benchmark.scala
+@@ -8,13 +8,18 @@
+     var i = 0
+     var j = 0
+     val out = Vector.newBuilder[Int]
+-    while i+j < cap && (i<a.size || j<b.size) do
+-      if j==b.size || (i<a.size && a(i)<=b(j)) then
++    val n = math.min(cap,a.size+b.size)
++    out.sizeHint(n)
++    while i+j < n && i<a.size && j<b.size do
++      if a(i)<=b(j) then
+         out += a(i)
+         i += 1
+       else
+         out += b(j)
+         j += 1
++    if i+j < n then
++      if i==a.size then out ++= b.slice(j,n-i)
++      else out ++= a.slice(i,n-j)
+     out.result()
+
+   def run(xs: Vector[Block], edits: Edits, cap: Int): Vector[Block] =

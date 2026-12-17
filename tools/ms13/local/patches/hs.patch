@@ -1,0 +1,31 @@
+--- a/bench/Main.hs
++++ b/bench/Main.hs
+@@ -17,12 +17,13 @@
+ blocks [] = []
+ blocks xs = let (a,b) = splitAt 256 xs in a : blocks b
+
+-merge :: Block -> Block -> Block
+-merge [] ys = ys
+-merge xs [] = xs
+-merge (x:xs) (y:ys)
+-  | x <= y = x : merge xs (y:ys)
+-  | otherwise = y : merge (x:xs) ys
++merge :: Int -> Block -> Block -> Block
++merge 0 _ _ = []
++merge k [] ys = take k ys
++merge k xs [] = take k xs
++merge k a@(x:xs) b@(y:ys)
++  | x <= y = x : merge (k-1) xs b
++  | otherwise = y : merge (k-1) a ys
+
+ -- Force every requested prefix before proceeding to the next edit.
+ program :: Int -> [Block] -> [Edit] -> A [Block]
+@@ -36,7 +37,7 @@
+         thunk ("t" ++ show i) (l,r) $ \(a,b) -> do
+           x <- A.force a
+           y <- A.force b
+-          pure (take cap (merge x y))
++          pure (merge cap x y)
+   root <- build (1::Int) cells
+   let observe = do
+         row <- A.force root

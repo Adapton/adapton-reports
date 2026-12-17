@@ -1,0 +1,20 @@
+--- a/src/level_tree.rs
++++ b/src/level_tree.rs
+@@ -292,7 +292,7 @@
+                 }
+                 counters::add("chunkMerged", acc.len() as u64);
+                 let name = acc[0].1.clone();
+-                acc.shrink_to_fit();
++                // Retain spare capacity instead of reallocating at the end.
+                 return Some(ChunkCell { chunk: Rc::new(acc), name, next: nil.clone() });
+             }
+             (Some(_), None) => true,
+@@ -304,7 +304,7 @@
+             counters::add("chunkMerged", acc.len() as u64);
+             let next = thunk(e.1.clone(), chunk_merge_by::<X>, (xc, i, yc, j, *k, nil.clone(), *le));
+             let name = acc[0].1.clone();
+-            acc.shrink_to_fit();
++            // Retain spare capacity at a chunk boundary.
+             return Some(ChunkCell { chunk: Rc::new(acc), name, next });
+         }
+         acc.push(e);

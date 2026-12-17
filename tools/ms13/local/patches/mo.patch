@@ -1,0 +1,14 @@
+--- a/bench/Bench.mo
++++ b/bench/Bench.mo
+@@ -34,8 +34,9 @@
+   };
+   func merge(a : Block,b : Block,cap : Nat) : Block {
+     var i = 0; var j = 0;
+-    P.Array_tabulate<Int>(min(a.size()+b.size(),cap),func _ {
+-      if (j == b.size() or (i < a.size() and a[i] <= b[j])) {
++    let na = a.size(); let nb = b.size();
++    P.Array_tabulate<Int>(min(na+nb,cap),func _ {
++      if (j == nb or (i < na and a[i] <= b[j])) {
+         let x = a[i]; i += 1; x
+       } else { let x = b[j]; j += 1; x }
+     })

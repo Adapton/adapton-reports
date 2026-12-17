@@ -1,0 +1,16 @@
+--- a/Crossover.lean
++++ b/Crossover.lean
+@@ -19,7 +19,12 @@
+ def tree (xs : Array Nat) (dcg : Bool) (lo id : Nat) : Nat → Exp
+   | 0 => cons (if dcg then get (cellName lo) else n xs[lo]!) nil
+   | d+1 =>
+-    let body := ap (v "merge") [tree xs dcg lo (2*id) d, tree xs dcg (lo+2^d) (2*id+1) d]
++    let body := if dcg && d == 0 then
++        lett "u" (get (cellName lo)) <| lett "w" (get (cellName (lo+1))) <|
++          ite (le (v "u") (v "w"))
++            (cons (v "u") (cons (v "w") nil))
++            (cons (v "w") (cons (v "u") nil))
++      else ap (v "merge") [tree xs dcg lo (2*id) d, tree xs dcg (lo+2^d) (2*id+1) d]
+     if dcg && d >= 2 then force (put (nodeName id) (thunk body)) else body
+
+ def trial (depth seed edits : Nat) (dcg : Bool) : Exp × List (List Nat) := Id.run do

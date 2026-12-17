@@ -31,8 +31,20 @@ function crossings(p,a,b){
  })
  return found
 }
+const experiment=el('experiment')
+const study=p=>p.experiment||'Preserve DCG history'
 function build(){
- panels=data[language.value]
+ const studies=[...new Set(data[language.value].map(study))]
+ options(experiment,studies)
+ el('experiment-label').hidden=studies.length===1
+ choose()
+}
+function choose(){
+ panels=data[language.value].filter(p=>study(p)===experiment.value)
+ const trace=panels[0].kind==='trace'
+ mode.options[0].disabled=trace
+ mode.options[3].text=trace?'No crossing':'No crossing with fresh'
+ only.checked=false
  options(work,panels.map(p=>p.label))
  options(filter,['All settings',...panels.map(p=>p.label)])
  comparisons=[]
@@ -45,7 +57,7 @@ function build(){
    if(!found.length && !i)found.push({p,left:a,right:b,t:null})
    for(const r of found){
     r.id=comparisons.length
-    r.kind=r.t===null?'none':i?'pairs':'fresh'
+    r.kind=r.t===null?'none':(i||trace)?'pairs':'fresh'
     comparisons.push(r)
     const key=index+'|'+r.kind+'|'+r.left
     if(r.t!==null&&(!best.has(key)||best.get(key).t>r.t))best.set(key,r)
@@ -53,14 +65,16 @@ function build(){
   }))
  })
  for(const r of comparisons)r.best=best.get(r.p.index+'|'+r.kind+'|'+r.left)
- mode.value=comparisons.some(r=>r.kind==='fresh')?'fresh':'none'
+ const primary=trace?'pairs':'fresh'
+ mode.value=comparisons.some(r=>r.kind===primary)?primary:'none'
  configure()
  browse()
 }
 function configure(){
  const p=panel()
- options(demand,['All three','Before','After','Before vs After'])
- options(horizon,p.kind==='model'?[2,4,8]:p.x.slice(1))
+ demand.parentElement.hidden=p.kind==='trace'
+ options(demand,p.kind==='trace'?['Before vs After']:['All three','Before','After','Before vs After'])
+ options(horizon,p.kind==='model'?[2,4,8]:p.kind==='trace'?[1,2,4,8,16,24]:p.x.slice(1))
  horizon.value=p.x.at(-1)
  group()
 }
@@ -72,8 +86,9 @@ function group(){
  plot()
 }
 function statusForRow(p,key){
- const ds=p.y[key].map((v,i)=>v-p.y.Fresh[i])
- return ds.every(d=>d===0)?'Tied':ds.some(d=>d<0)?key+' ahead':'Fresh ahead'
+ const ref=p.kind==='trace'?'Before':'Fresh'
+ const ds=p.y[key].map((v,i)=>v-p.y[ref][i])
+ return ds.every(d=>d===0)?'Tied':ds.some(d=>d<0)?key+' ahead':ref+' ahead'
 }
 function browse(){
  const visible=comparisons.filter(r=>(filter.selectedIndex===0||filter.value===r.p.label)&&
@@ -135,16 +150,22 @@ function plot(){
  hide()
  const p=panel(),limit=+horizon.value,model=p.kind==='model'
  const keys=selected?[selected.left,selected.right]:demand.selectedIndex===3?['Before','After']:demand.selectedIndex?['Fresh',demand.value]:Object.keys(p.y)
- const color=k=>palette[Object.keys(p.y).indexOf(k)]
+ const trace=p.kind==='trace',ref=trace?'Before':'Fresh'
+ const color=k=>palette[['Fresh','Before','After'].indexOf(k)]
+ el('reference').textContent='Saving vs '+ref+' at end (ms)'
+ el('evidence').hidden=!p.evidence
+ el('hist-file').href=p.evidence||p.url
+ el('repeat-file').href=p.repfile||p.url
+ el('history-line').querySelector('a').href=['TypeScript','Python'].includes(language.value)?'#history':'#verification'
  el('guide').textContent=p.guide
  el('history-line').hidden=!p.history
  el('history-counts').textContent=p.history||''
  el('probe').hidden=!p.probe
  el('probe').textContent=p.probe||''
  el('source').href=p.url
- el('source').textContent=model?'Original timings':'Before timings'
+ el('source').textContent=trace?'Timings and digests':model?'Original timings':'Before timings'
  el('after').href=p.after
- el('after').textContent=model?'Removal harness':'After timings'
+ el('after').textContent=trace?'Trace harness':model?'Removal harness':'After timings'
  el('patch').href=p.code
  el('patch').textContent=model?'Projection code':'Tested patch'
  const status=k=>{
@@ -160,12 +181,12 @@ function plot(){
  const a=cost(p,'Before',limit),b=cost(p,'After',limit)
  el('result').textContent='At '+limit+' edits, After '+(a===b?'ties Before':(b<a?'saves ':'costs an extra ')+ms(Math.abs(a-b))+' ('+fmt(Math.abs(a-b)/a*100)+'%) vs Before')+'.'
  el('result').textContent+=model&&p.values.Before!==p.values.After?' Output lengths differ.':''
- el('lead').textContent='Against Fresh over the full range · Before '+status('Before')+' · After '+status('After')
+ el('lead').textContent=trace?'Both versions were checked against the same v6 outputs.': 'Against Fresh over the full range · Before '+status('Before')+' · After '+status('After')
  el('driver').href=p.driver
  const count=k=>p.values[k].toLocaleString('en-US')
  const counts=keys.map(k=>k+' → '+count(k)).join(' · ')
  el('outputs').textContent=(model?p.chunks+' input chunks. ':'')+'Initial output in values · '+counts
- el('method-link').href=model?'#removals':p.kind==='lean'?'#lean':'#blocks'
+ el('method-link').href=trace?'#traces':model?'#removals':p.kind==='lean'?'#lean':'#blocks'
  el('note').textContent=!selected?'':selected.t===null?'No change of lead in the recorded range.':
   `${selected.left} → ${selected.right} · Tie near ${fmt(selected.t)} edits · ${ms(cost(p,selected.left,selected.t))}${selected.t>limit?' · outside this view':''}`
  const xs=[...p.x.filter(x=>x<limit),limit]
@@ -190,7 +211,7 @@ function plot(){
   key.textContent=k
   key.style.setProperty('--c',c)
   el('legend').append(key)
-  const detail=t=>`<b>${k} · ${t===0?'First result':t+' edits'}</b><br>${ms(cost(p,k,t))} cumulative<br>Initial output · ${count(k)} values<br>${model?'Projection from measured costs':k==='Fresh'?'Median of ten runs':'Median of five runs'}${k==='Fresh'?'':'<br>Fresh at this point · '+ms(cost(p,'Fresh',t))}`
+  const detail=t=>`<b>${k} · ${t===0?'First result':t+' edits'}</b><br>${ms(cost(p,k,t))} cumulative<br>Initial output · ${count(k)} values<br>${model?'Projection from measured costs':k==='Fresh'?'Median of ten runs':'Median of five runs'}${k===ref?'':'<br>'+ref+' at this point · '+ms(cost(p,ref,t))}`
   bind(key,detail(0))
   for(const t of xs)point(t,cost(p,k,t),c,detail(t))
  }
@@ -206,24 +227,26 @@ function plot(){
  chart.innerHTML=svg
  chart.querySelectorAll('circle').forEach((node,i)=>bind(node,info[i]))
  el('end-title').textContent='ms at '+limit+' edits'
- el('cost-rows').innerHTML=keys.map(k=>`<tr><td style="border-left:4px solid ${color(k)}">${k}</td><td>${count(k)}</td><td>${fmt(p.y[k][0])}</td><td>${fmt(cost(p,k,limit))}</td><td>${k==='Fresh'?'—':fmt(cost(p,'Fresh',limit)-cost(p,k,limit))}</td></tr>`).join('')
+ el('cost-rows').innerHTML=keys.map(k=>`<tr><td style="border-left:4px solid ${color(k)}">${k}</td><td>${count(k)}</td><td>${fmt(p.y[k][0])}</td><td>${fmt(cost(p,k,limit))}</td><td>${k===ref?'—':fmt(cost(p,ref,limit)-cost(p,k,limit))}</td></tr>`).join('')
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()})
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#legend button,#cost-chart circle'))hide()})
 chart.parentElement.onscroll=hide
 window.onresize=hide
 options(language,Object.keys(data))
+language.value='OCaml'
 for(const button of document.querySelectorAll('[data-try]'))button.onclick=()=>{
  language.value=button.dataset.try
  build()
+ if(button.dataset.old){experiment.selectedIndex=1;choose()}
  work.selectedIndex=+button.dataset.index
  configure()
  filter.value=work.value
  only.checked=false
- mode.value='fresh'
  browse()
  el('cost-panel').scrollIntoView()
 }
+experiment.onchange=choose
 language.onchange=build
 work.onchange=configure
 demand.onchange=horizon.onchange=plot

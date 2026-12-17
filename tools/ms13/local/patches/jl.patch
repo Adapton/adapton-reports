@@ -1,0 +1,11 @@
+--- a/bench/main.jl
++++ b/bench/main.jl
+@@ -5,7 +5,7 @@
+ function build(g,cells,i,l,r,k)
+     if l+1 == r
+         c = cells[l]
+-        return thunk!(() -> sort(readcell(g,c)),g,"t$i",c)
++        return thunk!(() -> sort(readcell(g,c), alg=Base.Sort.QuickSort),g,"t$i",c)
+     end
+     mid = (l+r)÷2
+     a = build(g,cells,2i,l,mid,k)
