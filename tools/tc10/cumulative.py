@@ -53,6 +53,8 @@ def explorer(data,intro=None,guide=None):
 #cost-panel select{max-width:100%}
 #cost-panel .controls{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;font-size:.91em}
 #cost-panel label{min-width:0}
+#cost-panel .winners{display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+#cost-panel #winners-only{width:1.1em;height:1.1em;margin:0}
 #cost-panel .cross-list{max-height:360px;border-block:1px solid var(--line);margin-top:10px}
 #cost-panel .cross-list th{position:sticky;top:0;background:var(--paper);z-index:1}
 #cross-rows tr{cursor:pointer}
@@ -111,6 +113,7 @@ GUIDE
 <label>Compare <select id="cross-mode"><option value="fresh">Against fresh</option><option value="pairs">Between incremental settings</option><option value="all">All crossings</option><option value="none">No crossing with fresh</option></select></label>
 <label>Filter <select id="cross-filter"><option value="">All workloads</option></select></label>
 <label>Order <select id="cross-order"><option value="edit">Earliest first</option><option value="work">Workload</option><option value="late">Latest first</option></select></label>
+<label class="winners"><input type="checkbox" id="winners-only">🏆 Winners only <span id="winner-count"></span></label>
 <small id="cross-count" aria-live="polite"></small>
 </div>
 <div class="scroll cross-list"><table aria-label="Crossover comparisons"><thead><tr><th>Workload</th><th>Methods</th><th>Initial ms · 0 edits</th><th>Edits at tie</th><th>ms at tie</th><th>First saving</th><th>Beaten by</th></tr></thead><tbody id="cross-rows"></tbody></table></div>
@@ -153,21 +156,26 @@ for(const r of comparisons){
  const key=contest(r)
  if(!best.has(key)||r.x<best.get(key).x)best.set(key,r)
 }
+const winnersOnly=by('winners-only')
+const isWinner=r=>r.x!==null&&r.x===best.get(contest(r)).x
 function beatenBy(r){
  const first=best.get(contest(r))
  if(!first)return '<span title="No crossover with Fresh">—</span>'
- if(r.x===first.x)return '<span role="img" aria-label="Earliest crossover" title="Earliest crossover">🏆</span>'
+ if(isWinner(r))return '<span role="img" aria-label="Earliest crossover" title="Earliest crossover">🏆</span>'
  const direction=r.x===null?'↗':order.value==='late'?'↓':'↑'
  const hint=`Plot ${first.left} → ${first.right} at ${fmt(first.x)} edits · ${r.w}`
  return `<button type="button" class="jump" data-winner="${first.id}" title="${hint}" aria-label="${hint}">${direction} ${first.right}</button>`
 }
 function browse(){
- const matches=comparisons.filter(r=>(!language||lang(r.w)===language.value)&&(!filter.value||r.w===filter.value)&&
+ const eligible=comparisons.filter(r=>(!language||lang(r.w)===language.value)&&(!filter.value||r.w===filter.value)&&
    (mode.value==='all'?r.x!==null:r.kind===mode.value))
+ const winners=eligible.filter(isWinner)
+ by('winner-count').textContent='('+winners.length.toLocaleString('en-US')+')'
+ const matches=winnersOnly.checked?winners:eligible
  matches.sort((a,b)=>(order.value==='work'&&a.w.localeCompare(b.w))||
    (order.value==='late'?b.x-a.x:a.x-b.x)||a.id-b.id)
- by('cross-count').textContent=matches.length.toLocaleString('en-US')+' rows'
- list.innerHTML=matches.length===0?'<tr><td colspan="7">No matches. Try another workload or comparison.</td></tr>':matches.map(r=>{
+ by('cross-count').textContent=matches.length.toLocaleString('en-US')+(matches.length===1?' row':' rows')
+ list.innerHTML=matches.length===0?'<tr><td colspan="7">No matches. Try a different filter or comparison.</td></tr>':matches.map(r=>{
   const {w,left,right,x}=r
   const separator=x===null?' vs ':' → '
   const label=left+separator+right
@@ -229,7 +237,7 @@ list.onclick=e=>{
  const row=e.target.closest('tr[data-id]')
  if(row)choose(comparisons[row.dataset.id])
 }
-mode.onchange=filter.onchange=order.onchange=browse
+winnersOnly.onchange=mode.onchange=filter.onchange=order.onchange=browse
 function reset(){
  const group=fixed.value==='pair'?returnGroup:fixed.value
  if(selected)horizon.value=returnSpan
