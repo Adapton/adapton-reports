@@ -48,3 +48,30 @@ used here. The script applies the patch to a temporary driver and writes
 [paired observations](raw/ts-repeat.csv) and [untimed work counts](raw/ts-work.csv).
 The eight pairs alternate process order and have a shorter checkpoint
 schedule than the main study. The chart retains the original timings.
+
+## DCG histories for the merged Python and TypeScript changes
+
+Use full clones containing the four revisions in [history.py](history.py).
+Check out Python at `095eafc19dac007310a82b543c1c54fb09822998` and TypeScript at
+`88d0215333c860579447d35539a8bbd2d14a0015`. In the TypeScript checkout
+run `npm ci && npm run build`. Then from this repository run
+
+```sh
+python3 tools/ms13/history.py /path/to/adapton-py /path/to/adapton-ts
+python3 tools/ms13/report.py
+```
+
+The script loads the pinned benchmark functions from Git, enables history
+recording and returns each graph’s snapshot alongside the outputs. The
+engine source must be unchanged between the two revisions of each port.
+[history.mjs](history.mjs) runs the JavaScript driver against the compiled
+TypeScript engine. The original and updated functions each use a new graph.
+We compare each full 16-edit trace, including initial demand, within a port.
+The Python engine has a fixed repr to keep process addresses out of thunk
+descriptions. All other fields retain their normal representation.
+
+[history.csv](raw/history.csv) stores one pair per size, demand cap and seed.
+The scripts compare outputs and full records directly before recording
+SHA-256 digests of compact JSON for the history alone. The two ports have
+different serialization conventions. Compare digests only within a row.
+These untimed runs use CPython 3.12.16 and Node 24.24.0.

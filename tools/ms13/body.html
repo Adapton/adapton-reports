@@ -26,7 +26,7 @@
 </style></head><body><main>
 <p class="meta"><a href="../">Adapton implementation notes</a> · Report 013 · 17 December 2026 · <span class="wip">work in progress</span></p>
 <h1>TITLE</h1><p class="meta">SUBTITLE</p>
-<nav><a href="#cumulative">Explorer</a><a href="#methods">What was measured?</a><a href="#discussion">Discussion</a><a href="#preliminary">Preliminary findings</a></nav>
+<nav><a href="#cumulative">Explorer</a><a href="#methods">What was measured?</a><a href="#discussion">Discussion</a><a href="#history">DCG histories</a><a href="#preliminary">Preliminary findings</a></nav>
 <h2 id="cumulative">Crossover explorer</h2>
 <p>A missing crossover can mean that reuse wins from the start. In <a href="../012/#cumulative">Report 012</a>, TypeScript won every prefix comparison at every sampled edit. Python lost every full-output comparison. What changes when we change the merge itself?</p>
 <p>Try <button data-try="TypeScript" data-index="0">TypeScript · 4,096</button> <button data-try="Python" data-index="0">Python · 4,096</button> <button data-try="Julia" data-index="6">Julia · 16,384</button></p>
@@ -38,7 +38,7 @@
 <label>Edits shown <select id="horizon"></select></label>
 <button id="group-view" hidden>Show all three</button>
 </div>
-<p><span id="guide"></span> <a id="method-link" href="#methods">How this setting works</a></p><p id="probe" hidden></p><p id="outputs"></p><p id="note" aria-live="polite"></p>
+<p><span id="guide"></span> <a id="method-link" href="#methods">How this setting works</a></p><p id="history-line" hidden><span id="history-counts"></span> <a href="#history">How we checked</a></p><p id="probe" hidden></p><p id="outputs"></p><p id="note" aria-live="polite"></p>
 <div id="legend"></div>
 <div id="cost-view"><div role="tooltip" id="cost-tip" hidden></div>
 <div class="scroll"><svg id="cost-chart" viewBox="0 0 760 360" role="group" aria-label="Cumulative merge sort time in milliseconds by edit count">PREVIEW</svg></div></div>
@@ -57,6 +57,11 @@
 <a id="source">Raw timings ↗</a> · <a id="after"></a> · <a id="patch"></a> · <a id="driver">Benchmark code ↗</a> · <a href="#methods">All settings</a>
 </section>
 <h2 id="discussion">Discussion</h2>
+<h3 id="history">Did the Python and TypeScript optimizations change the DCG history?</h3>
+<p><strong>No differences in 120 paired histories.</strong> For each language we compared the original benchmark with the merged optimization at four sizes, three demands and five seeds. All 2,040 output comparisons matched, counting the initial result and 16 edits in each pair. The explorer shows the record counts for the selected Python or TypeScript setting.</p>
+<p>Both versions force the left and right children in the same order. Python then sorts a new list containing the two runs and trims it. TypeScript fills a preallocated array. Those local operations leave the children untouched and issue no further graph requests. The returned values match, so a parent sees the same result. The amount of local work can change even with exactly the same graph operations.</p>
+<p>We ran the benchmarks again with history recording enabled, separately from timing. We compared ordered events, node versions and edge records directly within each language, including identities, recorded values, meta-times and edge statuses. Python prints the engine’s memory address in thunk arguments, so we gave the engine a stable printed name. Each language contributed 135,720 events, 31,320 node records and 55,500 edge records on each side. The <a href="https://github.com/Adapton/adapton-reports/blob/main/tools/ms13/raw/history.csv">paired digests and counts</a> summarize those comparisons.</p>
+<p>This finding applies to <a href="https://github.com/Adapton/adapton-py/pull/7">Python #7</a> and <a href="https://github.com/Adapton/adapton-ts/pull/6">TypeScript #6</a> on these inputs. Changing the number of cells per leaf or the threshold for naming a subtree changes the graph itself. We did not test those variants for history equality.</p>
 <h3>Why a crossover goes missing</h3>
 <p>Start with the gap at edit zero. Then ask whether repairs save enough to close it. An expensive build can pay off quickly if the caller asks for a short prefix. A full result can be harder. Even when only one leaf changes, the root may have to emit every value again. Each edit here introduces a new minimum, so it also changes the front of the output.</p>
 <p>In the 4,096-value TypeScript rerun, the original full sort with reuse starts about 0.29 ms behind Fresh and leads by the first edit. With preallocation the initial costs are within 0.02 ms. A tiny change in that first measurement can turn a crossing into a continuous lead. In Python the original full-output method trails at all six checkpoints across all four sizes. Those are two different reasons to see an empty list of crossings.</p>

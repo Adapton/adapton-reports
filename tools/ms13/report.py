@@ -112,6 +112,28 @@ def annotate_typescript():
 
 annotate_typescript()
 
+def annotate_history():
+    with (here/'raw/history.csv').open() as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows)==120
+    for k in ('ts','py'):
+        for p in data[names[k]]:
+            n,cap = p['values']['Fresh'],p['values']['Before']
+            sample = [r for r in rows if r['port']==k and int(r['size'])==n and int(r['cap'])==cap]
+            assert sorted(int(r['seed']) for r in sample)==[11,12,13,14,15]
+            assert all(r['outputs']=='17' and len(r['before_sha256'])==64 and
+                       r['before_sha256']==r['after_sha256'] for r in sample)
+            def count(key):
+                values = [int(r[key]) for r in sample]
+                assert min(values)>0
+                return f'{min(values):,}' if min(values)==max(values) else f'{min(values):,}–{max(values):,}'
+            p['history'] = (f"DCG history matched in all five runs through edit 16. "
+                            f"Per run · {count('events')} events, {count('nodes')} node records "
+                            f"and {count('edges')} edge records.")
+
+
+annotate_history()
+
 title = 'Why does a merge sort miss its crossover?'
 subtitle = 'Before and after changes to merging and reuse across thirteen languages'
 css = (reports/'010/index.html').read_text().split('<style>')[1].split('</style>')[0]
