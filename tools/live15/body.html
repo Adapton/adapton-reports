@@ -11,11 +11,20 @@ label{display:grid;gap:4px;color:var(--muted)}#legend{margin:16px 0 0}#legend sp
 td button{color:var(--link);background:none;border:none;padding:0;text-decoration:underline;text-underline-offset:3px}
 h2{scroll-margin:12px}#scope{font-size:.93em;color:var(--muted)}[hidden]{display:none}
 @media(max-width:600px){#chart text{font-size:11px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls label{min-width:0}.controls select{width:100%;padding:6px 2px}select{max-width:100%}label{font-size:.92em}main{padding-top:17px}}
+.reader-demo svg text{fill:var(--ink);font-size:14px}
+.forks,.reader-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.reader-demo h4{margin:0}.forks p,.lists{font-size:.92em}
+.lists{padding:9px;background:var(--bg);border-radius:5px;margin-top:12px}
+.lists b{margin-right:8px}.lists span{color:var(--teal);font-weight:600;margin-right:8px}
+.lists s{color:var(--old);font-weight:bold}.reader-path{grid-template-columns:minmax(260px,2fr) 3fr;align-items:center}
+.reader-count{border-top:1px solid var(--line);padding-top:14px;margin-top:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.reader-count label{display:flex;align-items:center}.reader-count output{flex:1 1 230px}.reader-count select{width:auto}
+@media(max-width:790px){.forks,.reader-path{display:block}.forks section+section{border-top:1px solid var(--line);padding-top:14px}.reader-demo svg{max-width:320px;margin:auto}}
 </style></head><body><main>
 <p class="meta"><a href="../">Adapton implementation notes</a> · Report 015 · 17 December 2026 · <span class="wip">work in progress</span></p>
 <h1>The cost of a live DCG</h1>
 <p class="meta">What remains after 10,000 edits across thirteen languages?</p>
-<nav><a href="#explorer">Explorer</a><a href="#discussion">Discussion</a><a href="#here">Edges from Here</a><a href="#methods">Methods</a><a href="#evidence">Evidence</a></nav>
+<nav><a href="#explorer">Explorer</a><a href="#readers">Obsolete readers</a><a href="#discussion">Discussion</a><a href="#here">Edges from Here</a><a href="#methods">Methods</a><a href="#evidence">Evidence</a></nav>
 <p>How much memory does a demanded computation graph need while someone keeps editing it? In <a href="../014/#lifetime-study">Report 014</a> we dropped the graph. Here we keep it alive and use the same fifteen names for the entire run.</p>
 <p>In Motoko, editing the same leaf over and over left <strong>30,003 obsolete reader records</strong> after 10,000 edits. Rotating through the leaves left 38. Every checkpoint in both runs had exactly 14 live dependencies. The choice of where to edit made the difference.</p>
 <h2 id="explorer">Live graph explorer</h2>
@@ -38,15 +47,16 @@ h2{scroll-margin:12px}#scope{font-size:.93em;color:var(--muted)}[hidden]{display
 </figure>
 <noscript>This explorer needs JavaScript. The findings and methods below are available without it.</noscript>
 <h2 id="discussion">Discussion</h2>
-<h3>How three obsolete readers accumulate per edit</h3>
-<p>Each changed leaf has three ancestors. Each ancestor reads two children and replaces both dependencies when it runs again. In the original <a href="https://github.com/Adapton/adapton-mo/blob/7cce80d3a33f20a59f9c20bc20e5009af982aa19/src/lib.mo">Motoko engine</a>, unlinking marks the old edges inactive. Signaling later removes inactive entries from the reader lists it visits.</p>
-<p>Follow a single path. Its three siblings never change, so signaling never visits their reader lists. Each sibling keeps one more inactive entry per edit. The edited path also has three entries awaiting the next cleanup. After <i>n</i> positive edits the prediction is 3<i>n</i> + 3. Both workloads gave 6, 33, 303, 3,003 and 30,003. Rotating the edit eventually visits those siblings and cleans up their lists.</p>
+FIGURES_HERE
+<p>Why are there three extra entries even after one edit? The original <a href="https://github.com/Adapton/adapton-mo/blob/7cce80d3a33f20a59f9c20bc20e5009af982aa19/src/lib.mo">Motoko engine</a> cleans a target’s reader list during signaling. Repair happens afterward. It leaves one newly obsolete reader on each of x0, T4 and T2. The next edit clears those three and leaves three others in their place.</p>
+<p>Adding the two groups gives 3<i>n</i> + 3 after <i>n</i> edits for <i>n</i> ≥ 1. Both workloads gave 6, 33, 303, 3,003 and 30,003 at the five positive checkpoints. Rotating the edit eventually visits the siblings and cleans up their lists.</p>
 <h3>The cost of removing a reader immediately</h3>
 <p>The experimental patch unlinks each obsolete reader from its target immediately and preserves the order of the remaining readers. It left zero inactive entries at every checkpoint. Rebuilding list prefixes costs allocations. In the one-leaf merge sort, the runtime reported about 178 MB allocated over the run before the change and 205 MB after it, subtracting the initial reading. A wide fan-out could make these searches expensive. A useful next experiment is to compact a list only when enough dead entries have accumulated.</p>
 <p>The WASI heap grew in both versions. The heap reading includes uncollected allocations. We can identify the records still reachable through the reader lists, but the heap reading alone cannot tell us how many bytes those records keep alive.</p>
 <h3>What does a fixed set of names guarantee?</h3>
 <p>A bound on names and live edges alone gives no bound on the storage of this reader index. The one-leaf schedule supplies a concrete counterexample. The rotating schedule also shows why testing only evenly distributed edits can miss it. Passing a finite run gives evidence for that workload. A general space bound would also need to account for cached values, captured environments, versions and the collector’s roots.</p>
 <p>Python illustrates a different cost. On merge sort the traced live footprint rose by only 310 bytes between edits 1,000 and 10,000. A separate allocation pass saw about 50 kB of requests per edit over that interval. Most requested bytes can turn over quickly while the live footprint stays small. These figures cover the driver too.</p>
+<p>The <a href="https://github.com/Adapton/adapton-mo/pull/6">Motoko regression test</a> uses the same tree with addition at each join. It checks the count of 14 live edges and requires zero obsolete records after every demand. After 100 edits to x0 it changes x1 to make sure the current reader still works.</p>
 <h2 id="here">Why performance mode omits edges from Here</h2>
 <p><code>Here</code> represents the top-level caller. In a history, an edge from <code>Here</code> completes the picture by showing what the caller named, read or forced. The caller has no recorded thunk body. Change propagation can never re-evaluate it, so a dependency from <code>Here</code> serves no repair purpose.</p>
 <aside><strong>Performance rule</strong><p>When the evaluation stack is empty, record no outgoing DCG edge for the caller. A top-level operation still performs its work. Once evaluation enters a thunk, record its dependencies normally. Keep the illustrative edges in history mode.</p></aside>

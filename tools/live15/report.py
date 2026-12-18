@@ -1,5 +1,6 @@
 """Assemble the self-contained Report 015 from validated measurements."""
 import json
+from readers import illustrations
 from pathlib import Path
 here=Path(__file__).resolve().parent
 reports=here.parents[1]/'reports'
@@ -17,7 +18,7 @@ for kind in ['sort','type']:
         if key.startswith('clean'):assert all(r[3]==0 for r in rows[key+'-'+kind])
 assert len(rows)==32 and len((here/'history.txt').read_text().splitlines())==4
 base=(reports/'014/index.html').read_text().split('<style>')[1].split('@media print')[0]
-page=(here/'body.html').read_text().replace('BASE_STYLE',base).replace('SCRIPT_HERE',(here/'plot.js').read_text()).replace('DATA_HERE',json.dumps(rows,separators=(',',':')))
+page=(here/'body.html').read_text().replace('FIGURES_HERE',illustrations()).replace('BASE_STYLE',base).replace('SCRIPT_HERE',(here/'plot.js').read_text()).replace('DATA_HERE',json.dumps(rows,separators=(',',':')))
 out=reports/'015'
 out.mkdir(exist_ok=True)
 (out/'index.html').write_text(page)

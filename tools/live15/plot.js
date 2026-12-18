@@ -125,3 +125,18 @@ for(const s of [port,metric,work,pattern])s.onchange=()=>{if(s===metric)preferre
 render();
 
 window.addEventListener("resize",render);
+
+function explainReaders(){
+  const n=Number($('reader-n').value);
+  $('reader-total').textContent=fmt(3*n)+' on the three siblings + 3 on the edited path = '+fmt(3*n+3)+' obsolete readers.';
+}
+$('reader-n').onchange=explainReaders;
+explainReaders();
+$('reader-plot').onclick=()=>{
+  port.value='mo';work.value='sort';pattern.value='fixed';preferred='dead';
+  const n=Number($('reader-n').value);
+  active=series('mofixed').findIndex(r=>r[0]===n);
+  render();
+  $('explorer').scrollIntoView();
+  chart.querySelector('g[data-i="'+active+'"]').focus({preventScroll:true});
+};
