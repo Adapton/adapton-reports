@@ -3,24 +3,27 @@ const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'6
 const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592','#678b33','#008dad','#b15618','#665ddd','#a35587','#957211','#00a49f','#bc6e24','#5958bf','#31795a','#00898f']
 const fmt=t=>t.toLocaleString('en-US',{maximumFractionDigits:3})
 const shapes={point:'Point intersection',rect:'Rectangle intersection',object:'Scene disk intersection',one:'Nearest 1',eight:'Nearest 8',many:'Nearest 32',from:'Nearest 8 to scene disk'}
-const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam',double:'Both seams',miss:'Disks missing origin',gap:'Minimum gap · disks',buckets:'Lazy buckets · disks',membership:'Bucket membership · disks'}
+const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam',double:'Both seams',miss:'Disks missing origin',gap:'Minimum gap · disks',buckets:'Lazy buckets · disks',membership:'Bucket membership · disks',scale:'Scale · bucket membership'}
 const opts=(id,d,initial)=>{for(const [k,v] of Object.entries(d))$(id).add(new Option(v,k,false,k===initial))}
-opts('pattern',patterns,'seam');const crowded={corner:'Corner · intersection',top:'Corner · nearest 8',center:'Origin · intersection',ties:'Origin · nearest 8'}
+opts('pattern',patterns,'scale');const crowded={corner:'Corner · intersection',top:'Corner · nearest 8',center:'Origin · intersection',ties:'Origin · nearest 8'}
 const gapQueries={first:'Origin · nearest 1',ties:crowded.ties,step:'1 east · nearest 8',east:'8 east · nearest 8',top:crowded.top,center:crowded.center,corner:crowded.corner}
 const buckets={first:gapQueries.first,ties:crowded.ties,dozens:'Origin · nearest 32',long:'Origin · nearest 128',step:gapQueries.step,east:gapQueries.east,top:crowded.top}
 function label(k,m){
- return k.includes('-membership-')?({cursor:'Tracked · list + set',plainCursor:'Plain · list + set'}[m]||names[m]):names[m]
+ return (k.includes('-membership-')||k.includes('-scale-'))?({cursor:'Tracked · list + set',plainCursor:'Plain · list + set'}[m]||names[m]):names[m]
 }
+const sizeTitles={10000:'10,000 · Small',50000:'50,000 · Medium-small',100000:'100,000 · Medium',1000000:'1,000,000 · Large'}
+const queries={...shapes,...gapQueries,...buckets}
 function menus(q){
- const dbl=['double','miss'].includes($('pattern').value),base=$('baseline').value
+ const base=$('baseline').value,stem=$('n').value+'-'+$('pattern').value+'-'
+ const available=Object.fromEntries(Object.entries(queries).filter(([name])=>data[stem+name]))
  $('query').replaceChildren()
- opts('query',['buckets','membership'].includes($('pattern').value)?buckets:$('pattern').value==='gap'?gapQueries:dbl?crowded:shapes,q)
+ opts('query',available,available[q]?q:available.ties?'ties':'eight')
  const sample=data[key()]
  $('baseline').replaceChildren()
  opts('baseline',Object.fromEntries(Object.keys(sample).map(m=>[m,label(key(),m)])),base)
 }
 const key=()=>[$('n').value,$('pattern').value,$('query').value].join('-')
-menus('eight')
+menus('ties')
 let pair=null
 function scene(){
  const r=+$('radius').value
@@ -81,7 +84,7 @@ function pick(k,which){
 function render(){
  const k=key(),sample=data[k],group=pair||Object.keys(sample)
  $('all').disabled=!pair
- $('caption').textContent=patterns[$('pattern').value]+' · '+({...shapes,...gapQueries,...buckets})[$('query').value]+' · '+Number($('n').value).toLocaleString('en-US')+' objects'
+ $('caption').textContent=patterns[$('pattern').value]+' · '+({...shapes,...gapQueries,...buckets})[$('query').value]+' · '+(sizeTitles[$('n').value]||fmt(+$('n').value)+' objects')
  const log=$('scale').checked, top=Math.max(...group.map(m=>sample[m][0].at(-1)))*1.05
  const X=j=>70+112*j,Y=t=>292-246*(log?Math.log1p(t)/Math.log1p(top):t/top)
  let svg='<text x="12" y="22">Cumulative CPU time (ms)</text>'
@@ -103,8 +106,8 @@ function render(){
  const winner=group.reduce((a,b)=>sample[a][0].at(-1)<=sample[b][0].at(-1)?a:b)
  detail(winner,6)
  $('vals').innerHTML=group.map(m=>{
-   const [t,gets,lo,hi]=sample[m]
-   return '<tr><td style="border-left:4px solid '+color(m)+'">'+label(k,m)+(winner===m?' 🏆':'')+'</td><td>'+fmt(t[0])+'</td><td>'+fmt(t[6])+'</td><td>'+fmt(lo)+'–'+fmt(hi)+'</td><td>'+((!sample[m][1])?'—':fmt(gets))+'</td></tr>'
+   const [t,gets,lo,hi,edits]=sample[m]
+   return '<tr><td style="border-left:4px solid '+color(m)+'">'+label(k,m)+(winner===m?' 🏆':'')+'</td><td>'+fmt(t[0])+'</td><td>'+fmt(edits)+'</td><td>'+fmt(t[6])+'</td><td>'+fmt(lo)+'–'+fmt(hi)+'</td><td>'+((!sample[m][1])?'—':fmt(gets))+'</td></tr>'
  }).join('')
  table()
 }
@@ -119,7 +122,7 @@ function table(){
      const lead=data[k][base][0][6]-data[k][other][0][6]
      const result=flips.map(([a,b,m])=>a+'–'+b+' → '+label(k,m)).join(', ')||(lead===0?'Ends tied':label(k,lead<0?base:other)+' · no reversal')
      const tr=document.createElement('tr')
-     tr.innerHTML='<td><button>'+label(k,other)+'</button></td><td>'+n+'</td><td>'+patterns[p]+'</td><td>'+(shapes[q]||gapQueries[q]||buckets[q])+'</td><td>'+result+'</td>'
+     tr.innerHTML='<td><button>'+label(k,other)+'</button></td><td>'+fmt(+n)+'</td><td>'+patterns[p]+'</td><td>'+(shapes[q]||gapQueries[q]||buckets[q])+'</td><td>'+result+'</td>'
      tr.onclick=()=>pick(k,[base,other])
      rows.push([flips[0]?.[1]??Infinity,tr])
    }
@@ -127,9 +130,20 @@ function table(){
  $('rows').replaceChildren(...rows.sort((a,b)=>a[0]-b[0]).map(r=>r[1]))
  $('count').textContent=rows.length+' comparisons against '+label(key(),base)+(rows.length?'':' · clear the reversal filter to see all')
 }
-$('pattern').onchange=()=>{menus($('query').value);pair=null;render()}
-$('query').onchange=$('pattern').onchange
-$('n').onchange=()=>{pair=null;render()}
+function refresh(){
+ menus($('query').value);pair=null;render()
+}
+$('pattern').onchange=()=>{
+ const large=$('pattern').value==='scale'
+ if(large!==(+$('n').value>=10000))$('n').value=large?'1000000':'4096'
+ refresh()
+}
+$('query').onchange=refresh
+$('n').onchange=()=>{
+ if(+$('n').value>=10000)$('pattern').value='scale'
+ else if($('pattern').value==='scale')$('pattern').value='membership'
+ refresh()
+}
 for(const id of ['baseline','scope','only'])$(id).onchange=()=>{pair=null;render()}
 $('scale').onchange=render
 $('all').onclick=()=>{pair=null;render()}
@@ -154,7 +168,7 @@ showPrefix()
 const updateData=UPDATE_DATA
 function updateCosts(){
  const d=updateData[$('editN').value+'-'+$('trace').value]
- $('visits').textContent=fmt(d.moves)+' bucket changes in 1,024 replacements · '+fmt(d.visits)+' list entries examined by the old version'
+ $('visits').textContent=fmt(d.moves)+' bucket changes in 1,024 replacements · '+fmt(d.visits)+' list entries examined by the old version · '+(+$('editN').value>=10000?3:8)+' trials'
  $('editRows').innerHTML=['plainCursor','plainSet','cursor','setOnly'].map(m=>{
    const [ms,lo,hi,mb]=d[m],base={plainSet:'plainCursor',setOnly:'cursor'}[m]
    const diff=base?100*(ms/d[base][0]-1):0

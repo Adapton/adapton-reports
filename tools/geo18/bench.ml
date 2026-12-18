@@ -313,9 +313,7 @@ let visits input edits =
       add p (-1); add q 1; homes.(i)<-q)) edits;
   !changed,!visited
 
-let update_only () =
-  print_endline "n,trace,trial,method,moves,visits,ms,bytes";
-  List.iter (fun n ->
+let update_input n trace =
     let small i =
       let d = 4 + i mod 47 in disk (512+d) (512+d) (d+1) in
     let packed = Array.init n small in
@@ -323,36 +321,89 @@ let update_only () =
     let cross = Array.init 1024 (fun j ->
       let id = (j/2) mod n in
       id,(if j mod 2=0 then disk 702 702 191 else small id)) in
-    let methods = [|"plainCursor",false,-4;"plainSet",false,-5;
-                    "cursor",true,-4;"setOnly",true,-5|] in
-    List.iter (fun (trace,(input,edits)) ->
-      let moves,seen = visits input edits in
-      let final = Array.copy input in
-      Array.iter (fun (i,v) -> final.(i)<-v) edits;
+    match trace with
+    | "same" -> packed,same
+    | "cross" -> packed,cross
+    | "mixed" -> missed n
+    | _ -> invalid_arg "trace"
+
+let writers = [|"plainCursor",false,-4;"plainSet",false,-5;
+                 "cursor",true,-4;"setOnly",true,-5|]
+
+let time_updates n trace trial (m,tracked,w) (input,edits) =
+  let moves,seen = visits input edits in
+  let final = Array.copy input in
+  Array.iter (fun (i,v) -> final.(i)<-v) edits;
+  A.set_mode A.Performance;
+  let s = build tracked w input in
+  Gc.full_major ();
+  let bytes = Gc.allocated_bytes () in
+  let start = Sys.time () in
+  Array.iter (fun (i,v) -> move s i v) edits;
+  let elapsed = Sys.time () -. start in
+  let allocated = Gc.allocated_bytes () -. bytes in
+  Printf.printf "%d,%s,%d,%s,%d,%d,%.6f,%.0f\n"
+    n trace trial m moves seen (elapsed*.1000.) allocated;
+  verify_links s;
+  assert (Array.map read s.objects=final);
+  assert (intersects s (Probe (rect 0 0 1024 1024))=List.init n Fun.id);
+  assert (take 32 (nearest s (Probe pivot))=scan final (Probe pivot) 32)
+
+let update_only () =
+  print_endline "n,trace,trial,method,moves,visits,ms,bytes";
+  List.iter (fun n ->
+    List.iter (fun trace ->
+      let data = update_input n trace in
       for trial=0 to 7 do
         for j=0 to 3 do
-          let m,tracked,w = methods.((j+trial) mod 4) in
-          A.set_mode A.Performance;
-          let s = build tracked w input in
-          Gc.full_major ();
-          let bytes = Gc.allocated_bytes () in
-          let start = Sys.time () in
-          Array.iter (fun (i,v) -> move s i v) edits;
-          let elapsed = Sys.time () -. start in
-          let allocated = Gc.allocated_bytes () -. bytes in
-          Printf.printf "%d,%s,%d,%s,%d,%d,%.6f,%.0f\n"
-            n trace trial m moves seen (elapsed*.1000.) allocated;
-          verify_links s;
-          assert (Array.map read s.objects=final);
-          assert (intersects s (Probe (rect 0 0 1024 1024))=List.init n Fun.id);
-          assert (take 32 (nearest s (Probe pivot))=scan final (Probe pivot) 32)
+          time_updates n trace trial writers.((j+trial) mod 4) data
         done
       done;
       flush stdout
-    ) ["mixed",missed n;"same",(packed,same);"cross",(packed,cross)]
+    ) ["mixed";"same";"cross"]
   ) [256;1024;4096]
 
+(* Run one scale trial per process. Compare full answer files outside timing. *)
+let scale_trial () =
+  let n = int_of_string Sys.argv.(2) and k = int_of_string Sys.argv.(3) in
+  let m = Sys.argv.(4) and trial = int_of_string Sys.argv.(5) in
+  let label = match k with 1 -> "first" | 8 -> "ties" | 32 -> "dozens"
+    | 128 -> "long" | _ -> invalid_arg "prefix" in
+  let input,edits = missed n in
+  A.set_mode A.Performance;
+  let got = Array.make 1025 [] in
+  Gc.full_major ();
+  A.reset_stats ();
+  let start = Sys.time () in
+  let edit,ask = prepare m input (Probe pivot) k in
+  got.(0) <- ask ();
+  let total = ref (Sys.time () -. start) in
+  let report j =
+    Printf.printf "%d,scale,%s,%d,%s,%d,%.6f,%d\n%!"
+      n label trial m j (!total*.1000.) (A.stats ()).gets in
+  report 0;
+  let prev = ref 0 in
+  List.iter (fun stop ->
+    let start = Sys.time () in
+    for i= !prev to stop-1 do
+      let id,v = edits.(i) in edit id v; got.(i+1)<-ask ()
+    done;
+    total := !total +. (Sys.time () -. start);
+    report stop; prev:=stop
+  ) [1;4;16;64;256;1024];
+  let f = open_out Sys.argv.(6) in
+  Array.iter (fun ids ->
+    assert (List.length ids=k);
+    List.iter (Printf.fprintf f "%d ") ids; output_char f '\n') got;
+  close_out f
+
 let () =
+  if Array.length Sys.argv>1 && Sys.argv.(1)="write" then (
+    let n = int_of_string Sys.argv.(2) and trace = Sys.argv.(3) in
+    let trial = int_of_string Sys.argv.(4) and j = int_of_string Sys.argv.(5) in
+    time_updates n trace trial writers.(j) (update_input n trace);
+    exit 0);
+  if Array.length Sys.argv>1 && Sys.argv.(1)="scale" then (scale_trial ();exit 0);
   test ();
   if Array.length Sys.argv>1 && Sys.argv.(1)="updates" then (
     update_only (); exit 0);

@@ -12,7 +12,7 @@ def read(file='trials.csv'):
         base=['scan','plainReach','reach','plainGap','gap']
     if file=='buckets.csv':
         base=['scan','plainGap','gap','plainCursor','cursor']
-    if file=='membership.csv':
+    if file in ('membership.csv','scale.csv'):
         base=['scan','plainCursor','cursor','plainSet','setOnly']
     samples=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
     with (here/file).open() as f:
@@ -32,7 +32,7 @@ def read(file='trials.csv'):
             assert elapsed==sorted(elapsed)
             reads=[a[-1][1]-a[0][1] for a in ts]
             assert len(set(reads))==1
-            result[key][m]=[elapsed,reads[0],min(t[-1][0] for t in ts),max(t[-1][0] for t in ts)]
+            result[key][m]=[elapsed,reads[0],min(t[-1][0] for t in ts),max(t[-1][0] for t in ts),median(t[-1][0]-t[0][0] for t in ts)]
     return result
 if __name__=='__main__':
     data=read()
@@ -41,9 +41,10 @@ if __name__=='__main__':
         if k.startswith('4096') or k.startswith('1024-seam'):
             print(k,*[round(g[m][0][-1],2) for m in methods],g['quad'][1],g['side'][1])
 
-def updates():
+def updates(file='updates.csv'):
+    trials=3 if file=='scale-updates.csv' else 8
     raw=defaultdict(dict)
-    with (here/'updates.csv').open() as f:
+    with (here/file).open() as f:
         for r in DictReader(f):
             key=r['n']+'-'+r['trace']
             sample=raw[key].setdefault(r['method'],{})
@@ -58,9 +59,9 @@ def updates():
         moves,visits=counts.pop()
         row={'moves':moves,'visits':visits}
         for m,runs in methods_.items():
-            assert set(runs)==set(range(8))
+            assert set(runs)==set(range(trials))
             ms,b,*_=zip(*runs.values())
             row[m]=[median(ms),min(ms),max(ms),median(b)/2**20]
         result[key]=row
-    assert len(result)==9
+    assert len(result)==(12 if trials==3 else 9)
     return result

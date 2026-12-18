@@ -19,6 +19,10 @@ data.update(read('buckets.csv'))
 assert len(data)==129
 data.update(read('membership.csv'))
 assert len(data)==150
+data.update(read('scale.csv'))
+assert len(data)==166
+write_costs={**updates(),**updates('scale-updates.csv')}
+assert len(write_costs)==21
 notes={
 'geometry':('One distance for three shapes','A point is a disk of radius zero. Expand the core box by r only for placement. The squared distance between cores and the sum of radii give the exact distance without rounding. Constant work.','geometry'),
 'compare':('Which object comes first?','Swap the two arguments at most once. With d = r − s, the comparison is between a − b − d² and 2d√b. Check the sign before squaring. Products fit the 63-bit OCaml integers for this world.','geometry'),
@@ -58,5 +62,11 @@ for line in (here/'bucket-reads.csv').read_text().splitlines():
     reads[x,y,w,k]=n
 counts=[[[reads[x,y,w,k] for k in [1,2,3,4,8,32,128]] for w in [-3,-4]]
         for x,y in [(512,512),(513,512),(520,512),(896,896)]]
-html=(here/'body.html').read_text().replace('LISTINGS',''.join(appendix)).replace('SCRIPT_JS',(here/'explorer.js').read_text()).replace('UPDATE_DATA',json.dumps(updates(),separators=(',',':'))).replace('READ_COUNTS',json.dumps(counts)).replace('TRIAL_DATA',json.dumps(data,separators=(',',':'))).replace('CHECKPOINTS',json.dumps(marks))
+scale_rows=[]
+for n in (10000,50000,100000,1000000):
+    key=f'{n}-scale-ties'
+    plain,tracked=(data[key][m] for m in ('plainSet','setOnly'))
+    cells=''.join(f'<td>{x:,.2f}</td>' for x in (plain[0][0],tracked[0][0],plain[4],tracked[4]))
+    scale_rows.append(f'<tr><th><button data-load="{key}">{n:,}</button></th>{cells}</tr>')
+html=(here/'body.html').read_text().replace('SCALE_ROWS',''.join(scale_rows)).replace('LISTINGS',''.join(appendix)).replace('SCRIPT_JS',(here/'explorer.js').read_text()).replace('UPDATE_DATA',json.dumps(write_costs,separators=(',',':'))).replace('READ_COUNTS',json.dumps(counts)).replace('TRIAL_DATA',json.dumps(data,separators=(',',':'))).replace('CHECKPOINTS',json.dumps(marks))
 (here.parents[1]/'reports/018/index.html').write_text(html)
