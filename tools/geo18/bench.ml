@@ -57,7 +57,35 @@ let make n pattern =
     | _ -> 2+Random.State.int rng (n-2),gen rng true) in
   input,edits
 
-let double = Array.length Sys.argv>1 && Sys.argv.(1)="double"
+let misses = Array.length Sys.argv>1 && Sys.argv.(1)="miss"
+let double = misses || (Array.length Sys.argv>1 && Sys.argv.(1)="double")
+
+(* @miss *)
+let check_miss d =
+  let x = d.box.x-512 and y = d.box.y-512 in
+  assert (abs x < d.r && abs y < d.r);
+  assert (x*x+y*y > d.r*d.r)
+
+let missed n =
+  let rng = Random.State.make [|1819;n|] in
+  let pick n = Random.State.int rng n in
+  let shape () =
+    let r = 4+pick 253 in
+    let offset () = pick (2*r-1) - (r-1) in
+    let rec draw () =
+      let x = offset () in
+      let y = offset () in
+      if x*x+y*y <= r*r then draw ()
+      else disk (512+x) (512+y) r in
+    draw () in
+  let input = Array.init n (fun _ -> shape ()) in
+  let edits = Array.init 1024 (fun _ ->
+    let id = pick n in id,shape ()) in
+  Array.iter check_miss input;
+  Array.iter (fun (_,v) -> check_miss v) edits;
+  input,edits
+(* @end *)
+
 let crowded n =
   let rng = Random.State.make [|1818;n|] in
   let pick n = Random.State.int rng n in
@@ -176,6 +204,34 @@ let run n pattern trial (label,q,k) input edits answers m =
 
 let () =
   test ();
+  if Array.length Sys.argv>1 && Sys.argv.(1)="miss-check" then (
+    List.iter (fun n ->
+      let input,edits = missed n in
+      List.iter (fun x ->
+        let a = Array.copy input in
+        let q = Probe (disk x x 0) in
+        let hits () = List.length (scan a q 0) in
+        let counts = Array.init 1025 (fun j ->
+          if j>0 then (let id,v=edits.(j-1) in a.(id)<-v);
+          hits ()) in
+        Printf.printf "%d,%d,hits,%d,%d,states-below-eight,%d\n" n x
+          (Array.fold_left min n counts) (Array.fold_left max 0 counts)
+          (Array.fold_left (fun t c -> if c<8 then t+1 else t) 0 counts);
+        List.iter (fun w ->
+          A.set_mode A.Performance;
+          let s = build true w input in
+          A.reset_stats ();
+          let head = nearest s q in
+          List.iter (fun k ->
+            let ids = take k head in
+            assert (ids=scan input q k);
+            Printf.printf "%d,%d,%s,%d,%d\n" n x
+              (if w= -2 then "minID" else "reach") k (A.stats ()).gets
+          ) [1;8;32]
+        ) [-1;-2]
+      ) [512;896]
+    ) [256;1024;4096];
+    exit 0);
   if Array.length Sys.argv>1 && Sys.argv.(1)="hits" then (
     List.iter (fun n ->
       let a,edits=crowded n in
@@ -217,12 +273,16 @@ let () =
   print_endline "n,pattern,query,trial,method,edits,ms,gets";
   List.iter (fun n ->
     List.iter (fun pattern ->
-      let input,edits=if double then crowded n else make n pattern in
+      let input,edits=if misses then missed n else if double then crowded n else make n pattern in
       List.iter (fun ((_,q,k) as query) ->
         let a=Array.copy input in
         let answers = Array.init 1025 (fun j ->
           if j>0 then (let i,v=edits.(j-1) in a.(i)<-v);
-          scan a q k) in
+          if misses then Array.iter check_miss a;
+          let answer = scan a q k in
+          if pattern="miss" && k=0 && q=Probe (disk 512 512 0)
+          then assert (answer=[]);
+          answer) in
         let methods = if double && k>0 then Array.append methods [|"short"|] else methods in
         for trial=0 to 2 do
           for i=0 to Array.length methods-1 do
@@ -232,5 +292,5 @@ let () =
         done;
         flush stdout
       ) queries
-    ) (if double then ["double"] else ["far";"near";"seam"])
+    ) (if misses then ["miss"] else if double then ["double"] else ["far";"near";"seam"])
   ) [256;1024;4096]

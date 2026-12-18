@@ -3,11 +3,11 @@ const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'6
 const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592','#678b33','#008dad','#b15618','#665ddd','#a35587']
 const fmt=t=>t.toLocaleString('en-US',{maximumFractionDigits:3})
 const shapes={point:'Point intersection',rect:'Rectangle intersection',object:'Scene disk intersection',one:'Nearest 1',eight:'Nearest 8',many:'Nearest 32',from:'Nearest 8 to scene disk'}
-const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam',double:'Both seams'}
+const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam',double:'Both seams',miss:'Disks missing origin'}
 const opts=(id,d,initial)=>{for(const [k,v] of Object.entries(d))$(id).add(new Option(v,k,false,k===initial))}
 opts('pattern',patterns,'seam');const crowded={corner:'Corner · intersection',top:'Corner · nearest 8',center:'Origin · intersection',ties:'Origin · nearest 8'}
 function menus(q){
- const dbl=$('pattern').value==='double',base=$('baseline').value
+ const dbl=['double','miss'].includes($('pattern').value),base=$('baseline').value
  $('query').replaceChildren()
  opts('query',dbl?crowded:shapes,q)
  const sample=data[key()]
@@ -18,7 +18,9 @@ const key=()=>[$('n').value,$('pattern').value,$('query').value].join('-')
 menus('eight')
 let pair=null
 function scene(){
- const x=+$('px').value,y=+$('py').value,r=+$('radius').value
+ const r=+$('radius').value
+ for(const id of ['px','py']){$(id).min=r;$(id).max=16-r}
+ const x=+$('px').value,y=+$('py').value
  const aux=$('aux').checked
  let a=0,b=0,u=16,v=16,way='1',axis='',depth=0
  let svg='<rect width="320" height="320" rx="4" fill="var(--bg)"/>'
@@ -43,9 +45,13 @@ function scene(){
    depth++
  }
  $('grid').innerHTML=svg+'<rect x="'+20*a+'" y="'+(320-20*v)+'" width="'+20*(u-a)+'" height="'+20*(v-b)+'" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-width="2"/><circle cx="'+20*x+'" cy="'+(320-20*y)+'" r="'+20*r+'" fill="var(--rose)" fill-opacity=".65" stroke="var(--rose)" stroke-width="2"/>'
+ $('grid').innerHTML+='<rect x="'+20*(x-r)+'" y="'+20*(16-y-r)+'" width="'+40*r+'" height="'+40*r+'" fill="none" stroke="var(--ink)" stroke-dasharray="4 4"/><circle cx="160" cy="160" r="2.7" fill="var(--ink)"/>'
+ const d=Math.hypot(x-8,y-8),both=Math.max(Math.abs(x-8),Math.abs(y-8))<r
+ $('gap').textContent=(both?'Crosses both axes. ':'')+(d>r?'Gap to origin = '+fmt(d-r)+' units.':d===r?'Touches the origin.':'Contains the origin.')
  $('where').textContent='Disk ('+(x-8)+', '+(y-8)+'), r = '+r+' · address '+way
  $('home').textContent='Home ['+(a-8)+', '+(u-8)+'] × ['+(b-8)+', '+(v-8)+']. '+(axis?'The side tree keeps splitting '+axis+'.':depth===0?'This disk stays at the root.':'Each digit selects a quadrant.')
 }
+$('miss-demo').onclick=()=>{$('radius').value=4;$('px').value=11;$('py').value=11;scene()}
 for(const id of ['px','py','radius','aux'])$(id).oninput=scene
 scene()
 function compare(key,a,b,j){

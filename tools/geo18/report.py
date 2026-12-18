@@ -10,6 +10,8 @@ data=read()
 assert len(data)==63
 data.update(read('double.csv'))
 assert len(data)==75
+data.update(read('miss.csv'))
+assert len(data)==87
 notes={
 'geometry':('One distance for three shapes','A point is a disk of radius zero. Expand the core box by r only for placement. The squared distance between cores and the sum of radii give the exact distance without rounding. Constant work.','geometry'),
 'compare':('Which object comes first?','Swap the two arguments at most once. With d = r − s, the comparison is between a − b − d² and 2d√b. Check the sign before squaring. Products fit the 63-bit OCaml integers for this world.','geometry'),
@@ -27,6 +29,8 @@ notes={
 notes['scan']=('Stop at the first unbeatable prefix','The sorted buffer holds up to k exact hits. Insertion costs up to O(k). In early-stop mode, a full buffer ending at distance zero is final because all remaining IDs are larger. The loop can still visit every object. Full Scan sets stop to false.','stop')
 code=(here/'geo.ml').read_text()
 code=re.sub(r'\(\* @omit \*\).*?(?=\(\* @scan)', '', code, flags=re.S)
+notes['miss']=('Generate a strict miss','Each offset is strictly smaller in magnitude than the radius, so the disk crosses both axes. Reject centers inside or on the circle of radius r about the origin. Keep the radius fixed through retries. The number of draws is unbounded, with constant expected work per disk. Timing excludes generation and validation.','miss')
+code=code.split('(* @end *)')[0]+('(* @miss *)'+(here/'bench.ml').read_text().split('(* @miss *)')[1])
 parts=re.split(r'\(\* @(\w+) \*\)\n',code)
 assert parts[1::2]==list(notes)+['end']
 appendix=[]
