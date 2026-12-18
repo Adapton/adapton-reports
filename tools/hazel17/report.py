@@ -1,6 +1,7 @@
 """Build with python tools/hazel17/report.py main/*.log17 engines/*.log17 or omit logs to use saved samples."""
 from pathlib import Path
 from summary import metrics
+from compare import samples
 import re,sys,json
 here=Path(__file__).resolve().parent
 reports=here.parents[1]/'reports'
@@ -95,7 +96,8 @@ def diagrams():
     return ''.join('<div class="panels phase" '+('hidden' if i!=1 else '')+'>'+lookup(False,i)+lookup(True,i)+'</div>' for i in range(3))
 
 css=(reports/'014/index.html').read_text().split('<style>')[1].split('@media print')[0]
-page=(here/'body.html').read_text().replace('BASE_STYLE',css).replace('ANALYSIS_SECTION',appendix_b()).replace('OCAML_LISTINGS',render('ml')).replace('FUMOLA_LISTINGS',render('fumola')).replace('DCG_FIGURE',diagrams()).replace('FLOW_FIGURE',flow(False)+flow(True)).replace('ENGINE_TABLE',table).replace('ENGINE_DATA',json.dumps(engines,separators=(',',':'))).replace('RAW_DATA',json.dumps(cases,separators=(',',':')))
+continuum=(here/'continuum.html').read_text()+'<script>'+(here/'continuum.js').read_text().replace('CONTINUUM_DATA',json.dumps(samples(),separators=(',',':')))+'</script>'
+page=(here/'body.html').read_text().replace('BASE_STYLE',css).replace('CONTINUUM_SECTION',continuum).replace('ANALYSIS_SECTION',appendix_b()).replace('OCAML_LISTINGS',render('ml')).replace('FUMOLA_LISTINGS',render('fumola')).replace('DCG_FIGURE',diagrams()).replace('FLOW_FIGURE',flow(False)+flow(True)).replace('ENGINE_TABLE',table).replace('ENGINE_DATA',json.dumps(engines,separators=(',',':'))).replace('RAW_DATA',json.dumps(cases,separators=(',',':')))
 assert cases and 'MAIN_FINDINGS' not in page
 out=reports/'017'
 out.mkdir(exist_ok=True)
