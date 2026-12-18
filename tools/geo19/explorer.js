@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id),data=TRIAL_DATA
 const names={scan:'Scan',rebuild:'Rebuild',direct:'Explicit maintenance',derived:'Adapton · edits',reuse:'Adapton · edits + query',trace:'Adapton · build trace'}
+const sharedStart=m=>m==='direct'||m==='rebuild'
 const colors={scan:'#cf5269',rebuild:'#bf851c',direct:'#088876',derived:'#4485db',reuse:'#b15dc1',trace:'#dd6532'}
 const edits={insert:'Insert at front',remove:'Remove at front',replace:'Random replacement',hot:'Move onto probe and away',swap:'Swap first and last'}
 const sizes={10000:'10,000 · Small',50000:'50,000 · Medium-small',100000:'100,000 · Medium',1000000:'1,000,000 · Large'}
@@ -60,7 +61,7 @@ function draw(){
  $('legend').innerHTML=methods.map(m=>'<span style="--c:'+colors[m]+'"><button data-m="'+m+'" data-i="0">'+names[m]+'</button> <button data-m="'+m+'" data-i="32">'+fmt(group[m][phase()][32])+' ms</button></span>').join('')
  function detail(m,i){
    const t=group[m][phase()][i]
-   $('detail').innerHTML='<b>'+names[m]+' · '+(i?'after '+i+' edits':phase()?'setup excluded':'setup and first query')+' · '+fmt(t)+' ms</b>'+methods.filter(b=>b!==m).map(b=>{
+   $('detail').innerHTML='<b>'+names[m]+' · '+(i?'after '+i+' edits':phase()?'setup excluded':sharedStart(m)?'shared build and first query':'setup and first query')+' · '+fmt(t)+' ms</b>'+methods.filter(b=>b!==m).map(b=>{
     const v=group[b][phase()][i]
     return '<div>'+(t===v?'Tie with ':fmt(Math.max(v,t)/Math.min(v,t))+'× '+(t<v?'speedup':'slowdown')+' vs ')+names[b]+'</div>'
    }).join('')
@@ -70,7 +71,7 @@ function draw(){
  detail(win,32)
  $('vals').innerHTML=methods.map(m=>{
    const [times,_,lo,hi,after]=group[m]
-   return '<tr><td style="border-left:5px solid '+colors[m]+'">'+names[m]+(m===win?' 🏆':'')+'</td><td>'+fmt(times[0])+'</td><td>'+fmt(after)+'</td><td>'+fmt(times[32])+'</td><td>'+fmt(lo)+'–'+fmt(hi)+'</td></tr>'
+   return '<tr><td style="border-left:5px solid '+colors[m]+'">'+names[m]+(m===win?' 🏆':'')+'</td><td>'+fmt(times[0])+(sharedStart(m)?' <a href="#shared-start" aria-label="Shared initial cost">*</a>':'')+'</td><td>'+fmt(after)+'</td><td>'+fmt(times[32])+'</td><td>'+fmt(lo)+'–'+fmt(hi)+'</td></tr>'
  }).join('')
  work();table()
 }
@@ -91,7 +92,7 @@ function table(){
    })
    if(!changes.length&&$('only').checked)continue
    const tr=document.createElement('tr')
-   tr.innerHTML='<td><button>'+names[b]+'</button></td><td>'+fmt(+n)+'</td><td>'+edits[e]+'</td><td>'+k+'</td><td>'+(changes.join(', ')||'No reversal · '+names[last<0?a:b]+' leads')+'</td>'
+   tr.innerHTML='<td><button>'+names[b]+'</button></td><td>'+fmt(+n)+'</td><td>'+edits[e]+'</td><td>'+k+'</td><td>'+(changes.join(', ')||(last===0?'Tied throughout':(g[a][phase()][0]===g[b][phase()][0]?'Tied at 0 · ':'No reversal · ')+names[last<0?a:b]+' leads'))+'</td>'
    tr.onclick=()=>load(s,[a,b]);rows.push([first,tr])
   }
  }

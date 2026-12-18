@@ -13,15 +13,41 @@ for file in ['trials.csv','hot.csv','trace.csv','trace-hot.csv']:
             fields = (['chunks','insertions','merges','gets','repairs'] if r['method']=='trace'
                       else ['blocks','old','new','writes','gets','repairs','qreads','reuses'])
             row.append((float(r['ms']),*(int(r[k]) for k in fields)))
+# Edit patterns differ only after the initial search. Retain all raw
+# measurements and share a single estimate per scene size and demand.
+shared_methods=('rebuild','direct')
+patterns=('insert','remove','replace','swap','hot')
+trial_ids={str(i) for i in range(7)}
+shared={}
+for n in (10000,50000,100000,1000000):
+    for k in (8,64):
+        initial=[]
+        for kind in patterns:
+            g=samples[f'{n}-{kind}-{k}']
+            for m in shared_methods:
+                assert set(g[m])==trial_ids
+                initial.extend(t[0] for t in g[m].values())
+        assert len(initial)==70
+        assert all(row[1:]==initial[0][1:] for row in initial)
+        shared[n,k]=round(med(row[0] for row in initial),6)
 assert len(samples)==40
+# Only the intercept changes. Within a trial all edit increments stay intact.
+def total_ms(trial, i, start):
+    if start is None:
+        return trial[i][0]
+    return round(start + (trial[i][0] - trial[0][0]), 6)
+
 data={}
 for key,g in samples.items():
     data[key]={}
+    size,_,demand=key.split('-')
+    base=shared[int(size),int(demand)]
     assert set(g)==set(methods)
     for method in methods:
         trials=list(g[method].values())
-        assert len(trials)==3 and all(len(t)==33 for t in trials)
-        times=[med(t[i][0] for t in trials) for i in range(33)]
+        assert set(g[method])==trial_ids and all(len(t)==33 for t in trials)
+        start=base if method in shared_methods else None
+        times=[med(total_ms(t,i,start) for t in trials) for i in range(33)]
         after=[med(round(t[i][0]-t[0][0],6) for t in trials) for i in range(33)]
         assert times==sorted(times) and after==sorted(after)
         work=[x[1:] for x in trials[0]]
@@ -59,7 +85,11 @@ for key,g in samples.items():
                     expected=1+depth(0,total,0)
                     if kind=='swap': expected+=depth(0,total,total-1)
                     assert repairs==expected
-        finals=[t[-1][0] for t in trials]
+        finals=[total_ms(t,32,start) for t in trials]
         data[key][method]=[times,after,min(finals),max(finals),after[-1],work if method in ('reuse','trace') else []]
+    for m in shared_methods:
+        times,after=data[key][m][:2]
+        assert times[0]==base
+        assert all(round(v-base,6)==a for v,a in zip(times,after))
     if __name__=='__main__':
         print(key,*(v[4] for v in data[key].values()),sum(w[1] for w in work[1:]))

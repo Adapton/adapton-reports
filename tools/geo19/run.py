@@ -1,6 +1,5 @@
 """python3 run.py /path/to/adapton-ml trace.csv > trials.csv"""
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
 import tempfile,sys,subprocess,shutil,os
 here=Path(__file__).resolve().parent
 methods=['scan','rebuild','direct','derived','reuse','trace']
@@ -33,16 +32,17 @@ with tempfile.TemporaryDirectory() as tmp:
     print('n,edit,k,method,trial,t,ms,chunks,insertions,merges,gets,repairs',file=trace,flush=True)
     print('n,edit,k,method,trial,t,ms,blocks,old,new,writes,gets,repairs,qreads,reuses',flush=True)
     sizes=[10000] if 'AUDIT' in os.environ else [1000000,100000,50000,10000]
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        for n in sizes:
-            for kind in (['hot'] if 'HOT' in os.environ else ['insert','remove','replace','swap']):
-                for k in [8,64]:
-                    jobs=[(n,kind,k,methods[(j+2*t)%6],t) for t in range(3) for j in range(6)]
-                    rows=list(pool.map(run,jobs))
-                    assert len({ids for _,ids in rows})==1,(n,kind,k)
-                    if kind=='hot':
-                        ids=rows[0][1].splitlines()
-                        assert all(a!=b for a,b in zip(ids,ids[1:]))
-                    for job,(r,_) in zip(jobs,rows):
-                        print(r,end='',file=trace if job[3]=='trace' else sys.stdout,flush=True)
-                    print(n,kind,k,file=sys.stderr,flush=True)
+    # Rotate the first method each round, running one process at a time.
+    rounds = 1 if 'AUDIT' in os.environ else 7
+    for n in sizes:
+        for kind in (['hot'] if 'HOT' in os.environ else ['insert','remove','replace','swap']):
+            for k in [8,64]:
+                jobs=[(n,kind,k,methods[(j+t)%len(methods)],t) for t in range(rounds) for j in range(len(methods))]
+                rows=[run(job) for job in jobs]
+                assert len({ids for _,ids in rows})==1,(n,kind,k)
+                if kind=='hot':
+                    ids=rows[0][1].splitlines()
+                    assert all(a!=b for a,b in zip(ids,ids[1:]))
+                for job,(r,_) in zip(jobs,rows):
+                    print(r,end='',file=trace if job[3]=='trace' else sys.stdout,flush=True)
+                print(n,kind,k,file=sys.stderr,flush=True)

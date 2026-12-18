@@ -156,9 +156,9 @@
     "n": 19,
     "wip": true,
     "title": "What changed on the map?",
-    "subtitle": "Geo19 · Maintaining a quadtree as its input sequence changes",
+    "subtitle": "Geo19 · Refreshing a spatial query in a live science notebook",
     "date": "2026-12-18",
     "kind": "Design study",
-    "blurb": "Geo19 compares six ways to answer spatial queries after edits. At a million rectangles, a balanced Loop build beats rebuilding within three edits. At ten thousand, a fresh build wins after 32."
+    "blurb": "A scientist reads station data, builds a spatial index and asks for the nearest stations. When the data change, how much can the notebook reuse? Geo19 compares repairing the build with fresh execution and dedicated updates."
   }
 ]
