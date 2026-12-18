@@ -102,6 +102,34 @@ let write s v = match s with
   | Plain r -> r := v
   | Tracked c -> A.poke c v
 
+(* @gap *)
+let pivot = disk 512 512 0
+module Keys = Set.Make(struct
+  type t = (int * int) * int
+  let compare (a,i) (b,j) =
+    let c = order a b in if c=0 then compare i j else c
+end)
+
+type summary = {
+  mutable local : Keys.t;
+  best : (int * int) option slot;
+}
+
+let smaller a b = match a,b with
+  | None,x | x,None -> x
+  | Some d,Some e -> if order d e <= 0 then a else b
+
+let gap_bound q (d,r) =
+  let b = q.box in
+  let far a b = max (abs (a-512)) (abs (b-512)) in
+  let x = far b.x b.u and y = far b.y b.v in
+  let squared = x*x + y*y in
+  let root = int_of_float (sqrt (float squared)) in
+  let up = if root*root < squared then root+1 else root in
+  let radius = r + q.r + up in
+  if d <= radius*radius then (0,0) else (d,radius)
+
+(* @nodes *)
 type node = {
   groups : (int * box * int list) list;
   children : (int * box * int) list;
@@ -109,6 +137,7 @@ type node = {
 }
 type scene = {
   width:int; tracked:bool; seams:bool; reach:bool; ranked:bool;
+  gaps:bool; summaries:(int,summary) Hashtbl.t;
   objects:shape slot array;
   nodes:(int,node slot) Hashtbl.t;
 }
@@ -127,6 +156,9 @@ let bucket s shape =
           let empty = {groups=[];children=[];minimum=max_int} in
           let c = slot s.tracked ("region/"^string_of_int p) empty in
           Hashtbl.add s.nodes p c;
+          if s.gaps then Hashtbl.add s.summaries p
+            {local=Keys.empty;
+             best=slot s.tracked ("gap/"^string_of_int p) None};
           Option.iter (fun up ->
             let old = read up in
             write up {old with children=(p,b,max_int)::old.children}) parent);
@@ -164,21 +196,61 @@ let change s (cell,p,b,ancestors) f =
     | g::rest -> g::edit rest
   in publish s p cell node {node with groups=edit node.groups} ancestors
 
+(* @refresh *)
+let best s p = read (Hashtbl.find s.summaries p).best
+
+let refresh s (_,p,_,ancestors) id old fresh =
+  let data = Hashtbl.find s.summaries p in
+  let key v = distance pivot v,id in
+  Option.iter (fun v ->
+    data.local <- Keys.remove (key v) data.local) old;
+  Option.iter (fun v ->
+    data.local <- Keys.add (key v) data.local) fresh;
+  let rec up p path =
+    let entry = Hashtbl.find s.summaries p in
+    let here = Option.map fst (Keys.min_elt_opt entry.local) in
+    let node = read (Hashtbl.find s.nodes p) in
+    let value = List.fold_left (fun acc (child,_,_) ->
+      smaller acc (best s child)) here node.children in
+    if value <> read entry.best then (
+      write entry.best value;
+      match path with [] -> ()
+      | (parent,_,_)::rest -> up parent rest)
+  in up p ancestors
+
+let lower_bound s q p box =
+  let spatial = distance q {box;r=0} in
+  if not s.gaps then Some spatial else
+  Option.map (fun d ->
+    let bound = gap_bound q d in
+    if order bound spatial > 0 then bound else spatial
+  ) (best s p)
+
 let build tracked width input =
   let objects = Array.mapi (fun i v ->
     slot tracked ("object/"^string_of_int i) v) input in
-  let s = {width=max 1 width;seams=(width=0);reach=(width<0);ranked=(width= -2);tracked;objects;nodes=Hashtbl.create 128} in
-  Array.iteri (fun i v -> change s (bucket s v) (List.cons i)) input;
+  let s = {width=max 1 width;seams=(width=0);reach=(width<0);ranked=(width= -2);
+           gaps=(width= -3);summaries=Hashtbl.create 16;tracked;objects;nodes=Hashtbl.create 128} in
+  Array.iteri (fun i v ->
+    let home = bucket s v in
+    change s home (List.cons i);
+    if s.gaps then refresh s home i None (Some v)) input;
   s
 
 (* @move *)
 let move s id shape =
   let c = s.objects.(id) in
-  let old = bucket s (read c) and dest = bucket s shape in
+  let previous = read c in
+  let old = bucket s previous and dest = bucket s shape in
   let _,p,_,_ = old and _,q,_,_ = dest in
   if p <> q then (
     change s old (List.filter ((<>) id));
     change s dest (List.cons id));
+  if s.gaps then (
+    if p=q then refresh s old id (Some previous) (Some shape)
+    else (
+      refresh s old id (Some previous) None;
+      refresh s dest id None (Some shape)));
   write c shape
 
 (* @intersections *)
@@ -198,9 +270,11 @@ let intersects s query =
         if i<>skip && distance q (read s.objects.(i))=(0,0)
         then found := i::!found) ids) n.groups;
     List.iter (fun (child,b,_) ->
-      if overlaps b then visit child) n.children
+      if (if s.gaps then lower_bound s q child b = Some (0,0)
+          else overlaps b) then visit child) n.children
   in
-  visit 1;
+  if not s.gaps || lower_bound s q 1 world = Some (0,0)
+  then visit 1;
   List.sort compare !found
 
 (* @queue *)
@@ -230,7 +304,9 @@ let rec advance s q skip = function
       let lower box = distance q {box;r=0} in
       let h = List.fold_left (fun h (p,b,m) ->
         let key = if s.ranked then m else -1 in
-        push (lower b) (Region (p,key)) h) rest n.children in
+        match lower_bound s q p b with
+        | None -> h
+        | Some bound -> push bound (Region (p,key)) h) rest n.children in
       let h = List.fold_left (fun h (_,b,ids) ->
         let key = if s.ranked then least ids else -1 in
         push (lower b) (Group (ids,key)) h) h n.groups in

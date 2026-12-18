@@ -8,6 +8,8 @@ methods=['scan','plain','quad','pack2','pack3','side','plainSide']
 extra=['scan','plainSide','side','plainReach','reach','plainMin','minID']
 def read(file='trials.csv'):
     base=extra if file in ('double.csv','miss.csv') else methods
+    if file in ('gap.csv','head.csv'):
+        base=['scan','plainReach','reach','plainGap','gap']
     samples=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
     with (here/file).open() as f:
         for row in DictReader(f):
@@ -17,7 +19,7 @@ def read(file='trials.csv'):
             trial.append((float(row['ms']),int(row['gets'])))
     result={}
     for key,group in samples.items():
-        layouts=base+(['short'] if key.endswith(('-top','-ties')) else [])
+        layouts=base+(['short'] if base==extra and key.endswith(('-top','-ties')) else [])
         assert set(group)==set(layouts) and all(set(ts)=={0,1,2} and all(len(t)==7 for t in ts.values()) for ts in group.values())
         result[key]={}
         for m in layouts:

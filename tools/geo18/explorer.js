@@ -1,15 +1,16 @@
 const $=id=>document.getElementById(id), data=TRIAL_DATA,xs=CHECKPOINTS
-const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'64-way',side:'Side trees',plainSide:'Plain + sides',plainReach:'Plain + reach',reach:'Reach tree',plainMin:'Plain + min ID',minID:'Reach + min ID',short:'Scan + early stop'}
-const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592','#678b33','#008dad','#b15618','#665ddd','#a35587']
+const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'64-way',side:'Side trees',plainSide:'Plain + sides',plainReach:'Plain + reach',reach:'Reach tree',plainMin:'Plain + min ID',minID:'Reach + min ID',short:'Scan + early stop',plainGap:'Plain + gap',gap:'Reach + gap'}
+const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592','#678b33','#008dad','#b15618','#665ddd','#a35587','#957211','#00a49f']
 const fmt=t=>t.toLocaleString('en-US',{maximumFractionDigits:3})
 const shapes={point:'Point intersection',rect:'Rectangle intersection',object:'Scene disk intersection',one:'Nearest 1',eight:'Nearest 8',many:'Nearest 32',from:'Nearest 8 to scene disk'}
-const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam',double:'Both seams',miss:'Disks missing origin'}
+const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam',double:'Both seams',miss:'Disks missing origin',gap:'Minimum gap · disks'}
 const opts=(id,d,initial)=>{for(const [k,v] of Object.entries(d))$(id).add(new Option(v,k,false,k===initial))}
 opts('pattern',patterns,'seam');const crowded={corner:'Corner · intersection',top:'Corner · nearest 8',center:'Origin · intersection',ties:'Origin · nearest 8'}
+const gapQueries={first:'Origin · nearest 1',ties:crowded.ties,step:'1 east · nearest 8',east:'8 east · nearest 8',top:crowded.top,center:crowded.center,corner:crowded.corner}
 function menus(q){
  const dbl=['double','miss'].includes($('pattern').value),base=$('baseline').value
  $('query').replaceChildren()
- opts('query',dbl?crowded:shapes,q)
+ opts('query',$('pattern').value==='gap'?gapQueries:dbl?crowded:shapes,q)
  const sample=data[key()]
  $('baseline').replaceChildren()
  opts('baseline',Object.fromEntries(Object.keys(sample).map(m=>[m,names[m]])),base)
@@ -76,7 +77,7 @@ function pick(k,which){
 function render(){
  const k=key(),sample=data[k],group=pair||Object.keys(sample)
  $('all').disabled=!pair
- $('caption').textContent=patterns[$('pattern').value]+' · '+({...shapes,...crowded})[$('query').value]+' · '+Number($('n').value).toLocaleString('en-US')+' objects'
+ $('caption').textContent=patterns[$('pattern').value]+' · '+({...shapes,...gapQueries})[$('query').value]+' · '+Number($('n').value).toLocaleString('en-US')+' objects'
  const log=$('scale').checked, top=Math.max(...group.map(m=>sample[m][0].at(-1)))*1.05
  const X=j=>70+112*j,Y=t=>292-246*(log?Math.log1p(t)/Math.log1p(top):t/top)
  let svg='<text x="12" y="22">Cumulative CPU time (ms)</text>'
@@ -114,7 +115,7 @@ function table(){
      const lead=data[k][base][0][6]-data[k][other][0][6]
      const result=flips.map(([a,b,m])=>a+'–'+b+' → '+names[m]).join(', ')||(lead===0?'Ends tied':names[lead<0?base:other]+' · no reversal')
      const tr=document.createElement('tr')
-     tr.innerHTML='<td><button>'+names[other]+'</button></td><td>'+n+'</td><td>'+patterns[p]+'</td><td>'+(shapes[q]||crowded[q])+'</td><td>'+result+'</td>'
+     tr.innerHTML='<td><button>'+names[other]+'</button></td><td>'+n+'</td><td>'+patterns[p]+'</td><td>'+(shapes[q]||gapQueries[q])+'</td><td>'+result+'</td>'
      tr.onclick=()=>pick(k,[base,other])
      rows.push([flips[0]?.[1]??Infinity,tr])
    }

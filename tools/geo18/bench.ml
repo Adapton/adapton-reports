@@ -57,7 +57,9 @@ let make n pattern =
     | _ -> 2+Random.State.int rng (n-2),gen rng true) in
   input,edits
 
-let misses = Array.length Sys.argv>1 && Sys.argv.(1)="miss"
+let head_only = Array.length Sys.argv>1 && Sys.argv.(1)="gap-head"
+let gap_run = head_only || Array.length Sys.argv>1 && Sys.argv.(1)="gap"
+let misses = gap_run || Array.length Sys.argv>1 && Sys.argv.(1)="miss"
 let double = misses || (Array.length Sys.argv>1 && Sys.argv.(1)="double")
 
 (* @miss *)
@@ -100,8 +102,15 @@ let crowded n =
   let edits = Array.init 1024 (fun _ -> pick n,shape ()) in
   input,edits
 
-let methods = if double then [|"scan";"plainSide";"side";"plainReach";"reach";"plainMin";"minID"|] else [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
-let queries = if double then [
+let methods = if gap_run then [|"scan";"plainReach";"reach";"plainGap";"gap"|] else if double then [|"scan";"plainSide";"side";"plainReach";"reach";"plainMin";"minID"|] else [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
+let queries = if head_only then ["first",Probe pivot,1] else if gap_run then [
+  "center",Probe (disk 512 512 0),0;
+  "ties",Probe (disk 512 512 0),8;
+  "step",Probe (disk 513 512 0),8;
+  "east",Probe (disk 520 512 0),8;
+  "corner",Probe (disk 896 896 0),0;
+  "top",Probe (disk 896 896 0),8
+] else if double then [
   "corner",Probe (disk 896 896 0),0;
   "top",Probe (disk 896 896 0),8;
   "center",Probe (disk 512 512 0),0;
@@ -119,7 +128,7 @@ let prepare m input q k =
   if m="scan" || m="short" then
     let a=Array.copy input in
     (fun i v -> a.(i)<-v),(fun ()->scan ~stop:(m="short") a q k)
-  else index (m<>"plain" && m<>"plainSide" && m<>"plainReach" && m<>"plainMin") (match m with "minID" | "plainMin" -> -2 | "reach" | "plainReach" -> -1 | "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
+  else index (m<>"plain" && m<>"plainSide" && m<>"plainReach" && m<>"plainMin" && m<>"plainGap") (match m with "gap" | "plainGap" -> -3 | "minID" | "plainMin" -> -2 | "reach" | "plainReach" -> -1 | "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
 
 (* Check every cached bound, including empty branches and both move paths. *)
 let verify_minima s =
@@ -149,7 +158,45 @@ let check_ties mode =
     [0,rect 0 0 1024 1024;1,disk 512 512 1;0,disk 515 515 4;
      0,disk 512 512 2;1,disk 300 300 4;1,disk 512 512 1]
 
+let check_gaps mode =
+  A.set_mode mode;
+  let a = [|disk 515 515 4;disk 518 518 8;disk 740 740 240|] in
+  let s = build true (-3) a in
+  let q = Probe pivot in
+  let t = nearest s q in
+  let hits = A.thunk (name "gapHits") (intersects s) q in
+  let rec exact p =
+    let n = read (Hashtbl.find s.nodes p) in
+    let local = List.fold_left (fun lo (_,_,ids) ->
+      List.fold_left (fun d i ->
+        smaller d (Some (distance pivot a.(i)))) lo ids) None n.groups in
+    let expected = List.fold_left (fun lo (child,_,_) ->
+      smaller lo (exact child)) local n.children in
+    (match expected,best s p with
+     | None,None -> ()
+     | Some d,Some e -> assert (order d e=0)
+     | _ -> assert false);
+    expected in
+  let verify () =
+    ignore (exact 1);
+    assert (take 1 t=scan a q 1);
+    assert (take 8 t=scan a q 8);
+    assert (A.force hits=scan a q 0);
+    List.iter (fun probe ->
+      Array.iter (fun obj ->
+        assert (order (gap_bound probe (distance pivot obj))
+          (distance probe obj) <= 0)) a;
+      assert (intersects s (Probe probe)=scan a (Probe probe) 0)
+    ) [disk 515 516 2;rect 511 509 513 514;disk 517 517 0] in
+  verify ();
+  List.iter (fun (i,v) ->
+    a.(i)<-v; move s i v; verify ())
+    [0,disk 521 521 10;1,disk 512 512 2;1,disk 518 518 8;
+     2,disk 512 512 1;0,disk 1 1 1;1,disk 1 1 1;2,disk 1 1 1;
+     2,disk 515 515 4]
+
 let test () =
+  List.iter check_gaps [A.Performance;A.History];
   List.iter check_ties [A.History;A.Performance];
   fixtures ();
   assert (List.length (with_seams (disk 512 512 4) (route (disk 512 512 4)))=1);
@@ -204,6 +251,42 @@ let run n pattern trial (label,q,k) input edits answers m =
 
 let () =
   test ();
+  if Array.length Sys.argv>1 && Sys.argv.(1)="gap-check" then (
+    let input,edits = missed 4096 in
+    let home d = let p,_,_ = List.hd (with_reach d (route d)) in p in
+    let near a = scan a (Probe pivot) 8 in
+    let bucket_size i =
+      let p = home input.(i) in
+      Array.fold_left (fun n v -> if home v=p then n+1 else n) 0 input in
+    List.iteri (fun j i ->
+      Printf.printf "rank,%d,id,%d,home,%d,size,%d\n"
+        (j+1) i (home input.(i)) (bucket_size i)) (near input);
+    let a = Array.copy input in
+    let last = ref (near a) and first = ref 0 and eight = ref 0 in
+    Array.iter (fun (id,v) ->
+      a.(id)<-v;
+      let ids = near a in
+      if List.hd ids <> List.hd !last then incr first;
+      if ids <> !last then incr eight;
+      last := ids) edits;
+    Printf.printf "changes,%d,%d\n" !first !eight;
+    List.iter (fun (x,y) ->
+      let q = Probe (disk x y 0) in
+      List.iter (fun w ->
+        A.set_mode A.Performance;
+        let s = build true w input in
+        A.reset_stats ();
+        let t = nearest s q in
+        List.iter (fun k ->
+          assert (take k t=scan input q k);
+          Printf.printf "%d,%d,%d,%d,%d\n" x y w k (A.stats ()).gets
+        ) [1;8];
+        A.reset_stats ();
+        assert (intersects s q=scan input q 0);
+        Printf.printf "%d,%d,%d,all,%d\n" x y w (A.stats ()).gets
+      ) [-1;-3]
+    ) [512,512;513,512;520,512;896,896];
+    exit 0);
   if Array.length Sys.argv>1 && Sys.argv.(1)="miss-check" then (
     List.iter (fun n ->
       let input,edits = missed n in
@@ -280,17 +363,17 @@ let () =
           if j>0 then (let i,v=edits.(j-1) in a.(i)<-v);
           if misses then Array.iter check_miss a;
           let answer = scan a q k in
-          if pattern="miss" && k=0 && q=Probe (disk 512 512 0)
+          if misses && k=0 && q=Probe (disk 512 512 0)
           then assert (answer=[]);
           answer) in
-        let methods = if double && k>0 then Array.append methods [|"short"|] else methods in
+        let methods = if gap_run then [|"scan";"plainReach";"reach";"plainGap";"gap"|] else if double && not gap_run && k>0 then Array.append methods [|"short"|] else methods in
         for trial=0 to 2 do
           for i=0 to Array.length methods-1 do
-            let j=(i+(if double then 3 else 2)*trial) mod Array.length methods in
+            let j=(i+(if gap_run then 2 else if double then 3 else 2)*trial) mod Array.length methods in
             run n pattern trial query input edits answers methods.(j)
           done
         done;
         flush stdout
       ) queries
-    ) (if misses then ["miss"] else if double then ["double"] else ["far";"near";"seam"])
+    ) (if gap_run then ["gap"] else if misses then ["miss"] else if double then ["double"] else ["far";"near";"seam"])
   ) [256;1024;4096]
