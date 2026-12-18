@@ -1,6 +1,6 @@
 # Adapton implementation notes
 
-[Browse the report index](https://adapton.github.io/adapton-reports/) · [Recent related work](RELATED-WORK.md)
+[Browse the report index](https://adapton.github.io/adapton-reports/) · [Related work by year](related-work/README.md)
 
 This repository publishes the Adapton report series. The [consensus repository](https://github.com/Adapton/adapton-consensus) maintains the standard, drivers and conformance histories.
 
