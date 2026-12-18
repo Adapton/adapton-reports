@@ -151,5 +151,14 @@
     "date": "2026-12-18",
     "kind": "Design study",
     "blurb": "Move a disk across a quadtree boundary. Compare seven search strategies for point and shape intersections and lazy nearest neighbors. When objects line up on a seam, can an interval tree recover locality?"
+  },
+  {
+    "n": 19,
+    "wip": true,
+    "title": "What changed on the map?",
+    "subtitle": "Deriving a spatial index from an editable sequence in OCaml",
+    "date": "2026-12-18",
+    "kind": "Design study",
+    "blurb": "Insert a rectangle at the front of a million entries. Can Adapton find the change without reading the rest? Compare scanning, rebuilding and two ways to maintain a quadtree."
   }
 ]

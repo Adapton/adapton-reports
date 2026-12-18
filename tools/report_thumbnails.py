@@ -30,7 +30,15 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==18:
+    if number==19:
+        sequence(10,['X','A','B','C','D','E'],teal)
+        card(20,10,39,31,violet,'X')
+        path('M39 46V125H99m-7-7 7 7-7 7',violet,2.5)
+        path('M110 55H275V178H110ZM192 55V178M110 116H275M234 55V116M192 85H275',teal,1.8)
+        for x,y,v in [(128,81,'C'),(167,101,'E'),(211,73,'A'),(256,100,'D'),(222,155,'B')]:
+            text(x,y,v,15,teal)
+        card(128,132,39,31,violet,'X')
+    elif number==18:
         rect(20,12,260,166,teal,5,.06)
         path('M20 12H280V178H20ZM150 12V178M20 95H280M85 12V95M20 54H150',teal,1.7)
         rect(20,115,260,24,gold,1,.15)

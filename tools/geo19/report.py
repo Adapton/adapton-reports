@@ -1,0 +1,24 @@
+import json,re
+from pygments import highlight
+from pygments.lexers import OcamlLexer
+from pygments.formatters import HtmlFormatter
+from study import data,here
+notes={
+'input':('Name blocks independently of position','A block keeps its symbol through all 32 edits. The highest level among interior boundaries determines each split. Construction scans each interval, taking O(B log B) work for a balanced tree of B blocks. This happens before timing.'),
+'shadow':('Remember the view','The first reduction visits all B blocks, keeping references to immutable arrays. Later reductions can reuse cached branches. Each leaf wrapper costs constant work. Recreating it can cost us a block comparison later.'),
+'diff':('Find changes by ID','Physical identity lets both passes skip a shared branch. The first pass records old entries. The second cancels unchanged IDs and applies replacements and insertions. The remaining IDs are removals. Expected work is proportional to visited nodes and compared entries with ordinary hash-table costs.'),
+'spatial':('One home per rectangle','Up to six decisions locate a bucket. A direct ID lookup finds the old rectangle. Doubly linked membership makes unlinking constant time after locating the bucket. Rebuild repeats insertion for all n objects.'),
+'query':('Find the requested prefix','The nearest child goes first. A region at the current cutoff distance may contain a smaller ID, so equality keeps it in play. Each candidate costs up to O(k) for k requested hits. In the worst case every rectangle is a candidate.'),
+'edit':('Change the input','Each operation copies one or two blocks. Insert and remove change the length of the first block. Swap returns an empty spatial edit. Only Direct receives the returned patch as input to its index update.')}
+parts=re.split(r'\(\* @(\w+) \*\)\n',(here/'bench.ml').read_text())
+assert parts[1::2]==list(notes)+['driver']
+articles=[]
+for name,code in zip(parts[1::2],parts[2::2]):
+    if name=='driver':break
+    title,note=notes[name]
+    source=highlight(code.strip(),OcamlLexer(),HtmlFormatter(nowrap=True))
+    articles.append(f'<article id="{"editor" if name=="edit" else name}"><h3>{title}</h3><div class="listing"><pre tabindex="0"><code>{source}</code></pre><aside>{note}<p><a href="#techniques">Techniques ↑</a> · <a href="#explorer">Explorer ↑</a></p></aside></div></article>')
+css=(here.parent/'geo18/body.html').read_text().split('<style>')[1].split('</style>')[0]
+js=(here/'explorer.js').read_text().replace('TRIAL_DATA',json.dumps(data,separators=(',',':')))
+html=(here/'body.html').read_text().replace('STYLE',css).replace('LISTINGS',''.join(articles)).replace('JS_CODE',js)
+(here.parents[1]/'reports/019/index.html').write_text(html)

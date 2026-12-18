@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What changed on the map? · Adapton implementation notes</title>
+<style>STYLE
+#counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;font-size:.9em}
+#counts div{border-top:2px solid var(--line);padding:8px 0}
+#counts b{display:block;color:var(--accent);font-size:1.4em}
+#chart g{cursor:pointer}#chart g:focus circle:last-child{stroke:var(--ink);stroke-width:3px}
+#step{vertical-align:middle}#at{font-weight:bold}
+</style></head><body><main>
+<p class="meta"><a href="../">Adapton implementation notes</a> · Report 019 · 18 December 2026 · <strong style="color:var(--gold)">Work in progress</strong></p>
+<h1>What changed on the map?</h1>
+<p class="meta">Deriving a spatial index from an editable sequence in OCaml</p>
+<nav><a href="#abstract">Abstract</a><a href="#intro">Introduction</a><a href="#techniques">Techniques</a><a href="#explorer">Crossover explorer</a><a href="#results">Results</a><a href="#setup">Experimental setup</a><a href="#discussion">Discussion</a><a href="#conclusion">Conclusion</a><a href="#code">OCaml listings</a></nav>
+<h2 id="abstract">Abstract</h2>
+<p>Inserting a rectangle at the front of a list changes the position of every rectangle that follows it. On the map, only one thing changed. Can an index discover that small change from the list itself?</p>
+<p>With stable blocks, Adapton can find the change without walking the rest of the input. Maintaining the index soon beats scanning the scene. An application that already knows the spatial edit can usually do better by applying it directly.</p>
+<h2 id="intro">Introduction</h2>
+<p>In <a href="../018/#discussion">Report 018</a> a writer told the index which object moved. Imagine instead a drawing editor that exposes its current sequence of shapes. The reader sees that sequence and asks for the nearest eight objects. Who works out which entries in the spatial index need to change?</p>
+<figure>
+<svg viewBox="0 0 700 211" role="img" aria-label="A new object X precedes A and B in the first block. C through F keep their blocks. Only X enters the spatial index.">
+<g fill="var(--ink)" text-anchor="middle" font-size="16"><text x="66" y="59">Before</text><text x="66" y="129">After</text>
+<g stroke="var(--teal)" fill="none" stroke-width="1.6"><rect x="245" y="33" width="88" height="42" rx="7"/><rect x="349" y="33" width="88" height="42" rx="7"/><rect x="245" y="103" width="88" height="42" rx="7"/><rect x="349" y="103" width="88" height="42" rx="7"/><path d="M289 75V103M393 75V103" stroke-dasharray="4 3"/></g>
+<g stroke="var(--accent)" fill="none" stroke-width="2"><rect x="121" y="33" width="106" height="42" rx="7"/><rect x="121" y="103" width="106" height="42" rx="7"/><path d="M174 75V103M146 145V177H507V138H540m-7-6 7 6-7 6"/></g>
+<text x="174" y="59">A　B</text><text x="174" y="129"><tspan fill="var(--accent)" font-weight="bold">X</tspan>　A　B</text><text x="289" y="59">C　D</text><text x="289" y="129">C　D</text><text x="393" y="59">E　F</text><text x="393" y="129">E　F</text>
+<text x="341" y="20" fill="var(--teal)">Shared blocks</text><text x="318" y="201" fill="var(--accent)">Insert X once</text>
+<path d="M550 34H682V166H550ZM616 34V166M550 100H682M616 67H682M649 34V100" fill="none" stroke="var(--muted)"/>
+<g fill="var(--teal)"><text x="563" y="60">C</text><text x="598" y="88">F</text><text x="632" y="56">A</text><text x="664" y="88">E</text><text x="636" y="149">B</text><text x="666" y="120">D</text></g>
+<text x="578" y="143" fill="var(--accent)" font-weight="bold">X</text><text x="616" y="20">Spatial index</text></g></svg>
+<figcaption>Figure 1 · The sequence groups neighbors in the document. The quadtree groups neighbors on the map. Inserting X changes one block, even though every later position shifts. Letters stand for stable object IDs.</figcaption>
+</figure>
+<p>We borrow the <a href="../012/">mergeSort</a> input idea. A level tree divides a sequence into named parts that can survive an edit. Here the computation over the tree produces a snapshot. We compare snapshots only where they differ, then update one quadtree.</p>
+<h2 id="techniques">Four ways to answer the same query</h2>
+<p><b>Scan</b> visits every rectangle and keeps the best answers so far. <b>Rebuild</b> constructs a fresh quadtree from the current sequence before each search. These give two from-scratch baselines.</p>
+<p><b>Direct</b> keeps the quadtree. The editor supplies an ID and its new rectangle, or reports a removal. A swap needs no spatial work. This measures the case where the application already speaks the index’s update language.</p>
+<p><b>Adapton</b> keeps the same quadtree but receives only the changed input tree. A <a href="#shadow">memoized reduction</a> returns an immutable view. Unchanged branches can retain their old results. The <a href="#diff">comparison</a> skips shared results, collects old entries in the remaining blocks, then matches new entries by ID. An ID found on both sides with the same geometry requires no write, even if it moved between blocks.</p>
+<p>All three indexed methods run the same <a href="#query">nearest-neighbor search</a> anew after every edit. This isolates reuse in index maintenance. Report 018 explored reuse in the search itself.</p>
+<h2 id="explorer">When does the index pay for itself?</h2>
+<figure>
+<div class="controls"><label>Objects<select id="n"></select></label><label>Edit<select id="edit"></select></label><label>Nearest<select id="k"><option>8</option><option>64</option></select></label><label><input type="checkbox" id="log" checked> Log(1 + ms)</label><button id="all">Show all methods</button></div>
+<p id="caption"></p><div id="legend"></div>
+<div id="plot"><svg viewBox="0 0 780 352" id="chart" role="group" aria-label="Cumulative CPU time at each edit"></svg></div>
+<div id="detail" aria-live="polite"></div>
+<figcaption>Hover, tap or focus a point to compare cumulative times. In the legend, choose a name for the initial cost or a time for the final comparison. The trophy marks the lowest displayed median at edit 32.</figcaption>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Method</th><th>Initial ms</th><th>Edits + queries ms</th><th>Total ms</th><th>Total range · ms</th></tr></thead><tbody id="vals"></tbody></table></div>
+<figcaption>Each column gives a separate median over three trials. The first two need not sum to the third. The range spans the three totals.</figcaption>
+<h3>What did Adapton revisit?</h3>
+<label>Inspect one edit <input type="range" min="1" max="32" value="1" id="step"> <output id="at" for="step"></output></label>
+<div id="counts" aria-live="polite"></div>
+<figcaption>These counters follow the selected workload, even in a two-line comparison. They count input cell reads, memoized computations rerun, blocks and entries examined by the comparison, and logical object changes sent to the index. They exclude the spatial search.</figcaption>
+<h3>Find a crossover</h3>
+<p>Choose a row to load the pair. Each interval brackets a change in the leader between consecutive measured edits. The arrow points to the new leader.</p>
+<div class="controls"><label>Against<select id="baseline"></select></label><label><input id="scope" type="checkbox" checked> This setting only</label><label><input id="only" type="checkbox"> Reversals only</label><small id="count"></small></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Challenger</th><th>Objects</th><th>Edit</th><th>Nearest</th><th>Reversal → leader</th></tr></thead><tbody id="rows"></tbody></table></div>
+</figure>
+<h2 id="results">Results</h2>
+<h3>The first insertion leaves the suffix alone</h3>
+<p><button data-load="1000000-insert-8" data-pair="scan,derived">Insert at the front of a million rectangles</button>. The first demand after the edit reevaluates nine thunks and reads 19 input cells. The comparison inspects 64 old and 65 new entries and emits one insertion. The other 999,936 old entries never enter the comparison.</p>
+<p>Scan starts cheaper. Adapton first leads at edit 3. Over all 32 edits, the median total is 278 ms with Adapton and 2,651 ms with Scan. Of the Adapton time, only about 6 ms goes to the edits and subsequent queries. The initial investment dominates.</p>
+<h3>What does discovering the edit cost?</h3>
+<p><button data-load="1000000-insert-8" data-pair="direct,derived">Compare Direct and Adapton</button>. After setup, their medians are 4.69 and 6.17 ms respectively. Adapton also builds its first view by traversing the input separately from building the index. The initial read count doubles from 31,249 to 62,498.</p>
+<p>Across 40 settings, Adapton first beats Scan after one to three edits. Rebuild never beats Scan at a measured point. Direct has the lowest final median in 39 settings. In the <button data-load="10000-insert-64">remaining setting</button> the trial ranges overlap. We found no convincing speed advantage over a writer that already knows the edit.</p>
+<h3>A changed sequence need not change the map</h3>
+<p><button data-load="1000000-swap-8">Swap the endpoints</button>. On the first swap the comparison examines two blocks and emits zero changes. Contrast that with <button data-load="1000000-hot-8">moving a rectangle onto the probe and away</button>. Every edit changes the ordered answer. The first edit still compares one block and updates one object.</p>
+<p>One changed block does not guarantee one compared block. <button data-load="10000-replace-8">Step through random replacements</button>. A repaired branch can wrap an unchanged neighboring leaf in a fresh view. The comparison can then inspect the neighbor too. We saw as many as eight blocks, or 512 entries per side, for a single replacement.</p>
+<h2 id="setup">Experimental setup</h2>
+<p>We use OCaml 5.3 and <a href="https://github.com/Adapton/adapton-ml/commit/6da5ea2088f623fa39d5be562fad0e7fc17f6d06">adapton-ml</a> in performance mode. The operations draw inspiration from <a href="https://github.com/tzaeschke/TinSpin">TinSpin</a>. We generate our own scenes and traces. These timings are independent of TinSpin and Report 018.</p>
+<p>Each scene starts with 10,000, 50,000, 100,000 or one million axis-aligned rectangles. Lower corners are drawn uniformly on the integer grid from 0 through 65,503 per axis. Width and height range from 1 to 31. The probe stays at (31,045, 27,123). We request 8 or 64 neighbors by shortest distance to the filled rectangle, breaking ties by ascending ID.</p>
+<ul><li><b>Insert</b> prepends a new ID. <b>Remove</b> drops the first entry. Each trace makes 32 edits of one kind.</li><li><b>Random replacement</b> redraws a uniformly chosen rectangle, retaining its ID.</li><li><b>Move onto probe and away</b> moves each of 16 objects over the probe and then to the corner near (0, 0).</li><li><b>Swap</b> exchanges the first and last entries repeatedly.</li></ul>
+<p>The editor starts with a <a href="#input">level tree</a> of 64-entry blocks, with a possibly shorter last block. The first block ranges from 32 to 96 entries. No trace splits or joins blocks. The quadtree covers a square of side 65,536 and descends at most six levels. A rectangle crossing a split stays in its parent. Linked buckets and an ID table support direct removal.</p>
+<p>We exclude generating the scene and constructing the shared input representation. Edit zero times the method’s setup and first query. Each later time includes editing the sequence, producing the editor’s change description, maintaining any index and answering again. Only Direct consumes that description. Timings use process CPU time with four concurrent workers. Allocation, garbage collection and machine contention can affect the results.</p>
+<p>We rotate the order of three trials on the same inputs. All 33 ordered ID lists in each run matched Scan. The methods share a distance routine and a sorted buffer. We also checked the maintained indexes against the final sequences, and after every edit at 10,000 objects. These checks ran outside the timed sections.</p>
+<h2 id="discussion">Discussion</h2>
+<p>We deliberately gave the editor a stable block layout. A flat array that shifts every later block on insertion would lose that advantage. A longer trace might force a split or remove the last entry in a block. The present comparison assumes the same branching structure on both sides. Supporting those edits requires matching surviving branches across a change in tree shape.</p>
+<p>Two smaller experiments follow directly from the code. Build the initial index while making the first view, then check whether that removes a traversal. Compare immutable leaf arrays by identity before inspecting their contents, then count how many neighboring blocks disappear from the comparison. Neither change is included in these results.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>If the editor can hand the index a precise edit, use it. If the editor exposes only a sequence, stable blocks let Adapton recover a small spatial change even at the front of a million objects. The open question is whether the same locality survives when the blocks themselves have to change.</p>
+<h2 id="code">Appendix · OCaml listings</h2>
+<p>These excerpts come from the <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/geo19">measured source</a>. The notes identify where work grows with the scene, the requested prefix or the edited blocks.</p>
+LISTINGS
+<h3>Reproduce the measurements</h3>
+<p>From <code>tools/geo19</code>, use Dune, OCaml 5.3, Python and Pygments. Set <code>AUDIT=1</code> for a separate 10,000-object check after every edit. Leave it unset for the timed runs.</p>
+<pre><code>python3 run.py /path/to/adapton-ml &gt; trials.csv
+HOT=1 python3 run.py /path/to/adapton-ml &gt; hot.csv
+python3 report.py</code></pre>
+</main><script>JS_CODE</script></body></html>
