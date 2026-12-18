@@ -5,7 +5,7 @@
 
 reports/series.json lists the reports, newest number last. Report N lives at reports/NNN/index.html, one
 standalone page. The site gets every report as it is, plus index.html, the series page: one card per
-report, newest first, with the report's first figure as its picture. A blurb is at most 50 words.
+report, newest first, with a static illustration from report_thumbnails.py. A blurb is at most 50 words.
 
 For an illustration of DCG behavior, the optional guide in adapton-consensus/standard/README.md and
 tools/dcg_figures.py share Replayground’s node shapes, arrowheads and action colors.
@@ -14,7 +14,8 @@ Use page-unique SVG IDs, including in the first figure shared with the index.
 For live drafts set "wip": true in the series entry and show the same status on the report.
 To add a report: put its page at reports/NNN/index.html, add its entry to reports/series.json, push to main.
 """
-import html, json, os, re, shutil, sys
+import html, json, os, shutil, sys
+from report_thumbnails import thumbnail
 
 out = sys.argv[1] if len(sys.argv) > 1 else "_site"
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,8 +34,7 @@ for r in sorted(series, key=lambda r: -r["n"]):
     assert os.path.exists(page), f"report {r['n']} has no page at reports/{nnn}/index.html"
     words = len(r["blurb"].split())
     assert words <= 50, f"report {r['n']}: blurb is {words} words, at most 50"
-    fig = re.search(r"<svg\b.*?</svg>", open(page, encoding="utf-8").read(), re.S)
-    thumb = f'<a class="thumb" href="{nnn}/" tabindex="-1" aria-hidden="true">{fig.group(0)}</a>' if fig else ""
+    thumb = f'<a class="thumb" href="{nnn}/" tabindex="-1" aria-hidden="true">{thumbnail(r["n"])}</a>'
     e = html.escape
     status = ' · <span class="wip">work in progress</span>' if r.get("wip") else ""
     cards.append(
@@ -57,7 +57,7 @@ article{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20p
 border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;padding:16px 18px;margin:18px 0}
 article h2{font-size:1.35em;line-height:1.25;margin:0 0 4px}article p{margin:6px 0;max-width:70ch}.sub{color:var(--muted)}
 .thumb{display:block;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg)}
-.thumb svg{width:100%;display:block}.thumb svg text{fill:var(--muted);font:13px system-ui}
+.thumb svg{width:100%;display:block}.thumb{--rose:#b73352;--gold:#9d5704}@media(prefers-color-scheme:dark){.thumb{--rose:#ff8098;--gold:#f5bc67}}
 @media(max-width:710px){article{grid-template-columns:1fr}h1{font-size:1.72em}}
 .wip{color:#b45309;font-weight:600}@media(prefers-color-scheme:dark){.wip{color:#f2cc60}}
 </style></head><body><main>

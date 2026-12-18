@@ -1,0 +1,154 @@
+"""Standalone index illustrations. No scripts, inherited chart markup or network requests."""
+from html import escape
+from dcg_style import cell, thunk, defs, edge
+
+ink, violet, teal, gold, rose = ('var(--ink)', 'var(--accent)', 'var(--teal)', 'var(--gold)', 'var(--rose)')
+line, paper = 'var(--line)', 'var(--paper)'
+
+
+def thumbnail(number):
+    items = []
+    add = items.append
+
+    def text(x,y,value,size=14,color=ink,weight=550):
+        add(f'<text x="{x}" y="{y}" fill="{color}" text-anchor="middle" font-size="{size}" font-weight="{weight}">{escape(str(value))}</text>')
+
+    def path(d,c=ink,w=2,dash=''):
+        add(f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="{dash or "none"}"/>')
+
+    def rect(x,y,w,h,c,r=5,alpha=1):
+        add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{c}" opacity="{alpha}"/>')
+
+    def dot(x,y,r,c):
+        add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{c}"/>')
+
+    def card(x,y,w,h,c,label):
+        rect(x,y,w,h,c,6,.13)
+        text(x+w/2,y+h/2+5,label,15,c,650)
+
+    def sequence(y,entries,c):
+        for j,v in enumerate(entries):
+            card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
+
+    if number==15:
+        add(defs('cover15'))
+        for i in range(3):
+            y=25+i*49
+            k='force' if i<2 else 'get'
+            add(edge('cover15',44,y+10,44,y+38,k,'signaled'))
+            add(edge('cover15',54,y,115,y,k))
+            add(thunk(44,y,r=10))
+            add(thunk(125,y,r=10) if i<2 else cell(125,y))
+            for j in range(6):
+                x=156+20*j
+                rect(x,y-10,15,20,teal if j==0 else gold,3,.18)
+                if j:
+                    path(f'M{x+4} {y+4}l7 -8',gold)
+                else:
+                    dot(x+7.5,y,4,teal)
+        add(cell(44,172,highlight_edit=True))
+        text(212,170,'Obsolete readers',14,gold)
+    elif number==14:
+        for i,(caption,c,begin,end) in enumerate([('Build',violet,18,100),('Edit',gold,100,154),('Repair',teal,154,282)]):
+            rect(begin,75,end-begin-3,37,c,4,.85)
+            text((begin+end)/2,60,caption,15,c)
+            path(f'M{begin} 124v8h{end-begin-3}v-8',c,1.6)
+        text(150,162,'One edit cycle',14)
+    elif number==13:
+        for x,c,caption,points in [(18,rose,'Before','M0 26L113 4'),(166,teal,'After','M0 45L113 33')]:
+            add(f'<g transform="translate({x},29)">')
+            path('M0 0V99H114',line)
+            path('M0 94L113 6',ink,2.4,'5 5')
+            path(points,c,4)
+            if c==teal:
+                dot(73,37,7,c)
+                dot(73,37,3,paper)
+            text(57,128,caption,16,c)
+            add('</g>')
+    elif number==12:
+        for i,v in enumerate([1,3,5,7,2,4,6,8]):
+            card(17+i*32+(10 if i>=4 else 0),18,29,30,violet if i<4 else teal,v)
+        path('M79 53V66L150 88L219 66V53M150 88V105',ink)
+        for i in range(8):
+            card(23+i*32,110,29,30,(violet if i%2==0 else teal) if i<3 else 'var(--muted)',i+1)
+        path('M24 145v6h91v-6',gold,3)
+        text(69,174,'Prefix',14,gold)
+    elif number==11:
+        names=['OCaml','Rust','Motoko','Python','TS','Julia','Swift','Scala','Racket','Elixir','Haskell']
+        for j,name in enumerate(names):
+            row,col=divmod(j,4)
+            card(12+col*70+(35 if row==2 else 0),23+row*51,65,40,[teal,violet,gold][row],name)
+    elif number==10:
+        card(20,22,97,145,violet,'')
+        for j in range(4):
+            rect(35,37+j*33,66,18,violet,4,.7)
+        path('M117 94H183M174 87L183 94L174 101',ink)
+        path('M222 57L188 119M222 57L257 119',teal,3)
+        for x,y in [(222,57),(188,119),(257,119)]:dot(x,y,13,teal)
+        text(68,14,'AST',12,violet)
+        text(224,158,'Trie',15,teal)
+    elif number==9:
+        rect(20,16,260,154,line,9)
+        rect(24,43,252,123,paper)
+        for j,c in enumerate([rose,gold,teal]):dot(35+14*j,30,4,c)
+        for j in range(5):
+            x=42+(j%3)*13
+            if j==2:rect(31,99,234,20,gold,3,.2)
+            rect(x,58+j*23,35,8,violet)
+            rect(x+42,58+j*23,[90,120,42,107,66][j],8,gold if j==2 else teal)
+    elif number==8:
+        for i in range(32):
+            for j in range(32):
+                rect(17+4.6*i,20+4.6*j,3.6,3.6,rose if (i,j)==(31,31) else violet,.5,.95 if i==31 else .46)
+        text(224,88,'1,024',31,violet,700)
+        text(224,111,'summaries')
+    elif number==7:
+        sequence(23,[1,2,3,4,5,6],violet)
+        text(150,83,'Insert',16,gold)
+        path('M150 91V110M143 103L150 110L157 103',gold)
+        sequence(121,[1,2,3,'+',4,'…'],teal)
+        rect(152,121,39,31,gold,5,.32)
+    elif number==6:
+        for x,y,a,b in [(150,24,84,73),(150,24,216,73),(84,73,40,125),(84,73,124,125),(216,73,176,125),(216,73,260,125)]:
+            path(f'M{x} {y}L{a} {b}',teal,2.5)
+        for x,y in [(150,24),(84,73),(216,73)]:dot(x,y,11,teal)
+        for i,x in enumerate([40,124,176,260]):card(x-19,115,38,32,violet if i!=1 else gold,['a','·','b','c'][i])
+        text(124,169,'gap',14,gold)
+    elif number==5:
+        card(23,23,99,35,violet,'let x = 1')
+        card(174,23,99,35,teal,'let x = 2')
+        path('M135 127Q69 111 72 65',violet,2,'5 5')
+        path('M161 127Q221 114 224 65M216 75L224 65L230 76',teal,3)
+        card(106,132,88,34,teal,'x + x')
+    elif number==4:
+        for j,name in enumerate(['x','y']):
+            y=23+89*j
+            card(19,y,64,45,[violet,teal][j],'let '+name)
+            for i in range(3):
+                path(f'M{90+i*60} {y+22}h17',line)
+                card(111+i*60,y+6,46,33,[violet,teal][j],name)
+        text(52,99,'↓',21,gold)
+    elif number==3:
+        for j,(a,b) in enumerate([('x','Nat'),('flag','Bool'),('f','Nat → Bool')]):
+            y=24+j*50
+            card(29,y,76,37,violet,a)
+            path(f'M113 {y+18}H143M137 {y+12}l6 6 -6 6',ink)
+            card(152,y,117,37,teal,b)
+    elif number==2:
+        path('M150 42L73 98M150 42L227 98',ink,2)
+        card(119,14,62,42,violet,'+')
+        for x,v in [(73,'x'),(227,'1')]:
+            card(x-36,91,72,38,teal,v)
+            text(x,153,'Nat',17,teal)
+    elif number==1:
+        path('M31 16V157H279',ink,1.6)
+        path('M32 154L269 20',rose,3.5)
+        path('M32 87L269 67',teal,3.5)
+        dot(171,75,8,ink)
+        dot(171,75,4,paper)
+        text(89,69,'Incremental',14,teal)
+        text(209,28,'Fresh',14,rose)
+        text(150,180,'Edits')
+    else:
+        raise ValueError(f'Missing index illustration for report {number}')
+    return '<svg viewBox="0 0 300 190" aria-hidden="true">'+''.join(items)+'</svg>'
