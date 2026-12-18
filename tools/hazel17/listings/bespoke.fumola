@@ -1,0 +1,50 @@
+import A "fumola/system/adapton";
+import H "fumola/collections/hashTrie";
+import L "fumola/collections/loop";
+import T "fumola/examples/typecheck/typecheck";
+module {
+  type Def = (Text, T.Exp);
+  type Env = ();
+
+  func lookup(x : Text) : ?T.Ty {
+    ?(@(`export(H.text(x))))
+  };
+
+  func step(before : Pointer<Env>, _id : Symbol,
+            def : Def) : Env {
+    let (x, e) = def;
+    let prev = @ before;
+    let key = H.text(x);
+
+    let (ty, errors) = force (
+      `check(key) := thunk {
+        T.check(lookup, e)
+      }
+    );
+
+    let _ = `errors(key) := errors;
+    let _ = `export(key) := ty;
+    prev
+  };
+
+  public func demo() {
+    A.reset();
+    let items = [
+      (`def(`a0), ("a0", #int(0))),
+      (`def(`b0), ("b0", #var_("a0")))
+    ];
+    let empty = ();
+    let lp = L.make(`defs, 0, items, empty, step);
+
+    let _ = L.run(lp);
+    assert (lookup("b0") == ?#tInt);
+    let same = L.replace(lp, 0, ("a0", #int(1000)));
+    let _ = L.run(same);
+    assert (lookup("b0") == ?#tInt);
+
+    let edit = L.replace(same, 0, ("a0", #float(1.5)));
+    let _ = L.run(edit);
+    assert (lookup("b0") == ?#tFloat);
+    assert ((@(`errors(`b0))) == 0)
+  }
+}
