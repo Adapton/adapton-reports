@@ -40,6 +40,7 @@ table+='</tbody></table></div>'
 # Use the series' DCG key for both applications.
 sys.path.insert(0,str(here.parent))
 from appendix import render
+from analysis import appendix_b
 from dcg_style import defs,edge,thunk,cell
 def label(x,y,text,size=15,color='ink',weight=500,align='middle'):
     return f'<text x="{x}" y="{y}" text-anchor="{align}" style="font-size:{size}px;fill:var(--{color});font-weight:{weight}">{text}</text>'
@@ -94,7 +95,7 @@ def diagrams():
     return ''.join('<div class="panels phase" '+('hidden' if i!=1 else '')+'>'+lookup(False,i)+lookup(True,i)+'</div>' for i in range(3))
 
 css=(reports/'014/index.html').read_text().split('<style>')[1].split('@media print')[0]
-page=(here/'body.html').read_text().replace('BASE_STYLE',css).replace('OCAML_LISTINGS',render('ml')).replace('FUMOLA_LISTINGS',render('fumola')).replace('DCG_FIGURE',diagrams()).replace('FLOW_FIGURE',flow(False)+flow(True)).replace('ENGINE_TABLE',table).replace('ENGINE_DATA',json.dumps(engines,separators=(',',':'))).replace('RAW_DATA',json.dumps(cases,separators=(',',':')))
+page=(here/'body.html').read_text().replace('BASE_STYLE',css).replace('ANALYSIS_SECTION',appendix_b()).replace('OCAML_LISTINGS',render('ml')).replace('FUMOLA_LISTINGS',render('fumola')).replace('DCG_FIGURE',diagrams()).replace('FLOW_FIGURE',flow(False)+flow(True)).replace('ENGINE_TABLE',table).replace('ENGINE_DATA',json.dumps(engines,separators=(',',':'))).replace('RAW_DATA',json.dumps(cases,separators=(',',':')))
 assert cases and 'MAIN_FINDINGS' not in page
 out=reports/'017'
 out.mkdir(exist_ok=True)

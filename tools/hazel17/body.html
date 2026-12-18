@@ -66,11 +66,19 @@ h3{margin-top:1.7em}figcaption{margin-top:1em}
 .story{padding:10px 14px;background:var(--wash);border-left:3px solid var(--teal);font-size:.95em;min-height:7em}
 .story strong{display:block}
 @media(max-width:650px){.replay{display:grid;grid-template-columns:repeat(3,1fr)}.replay button{padding:7px 2px}.story{min-height:11em}}
+#tradeoffs figure{font-variant-numeric:tabular-nums}
+#tradeoffs .controls{margin:0 0 20px}
+#tradeoffs pre{font-size:.87em}
+.bbar{display:grid;grid-template-columns:8em 1fr 6.6em;align-items:center;gap:8px;font-size:.9em;margin:10px 0}
+.bbar div{background:var(--bg);border-radius:3px}
+.bbar i{display:block;height:17px;border-radius:3px}
+.bbar b{text-align:right}
+@media(max-width:520px){.bbar{font-size:.82em;grid-template-columns:1fr auto}.bbar div{grid-column:1/-1;grid-row:2}.bbar i{height:12px}}
 </style></head><body><main>
 <p class="meta"><a href="../">Adapton implementation notes</a> · Report 017 · Updated 18 December 2026 · <span class="wip">work in progress</span></p>
 <h1>How much of Hazel needs rechecking?</h1>
 <p class="meta">General chunking and direct dependencies in Hazel’s type checker</p>
-<nav><a href="#abstract">Abstract</a><a href="#overview">Overview of Techniques</a><a href="#experimental-setup">Experimental Setup</a><a href="#explorer">Explorer</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#conclusion">Conclusion</a><a href="#listings">Program Listings</a></nav>
+<nav><a href="#abstract">Abstract</a><a href="#overview">Overview of Techniques</a><a href="#experimental-setup">Experimental Setup</a><a href="#explorer">Explorer</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#conclusion">Conclusion</a><a href="#listings">A · Listings</a><a href="#tradeoffs">B · Tradeoffs</a></nav>
 <figure id="propagation" class="illustration">
 <h3>Figure 1 · One edit, two very different repairs</h3>
 <p>Change <code>a0</code> from <del>0</del> to <ins>1.5</ins>. Both programs have 400 definitions. Purple marks the ones Adapton rechecks.</p>
@@ -121,7 +129,7 @@ DCG_FIGURE
 <p id="explanation" aria-live="polite">The binding of b0 now exports Float. Pink edges signal that the previous analysis of b1 may be stale. The unchanged trie branches still point to the same cells.</p>
 <figcaption>Blue circles are thunks. Green squares are cells. <b>putForce</b> names and demands a thunk. A <b>get</b> arrow points from the reader to the cell. The pink outline highlights the edited cell for illustration. Only edges carry signal states. The graphs omit intermediate trie reads, the other input and the rest of the loop.</figcaption>
 </figure>
-<p>The shortcut relies on fixed order and unique names. If a new <code>b0</code> shadows the old one, the correct cell depends on scope. This experiment tests the value of a direct dependency once that ambiguity is absent. It does not measure how much it costs to keep name resolution current.</p>
+<p>The shortcut relies on fixed order and unique names. If a new <code>b0</code> shadows the old one, the correct cell depends on scope. This experiment tests the value of a direct dependency once that ambiguity is absent. It does not measure how much it costs to keep name resolution current. <a href="#tradeoffs">Appendix B</a> examines shadowing, missing bindings and a rename sequence that reverses the space advantage.</p>
 <h2 id="experimental-setup"><span id="methods">Experimental Setup</span></h2>
 <h3>Workloads and edit sequence</h3>
 <p>We vary program size (100, 400 or 1,000 definitions) and expression shape. Small sums add <code>aᵢ</code> to the previous <code>b</code>, starting with zero. Large sums repeat the same inputs in six conditional expressions. In either case an inconsistent operand produces a local error. In the dependent chain, <code>b0 = a0</code> and each later <code>b</code> selects its predecessor in both arms of a conditional on <code>aᵢ</code>. The first literal therefore determines the type of every <code>b</code>.</p>
@@ -194,12 +202,12 @@ ENGINE_TABLE
 <p>DefStatics combines reusable items into an editor-facing result. The Adapton prototypes retain local maps. A useful next comparison would maintain a merged map incrementally and charge all methods for answering the same diagnostic and cursor queries. A second experiment could use stable binder IDs for direct reads and consult a versioned scope map when resolution changes. Renaming, shadowing and moving a definition would test whether direct reads still pay once the checker maintains their meaning.</p>
 <h2 id="conclusion">Conclusion</h2>
 <p>For a short session of small edits, avoiding setup matters. At 400 small definitions, the context fix delays DefStatics’ modeled first saving from edit 1 to edit 3. With larger expressions at the same size, even one local edit repays the initial cost of all three incremental methods. A chain that propagates a type change can favor a whole check over the general graph for an entire recorded session.</p>
-<p>General K0 B1 finished ahead of DefStatics on all nine measured sequences. Bespoke finished ahead of DefStatics on eight. These are results for a restricted checker workload. The next test is whether those savings survive the cost of maintaining scope and producing the full information Hazel’s editor consumes.</p>
+<p>General K0 B1 finished ahead of DefStatics on all nine measured sequences. Bespoke finished ahead of DefStatics on eight. These are results for a restricted checker workload. The next test is whether those savings survive the cost of maintaining scope and producing the full information Hazel’s editor consumes. A separate <a href="#churn">native stress test in Appendix B</a> finds a reversal even with unique names. Repeated fresh renames make the direct design retain obsolete exports.</p>
 <h2 id="reproduce">Reproducibility</h2>
 <p><a href="https://github.com/hazelgrove/hazel/tree/47b795d0bcce1444548b96c45b125623852b95eb/.experiment17">Driver and source pins</a> · <a href="https://github.com/hazelgrove/hazel/actions/runs/50240978752">Run and logs</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/hazel17">Raw samples and report builder</a></p>
 <p>The driver uses <a href="https://github.com/hazelgrove/hazel/commit/0693dcafde9dfc46ef202460a4809e2e25b76f07">dev</a>, the context file from <a href="https://github.com/hazelgrove/hazel/pull/3265">#3265</a> and the <a href="https://github.com/hazelgrove/hazel/tree/6103a927accab1f916c0cec6c743e875be6dda06">modular editors</a> sources. The focused <a href="https://github.com/hazelgrove/hazel/tree/02725a72e423bd88b00e978051ad50c0a1658316/.experiment17">engine driver</a> compares the #4 engine from 098’s revised main results with the newer implementation. The newer copy in <a href="https://github.com/hazelgrove/hazel/pull/3248">#3248</a> matches the ML sources at <a href="https://github.com/Adapton/adapton-ml/tree/01e14c227294afb1db399bd2a5170cd80d141415/src">01e14c2</a>. Both experiments compile Hazel with js_of_ocaml and run it under Node. To rebuild this HTML from the published samples, run <code>python tools/hazel17/report.py</code> from the reports repository.</p>
 <section id="listings">
-<small>Appendix</small><h2>Program Listings: OCaml and Fumola</h2>
+<small>Appendix A</small><h2>Program Listings: OCaml and Fumola</h2>
 <p>Follow a single use in <code>a0 = 0</code> and <code>b0 = a0</code>. The first edit changes 0 to 1000. The second changes 1000 to 1.5. Which cell does the check of <code>b0</code> read, and which step writes it?</p>
 <div class="jump"><a href="#ocaml-general">A1 · OCaml general</a><a href="#ocaml-bespoke">A2 · OCaml bespoke</a><a href="#fumola-general">A3 · Fumola general</a><a href="#fumola-bespoke">A4 · Fumola bespoke</a></div>
 <p>All four listings give each definition a stable identity, memoize its analysis and demand the loop after an edit. General passes a versioned environment from step to step. Bespoke addresses each export by name. The right margin follows this choice from lookup through publication. Use <em>See general</em> or <em>See bespoke</em> to jump to the corresponding block.</p>
@@ -222,6 +230,7 @@ OCAML_LISTINGS
 FUMOLA_LISTINGS
 <p><a href="#overview">Back to the techniques</a> · <a href="#explorer">Compare their costs</a></p>
 </section>
+ANALYSIS_SECTION
 </main>
 <script>
 const data=RAW_DATA, controls=ENGINE_DATA, $=id=>document.getElementById(id), val=id=>$(id).value

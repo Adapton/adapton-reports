@@ -1,0 +1,79 @@
+<section id="tradeoffs">
+<small>Appendix B</small>
+<h2>When can a use name its producer?</h2>
+<p><strong>Bespoke makes a stronger assumption.</strong> At each use, the spelling of a variable must identify the right producer for as long as the cached answer might be reused. General stores a different answer to “what does this name mean?” at each point in the definition sequence. The extra work buys a way to discover when that answer changes.</p>
+<nav><a href="#binding">Binding</a><a href="#counterexamples">Edits</a><a href="#fast-path">Time</a><a href="#space">Space</a><a href="#churn">Adversarial renaming</a><a href="#prototypes">Optimizations</a></nav>
+<h3 id="binding">B.1 · What is the address of a read?</h3>
+<p>Strip away the common loop, memoization and Hazel analysis in <a href="#ocaml-general">A1</a> and <a href="#ocaml-bespoke">A2</a>. For a step <em>i</em> that defines <em>x</em> using <em>y</em>, two decisions remain.</p>
+<div class="panels">
+<div><strong>General · address by position and name</strong><pre><code>input  ← find(env[i−1], y)
+result ← check(rhs, input)
+env[i] ← add(env[i−1], x, result)</code></pre></div>
+<div><strong>Bespoke · address by name</strong><pre><code>input  ← get(export[y])
+result ← check(rhs, input)
+put(export[x], result)</code></pre></div>
+</div>
+<p>The general lookup can return “absent”. Adding a binding produces a new version and leaves earlier scopes available to their readers. Bespoke trades both properties for one direct read. It still uses a graph and a loop. Even its OCaml adapter creates a depth-zero empty trie to satisfy the shared interface.</p>
+<h3 id="counterexamples">B.2 · Edits that separate the two designs</h3>
+<p>Consider these nested, nonrecursive lets, read from top to bottom. Keep the identity of each syntax site fixed.</p>
+<div class="panels"><div><strong>Before</strong><pre><code>let x = 0 in
+let a = x in
+let z = 1.5 in
+let b = x in (a, b)</code></pre></div>
+<div><strong>Rename only the third binder</strong><pre><code>let x = 0 in
+let a = x in
+let <b>x</b> = 1.5 in
+let b = x in (a, b)</code></pre></div></div>
+<p>Initially both uses see Int. After the rename, <code>a</code> must still see Int and <code>b</code> must see Float. Now edit the first literal. Only the earlier use should follow it. A single <code>export[x]</code> cannot represent both answers. The general rule reads two different versions. This is a reasoning example for sequential lets, outside the timing grid.</p>
+<p><strong>Remove a binding without moving a step.</strong> In <code>let x0 = 0 in let x1 = x0 in …</code>, rename only the first binder to <code>fresh</code>. A fresh lookup of <code>x0</code> must fail. In the native test below, both trie depths reported absence. The direct version published <code>export[fresh]</code> and left the old <code>export[x0]</code> untouched. The cached use retained its old answer. Explicitly withdrawing an export would fix this case. Shadowing also requires finding the binding it reveals.</p>
+<p><strong>Change many types without changing scope.</strong> A chain can force every downstream check in either design. High fan-out has the same limitation. When the same unique producers remain in scope and both lookups observe the same entry, every real change to that entry reaches both sets of consumers. General can add path dependencies. It has no extra semantic information with which to skip a necessary check. This argument concerns required checks, not elapsed time.</p>
+<p><strong>Where the argument stops.</strong> Neither listing implements arbitrary edits to the loop structure, recursive groups or nested scope management. A direct checker can regain generality with a maintained resolver. Give each binder a stable ID and each use a dependency on its resolution, including absence. Read the chosen binder’s export by ID. A rename that changes resolution must then signal the use even if the two exported types coincide. The cost of maintaining this index belongs in the comparison.</p>
+<h3 id="fast-path">B.3 · Why can direct reads be faster?</h3>
+<p>At depth <em>D</em>, <a href="#ocaml-general-read">one lookup</a> reads <em>D + 1</em> cells. <a href="#ocaml-general-write">One insertion</a> reads the old path and publishes <em>D + 1</em> cells, sharing all other branches. Each leaf may require list work. <a href="#ocaml-bespoke-read">Direct lookup</a> reads one cell and <a href="#ocaml-bespoke-write">publication</a> writes one. A projected read can filter unrelated changes, but the engine still records and maintains the path.</p>
+<p>In the <a href="#explorer">Hazel experiment</a>, K0 B1 and bespoke had identical analysis counts step by step across all nine settings. Bespoke’s typical forward edit was 1.02–2.18× faster. It won seven of nine median totals including setup. General won on large sums at 100 and 1,000 definitions. Setup varied widely in the latter case. Even excluding setup, the 100-definition large-sum sequence took 8.05 ms for general and 9.31 ms for bespoke, but the ordering reversed in one of three trials. These results suggest cheaper graph operations. They do not isolate the cost of each operation.</p>
+<h3 id="space">B.4 · How much space does a version cost?</h3>
+<p>Count only environment cells on first demand. A full empty trie contributes <em>2<sup>D+1</sup> − 1</em> cells. With one export per definition, each of <em>N</em> distinct versions adds <em>D + 1</em> more. The direct adapter uses <em>N + 1</em> cells including its empty root. At 400 definitions and B1, depth 8 gives 4,111 versus 401 cells. Both graphs also retain the loop, analyses and their edges.</p>
+<p>To measure the difference, we ran the OCaml loop and engine with integer type tags in place of Hazel syntax and information maps. The dependency chain and K0 grouping stay fixed. Change the size or stage to compare the two trie depths with direct cells. The cascade changes the first tag and reaches every <code>b</code>.</p>
+<figure id="footprint">
+<div class="controls">
+<label>Definitions<select id="probeN"><option>100</option><option selected>400</option><option value="1000">1,000</option></select></label>
+<label>After<select id="probeStage"><option value="initial">First demand</option><option value="cascade">Type cascade</option></select></label>
+<label>Engine<select id="probeV"><option value="base">Original</option><option value="trie">Share trie data</option><option value="loop">Linear tree build</option><option value="both">Both changes</option></select></label>
+</div>
+<div id="heapBars"></div>
+<p id="heapText" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Nodes</th><th>Edges</th><th>Gets</th><th>Puts</th><th>Checks</th><th>CPU ms</th></tr></thead><tbody id="heapRows"></tbody></table></div>
+<figcaption>Figure B1. Bars show live OCaml heap above the empty engine baseline after compaction, in MiB. Nodes and edges describe the retained DCG. Operations and CPU time cover only the selected demand and its setup or replacement. These native measurements exclude the Hazel payload, history recording and the cost of measuring the heap.</figcaption>
+</figure>
+<p>At 400 definitions the first demand took 7,592 gets with B1 and 800 with direct cells. Retained heap fell from 3.19 to 0.94 MiB, about 71%. The graph has fewer nodes and fewer edges per node. A full Hazel run would also retain substantial shared application data. Applying that percentage to the editor’s total memory would overstate what we know.</p>
+<h3 id="churn">B.5 · A sequence where general wins</h3>
+<p>Keep the AST shape, binding sites, types and dependencies fixed. Rename the last, unused binder to a fresh spelling on every edit. Every program has unique names. Every edit runs exactly one analysis. No reader depends on the old spelling, so this test separates the cost of managing names from the cost of propagating a changed type.</p>
+<pre><code>let x0 = 0 in let x1 = x0 in let x2 = 0 in
+let <b>x3</b> = 0 in …       →   z1   →   z2   →   z3   →   …</code></pre>
+<p>Direct publication names a new cell for every spelling. The engine retains the old named cells even after their incoming edges disappear. The general version name follows the syntax site. With fixed depth D, at most 2<sup>D+1</sup> − 1 paths can ever be named for that site. Changing the spelling eventually reuses those addresses. At depth zero even the first rename reuses the root. With E fresh renames of one site, direct therefore adds E nodes. General adds at most 2<sup>D+1</sup> − 1 − (D + 1) nodes for that site beyond its original path, assuming a fixed loop and no other changes.</p>
+<figure id="turnover">
+<div class="controls">
+<label>Definitions<select id="renameN"><option>4</option><option>100</option></select></label>
+<label>Last binder<select id="renameMode"><option value="fresh">Always fresh</option><option value="toggle">Alternate z1 and z0</option></select></label>
+<label>Renames<select id="renameEnd"></select></label>
+</div>
+<div id="timeBars"></div>
+<p id="renameText" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Nodes</th><th>Edges</th><th>Live KiB</th><th>CPU range (ms)</th></tr></thead><tbody id="renameRows"></tbody></table></div>
+<figcaption>Figure B2. Median cumulative CPU time for replacements and demands after setup, with the full range across nine processes per method. Heap and graph counts are snapshots at the selected checkpoint. Try alternating two names, then increasing the program size.</figcaption>
+</figure>
+<p><strong>Four definitions, 200,000 fresh spellings.</strong> General K0 B5 (D0) took 449 ms versus 584 ms for bespoke, a 1.30× speedup. The graphs ended with 22 and 200,022 nodes respectively. Direct cells retained 50.61 MiB. General B1 (D1) took 554 ms, with considerable overlap across trials. With just two alternating names, bespoke took 332 ms and B5 took 466 ms. The control also bounds the length of the names. It does not isolate garbage collection from hashing and allocation.</p>
+<p><strong>100 definitions, 50,000 fresh spellings.</strong> Bespoke still won on time, 159 ms versus 220 ms for B5, while retaining 12.79 MiB versus 0.38 MiB. More paths and more work per leaf can outweigh the savings from address reuse. The two sizes have different maximum edit counts. Compare them at the same checkpoint in Figure B2.</p>
+<p>This is a counterexample for the address policy in A2. It need not apply to implementations that reclaim obsolete exports or address them by binder ID. The stress test deliberately extends the original literal-only workload. It models local binding and lookup in native OCaml, without Hazel’s parser, editor or full type payload.</p>
+<h3 id="prototypes">B.6 · Which overheads can we remove?</h3>
+<p><strong>Share trie metadata.</strong> Many versions repeat the same path strings and the same two child projections. We reused path symbols through depth nine and the two immutable projections, while keeping every version’s cells distinct. At 1,000 definitions with B1, retained heap fell from 8.56 to 7.64 MiB after setup and from 9.92 to 8.56 MiB after the cascade. Median CPU times fell from 36.05 to 28.54 ms and from 19.10 to 16.41 ms. The time ranges overlap. Try the engine selector in <a href="#footprint">Figure B1</a> to see the smaller effects at B5.</p>
+<p><strong>Build the loop tree in linear time.</strong> The original builder scans each range for the first maximum level. A monotone stack computes the same child indices in one pass, retaining the earlier index on ties. Each chunk enters and leaves the stack at most once. Constructing the thunks in the original order preserves their names and dependencies. The extra arrays are temporary. Retained space barely changed and the timing results were mixed. This optimization targets setup. It gives no reason to expect faster repair.</p>
+<p><strong>What to try next.</strong> Test shared path symbols and projections separately in Hazel. For wide definitions, retain the set of referenced names with the syntax and extract new context entries by stopping at a shared tail. For the direct design, measure a resolver plus stable export IDs against the rename sequence. Reclaiming an old cell requires accounting for live readers and any outstanding references. Simply dropping it on a rename could hide a dependency.</p>
+<h3>Reproducing the probes</h3>
+<p>We used native OCaml 5.3.0 and the <a href="https://github.com/hazelgrove/hazel/tree/003843e50c773cb4115891fb9c432ce5127b15d5/src/adapton_ml">pinned engine</a> in performance mode. Each trial starts a fresh process. The probes use short synthetic syntax IDs and scalar results. We selected the four-definition case after exploring rename behavior, so its timings are exploratory. We rotate the method order, measure process CPU time with <code>Sys.time</code> and compact outside the timed intervals. Heap deltas use live words times the machine word size. They include the retained loop and runtime structures, and exclude free capacity and peak allocation. Checkpoint collections can influence subsequent timings.</p>
+<p>Figure B1 uses 12 trials per configuration. In separate history runs, all three modified builds matched the original JSON byte for byte for all nine size and method combinations, from setup through the cascade. These 27 comparisons cover this probe only. Figure B2 uses the original engine and alternates the order of fresh and two-name runs. The missing-binding test uses a separate invocation. None of these probes contributes timings to the Hazel explorer.</p>
+<p><a href="SOURCE17/space.ml">space.ml</a> · <a href="SOURCE17/probe.py">probe.py</a> · <a href="SOURCE17/probe.csv">probe.csv</a> · <a href="SOURCE17/rename.ml">rename.ml</a> · <a href="SOURCE17/renames.py">renames.py</a> · <a href="SOURCE17/renames.csv">renames.csv</a></p>
+<pre><code>python3 probe.py /path/to/hazel/src/adapton_ml &gt; probe.csv
+python3 renames.py /path/to/hazel/src/adapton_ml &gt; renames.csv</code></pre>
+<p><a href="#listings">Appendix A · Listings</a> · <a href="#explorer">Hazel crossover explorer</a></p>
+</section>
