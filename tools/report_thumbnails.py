@@ -30,7 +30,16 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==16:
+    if number==17:
+        text(150,26,'Hazel · type checking',16,ink,650)
+        card(13,48,116,36,violet,'let a = 1')
+        card(171,48,116,36,rose,'let a = 1.5')
+        path('M137 66h25l-6 -6m6 6l-6 6',ink)
+        path('M71 84v25M229 84v25',ink)
+        card(13,109,116,36,teal,'Int')
+        card(171,109,116,36,gold,'Float')
+        text(150,172,'Which uses change?',14,ink)
+    elif number==16:
         add(defs('cover16'))
         for j in range(7):
             x=30+j*40

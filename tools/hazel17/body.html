@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much of Hazel needs rechecking? · Adapton implementation notes</title>
+<style>BASE_STYLE
+.wip{color:var(--old)}.controls,.keys{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center}
+label{display:grid;color:var(--muted);font-size:.9em;gap:4px}
+select{color:var(--ink);background:var(--paper);border:1px solid var(--muted);font:inherit;padding:6px;border-radius:5px}
+button{font:inherit;color:var(--link);background:none;border:0;cursor:pointer;text-decoration:underline;padding:0}
+.keys{margin:20px 0 4px}.keys b{border-left:12px solid var(--c);padding-left:7px;font-size:.9em}
+#readout{font-variant-numeric:tabular-nums;background:var(--bg);border-radius:6px;padding:10px}
+#rows tr{cursor:pointer}tbody tr:is(.selected,:hover){background:color-mix(in srgb,var(--teal) 10%,transparent)}
+#chart g{cursor:pointer}#chart g:focus{outline:2px solid var(--accent)}
+@media(max-width:550px){#chart text{font-size:11px}.keys{gap:9px}.keys b{font-size:12px}.controls{gap:7px}}
+</style></head><body><main>
+<p class="meta"><a href="../">Adapton implementation notes</a> · Report 017 · 17 December 2026 · <span class="wip">work in progress</span></p>
+<h1>How much of Hazel needs rechecking?</h1>
+<p class="meta">General chunking and direct dependencies in Hazel’s type checker</p>
+<nav><a href="#explorer">Cumulative time</a><a href="#discussion">Discussion</a><a href="#methods">Methods</a><a href="#reproduce">Reproduce</a></nav>
+<p>Replace <code>0</code> with <code>1000</code> in a Hazel program. The literal changes, but its type stays <code>Int</code>. Replace it with <code>1.5</code> instead. Does one expression acquire a type error, or does the type of every later binding change?</p>
+<p><a href="https://matthewhammer.org/hazel/reports/098/">Hazel Report 098</a> asked how soon incremental checking pays for building its graph. <a href="../010/#matched">Report 010</a> compared a general environment with direct access to bindings in a smaller checker. Here we use Hazel’s own statics for both applications.</p>
+<aside><b>At 400 definitions, direct dependency cells cost less overall in all three programs.</b> On small sums they brought the current engine’s median total from 53.18 to 23.58 ms. The loop and the checker stayed the same. Only the way a definition finds earlier bindings changed. These figures come from the focused engine comparison below.</aside>
+<h2 id="explorer">When does reuse pay off?</h2>
+<figure>
+<div class="controls">
+<label>Program<select id="shape"><option value="small">Small sums</option><option value="large">Large sums</option><option value="chain">Dependent chain</option></select></label>
+<label>Definitions<select id="size"><option>100</option><option selected>400</option><option>1000</option></select></label>
+<label>Compare<select id="view"><option>Five approaches</option><option>Original 098 vs current</option><option>All chunks</option><option>Whole checks</option><option>Revised 098 vs current</option></select></label>
+<label>Chunk setting<select id="chunk"><option>K0B1</option><option>K2B1</option><option>K4B1</option><option>K0B5</option><option>K2B5</option><option>K4B5</option></select></label>
+<label>Cost<select id="mode"><option>Cumulative</option><option>Individual steps</option></select></label>
+</div>
+<div class="keys" id="keys"></div>
+<svg id="chart" viewBox="0 0 790 330" width="100%" role="group" aria-label="Checker time in milliseconds by edit"></svg>
+<p id="readout" aria-live="polite"></p>
+<label>Inspect a step<select id="inspect"></select></label>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Analyzed</th><th>Step ms</th><th>Range across runs (ms)</th><th>Total to step (ms)</th></tr></thead><tbody id="detail"></tbody></table></div>
+<figcaption>Hover, focus or tap a marker for the edit, its cost and the number of definitions analyzed where available. Even steps after setup restore the original program. Select a row to isolate a pair. <button id="reset">Show group</button></figcaption>
+<h3>Find a crossover</h3>
+<p>Each row compares cumulative time with the selected baseline, including setup. An arrow names the new leader at each change. The trophy marks the lowest total after 12 steps, including restores.</p>
+<div class="controls"><label>Baseline<select id="baseline"></select></label><label style="display:block"><input type="checkbox" id="only"> 🏆 Winners only (1)</label></div>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Initial ms</th><th>Total ms</th><th>Lead changes at step</th><th>Trophy?</th></tr></thead><tbody id="rows"></tbody></table></div>
+</figure>
+<h2 id="discussion">Discussion</h2>
+<h3>What does a direct dependency buy?</h3>
+<p>In the focused comparison, switch to the chain and inspect step 3. Both applications run the same 201 analyses. The general application follows paths through successive versions of the environment. The bespoke application gets a binding from a single named cell. Its advantage on this edit comes with a restriction. An export cell named by spelling works here because no two definitions share a name. A real editor has to keep those references correct when a new binding shadows an old one.</p>
+<p>Then inspect step 7. Changing a middle <code>a</code> can make the test ill-typed, but it leaves both branches with their preceding type. Only two definitions need analysis. Editing halfway through a program need not invalidate half of it.</p>
+MAIN_FINDINGS
+<h3>Has the engine improved since the revised Report 098?</h3>
+<p>Each arrow goes from the engine in <a href="https://github.com/hazelgrove/hazel/actions/runs/49615541867">098’s revised Table 2</a> to the current engine. This <a href="https://github.com/hazelgrove/hazel/actions/runs/50232390070">separate run</a> used one machine for both builds, five timed repetitions and 400 definitions. The edit column gives the median of the six forward step medians. The total includes setup and undo. Compare within a row. Choose “Revised 098 vs current” to inspect these five trials per setting. This run used an AMD EPYC 9V45 and Node v27.0.0-alpha.0.4.0.</p>
+ENGINE_TABLE
+<p>The current engine took 20% less time for K0 B1 and 24% less for bespoke on small sums. For the chain the reductions were 14% and 13%. The first type change alone rechecked 201 definitions in either application. That step fell from 35.48 to 31.30 ms with the trie and from 17.16 to 14.18 ms with direct cells.</p>
+<p>Large sums complicate the picture. Their median totals rose by 5% and 2%, but the ranges overlapped. For example, bespoke totals spanned 115–139 ms with the earlier engine and 118–260 ms with the current one. Five trials on one machine, with the earlier build always running first, give little reason to call that a regression. More of the initial work here goes into analyzing the expressions themselves.</p>
+<h2 id="methods">What each setting measures</h2>
+<h3>Three ways to propagate a change</h3>
+<p>Each pair defines <code>aᵢ</code> as an integer and <code>bᵢ</code> using it. In <b>small sums</b>, we add <code>aᵢ</code> to the previous <code>b</code>, starting with zero. In <b>large sums</b>, six conditionals repeatedly use the same inputs. A bad operand stays local in either sum. In the <b>dependent chain</b>, <code>b₀ = a₀</code>. Later bindings select the preceding <code>b</code> in both arms of a conditional on <code>aᵢ</code>. Change the first literal to a float and every <code>b</code> changes type. Change a later one and only the condition sees the new type.</p>
+<p>Step 0 builds the initial result. At the first, middle and last pair in turn we replace the integer with another integer, undo, replace it with a float and undo. We preserve syntax IDs. Steps 3, 7 and 11 are the type changes. Each size counts individual definitions, so 400 means 200 pairs.</p>
+<h3>Five approaches</h3>
+<ul>
+<li><b>dev</b> calls Hazel’s memoized <code>Statics.mk</code>. Restoring a prior program can hit its whole-term cache. <b>Whole checks</b> adds a fresh call to <code>uexp_to_info_map</code> on every step, without the outer cache or the final alias pass.</li>
+<li><b>dev + fix</b> changes only <code>Ctx.added_bindings</code>. Walking the new entries until the old list is reached avoids measuring both full contexts at each binding. The fresh variant uses the same fix.</li>
+<li><b>DefStatics</b> runs the modular editors branch’s <code>DefStatics.calc</code>, passing the previous result to each edit. This compares a different branch and includes its own bookkeeping.</li>
+<li><b>General</b> runs a level tree of definition steps. Each memoized definition looks up the names it mentions in the preceding version of a persistent hash trie and publishes its bindings in the next version. K0, K2 and K4 set the loop’s level threshold, targeting 1, 4 or 16 definitions per chunk on average. B1 and B5 target at most 2 or 32 bindings per leaf on average at the final size, rounding the leaf count up to a power of two. Earlier versions are sparser.</li>
+<li><b>Bespoke</b> uses a named export cell for each variable. The same analysis reads those cells directly. It uses K0 and assumes unique names, no shadowing and fixed binding order. Renames, moves and nested scopes would need a resolution strategy. This tests a narrower case than the chunk offsets in Report 010.</li>
+</ul>
+<h3>What the clock includes</h3>
+<p>The input is already parsed. The graph starts empty. Setup includes naming and the first analysis. On an edit the driver supplies the changed definition and its position. Adapton replaces that step and demands the loop root. Each definition runs Hazel’s <code>uexp_to_info_map</code> with a hole in place of the remaining program. It retains separate local maps. “Analyzed” counts calls to that analysis or, for DefStatics, its own item counter. A dash means the method does not expose a comparable count. The whole-program methods also process the tail and build a whole result. These measurements exclude parsing, locating the edit, constructing the edited term, rendering and assembling a complete editor view from those local maps.</p>
+<p>A first pass checks each Adapton result against fresh whole-program statics, comparing synthesized and expected expression types, pattern types and error flags. It skips the enclosing let and discounts a synthetic hole per definition. A new analysis triggered by reading back a result fails the check. DefStatics uses its branch’s divergence check against monolithic statics. These tests exercise the generated programs. They do not establish full equivalence of editor output or equality of DCG histories.</p>
+<p>Three further passes use newly constructed terms. The chart takes the median across passes separately at each step, summing within a pass first for cumulative time. Lead changes refer to the first observed step with a strict advantage, including reversals. An initial tie has no leader. The runs share one GitHub Actions machine. Builds run in sequence, and method order rotates within each build. Small differences can reflect garbage collection, JIT compilation or timer resolution.</p>
+<h3 id="reproduce">Reproduce the comparison</h3>
+<p><a href="https://github.com/hazelgrove/hazel/tree/2f118b34224ee2dfcca0cf5931aa24fb35ce746c/.experiment17">Driver and source pins</a> · <a href="https://github.com/hazelgrove/hazel/actions/runs/50232912487">Run and logs</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/hazel17">Raw samples and report builder</a></p>
+<p>The driver uses <a href="https://github.com/hazelgrove/hazel/commit/0693dcafde9dfc46ef202460a4809e2e25b76f07">dev</a>, the context file from <a href="https://github.com/hazelgrove/hazel/pull/3265">#3265</a> and the <a href="https://github.com/hazelgrove/hazel/tree/6103a927accab1f916c0cec6c743e875be6dda06">modular editors</a> sources. The #3 engine in the 098 appendix comes from <a href="https://github.com/hazelgrove/hazel/actions/runs/49336334171">098’s timing run</a>. Report 098’s revised main results already include the #4 engine rework. The newer copy in <a href="https://github.com/hazelgrove/hazel/pull/3248">#3248</a> matches the ML sources at <a href="https://github.com/Adapton/adapton-ml/tree/01e14c227294afb1db399bd2a5170cd80d141415/src">01e14c2</a>. Both use the same harness compiled with js_of_ocaml and executed under Node.</p>
+</main>
+<script>
+const data=RAW_DATA, controls=ENGINE_DATA, $=id=>document.getElementById(id), val=id=>$(id).value
+const names={dev:'dev',fixed:'dev + fix',direct:'Bespoke',fresh:'Fresh','fixed-fresh':'Fresh + fix',DefStatics:'DefStatics'}
+const name=m=>m.startsWith('revised-')?'098 #4 · '+name(m.slice(8)):m.startsWith('current-')?'Current · '+name(m.slice(8)):m.startsWith('old-')?'098 #3 · '+name(m.slice(4)):names[m]||'General '+m.replace('B',' B')
+const colors=['#d65366','#ae790b','#4488da','#008e7b','#ac62ae','#859635','#9c7960']
+const med=xs=>xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)], fmt=x=>x.toFixed(2)
+const action=j=>!j?'Initial check':(j%2===0?'Undo':j%4===1?'Integer → integer':'Integer → float')+' · '+['first','middle','last'][Math.floor((j-1)/4)]+' pair'
+$('inspect').replaceChildren(...Array.from({length:13},(_,j)=>new Option(j+' · '+action(j),j,false,j===3)))
+let pair=null
+function draw(){
+ const view=$('view').selectedIndex, k=val('chunk')
+ const focused=view===4
+ $('size').disabled=focused
+ if(focused)$('size').value='400'
+ const sample=(focused?controls:data)[val('shape')+'-'+val('size')]
+ const group=[['dev','fixed','DefStatics',k,'direct'],['old-'+k,k,'old-direct','direct'],['direct',...Array.from($('chunk').options,o=>o.value)],['dev','fresh','fixed','fixed-fresh'],['revised-K0B1','current-K0B1','revised-direct','current-direct']][view]
+ $('chunk').disabled=view>1
+ let base=val('baseline')
+ if(!group.includes(base))base=group[0]
+ $('baseline').replaceChildren(...group.map(m=>new Option(name(m),m,false,m===base)))
+ const series=group.map((m,i)=>{
+   let runs=(focused?[1,2,3,4,5]:[1,2,3]).map(r=>sample[m][r])
+   let points=runs[0].map((_,j)=>{
+     let step=med(runs.map(a=>a[j][0])), total=med(runs.map(a=>a.slice(0,j+1).reduce((s,b)=>s+b[0],0)))
+     let count=med(runs.map(a=>a[j][1]))
+     let times=runs.map(a=>a[j][0]); return {step,total,count,low:Math.min(...times),high:Math.max(...times),y:$('mode').selectedIndex?step:total}
+   })
+   return {m,points,color:colors[i],end:points[12].total}
+ })
+ const visible=series.filter(s=>!pair||pair.includes(s.m)), top=Math.max(0.01,...visible.flatMap(s=>s.points.map(p=>p.y)))*1.07
+ const X=j=>75+j*57,Y=t=>272-226*t/top
+ $('keys').innerHTML=visible.map(s=>'<b style="--c:'+s.color+'">'+name(s.m)+'</b>').join('')
+ let svg='<g fill="var(--muted)" font-size="14"><text x="12" y="19">'+val('mode')+' time (ms)</text>'
+ for(let i=0;i<=4;i++){
+   let t=i*top/4,y=Y(t)
+   svg+='<path stroke="var(--line)" d="M75 '+y+'H759"/><text text-anchor="end" x="65" y="'+(y+5)+'">'+Number(t.toPrecision(3))+'</text>'
+ }
+ for(let j=0;j<=12;j++)svg+='<text text-anchor="middle" x="'+X(j)+'" y="296">'+j+'</text>'
+ svg+='<text x="417" y="322" text-anchor="middle">Edit step</text></g>'
+ for(const s of visible)svg+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2.7" points="'+s.points.map((p,j)=>X(j)+','+Y(p.y)).join(' ')+'"/>'
+ for(const s of visible)s.points.forEach((p,j)=>{
+   let msg=name(s.m)+' · '+j+' · '+action(j)+' · '+fmt(p.step)+' ms this step · '+fmt(p.total)+' ms cumulative'+(/dev|fresh|fixed/.test(s.m)?'':' · '+p.count+' analyzed')
+   svg+='<g data-index="'+j+'" tabindex="0" aria-label="'+msg+'"><title>'+msg+'</title><circle cx="'+X(j)+'" cy="'+Y(p.y)+'" r="5" stroke="var(--paper)" fill="'+s.color+'"/></g>'
+ })
+ $('chart').innerHTML=svg
+ $('readout').textContent=visible.map(s=>name(s.m)+' '+fmt(s.end)+' ms').join(' · ')+' after 12 steps'
+ function inspect(j){
+    $('detail').innerHTML=visible.map(s=>{
+      const p=s.points[j]
+      return '<tr><td>'+name(s.m)+'</td><td>'+(/dev|fixed|fresh/.test(s.m)?'—':p.count)+'</td><td>'+fmt(p.step)+'</td><td>'+fmt(p.low)+' – '+fmt(p.high)+'</td><td>'+fmt(p.total)+'</td></tr>'
+    }).join('')
+ }
+ inspect(+val('inspect'))
+ $('inspect').onchange=()=>{
+   const j=+val('inspect')
+   inspect(j)
+   $('readout').textContent=action(j)+' · '+visible.map(s=>name(s.m)+' '+fmt(s.points[j].step)+' ms').join(' · ')
+ }
+ $('chart').querySelectorAll('[tabindex]').forEach(el=>el.onfocus=el.onpointerenter=el.onclick=()=>{
+   $('readout').textContent=el.getAttribute('aria-label')
+   $('inspect').value=el.dataset.index
+   inspect(+el.dataset.index)
+ })
+ const ref=series.find(s=>s.m===base), best=Math.min(...series.map(s=>s.end))
+ $('only').parentNode.lastChild.textContent=' 🏆 Winners only ('+series.filter(s=>s.end===best).length+')'
+ $('rows').replaceChildren()
+ for(const s of series.sort((a,b)=>a.end-b.end)){
+   if($('only').checked&&s.end!==best)continue
+   let last=0,changes=[]
+   s.points.forEach((p,j)=>{
+     let sign=Math.sign(p.total-ref.points[j].total)
+     if(last&&sign&&last!==sign)changes.push(j+' → '+name(sign<0?s.m:base))
+     if(sign)last=sign
+   })
+   let tr=$('rows').insertRow()
+   tr.innerHTML='<td><button>'+name(s.m)+'</button></td><td>'+fmt(s.points[0].total)+'</td><td>'+fmt(s.end)+'</td><td style="white-space:normal">'+(s===ref?'Baseline':changes.join(', ')||(last<0?'Ahead without reversal':last?'Behind without reversal':'Tied'))+'</td><td>'+(s.end===best?'🏆':'—')+'</td>'
+   tr.classList.toggle('selected',!!pair&&pair.includes(s.m))
+   tr.onclick=()=>{pair=s===ref?null:[s.m,base];draw();$('explorer').scrollIntoView()}
+ }
+}
+document.querySelectorAll('select:not(#inspect),input').forEach(e=>e.onchange=()=>{if(e.id!=='mode'&&e.id!=='only')pair=null;draw()})
+$('reset').onclick=()=>{pair=null;draw()}
+draw()
+</script></body></html>

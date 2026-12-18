@@ -133,5 +133,14 @@
     "date": "2026-12-17",
     "kind": "Implementation study",
     "blurb": "Compare three ways to remove obsolete readers. Switch dependencies, replace thunks or edit one input and see how allocation changes as readers share a target."
+  },
+  {
+    "n": 17,
+    "wip": true,
+    "title": "How much of Hazel needs rechecking?",
+    "subtitle": "General chunking and direct dependencies in Hazel’s type checker",
+    "date": "2026-12-17",
+    "kind": "Implementation study",
+    "blurb": "Edit a literal, change its type, then undo. Compare Hazel dev, a context fix, DefStatics and two ways to use Adapton on the same programs."
   }
 ]
