@@ -27,11 +27,24 @@ nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:1.5rem 0}
 .dcg17{width:100%;display:block;max-width:780px;margin:auto;fill:var(--ink);font-size:15px}
 h3{margin-top:1.7em}figcaption{margin-top:1em}
 @media print{.controls,nav,#tip,#rows,#filter,#only,#guide,#count,#reset,#openStep{display:none!important}figure{break-inside:auto}h2,h3{break-after:avoid}svg,table{break-inside:avoid}}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.panels svg{border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+.illustration h3{margin:0 0 12px;font-size:1.18em}
+.illustration .controls{margin:12px 0}.illustration button[aria-pressed]{border:1px solid var(--line);border-radius:8px;padding:5px 10px;text-decoration:none}
+.illustration button[aria-pressed=true]{color:var(--paper);background:var(--accent)}
+.illustration p{margin:8px 0 14px}
+@media(max-width:720px){.panels{grid-template-columns:1fr}}
 </style></head><body><main>
 <p class="meta"><a href="../">Adapton implementation notes</a> · Report 017 · Updated 18 December 2026 · <span class="wip">work in progress</span></p>
 <h1>How much of Hazel needs rechecking?</h1>
 <p class="meta">General chunking and direct dependencies in Hazel’s type checker</p>
-<nav><a href="#abstract">Abstract</a><a href="#overview">Overview of Techniques</a><a href="#methods">Methods</a><a href="#explorer">Explorer</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#conclusion">Conclusion</a></nav>
+<nav><a href="#abstract">Abstract</a><a href="#overview">Overview of Techniques</a><a href="#experimental-setup">Experimental Setup</a><a href="#explorer">Explorer</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#conclusion">Conclusion</a></nav>
+<figure id="propagation" class="illustration">
+<h3>Figure 1 · One edit, two very different repairs</h3>
+<p>Change <code>a0</code> from <del>0</del> to <ins>1.5</ins>. Both programs have 400 definitions. Purple marks the ones Adapton rechecks.</p>
+<div class="panels">FLOW_FIGURE</div>
+<figcaption>Arrows follow the flow of types from a definition to its uses. The middle pairs are omitted. <a href="#walkthrough">Try another edit in Figure 2</a> or <a href="#dcg">inspect the DCG in Figure 3</a>.</figcaption>
+</figure>
 <h2 id="abstract">Abstract</h2>
 <p>How many edits repay the cost of tracking dependencies in Hazel’s type checker? We compare two whole-program checks, DefStatics from the modular editors branch and two applications of <code>adapton-ml</code> across nine generated workloads. We measure the initial check separately from each edit and compare a typical-edit model with recorded sequences that include undo.</p>
 <p>For 400 small definitions, the model puts DefStatics ahead of the optimized whole check after three edits and a general Adapton graph after five. For 400 large definitions, both take the lead on the first edit. A cascading type change reverses the ranking on the recorded 400-definition chain. The optimized whole check finishes ahead of both, while a specialized Adapton graph with direct dependencies finishes first. The latter assumes unique names. Both Adapton applications produce local type information and omit the cost of assembling a complete editor result.</p>
@@ -39,7 +52,8 @@ h3{margin-top:1.7em}figcaption{margin-top:1em}
 <p><a href="#explorer">Open the crossover explorer ↓</a></p>
 <h2 id="overview">Overview of Techniques</h2>
 <p>Consider 200 pairs of definitions. Each <code>a</code> binds a literal. Each <code>b</code> uses its partner and, after the first pair, the preceding <code>b</code>. Change one literal. Which results can the checker keep?</p>
-<figure class="walk">
+<figure class="walk illustration" id="walkthrough">
+<h3>Figure 2 · Which definitions change?</h3>
 <div class="controls">
 <label>Program<select id="example"><option value="small">Small sums</option><option value="chain">Dependent chain</option></select></label>
 <label>Change<select id="edit"><option value="1">First integer → integer</option><option value="3" selected>First integer → float</option><option value="7">Middle integer → float</option></select></label>
@@ -49,7 +63,7 @@ h3{margin-top:1.7em}figcaption{margin-top:1em}
 <div id="reach" aria-hidden="true"></div>
 <p id="scope" aria-live="polite"></p>
 <div class="scroll"><table><thead><tr><th>Method</th><th>Work reported</th><th>Time for this edit</th></tr></thead><tbody id="work"></tbody></table></div>
-<figcaption>Figure 1. Each column represents a pair, with <code>a</code> above <code>b</code>. Color marks the definitions the Adapton applications need to recheck, inferred from this program’s dependencies. The table gives measured counts and median times at 400 definitions. DefStatics counts items, including the final expression when affected.</figcaption>
+<figcaption>Each column represents a pair, with <code>a</code> above <code>b</code>. Color marks the definitions the Adapton applications need to recheck, inferred from this program’s dependencies. The table gives measured counts and median times at 400 definitions. DefStatics counts items, including the final expression when affected.</figcaption>
 </figure>
 <h3 id="dev">dev · cache the whole program</h3>
 <p>Hazel’s <code>Statics.mk</code> memoizes the whole check. A new literal changes the program used as the cache key. On a miss, the checker walks the term, constructs a map from syntax IDs to type information and produces an elaborated term. Even if the literal keeps its type, the cache cannot supply a result for this new program.</p>
@@ -65,12 +79,16 @@ h3{margin-top:1.7em}figcaption{margin-top:1em}
 <p>A persistent hash trie represents the context. It indexes names by successive bits of their hashes and shares unchanged branches between versions. Each definition looks up the names it mentions in the preceding version and publishes its bindings in the next one. The graph records which parts of the cells along a lookup path the analysis reads. A change elsewhere can leave those reads valid. The explorer varies the granularity of both the loop and the trie.</p>
 <h3 id="bespoke">Bespoke Adapton · read the producer’s export</h3>
 <p>Here every use of <code>b0</code> has the same producer. We can name one cell for its exported binding and let the analysis of <code>b1</code> read that cell directly. This removes the trie path and the need to build successive context versions. The definition loop and Hazel analysis are shared with general K0.</p>
-<figure>
+<figure id="dcg" class="illustration">
+<h3>Figure 3 · How does b1 learn that b0 changed?</h3>
+<p>Follow one dependency in the chain from Figure 1. Both graphs use a chunk thunk to name and demand the analysis of <code>b1</code>. They differ in how that analysis reads <code>b0</code>.</p>
+<div class="controls" id="phases"><button aria-pressed="false">1 · Before the edit</button><button aria-pressed="true">2 · Signal readers</button><button aria-pressed="false">3 · After repair</button></div>
 DCG_FIGURE
-<figcaption>Figure 2. Two ways for the analysis of <code>b1</code> to read <code>b0</code>. Blue circles are thunks, green squares are cells, and each arrow is a <code>get</code> from a reader to a cell. The general view shows two reads along the same path. Intermediate reads and the other variable are omitted.</figcaption>
+<p id="explanation" aria-live="polite">The binding of b0 now exports Float. Pink edges signal that the previous analysis of b1 may be stale. The unchanged trie branches still point to the same cells.</p>
+<figcaption>Blue circles are thunks. Green squares are cells. <b>putForce</b> names and demands a thunk. A <b>get</b> arrow points from the reader to the cell. The pink outline highlights the edited cell for illustration. Only edges carry signal states. The graphs omit intermediate trie reads, the other input and the rest of the loop.</figcaption>
 </figure>
 <p>The shortcut relies on fixed order and unique names. If a new <code>b0</code> shadows the old one, the correct cell depends on scope. This experiment tests the value of a direct dependency once that ambiguity is absent. It does not measure how much it costs to keep name resolution current.</p>
-<h2 id="methods">Methods</h2>
+<h2 id="experimental-setup"><span id="methods">Experimental Setup</span></h2>
 <h3>Workloads and edit sequence</h3>
 <p>We vary program size (100, 400 or 1,000 definitions) and expression shape. Small sums add <code>aᵢ</code> to the previous <code>b</code>, starting with zero. Large sums repeat the same inputs in six conditional expressions. In either case an inconsistent operand produces a local error. In the dependent chain, <code>b0 = a0</code> and each later <code>b</code> selects its predecessor in both arms of a conditional on <code>aᵢ</code>. The first literal therefore determines the type of every <code>b</code>.</p>
 <p>Step 0 checks the initial program. At the first, middle and last pair in turn, we replace the integer with another integer, undo, replace it with a float and undo. We preserve syntax IDs. The six forward edits occupy odd steps. Steps 3, 7 and 11 change a type.</p>
@@ -156,6 +174,13 @@ const action=j=>!j?'Initial check':(j%2===0?'Undo':j%4===1?'Integer → integer'
 $('inspect').replaceChildren(...Array.from({length:13},(_,j)=>new Option(j+' · '+action(j),j,false,j===3)))
 const chunks=Array.from($('chunk').options,o=>o.value), apps=['direct',...chunks], devs=['dev','fixed']
 const tint=m=>colors[['dev','fixed','DefStatics','K0B1','direct','fresh','fixed-fresh'].indexOf(m)]||'#008e7b'
+const stages=[...document.querySelectorAll('#phases button')]
+const explanations=['Both checks return Int. The general check reads along the hash path for b0. The bespoke check reads one named cell.',$('explanation').textContent,'Demanding the loop repairs b1. It now returns Float, so its own readers can be signaled in turn. Both graphs have clean edges here.']
+stages.forEach((button,i)=>button.onclick=()=>{
+ stages.forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
+ document.querySelectorAll('.phase').forEach((el,j)=>el.hidden=i!==j)
+ $('explanation').textContent=explanations[i]
+})
 let pair=null
 function walk(){
  const shape=val('example'), chain=shape==='chain', j=+val('edit'), i=j===7?100:0
