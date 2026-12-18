@@ -159,6 +159,6 @@
     "subtitle": "Deriving a spatial index from an editable sequence in OCaml",
     "date": "2026-12-18",
     "kind": "Design study",
-    "blurb": "Insert a rectangle at the front of a million entries. Can Adapton find the change without reading the rest? Compare explicit maintenance, automatic change discovery and reuse of the nearest-neighbor query."
+    "blurb": "Insert a rectangle at the front of a million entries. Can Adapton find the change without reading the rest? Compare maintaining the current map with repairing the computation that built it."
   }
 ]

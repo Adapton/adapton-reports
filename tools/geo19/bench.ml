@@ -116,13 +116,11 @@ let answer k x y traverse =
   in
   traverse consider (fun d -> d<=ds.(k-1)); ids
 
-let query ?(visit=ignore) s k x y =
+let search bucket k x y =
   answer k x y (fun consider possible ->
     let rec walk p a b size =
       if possible (distance x y a b (a+size) (b+size)) then (
-        visit p;
-        let i = ref s.heads.(p) in
-        while !i>=0 do consider s.items.(!i); i:=s.next.(!i) done;
+        bucket p consider;
         if size>1024 then (
           let h = size/2 in
           let first = (if x>=a+h then 1 else 0)+(if y>=b+h then 2 else 0) in
@@ -131,6 +129,12 @@ let query ?(visit=ignore) s k x y =
             walk (4*p+c) (a+(c mod 2)*h) (b+(c/2)*h) h
           done))
     in walk 1 0 0 side)
+
+let query ?(visit=ignore) s =
+  search (fun p consider ->
+    visit p;
+    let i = ref s.heads.(p) in
+    while !i>=0 do consider s.items.(!i); i:=s.next.(!i) done)
 
 (* @reuse *)
 let tracked_search s k x y =
@@ -158,6 +162,41 @@ let tracked_search s k x y =
   let result = A.thunk (S.text "nearest") (fun (k,x,y) ->
     query ~visit s k x y) (k,x,y) in
   update,(fun () -> A.force result)
+
+(* @construction *)
+let replayed = ref 0
+let insertions = ref 0
+let blocks_per_step = 64
+
+(* Keep the input prefix as shared, immutable block references. Equality
+   checks can reject a changed prefix before comparing long bucket lists. *)
+let extend before _ leaves =
+  let inputs,heads = A.get before in
+  let next = Array.copy heads in
+  incr replayed;
+  let add_block acc cell = match A.get cell with
+    | L.Element (_,items) ->
+      insertions := !insertions + Array.length items;
+      Array.iter (fun x ->
+        let p = home x in next.(p) <- x :: next.(p)) items;
+      items :: acc
+    | _ -> assert false
+  in
+  let inputs = Array.fold_left add_block inputs leaves in
+  inputs,next
+
+let construction root =
+  let rec collect node rest = match A.get node with
+    | L.Binary b -> collect b.left (collect b.right rest)
+    | L.Element _ -> node::rest
+    | L.Empty -> rest
+  in
+  let cells = Array.of_list (collect root []) in
+  let n = Array.length cells and b = blocks_per_step in
+  let groups = Array.init ((n+b-1)/b) (fun j ->
+    S.nat j,Array.sub cells (j*b) (min b (n-j*b))) in
+  A.Loop.make ~name:(S.text "quadtree") groups
+    ~init:([],Array.make 8192 []) extend
 
 (* @edit *)
 let edit rng n blocks write kind t =
@@ -200,6 +239,21 @@ let check s blocks =
     let i=id x in assert (seen.(i) && s.items.(i)=x); seen.(i)<-false)) blocks;
   assert (not (Array.exists Fun.id seen))
 
+(* Compare every bucket, including its order, with fresh head insertion. *)
+let check_order heads blocks =
+  let remaining = Array.copy heads in
+  for j=Array.length blocks-1 downto 0 do
+    let a = blocks.(j) in
+    for i=Array.length a-1 downto 0 do
+      let x = a.(i) in
+      let p = home x in
+      match remaining.(p) with
+      | y::rest when x=y -> remaining.(p)<-rest
+      | _ -> failwith "wrong bucket or order"
+    done
+  done;
+  assert (Array.for_all ((=) []) remaining)
+
 let () =
   let n = int_of_string Sys.argv.(1) and kind = Sys.argv.(2) in
   let k = int_of_string Sys.argv.(3) and m = Sys.argv.(4) in
@@ -213,12 +267,13 @@ let () =
   let build () =
     let s = empty (n+steps) in iter (add s) root; s
   in
+  let traced = lazy (construction root) and current = ref [||] in
   let tracked = ref None in
   let results = Array.make (steps+1) [||] in
   let elapsed = ref 0. in
   Gc.full_major ();
   for t=0 to steps do
-    A.reset_stats ();
+    A.reset_stats (); replayed:=0; insertions:=0;
     let writes = ref 0 and counts = ref (0,0,0) in
     let apply i v =
       incr writes;
@@ -229,6 +284,10 @@ let () =
     let start = Sys.time () in
     let patch = if t=0 then [] else edit rng n blocks write kind t in
     results.(t) <- (match m with
+      | "trace" ->
+        let _,heads = A.Loop.run (Lazy.force traced) in
+        current:=heads;
+        search (fun p consider -> List.iter consider heads.(p)) k x y
       | "scan" -> answer k x y (fun consider _ -> iter consider root)
       | "rebuild" -> query (build ()) k x y
       | "direct" | "derived" | "reuse" ->
@@ -247,11 +306,16 @@ let () =
     let c,a,b = !counts and st = A.stats () in
     let input = Option.value ~default:st !before_query in
     let reads = st.gets-input.gets and reuses = st.reuses-input.reuses in
+    if m="trace" then (
+      Printf.printf "%d,%s,%d,%s,%d,%d,%.6f,%d,%d,%d,%d\n"
+        n kind k m trial t (!elapsed*.1000.) !replayed !insertions st.gets st.reevaluations;
+      if t=steps || Sys.getenv_opt "AUDIT"<>None then check_order !current blocks)
+    else (
     if m="reuse" then assert ((reads>0 && reuses=0) || (reads=0 && reuses=1));
     Printf.printf "%d,%s,%d,%s,%d,%d,%.6f,%d,%d,%d,%d,%d,%d,%d,%d\n"
       n kind k m trial t (!elapsed*.1000.) c a b !writes input.gets input.reevaluations reads reuses;
     if t>0 && (m="derived" || m="reuse") then assert (!writes=List.length patch);
     if (m="direct" || m="derived" || m="reuse") && (t=steps || Sys.getenv_opt "AUDIT"<>None)
-    then check !index blocks
+    then check !index blocks)
   done;
   Array.iter (fun ids -> Array.iter (Printf.eprintf "%d ") ids; prerr_newline ()) results

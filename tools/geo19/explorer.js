@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),data=TRIAL_DATA
-const names={scan:'Scan',rebuild:'Rebuild',direct:'Explicit maintenance',derived:'Adapton · edits',reuse:'Adapton · edits + query'}
-const colors={scan:'#cf5269',rebuild:'#bf851c',direct:'#088876',derived:'#4485db',reuse:'#b15dc1'}
+const names={scan:'Scan',rebuild:'Rebuild',direct:'Explicit maintenance',derived:'Adapton · edits',reuse:'Adapton · edits + query',trace:'Adapton · build trace'}
+const colors={scan:'#cf5269',rebuild:'#bf851c',direct:'#088876',derived:'#4485db',reuse:'#b15dc1',trace:'#dd6532'}
 const edits={insert:'Insert at front',remove:'Remove at front',replace:'Random replacement',hot:'Move onto probe and away',swap:'Swap first and last'}
 const sizes={10000:'10,000 · Small',50000:'50,000 · Medium-small',100000:'100,000 · Medium',1000000:'1,000,000 · Large'}
 const fmt=t=>t.toLocaleString('en-US',{maximumFractionDigits:3})
@@ -23,6 +23,10 @@ const phase=()=>Number($('after').checked)
 function work(){
  const i=+$('step').value, history=data[key()].reuse[5]
  const [blocks,old,now,writes,gets,repairs,reads,reused]=history[i]
+ const build=data[key()].trace[5], [steps,inserts]=build[i]
+ const count=build[0][0], kept=count-steps
+ $('traceBar').style.setProperty('--kept',100*kept/count+'%')
+ $('traceInfo').textContent=fmt(kept)+' steps retained · '+fmt(steps)+' of '+fmt(count)+' steps rerun · '+fmt(inserts)+' rectangle insertions'
  const total=history.reduce((n,r)=>n+r[7],0)
  $('reuseInfo').textContent='Adapton · edits + query reused '+total+' of 32 answers. At edit '+i+(reused?' it reused the answer without reading any buckets.':' it reran the search and read '+reads+' bucket cells.')
  $('strip').innerHTML=history.slice(1).map((r,j)=>'<button class="'+(r[7]?'saved':'ran')+'" aria-pressed="'+(i===j+1)+'" title="Edit '+(j+1)+' · '+(r[7]?'reused':'searched')+'" aria-label="Edit '+(j+1)+' · '+(r[7]?'reused':'searched')+'">'+(j+1)+'</button>').join('')
@@ -99,5 +103,5 @@ $('step').oninput=work
 $('log').onchange=$('after').onchange=draw
 $('scope').onchange=$('only').onchange=table
 $('all').onclick=()=>{pair=null;draw()}
-document.querySelectorAll('[data-load]').forEach(el=>el.onclick=()=>{$('after').checked=el.hasAttribute('data-after');load(el.dataset.load,el.dataset.pair?.split(',')||null)})
+document.querySelectorAll('[data-load]').forEach(el=>el.onclick=()=>{$('step').value=el.dataset.step||1;$('after').checked=el.hasAttribute('data-after');load(el.dataset.load,el.dataset.pair?.split(',')||null)})
 draw()
