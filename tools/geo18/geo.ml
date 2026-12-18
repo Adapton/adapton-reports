@@ -104,14 +104,16 @@ let write s v = match s with
 
 (* @gap *)
 let pivot = disk 512 512 0
-module Keys = Set.Make(struct
+module Key = struct
   type t = (int * int) * int
   let compare (a,i) (b,j) =
     let c = order a b in if c=0 then compare i j else c
-end)
+end
+module Keys = Set.Make(Key)
 
 type summary = {
   mutable local : Keys.t;
+  head : Key.t option slot option;
   best : (int * int) option slot;
 }
 
@@ -137,6 +139,7 @@ type node = {
 }
 type scene = {
   width:int; tracked:bool; seams:bool; reach:bool; ranked:bool;
+  links: Key.t option slot array;
   gaps:bool; summaries:(int,summary) Hashtbl.t;
   objects:shape slot array;
   nodes:(int,node slot) Hashtbl.t;
@@ -158,6 +161,8 @@ let bucket s shape =
           Hashtbl.add s.nodes p c;
           if s.gaps then Hashtbl.add s.summaries p
             {local=Keys.empty;
+             head=(if Array.length s.links=0 then None else
+               Some (slot s.tracked ("head/"^string_of_int p) None));
              best=slot s.tracked ("gap/"^string_of_int p) None};
           Option.iter (fun up ->
             let old = read up in
@@ -196,6 +201,23 @@ let change s (cell,p,b,ancestors) f =
     | g::rest -> g::edit rest
   in publish s p cell node {node with groups=edit node.groups} ancestors
 
+(* @links *)
+let splice s data key adding =
+  match data.head with
+  | None -> ()
+  | Some head ->
+    let before = Keys.find_last_opt (fun x ->
+      Key.compare x key < 0) data.local in
+    let after = Keys.find_first_opt (fun x ->
+      Key.compare x key > 0) data.local in
+    let link = match before with
+      | None -> head
+      | Some (_,id) -> s.links.(id) in
+    if adding then (
+      write s.links.(snd key) after;
+      write link (Some key))
+    else write link after
+
 (* @refresh *)
 let best s p = read (Hashtbl.find s.summaries p).best
 
@@ -203,8 +225,10 @@ let refresh s (_,p,_,ancestors) id old fresh =
   let data = Hashtbl.find s.summaries p in
   let key v = distance pivot v,id in
   Option.iter (fun v ->
+    splice s data (key v) false;
     data.local <- Keys.remove (key v) data.local) old;
   Option.iter (fun v ->
+    splice s data (key v) true;
     data.local <- Keys.add (key v) data.local) fresh;
   let rec up p path =
     let entry = Hashtbl.find s.summaries p in
@@ -230,7 +254,9 @@ let build tracked width input =
   let objects = Array.mapi (fun i v ->
     slot tracked ("object/"^string_of_int i) v) input in
   let s = {width=max 1 width;seams=(width=0);reach=(width<0);ranked=(width= -2);
-           gaps=(width= -3);summaries=Hashtbl.create 16;tracked;objects;nodes=Hashtbl.create 128} in
+           links=(if width= -4 then Array.mapi (fun i _ ->
+             slot tracked ("next/"^string_of_int i) None) input else [||]);
+           gaps=(width<= -3);summaries=Hashtbl.create 16;tracked;objects;nodes=Hashtbl.create 128} in
   Array.iteri (fun i v ->
     let home = bucket s v in
     change s home (List.cons i);
@@ -278,9 +304,12 @@ let intersects s query =
   List.sort compare !found
 
 (* @queue *)
-type work = Region of int * int | Group of int list * int | Hit of int
+type work =
+  | Region of int * int | Group of int list * int | Hit of int
+  | Candidate of int * int | Follow of int * int
 type heap = Empty | Heap of (int*int) * work * heap list
-let tie = function Hit i -> i | Region (_,m) | Group (_,m) -> m
+let tie = function Hit i -> i | Region (_,m) | Group (_,m)
+  | Candidate (_,m) | Follow (_,m) -> m
 let merge a b = match a,b with
   | Empty,x | x,Empty -> x
   | Heap (d,x,l),Heap (e,y,r) ->
@@ -292,6 +321,15 @@ let rec pairs = function
   | [] -> Empty | [x] -> x
   | a::b::rest -> merge (merge a b) (pairs rest)
 
+(* @cursor *)
+let enqueue q floor h = function
+  | None -> h
+  | Some (gap,id) ->
+    let lower = gap_bound q gap in
+    let d = if order lower floor > 0 then lower else floor in
+    let tie = if q=pivot then id else -1 in
+    push d (Candidate (id,tie)) h
+
 (* @expand *)
 let rec advance s q skip = function
   | Empty -> None
@@ -299,6 +337,16 @@ let rec advance s q skip = function
     let rest = pairs children in
     match task with
     | Hit i -> Some ((i,d),rest)
+    | Candidate (i,key) ->
+      let h = push d (Follow (i,key)) rest in
+      if i=skip then advance s q skip h
+      else if q=pivot then Some ((i,d),h)
+      else
+        let exact = distance q (read s.objects.(i)) in
+        advance s q skip (push exact (Hit i) h)
+    | Follow (i,_) ->
+      let h = enqueue q d rest (read s.links.(i)) in
+      advance s q skip h
     | Region (p,_) ->
       let n = read (Hashtbl.find s.nodes p) in
       let lower box = distance q {box;r=0} in
@@ -307,7 +355,11 @@ let rec advance s q skip = function
         match lower_bound s q p b with
         | None -> h
         | Some bound -> push bound (Region (p,key)) h) rest n.children in
-      let h = List.fold_left (fun h (_,b,ids) ->
+      let h = List.fold_left (fun h (p,b,ids) ->
+        if Array.length s.links>0 then
+          let head = Option.get (Hashtbl.find s.summaries p).head in
+          enqueue q (lower b) h (read head)
+        else
         let key = if s.ranked then least ids else -1 in
         push (lower b) (Group (ids,key)) h) h n.groups in
       advance s q skip h

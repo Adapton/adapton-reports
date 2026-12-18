@@ -10,6 +10,8 @@ def read(file='trials.csv'):
     base=extra if file in ('double.csv','miss.csv') else methods
     if file in ('gap.csv','head.csv'):
         base=['scan','plainReach','reach','plainGap','gap']
+    if file=='buckets.csv':
+        base=['scan','plainGap','gap','plainCursor','cursor']
     samples=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
     with (here/file).open() as f:
         for row in DictReader(f):

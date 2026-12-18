@@ -57,8 +57,9 @@ let make n pattern =
     | _ -> 2+Random.State.int rng (n-2),gen rng true) in
   input,edits
 
+let cursors = Array.length Sys.argv>1 && Sys.argv.(1)="buckets"
 let head_only = Array.length Sys.argv>1 && Sys.argv.(1)="gap-head"
-let gap_run = head_only || Array.length Sys.argv>1 && Sys.argv.(1)="gap"
+let gap_run = cursors || head_only || Array.length Sys.argv>1 && Sys.argv.(1)="gap"
 let misses = gap_run || Array.length Sys.argv>1 && Sys.argv.(1)="miss"
 let double = misses || (Array.length Sys.argv>1 && Sys.argv.(1)="double")
 
@@ -102,8 +103,14 @@ let crowded n =
   let edits = Array.init 1024 (fun _ -> pick n,shape ()) in
   input,edits
 
-let methods = if gap_run then [|"scan";"plainReach";"reach";"plainGap";"gap"|] else if double then [|"scan";"plainSide";"side";"plainReach";"reach";"plainMin";"minID"|] else [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
-let queries = if head_only then ["first",Probe pivot,1] else if gap_run then [
+let methods = if cursors then [|"scan";"plainGap";"gap";"plainCursor";"cursor"|] else if gap_run then [|"scan";"plainReach";"reach";"plainGap";"gap"|] else if double then [|"scan";"plainSide";"side";"plainReach";"reach";"plainMin";"minID"|] else [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
+let queries = if cursors then [
+  "first",Probe pivot,1; "ties",Probe pivot,8;
+  "dozens",Probe pivot,32; "long",Probe pivot,128;
+  "step",Probe (disk 513 512 0),8;
+  "east",Probe (disk 520 512 0),8;
+  "top",Probe (disk 896 896 0),8
+] else if head_only then ["first",Probe pivot,1] else if gap_run then [
   "center",Probe (disk 512 512 0),0;
   "ties",Probe (disk 512 512 0),8;
   "step",Probe (disk 513 512 0),8;
@@ -128,7 +135,7 @@ let prepare m input q k =
   if m="scan" || m="short" then
     let a=Array.copy input in
     (fun i v -> a.(i)<-v),(fun ()->scan ~stop:(m="short") a q k)
-  else index (m<>"plain" && m<>"plainSide" && m<>"plainReach" && m<>"plainMin" && m<>"plainGap") (match m with "gap" | "plainGap" -> -3 | "minID" | "plainMin" -> -2 | "reach" | "plainReach" -> -1 | "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
+  else index (m<>"plain" && m<>"plainSide" && m<>"plainReach" && m<>"plainMin" && m<>"plainGap" && m<>"plainCursor") (match m with "cursor" | "plainCursor" -> -4 | "gap" | "plainGap" -> -3 | "minID" | "plainMin" -> -2 | "reach" | "plainReach" -> -1 | "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
 
 (* Check every cached bound, including empty branches and both move paths. *)
 let verify_minima s =
@@ -195,7 +202,44 @@ let check_gaps mode =
      2,disk 512 512 1;0,disk 1 1 1;1,disk 1 1 1;2,disk 1 1 1;
      2,disk 515 515 4]
 
+let verify_links s =
+  Hashtbl.iter (fun _ summary ->
+    let ptr = ref (read (Option.get summary.head)) in
+    Keys.iter (fun ((_,id) as expected) ->
+      assert (!ptr = Some expected);
+      ptr := read s.links.(id)) summary.local;
+    assert (!ptr=None)) s.summaries
+
+let check_cursor mode =
+  A.set_mode mode;
+  let disk_at d = disk (512+d) (512+d) (d+1) in
+  let a = Array.init 24 (fun i -> disk_at (3+i)) in
+  let s = build true (-4) a in
+  let t = nearest s (Probe pivot) in
+  let edit i v = a.(i)<-v; move s i v; verify_links s in
+  assert (take 1 t=[0]);
+  edit 20 (disk_at 4);
+  A.reset_stats ();
+  assert (take 1 t=[0]);
+  assert ((A.stats ()).gets=0);
+  let verify () = List.iter (fun k ->
+    assert (take k t=scan a (Probe pivot) k)) [1;2;8;25] in
+  verify ();
+  List.iter (fun (i,v) -> edit i v; verify ())
+    [23,disk_at 3;0,disk_at 12;3,pivot;4,pivot;4,disk 800 800 5;
+     23,disk 800 800 5;0,pivot;3,disk_at 4];
+  List.iter (fun q ->
+    A.set_mode mode;
+    let b = Array.copy a in
+    let change,ask = index true (-4) b q 26 in
+    Array.iteri (fun i _ ->
+      b.(i)<-disk_at (3+(i mod 6));
+      change i b.(i);
+      assert (ask ()=scan b q 26)) b
+  ) [Object 0;Probe (rect 500 504 517 518);Probe (disk 516 511 2)]
+
 let test () =
+  List.iter check_cursor [A.History;A.Performance];
   List.iter check_gaps [A.Performance;A.History];
   List.iter check_ties [A.History;A.Performance];
   fixtures ();
@@ -251,6 +295,23 @@ let run n pattern trial (label,q,k) input edits answers m =
 
 let () =
   test ();
+  if Array.length Sys.argv>1 && Sys.argv.(1)="bucket-check" then (
+    let input,_ = missed 4096 in
+    List.iter (fun (x,y) ->
+      let q = Probe (disk x y 0) in
+      List.iter (fun w ->
+        A.set_mode A.Performance;
+        let s = build true w input in
+        if w= -4 then verify_links s;
+        A.reset_stats ();
+        let head = nearest s q in
+        List.iter (fun k ->
+          assert (take k head=scan input q k);
+          Printf.printf "%d,%d,%d,%d,%d\n" x y w k (A.stats ()).gets
+        ) [1;2;3;4;8;32;128]
+      ) [-3;-4]
+    ) [512,512;513,512;520,512;896,896];
+    exit 0);
   if Array.length Sys.argv>1 && Sys.argv.(1)="gap-check" then (
     let input,edits = missed 4096 in
     let home d = let p,_,_ = List.hd (with_reach d (route d)) in p in
@@ -366,7 +427,7 @@ let () =
           if misses && k=0 && q=Probe (disk 512 512 0)
           then assert (answer=[]);
           answer) in
-        let methods = if gap_run then [|"scan";"plainReach";"reach";"plainGap";"gap"|] else if double && not gap_run && k>0 then Array.append methods [|"short"|] else methods in
+        let methods = if cursors then [|"scan";"plainGap";"gap";"plainCursor";"cursor"|] else if gap_run then [|"scan";"plainReach";"reach";"plainGap";"gap"|] else if double && not gap_run && k>0 then Array.append methods [|"short"|] else methods in
         for trial=0 to 2 do
           for i=0 to Array.length methods-1 do
             let j=(i+(if gap_run then 2 else if double then 3 else 2)*trial) mod Array.length methods in
@@ -375,5 +436,5 @@ let () =
         done;
         flush stdout
       ) queries
-    ) (if gap_run then ["gap"] else if misses then ["miss"] else if double then ["double"] else ["far";"near";"seam"])
+    ) (if cursors then ["buckets"] else if gap_run then ["gap"] else if misses then ["miss"] else if double then ["double"] else ["far";"near";"seam"])
   ) [256;1024;4096]
