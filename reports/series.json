@@ -156,9 +156,9 @@
     "n": 19,
     "wip": true,
     "title": "What changed on the map?",
-    "subtitle": "Deriving a spatial index from an editable sequence in OCaml",
+    "subtitle": "Geo19 · Maintaining a quadtree as its input sequence changes",
     "date": "2026-12-18",
     "kind": "Design study",
-    "blurb": "Insert a rectangle at the front of a million entries. Can Adapton find the change without reading the rest? Compare maintaining the current map with repairing the computation that built it."
+    "blurb": "Geo19 compares six ways to answer spatial queries after edits. At a million rectangles, a balanced Loop build beats rebuilding within three edits. At ten thousand, a fresh build wins after 32."
   }
 ]

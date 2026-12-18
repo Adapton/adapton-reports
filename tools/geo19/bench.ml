@@ -168,22 +168,43 @@ let replayed = ref 0
 let insertions = ref 0
 let blocks_per_step = 64
 
-(* Keep the input prefix as shared, immutable block references. Equality
-   checks can reject a changed prefix before comparing long bucket lists. *)
-let extend before _ leaves =
-  let inputs,heads = A.get before in
-  let next = Array.copy heads in
+(* Each bucket enumerates later input before earlier input, as in
+   repeated head insertion. Joining nonempty buckets costs one node. *)
+type bucket = Empty | Items of item list | Join of bucket * bucket
+
+let rec visit f = function
+  | Empty -> ()
+  | Items xs -> List.iter f xs
+  | Join (later,earlier) -> visit f later; visit f earlier
+
+let partial leaves =
   incr replayed;
-  let add_block acc cell = match A.get cell with
+  let heads = Array.make 8192 [] in
+  Array.iter (fun cell -> match A.get cell with
     | L.Element (_,items) ->
       insertions := !insertions + Array.length items;
       Array.iter (fun x ->
-        let p = home x in next.(p) <- x :: next.(p)) items;
-      items :: acc
-    | _ -> assert false
-  in
-  let inputs = Array.fold_left add_block inputs leaves in
-  inputs,next
+        let p = home x in heads.(p) <- x :: heads.(p)) items
+    | _ -> assert false) leaves;
+  Array.map (function [] -> Empty | xs -> Items xs) heads
+
+let merges = ref 0
+let combine left right =
+  incr merges;
+  let a = A.get left in
+  let b = A.get right in
+  Array.map2 (fun earlier later -> match earlier,later with
+    | Empty,x | x,Empty -> x
+    | _ -> Join (later,earlier)) a b
+
+(* Postorder makes the right child the preceding destination.
+   Leaves deliberately have no dependency on the preceding step. *)
+type task = Build of item array L.level_tree A.cell array
+          | Merge of bucket array A.cell
+
+let step before _ = function
+  | Build cells -> partial cells
+  | Merge left -> combine left before
 
 let construction root =
   let rec collect node rest = match A.get node with
@@ -193,10 +214,30 @@ let construction root =
   in
   let cells = Array.of_list (collect root []) in
   let n = Array.length cells and b = blocks_per_step in
-  let groups = Array.init ((n+b-1)/b) (fun j ->
-    S.nat j,Array.sub cells (j*b) (min b (n-j*b))) in
-  A.Loop.make ~name:(S.text "quadtree") groups
-    ~init:([],Array.make 8192 []) extend
+  let name = S.text "quadtree" in
+  let tasks = ref [] in
+  let emit symbol task =
+    tasks := (symbol,task) :: !tasks;
+    A.cell_at (A.Loop.value_name name symbol)
+  in
+  let rec fold lo hi =
+    if hi-lo=1 then
+      emit (S.tag (S.nat lo) "partial")
+        (Build (Array.sub cells (lo*b) (min b (n-lo*b))))
+    else (
+      let mid = (lo+hi)/2 in
+      let left = fold lo mid in
+      ignore (fold mid hi);
+      emit (S.tag (S.nat mid) "merge") (Merge left))
+  in
+  ignore (fold 0 ((n+b-1)/b));
+  A.Loop.make ~name (Array.of_list (List.rev !tasks)) ~init:[||] step
+
+let materialize buckets =
+  Array.map (fun bucket ->
+    let xs = ref [] in
+    visit (fun x -> xs := x :: !xs) bucket;
+    List.rev !xs) buckets
 
 (* @edit *)
 let edit rng n blocks write kind t =
@@ -273,7 +314,7 @@ let () =
   let elapsed = ref 0. in
   Gc.full_major ();
   for t=0 to steps do
-    A.reset_stats (); replayed:=0; insertions:=0;
+    A.reset_stats (); replayed:=0; merges:=0; insertions:=0;
     let writes = ref 0 and counts = ref (0,0,0) in
     let apply i v =
       incr writes;
@@ -285,9 +326,9 @@ let () =
     let patch = if t=0 then [] else edit rng n blocks write kind t in
     results.(t) <- (match m with
       | "trace" ->
-        let _,heads = A.Loop.run (Lazy.force traced) in
+        let heads = A.Loop.run (Lazy.force traced) in
         current:=heads;
-        search (fun p consider -> List.iter consider heads.(p)) k x y
+        search (fun p consider -> visit consider heads.(p)) k x y
       | "scan" -> answer k x y (fun consider _ -> iter consider root)
       | "rebuild" -> query (build ()) k x y
       | "direct" | "derived" | "reuse" ->
@@ -307,9 +348,9 @@ let () =
     let input = Option.value ~default:st !before_query in
     let reads = st.gets-input.gets and reuses = st.reuses-input.reuses in
     if m="trace" then (
-      Printf.printf "%d,%s,%d,%s,%d,%d,%.6f,%d,%d,%d,%d\n"
-        n kind k m trial t (!elapsed*.1000.) !replayed !insertions st.gets st.reevaluations;
-      if t=steps || Sys.getenv_opt "AUDIT"<>None then check_order !current blocks)
+      Printf.printf "%d,%s,%d,%s,%d,%d,%.6f,%d,%d,%d,%d,%d\n"
+        n kind k m trial t (!elapsed*.1000.) !replayed !insertions !merges st.gets st.reevaluations;
+      if t=steps || Sys.getenv_opt "AUDIT"<>None then check_order (materialize !current) blocks)
     else (
     if m="reuse" then assert ((reads>0 && reuses=0) || (reads=0 && reuses=1));
     Printf.printf "%d,%s,%d,%s,%d,%d,%.6f,%d,%d,%d,%d,%d,%d,%d,%d\n"

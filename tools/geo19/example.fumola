@@ -1,0 +1,140 @@
+import A "fumola/system/adapton";
+import Loop "fumola/collections/loop";
+module {
+  // @shared
+  type Object = (Nat, Nat, Nat); // ID, x, y
+  type Block = [Object];
+  type Index = [Block];
+  func cat(a, b) { prim "arrayConcat" (a, b) };
+  func home(o) {
+    (if (o.1 >= 8) 1 else 0) + (if (o.2 >= 8) 2 else 0)
+  };
+  func place(q, xs, i, acc) {
+    if (i == xs.size()) acc
+    else place(q, xs, i+1,
+      if (home(xs[i]) == q) cat([xs[i]], acc) else acc)
+  };
+  func build(xs) {
+    [place(0,xs,0,[]), place(1,xs,0,[]),
+     place(2,xs,0,[]), place(3,xs,0,[])]
+  };
+  func best(xs, i, hit) {
+    if (i == xs.size()) hit else {
+      let (id,x,y) = xs[i];
+      let d = x*x + y*y;
+      let take = d < hit.0 or (d == hit.0 and id < hit.1);
+      best(xs, i+1, if (take) (d,id) else hit)
+    }
+  };
+  func nearest(read) {
+    let hit = best(read(0), 0, (1000,0));
+    if (hit.0 < 64) hit.1 else {
+      let rest = cat(read(1), cat(read(2), read(3)));
+      best(rest, 0, hit).1
+    }
+  };
+  func ask(index) { nearest(func (q) { index[q] }) };
+
+  // @scan
+  func scan(a, b) {
+    best(@ b, 0, best(@ a, 0, (1000,0))).1
+  };
+
+  // @rebuild
+  func rebuild(a, b) {
+    let index = build(cat(@ a, @ b));
+    ask(index)
+  };
+
+  // @direct
+  func insert(index, x) {
+    let q = home(x);
+    func bucket(i) {
+      if (i == q) cat([x], index[i]) else index[i]
+    };
+    [bucket(0), bucket(1), bucket(2), bucket(3)]
+  };
+  func explicit(index, patch) {
+    let next = insert(index, patch);
+    (next, ask(next))
+  };
+
+  // @derived
+  func observe(a, b) {
+    let left = force (`left := thunk { @ a });
+    let right = force (`right := thunk { @ b });
+    (left, right)
+  };
+  func discover(old, now) {
+    assert (now.1 == old.1);
+    assert (now.0.size() == old.0.size()+1);
+    assert (prim "arraySlice" (now.0,1,now.0.size()) == old.0);
+    now.0[0]
+  };
+  func edits(index, old, a, b) {
+    let now = observe(a,b);
+    let patch = discover(old,now);
+    let next = insert(index,patch);
+    (next, ask(next))
+  };
+
+  // @reuse
+  func track(index) {
+    let cells = [`sw := index[0], `se := index[1],
+                 `nw := index[2], `ne := index[3]];
+    let answer = `nearest := thunk {
+      nearest(func (q) { @(cells[q]) })
+    };
+    (cells, answer)
+  };
+  func cached(state, old, a, b) {
+    let x = discover(old, observe(a,b));
+    let cell = state.0[home(x)];
+    cell := cat([x], @ cell);
+    force (state.1)
+  };
+
+  // @trace
+  func merge(left, right) {
+    func bucket(i) { cat(right[i], left[i]) };
+    [bucket(0), bucket(1), bucket(2), bucket(3)]
+  };
+  func step(before, symbol, task) {
+    switch task {
+      case (#build(block)) build(@ block);
+      case (#merge(left)) merge(@ left, @ before)
+    }
+  };
+  func construction(a, b) {
+    let left = A.pointer(Loop.valueName(`map, `a));
+    let tasks = [(`a, #build(a)), (`b, #build(b)),
+                 (`root, #merge(left))];
+    Loop.make(`map, 0, tasks, [], step)
+  };
+  func trace(loopTree) { ask(Loop.run(loopTree)) };
+
+  // @demo
+  public func demo() {
+    A.reset();
+    let a = `blockA := [(1,3,4)];
+    let b = `blockB := [(2,9,9)];
+    let tree = construction(a,b);
+    let initial = build(cat(@ a,@ b));
+    let state = track(initial);
+    assert (trace(tree) == 1 and (force (state.1)) == 1);
+    func check(x, index, winner) {
+      let old = observe(a,b);
+      a := cat([x], @ a);
+      let (next, answer) = explicit(index,x);
+      assert (scan(a,b) == winner and rebuild(a,b) == winner);
+      assert (answer == winner and edits(index,old,a,b).1 == winner);
+      assert (cached(state,old,a,b) == winner);
+      assert (trace(tree) == winner);
+      assert (Loop.run(tree) == build(cat(@ a,@ b)));
+      next
+    };
+    let after = check((3,14,14), initial, 1);
+    let _ = check((4,0,0), after, 4);
+    true
+  }
+}

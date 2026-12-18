@@ -21,28 +21,22 @@ let () =
   update 2 None; expect 3 false;
   update 3 None; expect 0 false
 
-(* Inspect the entire build, including the intermediate prefix values.
-   Last-chunk edits must leave the first two cached trees intact. *)
+(* Check exact order and locality for first, middle and last chunks. *)
 let () =
   A.set_mode A.Performance;
   let rng = Random.State.make [|19;123|] in
   let blocks = Array.init 130 (fun j ->
     Array.init width (fun i -> random_item rng (j*width+i))) in
   let root,write = sequence blocks in
-  let loop = construction root in
+  let tree = construction root in
   let validate steps =
     replayed:=0;
-    ignore (A.Loop.run loop);
+    let heads = materialize (A.Loop.run tree) in
     assert (!replayed=steps);
     let expected = Array.make 8192 [] in
-    Array.iteri (fun j items ->
-      Array.iter (fun x ->
-        let p = home x in expected.(p)<-x::expected.(p)) items;
-      if (j+1) mod blocks_per_step=0 || j+1=Array.length blocks then (
-        let i=j/blocks_per_step in
-        let prefix,heads = A.get (A.Loop.value_after loop i) in
-        assert (heads=expected);
-        assert (List.rev prefix=Array.to_list (Array.sub blocks 0 (j+1))))) blocks
+    Array.iter (Array.iter (fun x ->
+      let p = home x in expected.(p)<-x::expected.(p))) blocks;
+    assert (heads=expected)
   in
   validate 3;
   validate 0;
@@ -51,9 +45,9 @@ let () =
     a.(0)<-random_item rng (id a.(0));
     write j a; validate steps
   in
-  replace 129 1; replace 64 2; replace 0 3;
+  replace 129 1; replace 64 1; replace 0 1;
   let saved = blocks.(0) in
   write 0 (Array.append [|random_item rng 9000|] saved);
-  validate 3; write 0 saved; validate 3;
+  validate 1; write 0 saved; validate 1;
   let a,b=blocks.(0),blocks.(129) in
-  write 0 b; write 129 a; validate 3
+  write 0 b; write 129 a; validate 2

@@ -9,7 +9,7 @@ function options(id,items,initial){
 }
 options('n',sizes,'1000000')
 options('edit',edits,'insert')
-options('baseline',names,'scan')
+options('baseline',names,'rebuild')
 const key=()=>[$('n').value,$('edit').value,$('k').value].join('-')
 let pair=null
 function load(s,methods){
@@ -23,10 +23,10 @@ const phase=()=>Number($('after').checked)
 function work(){
  const i=+$('step').value, history=data[key()].reuse[5]
  const [blocks,old,now,writes,gets,repairs,reads,reused]=history[i]
- const build=data[key()].trace[5], [steps,inserts]=build[i]
+ const build=data[key()].trace[5], [steps,inserts,merges]=build[i]
  const count=build[0][0], kept=count-steps
  $('traceBar').style.setProperty('--kept',100*kept/count+'%')
- $('traceInfo').textContent=fmt(kept)+' steps retained · '+fmt(steps)+' of '+fmt(count)+' steps rerun · '+fmt(inserts)+' rectangle insertions'
+ $('traceInfo').textContent=fmt(kept)+' chunks reused · '+fmt(steps)+' of '+fmt(count)+' rebuilt · '+fmt(merges)+' internal merges · '+fmt(inserts)+' rectangle insertions'
  const total=history.reduce((n,r)=>n+r[7],0)
  $('reuseInfo').textContent='Adapton · edits + query reused '+total+' of 32 answers. At edit '+i+(reused?' it reused the answer without reading any buckets.':' it reran the search and read '+reads+' bucket cells.')
  $('strip').innerHTML=history.slice(1).map((r,j)=>'<button class="'+(r[7]?'saved':'ran')+'" aria-pressed="'+(i===j+1)+'" title="Edit '+(j+1)+' · '+(r[7]?'reused':'searched')+'" aria-label="Edit '+(j+1)+' · '+(r[7]?'reused':'searched')+'">'+(j+1)+'</button>').join('')

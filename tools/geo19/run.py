@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(['dune','exec','--profile','release','./tests/check.exe'],cwd=root,check=True)
     binary=root/'_build/default/bench.exe'
     trace = Path(sys.argv[2]).open('w')
-    print('n,edit,k,method,trial,t,ms,steps,insertions,gets,repairs',file=trace,flush=True)
+    print('n,edit,k,method,trial,t,ms,chunks,insertions,merges,gets,repairs',file=trace,flush=True)
     print('n,edit,k,method,trial,t,ms,blocks,old,new,writes,gets,repairs,qreads,reuses',flush=True)
     sizes=[10000] if 'AUDIT' in os.environ else [1000000,100000,50000,10000]
     with ThreadPoolExecutor(max_workers=4) as pool:
