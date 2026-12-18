@@ -24,6 +24,8 @@ Browse by the publication year of the **citing** work. To start with a concrete 
 | [2015](2015.md) | 11 |
 | [2014](2014.md) | 2 |
 
+Looking the other way, [2013 and earlier](2013AndEarlier.md) lists the 52 earlier works that the two Adapton papers cite, with duplicates removed, and 16 that they omit.
+
 ## Reading the entries
 
 The title links to the work or its catalog record. Beneath it, each Adapton paper has an evidence link. **Crossref** points to a matching title or DOI in the deposited references. **OpenAlex** and **Semantic Scholar** indicate an indexed citation that may still need checking against the text. A **PDF** link points to the relevant page. A citation alone tells us little about whether the authors implemented, extended or measured Adapton.
