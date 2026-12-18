@@ -1,0 +1,211 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The cost of a live DCG · Adapton implementation notes</title>
+<style>
+:root{--bg:#fbfaf7;--paper:white;--ink:#1f2328;--muted:#56616d;--line:#e3e0d8;--accent:#6d28d9;--teal:#0e7490;--link:#1d4ed8;--old:#ac510a}
+@media(prefers-color-scheme:dark){:root{--bg:#15171a;--paper:#1d2024;--ink:#e8e6e3;--muted:#b1b8c2;--line:#39414a;--accent:#c4b5fd;--teal:#67e8f9;--link:#93c5fd;--old:#fbbf24}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 system-ui,sans-serif}main{max-width:1020px;margin:auto;padding:32px 16px 80px}
+h1{font-size:2em;line-height:1.2;margin:0 0 8px}h2{font-size:1.35em;margin:44px 0 10px;border-top:2px solid var(--line);padding-top:9px}h2 a{text-decoration:none;color:var(--muted)}h3{font-size:1.07em;margin:22px 0 4px}
+p,li{max-width:78ch}a{color:var(--link);text-underline-offset:3px}li{margin:7px 0}small,figcaption,.meta,th{color:var(--muted)}.meta{margin:0 0 10px;font-size:.93em}
+aside,figure,pre{background:var(--paper);border:1px solid var(--line);padding:14px 17px;margin:18px 0;border-radius:9px;break-inside:avoid}aside{border-left:4px solid var(--accent)}aside p{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:.91em;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}tr:hover{background:var(--paper)}
+.scroll,pre{overflow:auto}code{font: .9em/1.55 ui-monospace,monospace}pre code{font-size:14px}summary{cursor:pointer;color:var(--link)}.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}svg{width:100%;display:block}svg text{fill:var(--muted);font:13px system-ui}figcaption{font-size:.9em;margin-top:9px}.plots b{margin-left:12px}nav{line-height:2}nav a{margin-right:13px}
+@media(max-width:710px){.plots{grid-template-columns:1fr}figure{padding:9px}h1{font-size:1.72em}}
+
+.wip{color:var(--old);font-weight:600}select,button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--muted);padding:5px 9px;border-radius:5px;cursor:pointer}
+.controls,#legend{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:.93em}
+label{display:grid;gap:4px;color:var(--muted)}#legend{margin:16px 0 0}#legend span{border-left:15px solid var(--c);padding-left:7px}
+#detail{padding:10px 12px;background:var(--bg);border-radius:6px;font-variant-numeric:tabular-nums;line-height:1.65}
+#chart{width:100%}#chart g[tabindex]{cursor:pointer}#chart g:focus circle{stroke:var(--ink);stroke-width:3}
+#chart text{font-size:15px}tbody tr{cursor:pointer}tbody tr:is(:hover,.active){background:color-mix(in srgb,var(--teal) 10%,transparent)}
+td button{color:var(--link);background:none;border:none;padding:0;text-decoration:underline;text-underline-offset:3px}
+h2{scroll-margin:12px}#scope{font-size:.93em;color:var(--muted)}[hidden]{display:none}
+@media(max-width:600px){#chart text{font-size:11px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls label{min-width:0}.controls select{width:100%;padding:6px 2px}select{max-width:100%}label{font-size:.92em}main{padding-top:17px}}
+</style></head><body><main>
+<p class="meta"><a href="../">Adapton implementation notes</a> · Report 015 · 17 December 2026 · <span class="wip">work in progress</span></p>
+<h1>The cost of a live DCG</h1>
+<p class="meta">What remains after 10,000 edits across thirteen languages?</p>
+<nav><a href="#explorer">Explorer</a><a href="#discussion">Discussion</a><a href="#here">Edges from Here</a><a href="#methods">Methods</a><a href="#evidence">Evidence</a></nav>
+<p>How much memory does a demanded computation graph need while someone keeps editing it? In <a href="../014/#lifetime-study">Report 014</a> we dropped the graph. Here we keep it alive and use the same fifteen names for the entire run.</p>
+<p>In Motoko, editing the same leaf over and over left <strong>30,003 obsolete reader records</strong> after 10,000 edits. Rotating through the leaves left 38. Every checkpoint in both runs had exactly 14 live dependencies. The choice of where to edit made the difference.</p>
+<h2 id="explorer">Live graph explorer</h2>
+<figure>
+<div class="controls">
+<label>Language<select id="port"></select></label>
+<label>Workload<select id="work"><option value="sort">Merge sort</option><option value="type">Type checking</option></select></label>
+<label>Edit pattern<select id="pattern"><option value="fixed">One leaf</option><option value="">Rotate through eight</option></select></label>
+<label>Measure<select id="metric"></select></label>
+</div>
+<div id="legend"></div>
+<div class="scroll"><svg id="chart" viewBox="0 0 850 335" role="group" aria-label="Measurements by checkpoint"></svg></div>
+<div id="detail" aria-live="polite"></div>
+<figcaption>Hover, tap or focus a checkpoint for exact values. Each step after edit 1 multiplies the edit count by ten. Lines connect observations. Timing and allocation points summarize the edits since the previous checkpoint.</figcaption>
+<p id="scope"></p>
+<h3>Choose a run</h3>
+<p class="meta">Select a row to load its plot. The table follows the workload above and shows the final checkpoint. Only Motoko includes the one-leaf experiment. A dash means the counter was unavailable.</p>
+<div class="scroll"><table><thead><tr><th>Language &amp; run</th><th>Nodes</th><th>Live edges</th><th>Obsolete</th><th>Memory¹</th><th>Bytes/edit</th><th>p50 µs</th><th>p99 µs</th></tr></thead><tbody id="runs"></tbody></table></div>
+<figcaption>* Experimental performance build. ¹ Memory ranges from graph-only estimates to whole-process measurements. Select a row to see its scope. Compare a run with its own starting point. Timing columns cover edits 1,001–10,000.</figcaption>
+</figure>
+<noscript>This explorer needs JavaScript. The findings and methods below are available without it.</noscript>
+<h2 id="discussion">Discussion</h2>
+<h3>How three obsolete readers accumulate per edit</h3>
+<p>Each changed leaf has three ancestors. Each ancestor reads two children and replaces both dependencies when it runs again. In the original <a href="https://github.com/Adapton/adapton-mo/blob/7cce80d3a33f20a59f9c20bc20e5009af982aa19/src/lib.mo">Motoko engine</a>, unlinking marks the old edges inactive. Signaling later removes inactive entries from the reader lists it visits.</p>
+<p>Follow a single path. Its three siblings never change, so signaling never visits their reader lists. Each sibling keeps one more inactive entry per edit. The edited path also has three entries awaiting the next cleanup. After <i>n</i> positive edits the prediction is 3<i>n</i> + 3. Both workloads gave 6, 33, 303, 3,003 and 30,003. Rotating the edit eventually visits those siblings and cleans up their lists.</p>
+<h3>The cost of removing a reader immediately</h3>
+<p>The experimental patch unlinks each obsolete reader from its target immediately and preserves the order of the remaining readers. It left zero inactive entries at every checkpoint. Rebuilding list prefixes costs allocations. In the one-leaf merge sort, the runtime reported about 178 MB allocated over the run before the change and 205 MB after it, subtracting the initial reading. A wide fan-out could make these searches expensive. A useful next experiment is to compact a list only when enough dead entries have accumulated.</p>
+<p>The WASI heap grew in both versions. The heap reading includes uncollected allocations. We can identify the records still reachable through the reader lists, but the heap reading alone cannot tell us how many bytes those records keep alive.</p>
+<h3>What does a fixed set of names guarantee?</h3>
+<p>A bound on names and live edges alone gives no bound on the storage of this reader index. The one-leaf schedule supplies a concrete counterexample. The rotating schedule also shows why testing only evenly distributed edits can miss it. Passing a finite run gives evidence for that workload. A general space bound would also need to account for cached values, captured environments, versions and the collector’s roots.</p>
+<p>Python illustrates a different cost. On merge sort the traced live footprint rose by only 310 bytes between edits 1,000 and 10,000. A separate allocation pass saw about 50 kB of requests per edit over that interval. Most requested bytes can turn over quickly while the live footprint stays small. These figures cover the driver too.</p>
+<h2 id="here">Why performance mode omits edges from Here</h2>
+<p><code>Here</code> represents the top-level caller. In a history, an edge from <code>Here</code> completes the picture by showing what the caller named, read or forced. The caller has no recorded thunk body. Change propagation can never re-evaluate it, so a dependency from <code>Here</code> serves no repair purpose.</p>
+<aside><strong>Performance rule</strong><p>When the evaluation stack is empty, record no outgoing DCG edge for the caller. A top-level operation still performs its work. Once evaluation enters a thunk, record its dependencies normally. Keep the illustrative edges in history mode.</p></aside>
+<p>The earlier <a href="https://github.com/Adapton/adapton-consensus/blob/main/WORKFLOW.md">consensus workflow</a> says to turn off history logging. Suppressing log output alone can still leave caller edges in memory. This study uses the stronger rule above and leaves the v6 histories unchanged.</p>
+<ul>
+<li><strong>Lean 4.</strong> In a diagnostic run the default evaluator built a derivation. Clearing the derivation after each call left 16 caller edges after setup and 10,016 after 10,000 edits. The explorer uses a local build that skips derivation recording and skips creating caller edges. It retained zero at every checkpoint.</li>
+<li><strong>Fumola.</strong> The original performance implementation keeps the latest caller edge per target to protect it from collection. The experimental build keeps a separate set of target identities for the collector. The fifteen roots in this experiment carry no action, signal or reader entry.</li>
+</ul>
+<h2 id="methods">Methods</h2>
+<h3>Two programs with the same shape</h3>
+<p>Eight cells form the leaves of a complete binary tree. Seven named thunks each combine two children. The bottom four thunks read cells. The other three force thunks. We demand the whole result once at edit zero. Each subsequent step changes one input, demands the root again and checks the result against a fresh answer outside the timer.</p>
+<ul>
+<li><strong>Merge sort</strong> starts with singletons 10 through 17. Each join merges sorted runs. The edit replaces one value by 1. The oracle sorts the inputs anew or uses the corresponding precomputed sorted result.</li>
+<li><strong>Type checking</strong> uses nested conditionals with Boolean guards. A leaf initially has type Nat and changes to Bool. Each join checks both branches and propagates a mismatch as an error. The independent check asks whether all eight leaves agree. This small program isolates branch agreement. The larger chunking experiments are in <a href="../010/">010</a> and <a href="../011/">011</a>.</li>
+<li><strong>One leaf</strong> toggles the first input. <strong>Rotate through eight</strong> changes an input, restores it on the next edit and moves to its neighbor, wrapping at eight. Every edit changes the result of exactly three logical joins.</li>
+</ul>
+<h3>Reading the counters</h3>
+<p>Nodes and edges are snapshots after demand. Obsolete counts cover inactive entries in the inspected reader structures. An engine with direct removal has none there. This check cannot rule out other retained objects. At each checkpoint the driver checks the graph size or inspects sources directly. A separate Fumola pass checks the graph on each demand.</p>
+<p>Memory is an absolute reading. The explorer names its scope for each port. Allocation and GC rates use differences between consecutive readings divided by the number of edits in that window. Where the driver requests a collection at a checkpoint it excludes that pause from the GC counter. A zero may be below the clock’s resolution. Runtime counters include checking and output between checkpoints.</p>
+<p>The latency timer covers the write and renewed demand together. The median, p95 and p99 use nearest ranks within each window. Mean time per affected join divides total timed work by three times the edit count in that window. It includes signaling and traversal. It estimates the cost per logical join, with no assumption that engines execute identical instructions.</p>
+<p>Each series uses one timed run on a shared Linux host. Other jobs, JIT compilation, timer granularity and instrumentation affect the tails. Motoko includes the WASI marker boundary. Fumola uses a microsecond timer and separate processes for space measurements. Python separates timing, allocation and traced memory. Use these traces to investigate behavior within a port. They do not establish a speed ranking.</p>
+<h2 id="evidence">Evidence and limits</h2>
+<p>All 32 runs checked the initial output and 10,000 edit results each. That gives 320,032 checked outputs across the plotted runs. For Motoko we separately compared the full emitted history streams for the first 32 edits of each workload and schedule. Each before-and-after pair matched across 2,173 records. That comparison covers the short prefixes only. Lean and Fumola use experimental performance builds. No port release or consensus test changed in this study.</p>
+<p><a href="https://github.com/Adapton/adapton-reports/tree/main/tools/live15">Drivers, patches and reproduction notes</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/live15/raw">Measurements</a> · <a href="https://github.com/Adapton/adapton-reports/blob/main/tools/live15/history.txt">History hashes</a> · <a href="../">Series index</a></p>
+</main><script>const raw={"clean-sort":[[0,15,14,0,5320232,5320800,-1,0,0,0,0,0],[1,15,14,0,5341744,5342312,-1,244014,244014,244014,244014,244014],[10,15,14,0,5522056,5522624,-1,1579478,140989,284048,284048,284048],[100,15,14,0,7362112,7362680,-1,20932051,138807,396795,3156186,3156186],[1000,15,14,0,25872800,25873440,-1,175654105,147063,365128,1071421,3356024],[10000,15,14,0,212697016,212697728,-1,2140564971,201483,415946,958998,12159534]],"clean-type":[[0,15,14,0,5318672,5319240,-1,0,0,0,0,0],[1,15,14,0,5339248,5339816,-1,189572,189572,189572,189572,189572],[10,15,14,0,5511136,5511704,-1,1417725,137280,295340,295340,295340],[100,15,14,0,7266952,7267520,-1,14147523,136539,244570,459513,459513],[1000,15,14,0,24935240,24935880,-1,165695143,139499,325927,798740,4738931],[10000,15,14,0,203335456,203336168,-1,1704096036,154322,317255,536027,12739691]],"cleanfixed-sort":[[0,15,14,0,5320232,5320800,-1,0,0,0,0,0],[1,15,14,0,5341744,5342312,-1,311759,311759,311759,311759,311759],[10,15,14,0,5523256,5523824,-1,2147080,173610,485298,485298,485298],[100,15,14,0,7336896,7337464,-1,18083507,122547,598065,1209267,1209267],[1000,15,14,0,25614112,25614752,-1,154120702,118386,363440,780366,4216169],[10000,15,14,0,210018008,210018720,-1,1779558024,164915,360948,668245,5950432]],"cleanfixed-type":[[0,15,14,0,5318672,5319240,-1,0,0,0,0,0],[1,15,14,0,5339248,5339816,-1,199391,199391,199391,199391,199391],[10,15,14,0,5512336,5512904,-1,3465664,152752,2109714,2109714,2109714],[100,15,14,0,7241736,7242304,-1,13586295,114805,328797,618911,618911],[1000,15,14,0,24676552,24677192,-1,241232887,167009,490135,3670106,6357513],[10000,15,14,0,200656448,200657160,-1,2251953622,164671,556885,1978591,11017061]],"ex-sort":[[0,15,14,0,13088,-1,-1,0,0,0,0,0],[1,15,14,0,13088,-1,-1,66832,66832,66832,66832,66832],[10,15,14,0,13088,-1,-1,386073,37246,61256,61256,61256],[100,15,14,0,13088,-1,-1,4008617,39544,71375,92603,92603],[1000,15,14,0,13088,-1,-1,49524007,36594,72329,177484,4166736],[10000,15,14,0,13088,-1,-1,491368540,34765,69926,278998,4673852]],"ex-type":[[0,15,14,0,12704,-1,-1,0,0,0,0,0],[1,15,14,0,12720,-1,-1,60006,60006,60006,60006,60006],[10,15,14,0,12704,-1,-1,2309239,48035,1891920,1891920,1891920],[100,15,14,0,12704,-1,-1,5566433,50121,80010,764799,764799],[1000,15,14,0,12704,-1,-1,81744871,52228,227956,991335,2631844],[10000,15,14,0,12704,-1,-1,988335917,35868,225860,2051077,10880826]],"fum-sort":[[0,15,14,0,27119616,-1,-1,0,0,0,0,0],[1,15,14,0,27140096,-1,-1,360000,360000,360000,360000,360000],[10,15,14,0,27144192,-1,-1,2160000,192000,524000,524000,524000],[100,15,14,0,27140096,-1,-1,18750000,185000,313000,486000,486000],[1000,15,14,0,27336704,-1,-1,214280000,188000,408000,995000,2878000],[10000,15,14,0,27467776,-1,-1,2291508000,190000,417000,983000,70019000]],"fum-type":[[0,15,14,0,27283456,-1,-1,0,0,0,0,0],[1,15,14,0,27131904,-1,-1,72000,72000,72000,72000,72000],[10,15,14,0,27459584,-1,-1,617000,52000,157000,157000,157000],[100,15,14,0,27156480,-1,-1,4740000,49000,77000,108000,108000],[1000,15,14,0,26963968,-1,-1,46684000,49000,72000,104000,398000],[10000,15,14,0,27250688,-1,-1,492736000,49000,76000,147000,4361000]],"hs-sort":[[0,15,14,0,46752,140712,0,0,0,0,0,0],[1,15,14,0,75592,210560,0,21548,21548,21548,21548,21548],[10,15,14,0,76496,554456,0,2460304,22357,2237668,2237668,2237668],[100,15,14,0,77120,3966656,0,3304917,18257,22793,1674649,1674649],[1000,15,14,0,77432,38001896,233453,12070630,6863,11694,41103,3141038],[10000,15,14,0,77208,378315760,3478876,123042747,6742,9631,65043,3599066]],"hs-type":[[0,15,14,0,46272,139280,0,0,0,0,0,0],[1,15,14,0,74992,208176,0,28886,28886,28886,28886,28886],[10,15,14,0,75896,541664,0,233126,27653,35298,35298,35298],[100,15,14,0,76544,3850368,0,18573408,58385,1438676,1811166,1811166],[1000,15,14,0,76832,36863184,2783434,61233428,11873,73324,2355898,6183162],[10000,15,14,0,76608,366886448,10269189,384615013,10886,36938,1284612,4746675]],"jl-sort":[[0,15,14,0,10007,86612376,0,0,0,0,0,0],[1,15,14,0,10047,88021064,0,38909,38909,38909,38909,38909],[10,15,14,0,10047,88105272,0,88131,6802,31723,31723,31723],[100,15,14,0,10047,88420336,0,612902,6329,7830,29319,29319],[1000,15,14,0,10047,91069864,0,8639791,6292,8449,31228,968508],[10000,15,14,0,10047,117031664,0,120166245,6316,10267,51112,3183628]],"jl-type":[[0,15,14,0,9535,79857968,0,0,0,0,0,0],[1,15,14,0,9719,81266352,0,33307,33307,33307,33307,33307],[10,15,14,0,9575,81347488,0,57333,4501,22426,22426,22426],[100,15,14,0,9575,81638152,0,315949,2929,5271,21592,21592],[1000,15,14,0,9575,84042656,0,11031750,3056,4940,73364,2330331],[10000,15,14,0,9575,107555928,0,124782915,4116,19387,59323,2972780]],"lean-sort":[[0,15,14,0,28450816,-1,-1,0,0,0,0,0],[1,15,14,0,28856320,-1,-1,92900,92900,92900,92900,92900],[10,15,14,0,28856320,-1,-1,630154,67292,94793,94793,94793],[100,15,14,0,28856320,-1,-1,9047754,66557,160061,1198589,1198589],[1000,15,14,0,28860416,-1,-1,80497676,65219,151415,838205,2717067],[10000,15,14,0,28860416,-1,-1,771626264,65122,143963,460682,2977417]],"lean-type":[[0,15,14,0,28450816,-1,-1,0,0,0,0,0],[1,15,14,0,28921856,-1,-1,41237,41237,41237,41237,41237],[10,15,14,0,28921856,-1,-1,219467,20477,58574,58574,58574],[100,15,14,0,28921856,-1,-1,1802559,16531,35672,154512,154512],[1000,15,14,0,28921856,-1,-1,19016888,16027,20127,67641,1132724],[10000,15,14,0,28925952,-1,-1,189129011,16120,27980,99938,2261131]],"ml-sort":[[0,15,14,0,148816,286304,-1,0,0,0,0,0],[1,15,14,0,148816,292312,-1,3489,3489,3489,3489,3489],[10,15,14,0,148816,335064,-1,20570,2280,4883,4883,4883],[100,15,14,0,148816,750128,-1,967055,2177,3016,790693,790693],[1000,15,14,0,148816,4887952,-1,2744895,1018,2350,3408,1414958],[10000,15,14,0,148816,46253424,-1,12999108,935,1116,1581,1211640]],"ml-type":[[0,15,14,0,148528,284944,-1,0,0,0,0,0],[1,15,14,0,148528,289712,-1,3064,3064,3064,3064,3064],[10,15,14,0,148528,321232,-1,19365,2353,3010,3010,3010],[100,15,14,0,148528,623616,-1,254218,2053,3389,86869,86869],[1000,15,14,0,148528,3634640,-1,2673835,1468,2489,4297,1045684],[10000,15,14,0,148528,33732064,-1,10897190,903,1196,1602,833065]],"mo-sort":[[0,15,14,0,5320216,5320784,-1,0,0,0,0,0],[1,15,14,6,5339080,5339648,-1,210783,210783,210783,210783,210783],[10,15,14,24,5496440,5497008,-1,1578108,157641,265049,265049,265049],[100,15,14,34,7094320,7094888,-1,20595776,140257,390722,4393230,4393230],[1000,15,14,38,23195248,23195888,-1,301565176,121457,631966,2320531,98322404],[10000,15,14,38,185897424,185898136,-1,2167278958,170634,425701,1272905,87647156]],"mo-type":[[0,15,14,0,5318656,5319224,-1,0,0,0,0,0],[1,15,14,6,5336584,5337152,-1,230646,230646,230646,230646,230646],[10,15,14,24,5485520,5486088,-1,1543537,145591,381665,381665,381665],[100,15,14,34,6999160,6999728,-1,20269733,148658,476982,2551914,2551914],[1000,15,14,38,22257688,22258328,-1,208368794,144576,358691,1499950,23959167],[10000,15,14,38,176535864,176536576,-1,3101261806,194854,985976,2657046,79367092]],"mofixed-sort":[[0,15,14,0,5320216,5320784,-1,0,0,0,0,0],[1,15,14,6,5339080,5339648,-1,245385,245385,245385,245385,245385],[10,15,14,33,5496568,5497136,-1,1740215,176866,405983,405983,405983],[100,15,14,303,7069168,7069736,-1,20676018,138627,712769,1709277,1709277],[1000,15,14,3003,22934640,22935280,-1,165600135,144271,344782,576283,1525444],[10000,15,14,30003,183218864,183219576,-1,1933943421,171939,419997,791358,7182420]],"mofixed-type":[[0,15,14,0,5318656,5319224,-1,0,0,0,0,0],[1,15,14,6,5336584,5337152,-1,175812,175812,175812,175812,175812],[10,15,14,33,5485648,5486216,-1,1358642,131688,223494,223494,223494],[100,15,14,303,6974008,6974576,-1,14270498,138051,255116,541220,541220],[1000,15,14,3003,21997080,21997720,-1,215030553,156763,499395,1625250,5203396],[10000,15,14,30003,173857304,173858016,-1,1642417837,148009,328854,582420,11035156]],"py-sort":[[0,15,14,0,18161,0,0,0,0,0,0,0],[1,15,14,0,18629,51092,0,68738,68738,68738,68738,68738],[10,15,14,0,18933,493208,0,1132043,20506,586846,586846,586846],[100,15,14,0,20487,4979152,0,1973199,18674,26300,137960,137960],[1000,15,14,0,20891,50224896,0,32902072,19354,103005,284084,1503977],[10000,15,14,0,21201,503017424,0,254492173,18961,81783,178226,2000650]],"py-type":[[0,15,14,0,17577,0,0,0,0,0,0,0],[1,15,14,0,18237,49188,0,80665,80665,80665,80665,80665],[10,15,14,0,18349,472704,0,231191,19710,67408,67408,67408],[100,15,14,0,19903,4766488,0,2468281,17927,69762,336828,336828],[1000,15,14,0,49587,48091696,0,19389856,17528,40691,104414,306077],[10000,15,14,0,49897,481677420,0,195104824,17479,38464,108481,774038]],"rkt-sort":[[0,15,14,0,102436736,15548633456,0,0,0,0,0,0],[1,15,14,0,102125792,15548646704,0,185977,185977,185977,185977,185977],[10,15,14,0,102109008,15548718208,0,198282,14765,53273,53273,53273],[100,15,14,0,102116976,15549450512,0,1938339,13072,31187,467521,467521],[1000,15,14,0,102105536,15556599776,0,17274839,12857,29511,109346,1661875],[10000,15,14,0,102124128,15628184144,1000000,184375679,12618,28664,122509,4122613]],"rkt-type":[[0,15,14,0,102260336,15547626048,0,0,0,0,0,0],[1,15,14,0,102086784,15547638864,0,63459,63459,63459,63459,63459],[10,15,14,0,102070672,15547707824,0,180276,13658,65381,65381,65381],[100,15,14,0,102079952,15548414560,0,2939304,12991,23390,1637751,1637751],[1000,15,14,0,102069584,15555306240,0,13060863,12598,17288,58281,159898],[10000,15,14,0,102087200,15624318784,0,130337523,12097,16117,78157,919181]],"rs-sort":[[0,15,14,0,6492,9399,-1,0,0,0,0,0],[1,15,14,0,7516,11047,-1,4340,4340,4340,4340,4340],[10,15,14,0,7516,16663,-1,10736,1162,1472,1472,1472],[100,15,14,0,7516,72823,-1,128493,1102,1769,17113,17113],[1000,15,14,0,7516,634423,-1,1344500,1095,1754,2408,63189],[10000,15,14,0,7516,6250423,-1,13107711,1084,1747,2214,400502]],"rs-type":[[0,15,14,0,6364,9079,-1,0,0,0,0,0],[1,15,14,0,7388,10527,-1,3803,3803,3803,3803,3803],[10,15,14,0,7388,14223,-1,10666,1136,1554,1554,1554],[100,15,14,0,7388,51303,-1,112347,1125,1743,1800,1800],[1000,15,14,0,7388,422103,-1,1148077,1111,1732,1787,57117],[10000,15,14,0,7388,4130103,-1,17179986,1109,1745,1830,2163307]],"scala-sort":[[0,15,14,0,3300048,15042480,0,0,0,0,0,0],[1,15,14,0,3339360,15328096,0,6682139,6682139,6682139,6682139,6682139],[10,15,14,0,3339384,15474264,0,26725205,2285878,7540385,7540385,7540385],[100,15,14,0,3341800,16648472,0,35041361,239427,893473,5030280,5030280],[1000,15,14,0,3348328,27983824,3000000,104338426,40208,410802,1600260,3763005],[10000,15,14,0,3353352,125880720,9000000,330341033,15379,44929,807186,5864526]],"scala-type":[[0,15,14,0,3296368,14466896,0,0,0,0,0,0],[1,15,14,0,3335800,14751920,0,11970892,11970892,11970892,11970892,11970892],[10,15,14,0,3335704,14891496,0,10616322,657495,2972520,2972520,2972520],[100,15,14,0,3337568,16001184,0,39117311,233499,1523748,1779315,1779315],[1000,15,14,0,3343568,26874088,4000000,83124577,22611,227890,1572662,5656815],[10000,15,14,0,3347760,116557648,17000000,372628929,14414,54145,984882,7232076]],"swift-sort":[[0,15,14,0,15384576,-1,-1,0,0,0,0,0],[1,15,14,0,16715776,-1,-1,358024,358024,358024,358024,358024],[10,15,14,0,16719872,-1,-1,293438,22717,111158,111158,111158],[100,15,14,0,16719872,-1,-1,4531619,22649,51080,2231150,2231150],[1000,15,14,0,16719872,-1,-1,47505289,22917,52731,1341191,2710010],[10000,15,14,0,16719872,-1,-1,355235847,18686,43426,854256,6457566]],"swift-type":[[0,15,14,0,15335424,-1,-1,0,0,0,0,0],[1,15,14,0,16666624,-1,-1,49783,49783,49783,49783,49783],[10,15,14,0,16670720,-1,-1,123380,13053,17360,17360,17360],[100,15,14,0,16670720,-1,-1,2918589,12744,66372,1265373,1265373],[1000,15,14,0,16670720,-1,-1,19561042,12708,22457,101898,2604557],[10000,15,14,0,16670720,-1,-1,167341724,12648,26146,94301,2963066]],"ts-sort":[[0,15,14,0,7171080,-1,-1,0,0,0,0,0],[1,15,14,0,7223896,-1,-1,392874,392874,392874,392874,392874],[10,15,14,0,7325280,-1,-1,346454,25192,102424,102424,102424],[100,15,14,0,7371392,-1,-1,1585668,14104,38436,96819,96819],[1000,15,14,0,7557488,-1,-1,24860006,6324,26790,227789,3821988],[10000,15,14,0,7614048,-1,-1,60012593,2624,5880,35065,4792317]],"ts-type":[[0,15,14,0,7170312,-1,-1,0,0,0,0,0],[1,15,14,0,7220552,-1,-1,1160937,1160937,1160937,1160937,1160937],[10,15,14,0,7293464,-1,-1,477873,34299,178532,178532,178532],[100,15,14,0,7377240,-1,-1,7449252,21435,601133,1424859,1424859],[1000,15,14,0,7550080,-1,-1,61024985,10822,67362,1386148,4427805],[10000,15,14,0,7587816,-1,-1,151511697,2683,8288,106282,7624239]]};
+const $=id=>document.getElementById(id);
+const ports={
+ mo:['Motoko','WASI heap in a single invocation, including uncollected allocations. The second line removes obsolete readers immediately.'],
+ ml:['OCaml','Live heap words after major collection, converted to bytes. Allocation comes from the OCaml GC.'],
+ rs:['Rust','Outstanding requested bytes in the instrumented system allocator. Reallocation counts the full new request.'],
+ lean:['Lean 4*','Process resident memory on Linux. Experimental evaluator with derivations and caller edges disabled.'],
+ py:['Python','Live traced blocks after collection in a separate pass. Memray counts Python allocator requests. Automatic collection time comes from GC callbacks.'],
+ ts:['TypeScript','V8 used heap after explicit collection. Includes Node.js and driver objects.'],
+ ex:['Elixir','Engine records and ETS table in machine words converted to bytes. Shared storage is counted within the records term.'],
+ fum:['Fumola*','Peak resident memory of a separate process per prefix, including startup. Experimental collector roots replace caller edges.'],
+ hs:['Haskell','Live bytes after major collection, with allocation and GC elapsed time from the GHC runtime.'],
+ jl:['Julia','Reachable size of the engine via summarysize after collection. Allocation and GC counters are process-wide.'],
+ rkt:['Racket','Runtime memory after collection. Cumulative allocation and GC milliseconds cover the whole runtime.'],
+ scala:['Scala','JVM heap used after a collection request. Allocation is for the benchmark thread and GC time sums collector milliseconds.'],
+ swift:['Swift','Process resident memory on Linux, including Swift runtime and driver.']
+};
+const {port,work,pattern,metric,chart}=Object.fromEntries(['port','work','pattern','metric','chart'].map(k=>[k,$(k)]));
+const metrics={
+  dead:['Obsolete readers','records',3],mem:['Memory','bytes',4],alloc:['Allocated per edit','bytes/edit',5],
+  gc:['GC time per edit','µs/edit',6],mean:['Mean time per join','µs/join',7],
+  median:['Median edit + repair','µs',8],p95:['p95 edit + repair','µs',9],p99:['p99 edit + repair','µs',10],max:['Slowest edit + repair','µs',11],
+  nodes:['Live nodes','nodes',1],edges:['Live dependencies','edges',2]
+};
+for (const [k,[name]] of Object.entries(ports))port.add(new Option(name,k));
+for (const [k,[name]] of Object.entries(metrics))metric.add(new Option(name,k));
+const fmt=n=>n==null?'—':n.toLocaleString('en-US',{maximumFractionDigits:3});
+function memory(n){
+  if(n===0)return "0 B";
+  const i=Math.min(3,Math.floor(Math.log10(n)/3));
+  return fmt(n/1000**i)+' '+['B','kB','MB','GB'][i];
+}
+const series=k=>raw[k+'-'+work.value];
+function get(s,i,j){
+  const r=s[i],x=r[j];
+  if(x<0||(!i&&j>=5))return null;
+  const count=i?r[0]-s[i-1][0]:0;
+  if(j===5||j===6)return (x-s[i-1][j])/count/(j===6?1000:1);
+  if(j===7)return x/count/3000;
+  return j>=8?x/1000:x;
+}
+const colors=['var(--old)','var(--teal)'];
+let active=5,preferred='dead';
+function render(){
+  const key=port.value,mo=key==='mo';
+  pattern.disabled=!mo;
+  if(!mo)pattern.value='';
+  const run=key+pattern.value;
+  const keys=mo?[run,'clean'+pattern.value]:[run];
+  const ns=mo?['Original','Immediate removal']:[ports[key][0]];
+  const sets=keys.map(series);
+  for(const o of metric.options)o.disabled=get(sets[0],5,metrics[o.value][2])==null;
+  metric.value=get(sets[0],5,metrics[preferred][2])==null?'mem':preferred;
+  const [name,unit,j]=metrics[metric.value];
+  if(j>=5&&!active)active=5;
+  const indices=j<5?[0,1,2,3,4,5]:[1,2,3,4,5];
+  const val=(k,i)=>get(sets[k],i,j);
+  const high=Math.max(...sets.flatMap((s,k)=>indices.map(i=>val(k,i))))||1;
+  const ticks=j<=3?Math.min(high,4):4;
+  const magnitude=10**Math.floor(Math.log10(high/ticks));
+  const step=Math.ceil(high/ticks/magnitude)*magnitude;
+  const peak=ticks*(j<=3?Math.ceil(step):step);
+  const width=Math.min(850,Math.max(340,chart.clientWidth));
+  const left=width<480?77:113,right=width-34;
+  chart.setAttribute("viewBox","0 0 "+width+" 335");
+  const spacing=(right-left)/(indices.length-1);
+  const x=i=>left+(i-indices[0])*spacing;
+  const y=n=>264-213*n/peak;
+  const label=n=>j===4?memory(n):fmt(n);
+
+  let html='<text x="12" y="21">'+name+' ('+unit+')</text>';
+  for(let t=0;t<=ticks;t++){
+    const v=peak*t/ticks;
+    html+='<path stroke="var(--line)" d="M'+left+' '+y(v)+' H'+right+'"/><text x="'+(left-9)+'" y="'+(y(v)+5)+'" text-anchor="end">'+label(v)+'</text>';
+  }
+  html+='<path id="cursor" stroke="var(--muted)" stroke-dasharray="3 4" d="M0 39V266"/>';
+  for(const [k,s] of sets.entries()){
+    const pts=indices.map(i=>x(i)+','+y(val(k,i))).join(' ');
+    html+='<polyline fill="none" stroke="'+colors[k]+'" stroke-width="'+(k?3:4)+'" '+(k?'stroke-dasharray="9 5"':'')+' points="'+pts+'"/>';
+  }
+  function describe(i){
+    const n=sets[0][i][0],lo=i?sets[0][i-1][0]+1:0;
+    const at=j<5?'Edit '+fmt(n):lo===n?'Edit '+fmt(n):'Edits '+fmt(lo)+'–'+fmt(n);
+    return at+' · '+sets.map((s,k)=>ns[k]+' '+fmt(val(k,i))+' '+unit).join(' · ');
+  }
+  for(const i of indices){
+    html+='<g tabindex="0" role="button" aria-label="'+describe(i)+'" data-i="'+i+'"><rect fill="transparent" x="'+(x(i)-spacing/2)+'" y="34" width="'+spacing+'" height="264"/>';
+    sets.forEach((s,k)=>html+='<circle cx="'+x(i)+'" cy="'+y(val(k,i))+'" r="'+(k?4:7)+'" fill="'+colors[k]+'" stroke="var(--paper)" stroke-width="1.5"/>');
+    html+='<text text-anchor="middle" x="'+x(i)+'" y="293">'+fmt(sets[0][i][0])+'</text></g>';
+  }
+  chart.innerHTML=html+'<text x="'+(left+right)/2+'" y="325" text-anchor="middle">Edits completed</text>';
+  function show(i){
+    active=i;
+    $('cursor').setAttribute('transform','translate('+x(i)+' 0)');
+    $('detail').textContent=describe(i);
+  }
+  for(const g of chart.querySelectorAll('g')){
+    const select=()=>show(+g.dataset.i);
+    g.onpointerenter=g.onfocus=g.onclick=select;
+    g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}};
+  }
+  show(active);
+  $('legend').innerHTML=ns.map((n,k)=>'<span style="--c:'+colors[k]+'">'+n+'</span>').join('')+(sets.length>1&&indices.every(i=>val(0,i)===val(1,i))?'Both series coincide.':'');
+  $('scope').textContent=ports[key][1]+(preferred!==metric.value?' The requested counter is unavailable here. Showing memory.':'');
+  const body=$('runs');
+  body.replaceChildren();
+  for(const [id,[title]] of Object.entries(ports)){
+    for(const suffix of id==='mo'?['fixed','']:['']){
+      for(const variant of id==='mo'?['mo','clean']:[id]){
+        const s=series(variant+suffix),r=s[5],tr=body.insertRow();
+        const button=document.createElement('button');
+        button.textContent=title+(id==='mo'?' · '+(suffix?'one':'rotate')+' · '+(variant==='mo'?'original':'patched'):'');
+        tr.insertCell().append(button);
+        if(keys.includes(variant+suffix))tr.className='active';
+        for(const v of [fmt(r[1]),fmt(r[2]),fmt(r[3]),memory(r[4]),fmt(get(s,5,5)),fmt(get(s,5,8)),fmt(get(s,5,10))])tr.insertCell().textContent=v;
+        tr.onclick=()=>{
+          port.value=id;pattern.value=suffix;active=5;render();
+          $('explorer').scrollIntoView();port.focus({preventScroll:true});
+        };
+      }
+    }
+  }
+}
+for(const s of [port,metric,work,pattern])s.onchange=()=>{if(s===metric)preferred=metric.value;active=5;render()};
+render();
+
+window.addEventListener("resize",render);
+</script></body></html>

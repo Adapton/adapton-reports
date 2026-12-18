@@ -1,0 +1,36 @@
+--- a/src/lib.mo
++++ b/src/lib.mo
+@@ -244,7 +244,32 @@
+       loop {
+         switch es {
+           case null return;
+-          case (?(e,rest)) { e.live := false; edgeEvent("removeEdge",e); es := rest }
++          case (?(e,rest)) {
++            e.live := false;
++            if (not logging) {
++              let target = slot(e.dst.0);
++              var prefix : List<Edge<V>> = null;
++              var tail = target.readers;
++              label find loop {
++                switch tail {
++                  case null break find;
++                  case (?(r,more)) {
++                    tail := more;
++                    if (r.id == e.id) break find;
++                    prefix := ?(r,prefix)
++                  }
++                }
++              };
++              label restore loop {
++                switch prefix {
++                  case null break restore;
++                  case (?(r,more)) { tail := ?(r,tail); prefix := more }
++                }
++              };
++              target.readers := tail
++            };
++            edgeEvent("removeEdge",e); es := rest
++          }
+         }
+       }
+     };

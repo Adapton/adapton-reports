@@ -1,0 +1,18 @@
+--- a/AdaptonLean/Core/Engine.lean
++++ b/AdaptonLean/Core/Engine.lean
+@@ -91,6 +91,7 @@
+
+ /-- Run `act` as the derivation of a premise: a rule instance of its own, its body what `act` logs. -/
+ def withRule (r : Rule) (act : M σ α) : M σ α := do
++  if (← get).open_.isEmpty then return ← act
+   modify fun s => { s with open_ := (r, []) :: s.open_ }
+   let a ← act
+   modify fun s => match s.open_ with
+@@ -177,6 +178,7 @@
+
+ /-- A new edge from the running thunk (or the top level) to `target`, logged as made. -/
+ def newEdge (target : Sym) (targetMeta : Nat) (action : Action) : M σ Nat := do
++  if (← get).open_.isEmpty && (← get).stack.isEmpty then return 0
+   let s ← get
+   let id := s.nextEdge
+   let (source, sourceMeta) := match s.stack with | f :: _ => (some f.node, f.version) | [] => (none, 0)

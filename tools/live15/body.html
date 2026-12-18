@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The cost of a live DCG · Adapton implementation notes</title>
+<style>BASE_STYLE
+.wip{color:var(--old);font-weight:600}select,button{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--muted);padding:5px 9px;border-radius:5px;cursor:pointer}
+.controls,#legend{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:.93em}
+label{display:grid;gap:4px;color:var(--muted)}#legend{margin:16px 0 0}#legend span{border-left:15px solid var(--c);padding-left:7px}
+#detail{padding:10px 12px;background:var(--bg);border-radius:6px;font-variant-numeric:tabular-nums;line-height:1.65}
+#chart{width:100%}#chart g[tabindex]{cursor:pointer}#chart g:focus circle{stroke:var(--ink);stroke-width:3}
+#chart text{font-size:15px}tbody tr{cursor:pointer}tbody tr:is(:hover,.active){background:color-mix(in srgb,var(--teal) 10%,transparent)}
+td button{color:var(--link);background:none;border:none;padding:0;text-decoration:underline;text-underline-offset:3px}
+h2{scroll-margin:12px}#scope{font-size:.93em;color:var(--muted)}[hidden]{display:none}
+@media(max-width:600px){#chart text{font-size:11px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls label{min-width:0}.controls select{width:100%;padding:6px 2px}select{max-width:100%}label{font-size:.92em}main{padding-top:17px}}
+</style></head><body><main>
+<p class="meta"><a href="../">Adapton implementation notes</a> · Report 015 · 17 December 2026 · <span class="wip">work in progress</span></p>
+<h1>The cost of a live DCG</h1>
+<p class="meta">What remains after 10,000 edits across thirteen languages?</p>
+<nav><a href="#explorer">Explorer</a><a href="#discussion">Discussion</a><a href="#here">Edges from Here</a><a href="#methods">Methods</a><a href="#evidence">Evidence</a></nav>
+<p>How much memory does a demanded computation graph need while someone keeps editing it? In <a href="../014/#lifetime-study">Report 014</a> we dropped the graph. Here we keep it alive and use the same fifteen names for the entire run.</p>
+<p>In Motoko, editing the same leaf over and over left <strong>30,003 obsolete reader records</strong> after 10,000 edits. Rotating through the leaves left 38. Every checkpoint in both runs had exactly 14 live dependencies. The choice of where to edit made the difference.</p>
+<h2 id="explorer">Live graph explorer</h2>
+<figure>
+<div class="controls">
+<label>Language<select id="port"></select></label>
+<label>Workload<select id="work"><option value="sort">Merge sort</option><option value="type">Type checking</option></select></label>
+<label>Edit pattern<select id="pattern"><option value="fixed">One leaf</option><option value="">Rotate through eight</option></select></label>
+<label>Measure<select id="metric"></select></label>
+</div>
+<div id="legend"></div>
+<div class="scroll"><svg id="chart" viewBox="0 0 850 335" role="group" aria-label="Measurements by checkpoint"></svg></div>
+<div id="detail" aria-live="polite"></div>
+<figcaption>Hover, tap or focus a checkpoint for exact values. Each step after edit 1 multiplies the edit count by ten. Lines connect observations. Timing and allocation points summarize the edits since the previous checkpoint.</figcaption>
+<p id="scope"></p>
+<h3>Choose a run</h3>
+<p class="meta">Select a row to load its plot. The table follows the workload above and shows the final checkpoint. Only Motoko includes the one-leaf experiment. A dash means the counter was unavailable.</p>
+<div class="scroll"><table><thead><tr><th>Language &amp; run</th><th>Nodes</th><th>Live edges</th><th>Obsolete</th><th>Memory¹</th><th>Bytes/edit</th><th>p50 µs</th><th>p99 µs</th></tr></thead><tbody id="runs"></tbody></table></div>
+<figcaption>* Experimental performance build. ¹ Memory ranges from graph-only estimates to whole-process measurements. Select a row to see its scope. Compare a run with its own starting point. Timing columns cover edits 1,001–10,000.</figcaption>
+</figure>
+<noscript>This explorer needs JavaScript. The findings and methods below are available without it.</noscript>
+<h2 id="discussion">Discussion</h2>
+<h3>How three obsolete readers accumulate per edit</h3>
+<p>Each changed leaf has three ancestors. Each ancestor reads two children and replaces both dependencies when it runs again. In the original <a href="https://github.com/Adapton/adapton-mo/blob/7cce80d3a33f20a59f9c20bc20e5009af982aa19/src/lib.mo">Motoko engine</a>, unlinking marks the old edges inactive. Signaling later removes inactive entries from the reader lists it visits.</p>
+<p>Follow a single path. Its three siblings never change, so signaling never visits their reader lists. Each sibling keeps one more inactive entry per edit. The edited path also has three entries awaiting the next cleanup. After <i>n</i> positive edits the prediction is 3<i>n</i> + 3. Both workloads gave 6, 33, 303, 3,003 and 30,003. Rotating the edit eventually visits those siblings and cleans up their lists.</p>
+<h3>The cost of removing a reader immediately</h3>
+<p>The experimental patch unlinks each obsolete reader from its target immediately and preserves the order of the remaining readers. It left zero inactive entries at every checkpoint. Rebuilding list prefixes costs allocations. In the one-leaf merge sort, the runtime reported about 178 MB allocated over the run before the change and 205 MB after it, subtracting the initial reading. A wide fan-out could make these searches expensive. A useful next experiment is to compact a list only when enough dead entries have accumulated.</p>
+<p>The WASI heap grew in both versions. The heap reading includes uncollected allocations. We can identify the records still reachable through the reader lists, but the heap reading alone cannot tell us how many bytes those records keep alive.</p>
+<h3>What does a fixed set of names guarantee?</h3>
+<p>A bound on names and live edges alone gives no bound on the storage of this reader index. The one-leaf schedule supplies a concrete counterexample. The rotating schedule also shows why testing only evenly distributed edits can miss it. Passing a finite run gives evidence for that workload. A general space bound would also need to account for cached values, captured environments, versions and the collector’s roots.</p>
+<p>Python illustrates a different cost. On merge sort the traced live footprint rose by only 310 bytes between edits 1,000 and 10,000. A separate allocation pass saw about 50 kB of requests per edit over that interval. Most requested bytes can turn over quickly while the live footprint stays small. These figures cover the driver too.</p>
+<h2 id="here">Why performance mode omits edges from Here</h2>
+<p><code>Here</code> represents the top-level caller. In a history, an edge from <code>Here</code> completes the picture by showing what the caller named, read or forced. The caller has no recorded thunk body. Change propagation can never re-evaluate it, so a dependency from <code>Here</code> serves no repair purpose.</p>
+<aside><strong>Performance rule</strong><p>When the evaluation stack is empty, record no outgoing DCG edge for the caller. A top-level operation still performs its work. Once evaluation enters a thunk, record its dependencies normally. Keep the illustrative edges in history mode.</p></aside>
+<p>The earlier <a href="https://github.com/Adapton/adapton-consensus/blob/main/WORKFLOW.md">consensus workflow</a> says to turn off history logging. Suppressing log output alone can still leave caller edges in memory. This study uses the stronger rule above and leaves the v6 histories unchanged.</p>
+<ul>
+<li><strong>Lean 4.</strong> In a diagnostic run the default evaluator built a derivation. Clearing the derivation after each call left 16 caller edges after setup and 10,016 after 10,000 edits. The explorer uses a local build that skips derivation recording and skips creating caller edges. It retained zero at every checkpoint.</li>
+<li><strong>Fumola.</strong> The original performance implementation keeps the latest caller edge per target to protect it from collection. The experimental build keeps a separate set of target identities for the collector. The fifteen roots in this experiment carry no action, signal or reader entry.</li>
+</ul>
+<h2 id="methods">Methods</h2>
+<h3>Two programs with the same shape</h3>
+<p>Eight cells form the leaves of a complete binary tree. Seven named thunks each combine two children. The bottom four thunks read cells. The other three force thunks. We demand the whole result once at edit zero. Each subsequent step changes one input, demands the root again and checks the result against a fresh answer outside the timer.</p>
+<ul>
+<li><strong>Merge sort</strong> starts with singletons 10 through 17. Each join merges sorted runs. The edit replaces one value by 1. The oracle sorts the inputs anew or uses the corresponding precomputed sorted result.</li>
+<li><strong>Type checking</strong> uses nested conditionals with Boolean guards. A leaf initially has type Nat and changes to Bool. Each join checks both branches and propagates a mismatch as an error. The independent check asks whether all eight leaves agree. This small program isolates branch agreement. The larger chunking experiments are in <a href="../010/">010</a> and <a href="../011/">011</a>.</li>
+<li><strong>One leaf</strong> toggles the first input. <strong>Rotate through eight</strong> changes an input, restores it on the next edit and moves to its neighbor, wrapping at eight. Every edit changes the result of exactly three logical joins.</li>
+</ul>
+<h3>Reading the counters</h3>
+<p>Nodes and edges are snapshots after demand. Obsolete counts cover inactive entries in the inspected reader structures. An engine with direct removal has none there. This check cannot rule out other retained objects. At each checkpoint the driver checks the graph size or inspects sources directly. A separate Fumola pass checks the graph on each demand.</p>
+<p>Memory is an absolute reading. The explorer names its scope for each port. Allocation and GC rates use differences between consecutive readings divided by the number of edits in that window. Where the driver requests a collection at a checkpoint it excludes that pause from the GC counter. A zero may be below the clock’s resolution. Runtime counters include checking and output between checkpoints.</p>
+<p>The latency timer covers the write and renewed demand together. The median, p95 and p99 use nearest ranks within each window. Mean time per affected join divides total timed work by three times the edit count in that window. It includes signaling and traversal. It estimates the cost per logical join, with no assumption that engines execute identical instructions.</p>
+<p>Each series uses one timed run on a shared Linux host. Other jobs, JIT compilation, timer granularity and instrumentation affect the tails. Motoko includes the WASI marker boundary. Fumola uses a microsecond timer and separate processes for space measurements. Python separates timing, allocation and traced memory. Use these traces to investigate behavior within a port. They do not establish a speed ranking.</p>
+<h2 id="evidence">Evidence and limits</h2>
+<p>All 32 runs checked the initial output and 10,000 edit results each. That gives 320,032 checked outputs across the plotted runs. For Motoko we separately compared the full emitted history streams for the first 32 edits of each workload and schedule. Each before-and-after pair matched across 2,173 records. That comparison covers the short prefixes only. Lean and Fumola use experimental performance builds. No port release or consensus test changed in this study.</p>
+<p><a href="https://github.com/Adapton/adapton-reports/tree/main/tools/live15">Drivers, patches and reproduction notes</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/live15/raw">Measurements</a> · <a href="https://github.com/Adapton/adapton-reports/blob/main/tools/live15/history.txt">History hashes</a> · <a href="../">Series index</a></p>
+</main><script>SCRIPT_HERE</script></body></html>
