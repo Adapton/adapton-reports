@@ -28,8 +28,8 @@ def notes(lang,d):
         return [
           ('modules','Shared libraries','Both branches use the same loop and Hazel checker. <code>S</code> constructs stable names. <code>H</code> is the hash trie.',False),
           ('name','Name the export' if d else 'Name a version',
-           'A use of <code>a0</code> can compute <code>export-a0</code> directly. Equal spellings would collide under shadowing.' if d else
-           'The syntax ID names the environment after that definition. A version holds handles, so constructing it need not read the root’s contents.',True),
+           'The export namespace reuses variable symbols. Both producer and reader compute <code>export-a0</code> from the spelling. Shadowed names collide.' if d else
+           'A version names the context after a syntax site. <code>ctx-A</code> survives an edit at A. The slash names its root, with no hash bits yet.',True),
           ('read','Resolve the inputs',
            ('<code>cell_at</code> constructs a handle. Only <code>get</code> records the read. An unresolved name has no producer in this model.' if d else
             '<code>H.find</code> follows the name’s hash through the preceding version. A missing name adds nothing to the context.')+
@@ -38,18 +38,18 @@ def notes(lang,d):
            'The chunk reads <code>before</code>. Its <code>memo</code> names and forces the analysis by syntax ID. Only variable entries become exports. The local information map remains in the memoized result.',False),
           ('write','Publish bindings',
            'Write each exported entry to its own named cell. Return <code>prev</code> unchanged to satisfy the loop interface. The new type travels through the cell.' if d else
-           'Each addition copies one trie path. Multiple bindings get intermediate version names. An empty pattern still needs a root for this step. The loop passes the final version onward.',True),
+           'Each addition copies one trie path. For multiple exports, intermediate versions append the binding name to the site name. An empty pattern still needs a root for this step. The loop passes the final version onward.',True),
           ('start','Build and demand',
            ('K0 gives each definition its own chunk. The empty trie keeps the same calling convention but carries no bindings.' if d else
             '<code>k</code> sets loop granularity. <code>bucket</code> is the B exponent. Increasing it reduces depth and collects more keys in each leaf.')+
            ' <code>items</code> pairs each stable step name with its input.',True),
-          ('edit','Repair one edit','Replace the input at index <code>j</code> with its original ID and a changed expression. Demanding the root lets the graph determine which other work to repeat.',False)]
+          ('edit','Repair one edit','<code>j</code> locates the replacement. The input carries the original syntax ID for reuse. An insertion can shift <a href="#site-identity">every later index</a>.',False)]
     return [
       ('modules','Choose the state',
        'The unit value <code>()</code> fills the loop’s state slot. The bindings live in named cells.' if d else
        'The loop carries a version of a map from symbols to types. Both modules use the same expression and type definitions from <code>T</code>.',True),
       *([('lookup','Direct address','The backtick introduces a symbol. Applying <code>`export</code> to a key names a cell. <code>@</code> reads it and <code>?</code> wraps the type for the checker. This assumes a binding exists.',True)] if d else []),
-      ('name','Enter a step','The loop provides the previous state through a pointer. Both versions derive the same key from the variable name. The example uses unique names throughout.',False),
+      ('name','Enter a step','The loop provides the previous state through a pointer. Both versions derive the same key from the variable name. Unique spellings stand in for site IDs here. The demos only edit literals.',False),
       ('read','Name and demand',
        ('<code>T.check</code> calls <code>lookup</code> on variable uses. It captures no environment version.' if d else
         '<code>T.checkDef</code> looks up the distinct free names with <code>H.find</code> in <code>prev</code> before calling the expression checker.')+
