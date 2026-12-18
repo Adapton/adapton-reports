@@ -13,6 +13,10 @@ button{font:inherit;color:var(--link);background:none;border:0;cursor:pointer;te
 @media(max-width:550px){#chart text{font-size:11px}.keys{gap:9px}.keys b{font-size:12px}.controls{gap:7px}}
 #plot{position:relative}#tip{position:absolute;z-index:2;pointer-events:none;max-width:94%;font-size:.88em;line-height:1.55;border:1px solid var(--line);background:var(--paper);padding:9px 12px;border-radius:7px;box-shadow:0 4px 16px #0002;font-variant-numeric:tabular-nums}
 .keys button{color:var(--ink);text-decoration:none;font-weight:600;border-left:11px solid var(--c);padding-left:6px;font-size:.9em}
+.keys span{display:flex;align-items:center;gap:5px}.keys .finish{border:0;padding:2px 4px;background:var(--bg);color:var(--link);font-weight:500;border-radius:4px;font-variant-numeric:tabular-nums}
+#tip{max-width:min(94%,390px);box-shadow:0 4px 18px #0003}
+#tip div{margin-top:4px;padding-left:7px;border-left:4px solid var(--c)}
+#tip small{display:block}
 .keys button:hover,.keys button:focus{text-decoration:underline}
 #rows th{text-align:left;background:var(--bg);padding:10px}#rows td:last-child{white-space:normal}#rows button{text-align:left}
 #coeff td:first-child{border-left:5px solid var(--c)}#chart{display:block}#reset{margin-left:6px}
@@ -40,7 +44,7 @@ button{font:inherit;color:var(--link);background:none;border:0;cursor:pointer;te
 <div class="keys" id="keys"></div>
 <div id="plot"><svg id="chart" viewBox="0 0 790 330" width="100%" role="group" aria-label="Checker time in milliseconds by edit"></svg><div hidden id="tip"></div></div>
 <p id="readout" aria-live="polite"></p>
-<figcaption>Hover, focus or tap a starting point or legend label for the initial runs. A hollow circle marks a modeled tie. 🏆 marks the lowest cumulative cost among the displayed lines at the right edge. <button id="reset">Show group</button></figcaption>
+<figcaption>Hover, focus or tap any marker to compare times at that edit. When points overlap, use the legend label for the initial check or the time beside it for the final comparison. A hollow circle marks a modeled tie. 🏆 marks the lowest cumulative cost among the displayed lines at the right edge. <button id="reset">Show group</button></figcaption>
 <div class="scroll"><table><thead><tr><th>Method</th><th>B · initial ms</th><th>A · ms/edit</th><th id="raw">Measured ms/edit</th><th id="total"></th></tr></thead><tbody id="coeff"></tbody></table></div>
 <div id="trace">
 <label>Inspect a step<select id="inspect"></select></label>
@@ -130,7 +134,7 @@ function draw(){
  const top=Math.max(.01,...visible.flatMap(s=>model?[s.at(end)]:s.points.map((_,j)=>value(s,j))))*1.07
  const X=j=>75+j*684/end,Y=t=>272-226*t/top
  $('note').textContent=model?'Y = AX + B. B is the median first check. A is the median of the six forward edit costs, each measured as a median across runs. Undo is excluded. '+($('equal').checked&&!$('constraint').hidden?'Both dev slopes use their initial cost instead.':'The two dev methods recheck the entire program, so we expect A ≈ B. We measure them separately.'):'Step 0 is the initial check. Each forward edit is followed by undo. Hover, tap or focus any point to inspect that step.'
- $('keys').innerHTML=visible.map(s=>'<button style="--c:'+s.color+'">'+name(s.m)+'</button>').join('')
+ $('keys').innerHTML=visible.map(s=>'<span style="--c:'+s.color+'"><button>'+name(s.m)+'</button><button class="finish">'+fmt(value(s,end))+' ms</button></span>').join('')
  let svg='<g fill="var(--muted)" font-size="14"><text x="12" y="19">'+($('mode').selectedIndex===2?'Step':'Cumulative')+' time (ms)</text>'
  for(let i=0;i<=4;i++){
    const t=i*top/4,y=Y(t)
@@ -144,22 +148,35 @@ function draw(){
    svg+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2.7" points="'+js.map(j=>X(j)+','+Y(value(s,j))).join(' ')+'"/>'
  }
  const marks=[]
- function marker(j,y,color,msg,kind){
-   const i=marks.push({j,y,msg,kind})-1
-   svg+='<g data-index="'+i+'" tabindex="0" aria-label="'+msg+'"><circle cx="'+X(j)+'" cy="'+Y(y)+'" r="11" fill="transparent"/><circle cx="'+X(j)+'" cy="'+Y(y)+'" r="'+(kind==='step'?4:6)+'" stroke-width="'+(kind==='tie'?2.5:1.4)+'" stroke="'+(kind==='tie'?color:'var(--paper)')+'" fill="'+(kind==='tie'?'var(--paper)':color)+'"/></g>'
+ function marker(j,y,s,msg,kind){
+   const color=s.color
+   const comparisons=visible.filter(other=>other!==s).map(other=>{
+     const t=value(other,j)
+     const ratio=Math.max(t,y)/Math.min(t,y)
+     const text=Math.abs(t-y)<=1e-10*Math.max(t,y)?'1.00× tie with ':
+       ratio.toFixed(ratio<1.005?4:2)+'× '+(y<t?'speedup vs ':'slowdown vs ')
+     return {color:other.color,text:text+name(other.m)+' · '+fmt(t)+' ms'}
+   })
+   const i=marks.push({j,y,msg,kind,s,comparisons})-1
+   svg+='<g data-kind="'+kind+'" data-index="'+i+'" tabindex="0" aria-label="'+msg+'"><circle cx="'+X(j)+'" cy="'+Y(y)+'" r="11" fill="transparent"/><circle cx="'+X(j)+'" cy="'+Y(y)+'" r="'+(kind==='step'?4:6)+'" stroke-width="'+(kind==='tie'?2.5:1.4)+'" stroke="'+(kind==='tie'?color:'var(--paper)')+'" fill="'+(kind==='tie'?'var(--paper)':color)+'"/></g>'
  }
  if(model)visible.forEach((a,i)=>visible.slice(i+1).forEach(b=>{
    if(view===0&&devs.includes(a.m)&&devs.includes(b.m))return
    if(view===0&&apps.includes(a.m)&&apps.includes(b.m))return
    const x=crossing(a,b)
-   if(x>0&&x<=end)marker(x,a.at(x),a.color,name(a.m)+' and '+name(b.m)+' · equal at '+x.toFixed(3)+' edits · '+fmt(a.at(x))+' ms · '+name(a.A<b.A?a.m:b.m)+' leads at edit '+(Math.floor(x)+1),'tie')
+   if(x>0&&x<=end)marker(x,a.at(x),a,name(a.m)+' and '+name(b.m)+' · equal at '+x.toFixed(3)+' edits · '+fmt(a.at(x))+' ms · '+name(a.A<b.A?a.m:b.m)+' leads at edit '+(Math.floor(x)+1),'tie')
  }))
  else for(const s of visible)s.points.forEach((p,j)=>{
-   if(j)marker(j,value(s,j),s.color,name(s.m)+' · '+j+' · '+action(j)+' · '+fmt(p.step)+' ms this step · '+fmt(p.total)+' ms cumulative','step')
+   if(j&&j<end)marker(j,value(s,j),s,name(s.m)+' · '+j+' · '+action(j)+' · '+fmt(p.step)+' ms this step · '+fmt(p.total)+' ms cumulative','step')
  })
  for(const s of visible){
    const p=s.points[0]
-   marker(0,s.B,s.color,name(s.m)+' · Initial check at 0 edits · B = '+fmt(s.B)+' ms · range '+fmt(p.low)+'–'+fmt(p.high)+' ms · A = '+s.A.toFixed(3)+' ms/edit','initial')
+   marker(0,s.B,s,name(s.m)+' · Initial check at 0 edits · B = '+fmt(s.B)+' ms · range '+fmt(p.low)+'–'+fmt(p.high)+' ms · A = '+s.A.toFixed(3)+' ms/edit','initial')
+ }
+ for(const s of visible){
+   const y=value(s,end)
+   const label=model?'Modeled total at '+end+' edits':$('mode').selectedIndex===1?'Cumulative time at step '+end:'Step '+end+' · '+action(end)
+   marker(end,y,s,name(s.m)+' · '+label+' · '+fmt(y)+' ms','final')
  }
  $('chart').innerHTML=svg
  $('readout').textContent=visible.map(s=>name(s.m)+' '+fmt(model?s.at(end):s.points[12].total)+' ms').join(' · ')+' after '+end+(model?' forward edits (model)':' steps')
@@ -177,12 +194,15 @@ function draw(){
  inspect(+val('inspect'))
  $('inspect').onchange=()=>{const j=+val('inspect');inspect(j);$('readout').textContent=action(j)+' · '+visible.map(s=>name(s.m)+' '+fmt(s.points[j].step)+' ms').join(' · ')}
  function bind(el,mark){
+   el.setAttribute('aria-label',[mark.msg,...mark.comparisons.map(c=>c.text)].join('. '))
    el.onfocus=el.onpointerenter=el.onclick=()=>{
      const tip=$('tip')
-     tip.innerHTML=mark.kind==='initial'?'<b>Initial check · 0 edits</b>'+visible.map(s=>'<div style="border-left:5px solid '+s.color+';padding-left:6px">'+name(s.m)+' · '+fmt(s.B)+' ms</div>').join(''):mark.msg
+     tip.innerHTML='<b>'+mark.msg+'</b>'+mark.comparisons.map(c=>'<div style="--c:'+c.color+'">'+c.text+'</div>').join('')
      tip.hidden=false
-     tip.style.left=(mark.j>end/2?'5%':'15%')
-     tip.style.top=(Y(mark.y)>150?'4%':'50%')
+     const plot=$('plot')
+     const left=X(mark.j)*plot.clientWidth/790
+     tip.style.left=Math.max(0,Math.min(plot.clientWidth-tip.offsetWidth,left+(mark.j>end/2?-tip.offsetWidth-22:22)))+'px'
+     tip.style.top=Math.max(0,Math.min(plot.clientHeight-tip.offsetHeight,Y(mark.y)*plot.clientHeight/330-tip.offsetHeight/2))+'px'
      $('readout').textContent=mark.msg
      if(!model){$('inspect').value=mark.j;inspect(mark.j)}
    }
@@ -190,7 +210,12 @@ function draw(){
    el.onkeydown=e=>{if(e.key==='Escape')$('tip').hidden=true}
  }
  $('chart').querySelectorAll('[data-index]').forEach(el=>bind(el,marks[+el.dataset.index]))
- $('keys').querySelectorAll('button').forEach((el,i)=>bind(el,marks[marks.length-visible.length+i]))
+ $('keys').querySelectorAll('span').forEach((item,i)=>{
+   for(const kind of ['initial','final']){
+     const el=item.querySelector(kind==='initial'?'button':'.finish')
+     bind(el,marks.find(mark=>mark.kind===kind&&mark.s===visible[i]))
+   }
+ })
  $('guide').textContent=(view===0?'All chunk settings are included. ':'')+'Select a row to plot just that pair. '+(model?'The tie uses unrounded A and B. The first saving is the next whole edit. A tie beyond the displayed range is a projection.':'Rows track the first observed lead change and any reversals in cumulative time, including undo.')
  $('head').innerHTML='<tr><th>Pair</th><th>B · initial ms</th><th>A · ms/edit</th>'+(model?'<th>Tie · edits</th><th>First saving</th>':'<th>Lead changes</th>')+'</tr>'
  const pairs=view===0?[
