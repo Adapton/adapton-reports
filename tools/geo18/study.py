@@ -12,6 +12,8 @@ def read(file='trials.csv'):
         base=['scan','plainReach','reach','plainGap','gap']
     if file=='buckets.csv':
         base=['scan','plainGap','gap','plainCursor','cursor']
+    if file=='membership.csv':
+        base=['scan','plainCursor','cursor','plainSet','setOnly']
     samples=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
     with (here/file).open() as f:
         for row in DictReader(f):
@@ -38,3 +40,27 @@ if __name__=='__main__':
     for k,g in data.items():
         if k.startswith('4096') or k.startswith('1024-seam'):
             print(k,*[round(g[m][0][-1],2) for m in methods],g['quad'][1],g['side'][1])
+
+def updates():
+    raw=defaultdict(dict)
+    with (here/'updates.csv').open() as f:
+        for r in DictReader(f):
+            key=r['n']+'-'+r['trace']
+            sample=raw[key].setdefault(r['method'],{})
+            idx=int(r['trial'])
+            assert idx not in sample
+            sample[idx]=[float(r['ms']),int(r['bytes']),int(r['moves']),int(r['visits'])]
+    result={}
+    for key,methods_ in raw.items():
+        assert set(methods_)=={'cursor','setOnly','plainCursor','plainSet'}
+        counts={(x[2],x[3]) for runs in methods_.values() for x in runs.values()}
+        assert len(counts)==1
+        moves,visits=counts.pop()
+        row={'moves':moves,'visits':visits}
+        for m,runs in methods_.items():
+            assert set(runs)==set(range(8))
+            ms,b,*_=zip(*runs.values())
+            row[m]=[median(ms),min(ms),max(ms),median(b)/2**20]
+        result[key]=row
+    assert len(result)==9
+    return result

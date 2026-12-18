@@ -1,20 +1,23 @@
 const $=id=>document.getElementById(id), data=TRIAL_DATA,xs=CHECKPOINTS
-const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'64-way',side:'Side trees',plainSide:'Plain + sides',plainReach:'Plain + reach',reach:'Reach tree',plainMin:'Plain + min ID',minID:'Reach + min ID',short:'Scan + early stop',plainGap:'Plain + gap',gap:'Reach + gap',plainCursor:'Plain + lazy buckets',cursor:'Tracked + lazy buckets'}
-const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592','#678b33','#008dad','#b15618','#665ddd','#a35587','#957211','#00a49f','#bc6e24','#5958bf']
+const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'64-way',side:'Side trees',plainSide:'Plain + sides',plainReach:'Plain + reach',reach:'Reach tree',plainMin:'Plain + min ID',minID:'Reach + min ID',short:'Scan + early stop',plainGap:'Plain + gap',gap:'Reach + gap',plainCursor:'Plain + lazy buckets',cursor:'Tracked + lazy buckets',plainSet:'Plain · set only',setOnly:'Tracked · set only'}
+const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592','#678b33','#008dad','#b15618','#665ddd','#a35587','#957211','#00a49f','#bc6e24','#5958bf','#31795a','#00898f']
 const fmt=t=>t.toLocaleString('en-US',{maximumFractionDigits:3})
 const shapes={point:'Point intersection',rect:'Rectangle intersection',object:'Scene disk intersection',one:'Nearest 1',eight:'Nearest 8',many:'Nearest 32',from:'Nearest 8 to scene disk'}
-const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam',double:'Both seams',miss:'Disks missing origin',gap:'Minimum gap · disks',buckets:'Lazy buckets · disks'}
+const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam',double:'Both seams',miss:'Disks missing origin',gap:'Minimum gap · disks',buckets:'Lazy buckets · disks',membership:'Bucket membership · disks'}
 const opts=(id,d,initial)=>{for(const [k,v] of Object.entries(d))$(id).add(new Option(v,k,false,k===initial))}
 opts('pattern',patterns,'seam');const crowded={corner:'Corner · intersection',top:'Corner · nearest 8',center:'Origin · intersection',ties:'Origin · nearest 8'}
 const gapQueries={first:'Origin · nearest 1',ties:crowded.ties,step:'1 east · nearest 8',east:'8 east · nearest 8',top:crowded.top,center:crowded.center,corner:crowded.corner}
 const buckets={first:gapQueries.first,ties:crowded.ties,dozens:'Origin · nearest 32',long:'Origin · nearest 128',step:gapQueries.step,east:gapQueries.east,top:crowded.top}
+function label(k,m){
+ return k.includes('-membership-')?({cursor:'Tracked · list + set',plainCursor:'Plain · list + set'}[m]||names[m]):names[m]
+}
 function menus(q){
  const dbl=['double','miss'].includes($('pattern').value),base=$('baseline').value
  $('query').replaceChildren()
- opts('query',$('pattern').value==='buckets'?buckets:$('pattern').value==='gap'?gapQueries:dbl?crowded:shapes,q)
+ opts('query',['buckets','membership'].includes($('pattern').value)?buckets:$('pattern').value==='gap'?gapQueries:dbl?crowded:shapes,q)
  const sample=data[key()]
  $('baseline').replaceChildren()
- opts('baseline',Object.fromEntries(Object.keys(sample).map(m=>[m,names[m]])),base)
+ opts('baseline',Object.fromEntries(Object.keys(sample).map(m=>[m,label(key(),m)])),base)
 }
 const key=()=>[$('n').value,$('pattern').value,$('query').value].join('-')
 menus('eight')
@@ -58,7 +61,7 @@ for(const id of ['px','py','radius','aux'])$(id).oninput=scene
 scene()
 function compare(key,a,b,j){
  const t=data[key][a][0][j],other=data[key][b][0][j]
- return t===other?'tie with '+names[b]:fmt(Math.max(t,other)/Math.min(t,other))+'× '+(t<other?'speedup':'slowdown')+' vs '+names[b]
+ return t===other?'tie with '+label(key,b):fmt(Math.max(t,other)/Math.min(t,other))+'× '+(t<other?'speedup':'slowdown')+' vs '+label(key,b)
 }
 function crossings(k,a,b){
  const out=[]
@@ -90,18 +93,18 @@ function render(){
  svg+='<text x="406" y="348" text-anchor="middle">Moves so far · sampled checkpoints</text>'
  const color=m=>colors[ms.indexOf(m)]
  for(const m of group)svg+='<polyline stroke="'+color(m)+'" fill="none" stroke-width="2.8" points="'+sample[m][0].map((t,j)=>X(j)+','+Y(t)).join(' ')+'"/>'
- for(const m of group)sample[m][0].forEach((t,j)=>svg+='<g tabindex="0" role="button" data-m="'+m+'" data-j="'+j+'" aria-label="'+names[m]+', '+xs[j]+' moves, '+fmt(t)+' ms"><circle cx="'+X(j)+'" cy="'+Y(t)+'" r="10" fill="transparent"/><circle cx="'+X(j)+'" cy="'+Y(t)+'" r="4.8" fill="'+color(m)+'" stroke="var(--paper)"/></g>')
+ for(const m of group)sample[m][0].forEach((t,j)=>svg+='<g tabindex="0" role="button" data-m="'+m+'" data-j="'+j+'" aria-label="'+label(k,m)+', '+xs[j]+' moves, '+fmt(t)+' ms"><circle cx="'+X(j)+'" cy="'+Y(t)+'" r="10" fill="transparent"/><circle cx="'+X(j)+'" cy="'+Y(t)+'" r="4.8" fill="'+color(m)+'" stroke="var(--paper)"/></g>')
  $('chart').innerHTML=svg
- $('legend').innerHTML=group.map(m=>'<span style="--c:'+color(m)+'"><button data-m="'+m+'" data-j="0">'+names[m]+'</button> <button data-m="'+m+'" data-j="6">'+fmt(sample[m][0][6])+' ms</button></span>').join('')
+ $('legend').innerHTML=group.map(m=>'<span style="--c:'+color(m)+'"><button data-m="'+m+'" data-j="0">'+label(k,m)+'</button> <button data-m="'+m+'" data-j="6">'+fmt(sample[m][0][6])+' ms</button></span>').join('')
  function detail(m,j){
-   $('detail').innerHTML='<b>'+names[m]+' · '+(j?xs[j]+' moves':'initial build and query')+' · '+fmt(sample[m][0][j])+' ms</b>'+group.filter(b=>b!==m).map(b=>'<div>'+compare(k,m,b,j)+'</div>').join('')
+   $('detail').innerHTML='<b>'+label(k,m)+' · '+(j?xs[j]+' moves':'initial build and query')+' · '+fmt(sample[m][0][j])+' ms</b>'+group.filter(b=>b!==m).map(b=>'<div>'+compare(k,m,b,j)+'</div>').join('')
  }
  document.querySelectorAll('[data-m]').forEach(e=>e.onfocus=e.onclick=e.onpointerenter=()=>detail(e.dataset.m,+e.dataset.j))
  const winner=group.reduce((a,b)=>sample[a][0].at(-1)<=sample[b][0].at(-1)?a:b)
  detail(winner,6)
  $('vals').innerHTML=group.map(m=>{
    const [t,gets,lo,hi]=sample[m]
-   return '<tr><td style="border-left:4px solid '+color(m)+'">'+names[m]+(winner===m?' 🏆':'')+'</td><td>'+fmt(t[0])+'</td><td>'+fmt(t[6])+'</td><td>'+fmt(lo)+'–'+fmt(hi)+'</td><td>'+((!sample[m][1])?'—':fmt(gets))+'</td></tr>'
+   return '<tr><td style="border-left:4px solid '+color(m)+'">'+label(k,m)+(winner===m?' 🏆':'')+'</td><td>'+fmt(t[0])+'</td><td>'+fmt(t[6])+'</td><td>'+fmt(lo)+'–'+fmt(hi)+'</td><td>'+((!sample[m][1])?'—':fmt(gets))+'</td></tr>'
  }).join('')
  table()
 }
@@ -114,15 +117,15 @@ function table(){
      const flips=crossings(k,base,other)
      if(!flips.length&&$('only').checked)continue
      const lead=data[k][base][0][6]-data[k][other][0][6]
-     const result=flips.map(([a,b,m])=>a+'–'+b+' → '+names[m]).join(', ')||(lead===0?'Ends tied':names[lead<0?base:other]+' · no reversal')
+     const result=flips.map(([a,b,m])=>a+'–'+b+' → '+label(k,m)).join(', ')||(lead===0?'Ends tied':label(k,lead<0?base:other)+' · no reversal')
      const tr=document.createElement('tr')
-     tr.innerHTML='<td><button>'+names[other]+'</button></td><td>'+n+'</td><td>'+patterns[p]+'</td><td>'+(shapes[q]||gapQueries[q]||buckets[q])+'</td><td>'+result+'</td>'
+     tr.innerHTML='<td><button>'+label(k,other)+'</button></td><td>'+n+'</td><td>'+patterns[p]+'</td><td>'+(shapes[q]||gapQueries[q]||buckets[q])+'</td><td>'+result+'</td>'
      tr.onclick=()=>pick(k,[base,other])
      rows.push([flips[0]?.[1]??Infinity,tr])
    }
  }
  $('rows').replaceChildren(...rows.sort((a,b)=>a[0]-b[0]).map(r=>r[1]))
- $('count').textContent=rows.length+' comparisons against '+names[base]+(rows.length?'':' · clear the reversal filter to see all')
+ $('count').textContent=rows.length+' comparisons against '+label(key(),base)+(rows.length?'':' · clear the reversal filter to see all')
 }
 $('pattern').onchange=()=>{menus($('query').value);pair=null;render()}
 $('query').onchange=$('pattern').onchange
@@ -147,3 +150,16 @@ function showPrefix(){
 }
 $('read-probe').onchange=$('read-k').onchange=showPrefix
 showPrefix()
+
+const updateData=UPDATE_DATA
+function updateCosts(){
+ const d=updateData[$('editN').value+'-'+$('trace').value]
+ $('visits').textContent=fmt(d.moves)+' bucket changes in 1,024 replacements · '+fmt(d.visits)+' list entries examined by the old version'
+ $('editRows').innerHTML=['plainCursor','plainSet','cursor','setOnly'].map(m=>{
+   const [ms,lo,hi,mb]=d[m],base={plainSet:'plainCursor',setOnly:'cursor'}[m]
+   const diff=base?100*(ms/d[base][0]-1):0
+   return '<tr><td>'+label('-membership-',m)+'</td><td>'+ms.toFixed(3)+'</td><td>'+lo.toFixed(2)+'–'+hi.toFixed(2)+'</td><td>'+mb.toFixed(2)+'</td><td>'+(base?Math.abs(diff).toFixed(1)+'% '+(diff<0?'less':'more'):'—')+'</td></tr>'
+ }).join('')
+}
+$('editN').onchange=$('trace').onchange=updateCosts
+updateCosts()

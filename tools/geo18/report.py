@@ -3,7 +3,7 @@ from pathlib import Path
 from pygments import highlight
 from pygments.lexers import OcamlLexer
 from pygments.formatters import HtmlFormatter
-from study import read,marks,methods
+from study import read,marks,methods,updates
 import json,re
 here=Path(__file__).parent
 data=read()
@@ -17,6 +17,8 @@ data.update(read('head.csv'))
 assert len(data)==108
 data.update(read('buckets.csv'))
 assert len(data)==129
+data.update(read('membership.csv'))
+assert len(data)==150
 notes={
 'geometry':('One distance for three shapes','A point is a disk of radius zero. Expand the core box by r only for placement. The squared distance between cores and the sum of radii give the exact distance without rounding. Constant work.','geometry'),
 'compare':('Which object comes first?','Swap the two arguments at most once. With d = r − s, the comparison is between a − b − d² and 2d√b. Check the sign before squaring. Products fit the 63-bit OCaml integers for this world.','geometry'),
@@ -29,8 +31,9 @@ notes={
 'insert':('Materialize only occupied paths','The address of the containing cell is the first multiple of width encountered on the way back up. Missing ancestors are created once. Packed nodes keep the logical bucket and its box. The list walk in change costs up to the number of groups in one cell.','placement'),
 'minimum':('Propagate a changed minimum','Each ranked node combines the IDs stored here with one cached minimum per child. The empty value is max_int. Refresh the parent link only if the minimum changed. Each visited level scans its local IDs and child links. The ranked layout uses one logical level per cell, so each ancestor in the path is materialized.','min-id'),
 'links':('Expose the next key as a dependency','Find the predecessor and successor in the ordered set before changing it. Two logarithmic searches in a bucket of b objects give the links to update. Each insertion writes at most two links, each removal one. The first key lives in a cell named by the bucket. A successor cell is named by the preceding object ID.','bucket-design'),
+'membership':('Represent occupancy without a second copy of the IDs','In the new layout one region holds at most one local bucket. An empty groups list means vacant. A single descriptor with an empty ID list means occupied. Writing the descriptor costs constant work. For all intersections, follow the head and successor cells in O(b) time for b local objects.','membership-design'),
 'refresh':('Repair the path to the root','Updating the local ordered set costs O(log(b + 1)) for a bucket of b objects. At each affected level combine its minimum with one value per child, stopping when the stored pair is unchanged. None marks an empty subtree. lower_bound takes the larger of the two safe bounds.','gap-design'),
-'move':('One shape write, sometimes two membership changes','Only a change of logical home edits the lists. A same-home replacement still refreshes the gap. Removing an ID scans its old bucket, up to all n objects on a bad seam. The caller demands results only after the move is complete. Empty branches remain available.','seam'),
+'move':('One shape write, sometimes two membership changes','The comparison layout uses List.filter to scan the old bucket on a crossing. With set_only enabled we skip both list operations. The ordered set and its links handle membership, including moves within a bucket. The caller demands results only after the move is complete. Empty branches remain available.','seam'),
 'intersections':('Geometry is itself a dependency','An Object query reads its subject’s cell and skips its ID. A hypothetical Probe does neither. Test every local candidate and every intersected child. For h answers, sorting adds O(h log h) to the traversal.','queries'),
 'queue':('The remaining search is a value','This persistent pairing heap holds lower bounds and exact hits. The baseline uses −1 for unresolved work. The ranked queue uses the smallest possible ID at the same distance. Meld is constant work. Removing the minimum pairs its children, which can be linear in the queue size.','nearest'),
 'cursor':('Queue one candidate per opened bucket','The floor passed down the chain is a lower bound for the unread suffix. Combine it with the next key’s own gap bound. At the origin this key is exact and its ID breaks ties. Away from the origin use −1 so possible ties are checked before exact hits.','bucket-design'),
@@ -55,5 +58,5 @@ for line in (here/'bucket-reads.csv').read_text().splitlines():
     reads[x,y,w,k]=n
 counts=[[[reads[x,y,w,k] for k in [1,2,3,4,8,32,128]] for w in [-3,-4]]
         for x,y in [(512,512),(513,512),(520,512),(896,896)]]
-html=(here/'body.html').read_text().replace('LISTINGS',''.join(appendix)).replace('SCRIPT_JS',(here/'explorer.js').read_text()).replace('READ_COUNTS',json.dumps(counts)).replace('TRIAL_DATA',json.dumps(data,separators=(',',':'))).replace('CHECKPOINTS',json.dumps(marks))
+html=(here/'body.html').read_text().replace('LISTINGS',''.join(appendix)).replace('SCRIPT_JS',(here/'explorer.js').read_text()).replace('UPDATE_DATA',json.dumps(updates(),separators=(',',':'))).replace('READ_COUNTS',json.dumps(counts)).replace('TRIAL_DATA',json.dumps(data,separators=(',',':'))).replace('CHECKPOINTS',json.dumps(marks))
 (here.parents[1]/'reports/018/index.html').write_text(html)

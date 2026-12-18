@@ -57,7 +57,8 @@ let make n pattern =
     | _ -> 2+Random.State.int rng (n-2),gen rng true) in
   input,edits
 
-let cursors = Array.length Sys.argv>1 && Sys.argv.(1)="buckets"
+let membership = Array.length Sys.argv>1 && Sys.argv.(1)="membership"
+let cursors = membership || Array.length Sys.argv>1 && Sys.argv.(1)="buckets"
 let head_only = Array.length Sys.argv>1 && Sys.argv.(1)="gap-head"
 let gap_run = cursors || head_only || Array.length Sys.argv>1 && Sys.argv.(1)="gap"
 let misses = gap_run || Array.length Sys.argv>1 && Sys.argv.(1)="miss"
@@ -103,7 +104,7 @@ let crowded n =
   let edits = Array.init 1024 (fun _ -> pick n,shape ()) in
   input,edits
 
-let methods = if cursors then [|"scan";"plainGap";"gap";"plainCursor";"cursor"|] else if gap_run then [|"scan";"plainReach";"reach";"plainGap";"gap"|] else if double then [|"scan";"plainSide";"side";"plainReach";"reach";"plainMin";"minID"|] else [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
+let methods = if membership then [|"scan";"plainCursor";"cursor";"plainSet";"setOnly"|] else if cursors then [|"scan";"plainGap";"gap";"plainCursor";"cursor"|] else if gap_run then [|"scan";"plainReach";"reach";"plainGap";"gap"|] else if double then [|"scan";"plainSide";"side";"plainReach";"reach";"plainMin";"minID"|] else [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
 let queries = if cursors then [
   "first",Probe pivot,1; "ties",Probe pivot,8;
   "dozens",Probe pivot,32; "long",Probe pivot,128;
@@ -135,7 +136,7 @@ let prepare m input q k =
   if m="scan" || m="short" then
     let a=Array.copy input in
     (fun i v -> a.(i)<-v),(fun ()->scan ~stop:(m="short") a q k)
-  else index (m<>"plain" && m<>"plainSide" && m<>"plainReach" && m<>"plainMin" && m<>"plainGap" && m<>"plainCursor") (match m with "cursor" | "plainCursor" -> -4 | "gap" | "plainGap" -> -3 | "minID" | "plainMin" -> -2 | "reach" | "plainReach" -> -1 | "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
+  else index (m<>"plain" && m<>"plainSide" && m<>"plainReach" && m<>"plainMin" && m<>"plainGap" && m<>"plainCursor" && m<>"plainSet") (match m with "plainSet" | "setOnly" -> -5 | "cursor" | "plainCursor" -> -4 | "gap" | "plainGap" -> -3 | "minID" | "plainMin" -> -2 | "reach" | "plainReach" -> -1 | "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
 
 (* Check every cached bound, including empty branches and both move paths. *)
 let verify_minima s =
@@ -210,13 +211,17 @@ let verify_links s =
       ptr := read s.links.(id)) summary.local;
     assert (!ptr=None)) s.summaries
 
-let check_cursor mode =
+let check_cursor width mode =
   A.set_mode mode;
   let disk_at d = disk (512+d) (512+d) (d+1) in
   let a = Array.init 24 (fun i -> disk_at (3+i)) in
-  let s = build true (-4) a in
+  let s = build true width a in
   let t = nearest s (Probe pivot) in
-  let edit i v = a.(i)<-v; move s i v; verify_links s in
+  let edit i v =
+    a.(i)<-v; move s i v; verify_links s;
+    List.iter (fun q -> assert (intersects s q=scan a q 0))
+      [Object i;Probe pivot;Probe (rect 0 0 1024 1024)]
+  in
   assert (take 1 t=[0]);
   edit 20 (disk_at 4);
   A.reset_stats ();
@@ -231,7 +236,7 @@ let check_cursor mode =
   List.iter (fun q ->
     A.set_mode mode;
     let b = Array.copy a in
-    let change,ask = index true (-4) b q 26 in
+    let change,ask = index true width b q 26 in
     Array.iteri (fun i _ ->
       b.(i)<-disk_at (3+(i mod 6));
       change i b.(i);
@@ -239,7 +244,7 @@ let check_cursor mode =
   ) [Object 0;Probe (rect 500 504 517 518);Probe (disk 516 511 2)]
 
 let test () =
-  List.iter check_cursor [A.History;A.Performance];
+  List.iter (fun w -> List.iter (check_cursor w) [A.History;A.Performance]) [-4;-5];
   List.iter check_gaps [A.Performance;A.History];
   List.iter check_ties [A.History;A.Performance];
   fixtures ();
@@ -293,8 +298,64 @@ let run n pattern trial (label,q,k) input edits answers m =
     prev:=stop
   ) [1;4;16;64;256;1024]
 
+(* Count list visits by replaying just the logical bucket sizes. *)
+let visits input edits =
+  let home v = let p,_,_ = List.hd (with_reach v (route v)) in p in
+  let homes = Array.map home input and sizes = Hashtbl.create 64 in
+  let count p = Option.value ~default:0 (Hashtbl.find_opt sizes p) in
+  let add p d = Hashtbl.replace sizes p (count p + d) in
+  Array.iter (fun p -> add p 1) homes;
+  let changed = ref 0 and visited = ref 0 in
+  Array.iter (fun (i,v) ->
+    let p = homes.(i) and q = home v in
+    if p<>q then (
+      incr changed; visited := !visited + count p;
+      add p (-1); add q 1; homes.(i)<-q)) edits;
+  !changed,!visited
+
+let update_only () =
+  print_endline "n,trace,trial,method,moves,visits,ms,bytes";
+  List.iter (fun n ->
+    let small i =
+      let d = 4 + i mod 47 in disk (512+d) (512+d) (d+1) in
+    let packed = Array.init n small in
+    let same = Array.init 1024 (fun i -> i mod n,small (i+7)) in
+    let cross = Array.init 1024 (fun j ->
+      let id = (j/2) mod n in
+      id,(if j mod 2=0 then disk 702 702 191 else small id)) in
+    let methods = [|"plainCursor",false,-4;"plainSet",false,-5;
+                    "cursor",true,-4;"setOnly",true,-5|] in
+    List.iter (fun (trace,(input,edits)) ->
+      let moves,seen = visits input edits in
+      let final = Array.copy input in
+      Array.iter (fun (i,v) -> final.(i)<-v) edits;
+      for trial=0 to 7 do
+        for j=0 to 3 do
+          let m,tracked,w = methods.((j+trial) mod 4) in
+          A.set_mode A.Performance;
+          let s = build tracked w input in
+          Gc.full_major ();
+          let bytes = Gc.allocated_bytes () in
+          let start = Sys.time () in
+          Array.iter (fun (i,v) -> move s i v) edits;
+          let elapsed = Sys.time () -. start in
+          let allocated = Gc.allocated_bytes () -. bytes in
+          Printf.printf "%d,%s,%d,%s,%d,%d,%.6f,%.0f\n"
+            n trace trial m moves seen (elapsed*.1000.) allocated;
+          verify_links s;
+          assert (Array.map read s.objects=final);
+          assert (intersects s (Probe (rect 0 0 1024 1024))=List.init n Fun.id);
+          assert (take 32 (nearest s (Probe pivot))=scan final (Probe pivot) 32)
+        done
+      done;
+      flush stdout
+    ) ["mixed",missed n;"same",(packed,same);"cross",(packed,cross)]
+  ) [256;1024;4096]
+
 let () =
   test ();
+  if Array.length Sys.argv>1 && Sys.argv.(1)="updates" then (
+    update_only (); exit 0);
   if Array.length Sys.argv>1 && Sys.argv.(1)="bucket-check" then (
     let input,_ = missed 4096 in
     List.iter (fun (x,y) ->
@@ -427,7 +488,7 @@ let () =
           if misses && k=0 && q=Probe (disk 512 512 0)
           then assert (answer=[]);
           answer) in
-        let methods = if cursors then [|"scan";"plainGap";"gap";"plainCursor";"cursor"|] else if gap_run then [|"scan";"plainReach";"reach";"plainGap";"gap"|] else if double && not gap_run && k>0 then Array.append methods [|"short"|] else methods in
+        let methods = if membership then [|"scan";"plainCursor";"cursor";"plainSet";"setOnly"|] else if cursors then [|"scan";"plainGap";"gap";"plainCursor";"cursor"|] else if gap_run then [|"scan";"plainReach";"reach";"plainGap";"gap"|] else if double && not gap_run && k>0 then Array.append methods [|"short"|] else methods in
         for trial=0 to 2 do
           for i=0 to Array.length methods-1 do
             let j=(i+(if gap_run then 2 else if double then 3 else 2)*trial) mod Array.length methods in
@@ -436,5 +497,5 @@ let () =
         done;
         flush stdout
       ) queries
-    ) (if cursors then ["buckets"] else if gap_run then ["gap"] else if misses then ["miss"] else if double then ["double"] else ["far";"near";"seam"])
+    ) (if membership then ["membership"] else if cursors then ["buckets"] else if gap_run then ["gap"] else if misses then ["miss"] else if double then ["double"] else ["far";"near";"seam"])
   ) [256;1024;4096]

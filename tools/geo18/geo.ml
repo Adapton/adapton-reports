@@ -139,6 +139,7 @@ type node = {
 }
 type scene = {
   width:int; tracked:bool; seams:bool; reach:bool; ranked:bool;
+  set_only:bool;
   links: Key.t option slot array;
   gaps:bool; summaries:(int,summary) Hashtbl.t;
   objects:shape slot array;
@@ -218,11 +219,28 @@ let splice s data key adding =
       write link (Some key))
     else write link after
 
+(* @membership *)
+let mark_occupancy (cell,p,b,_) occupied =
+  let node = read cell in
+  (* One logical bucket per node in this layout. No duplicate IDs. *)
+  let groups = if occupied then [p,b,[]] else [] in
+  write cell {node with groups}
+
+let iter_members s p ids visit =
+  if not s.set_only then List.iter visit ids else
+  let rec walk = function
+    | None -> ()
+    | Some (_,i) -> visit i; walk (read s.links.(i))
+  in
+  let head = Option.get (Hashtbl.find s.summaries p).head in
+  walk (read head)
+
 (* @refresh *)
 let best s p = read (Hashtbl.find s.summaries p).best
 
-let refresh s (_,p,_,ancestors) id old fresh =
+let refresh s ((_,p,_,ancestors) as home) id old fresh =
   let data = Hashtbl.find s.summaries p in
+  let was_empty = Keys.is_empty data.local in
   let key v = distance pivot v,id in
   Option.iter (fun v ->
     splice s data (key v) false;
@@ -230,6 +248,8 @@ let refresh s (_,p,_,ancestors) id old fresh =
   Option.iter (fun v ->
     splice s data (key v) true;
     data.local <- Keys.add (key v) data.local) fresh;
+  if s.set_only && was_empty <> Keys.is_empty data.local then
+    mark_occupancy home was_empty;
   let rec up p path =
     let entry = Hashtbl.find s.summaries p in
     let here = Option.map fst (Keys.min_elt_opt entry.local) in
@@ -254,12 +274,13 @@ let build tracked width input =
   let objects = Array.mapi (fun i v ->
     slot tracked ("object/"^string_of_int i) v) input in
   let s = {width=max 1 width;seams=(width=0);reach=(width<0);ranked=(width= -2);
-           links=(if width= -4 then Array.mapi (fun i _ ->
+           set_only=(width= -5);
+           links=(if width<= -4 then Array.mapi (fun i _ ->
              slot tracked ("next/"^string_of_int i) None) input else [||]);
            gaps=(width<= -3);summaries=Hashtbl.create 16;tracked;objects;nodes=Hashtbl.create 128} in
   Array.iteri (fun i v ->
     let home = bucket s v in
-    change s home (List.cons i);
+    if not s.set_only then change s home (List.cons i);
     if s.gaps then refresh s home i None (Some v)) input;
   s
 
@@ -269,7 +290,7 @@ let move s id shape =
   let previous = read c in
   let old = bucket s previous and dest = bucket s shape in
   let _,p,_,_ = old and _,q,_,_ = dest in
-  if p <> q then (
+  if not s.set_only && p <> q then (
     change s old (List.filter ((<>) id));
     change s dest (List.cons id));
   if s.gaps then (
@@ -291,10 +312,10 @@ let intersects s query =
   let found = ref [] in
   let rec visit p =
     let n = read (Hashtbl.find s.nodes p) in
-    List.iter (fun (_,b,ids) ->
-      if overlaps b then List.iter (fun i ->
+    List.iter (fun (home,b,ids) ->
+      if overlaps b then iter_members s home ids (fun i ->
         if i<>skip && distance q (read s.objects.(i))=(0,0)
-        then found := i::!found) ids) n.groups;
+        then found := i::!found)) n.groups;
     List.iter (fun (child,b,_) ->
       if (if s.gaps then lower_bound s q child b = Some (0,0)
           else overlaps b) then visit child) n.children
