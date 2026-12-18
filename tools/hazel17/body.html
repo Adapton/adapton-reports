@@ -21,14 +21,71 @@ button{font:inherit;color:var(--link);background:none;border:0;cursor:pointer;te
 #rows th{text-align:left;background:var(--bg);padding:10px}#rows td:last-child{white-space:normal}#rows button{text-align:left}
 #coeff td:first-child{border-left:5px solid var(--c)}#chart{display:block}#reset{margin-left:6px}
 [hidden]{display:none!important}#note,#guide{font-size:.93em}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:1.5rem 0}
+.walk pre{border:none;background:var(--bg)}ins{color:var(--teal);font-weight:bold}del{color:var(--old)}
+#reach div{display:flex;gap:10px;align-items:center}#reach span{flex:1;display:grid;grid-template-columns:repeat(200,1fr);height:15px;background:var(--line)}#reach .hot{background:var(--accent)}
+.dcg17{width:100%;display:block;max-width:780px;margin:auto;fill:var(--ink);font-size:15px}
+h3{margin-top:1.7em}figcaption{margin-top:1em}
+@media print{.controls,nav,#tip,#rows,#filter,#only,#guide,#count,#reset,#openStep{display:none!important}figure{break-inside:auto}h2,h3{break-after:avoid}svg,table{break-inside:avoid}}
 </style></head><body><main>
 <p class="meta"><a href="../">Adapton implementation notes</a> · Report 017 · Updated 18 December 2026 · <span class="wip">work in progress</span></p>
 <h1>How much of Hazel needs rechecking?</h1>
 <p class="meta">General chunking and direct dependencies in Hazel’s type checker</p>
-<nav><a href="#explorer">Cumulative time</a><a href="#discussion">Discussion</a><a href="#methods">Methods</a><a href="#reproduce">Reproduce</a></nav>
-<p>Replace <code>0</code> with <code>1000</code> in a Hazel program. The literal changes, but its type stays <code>Int</code>. Replace it with <code>1.5</code> instead. Does one expression acquire a type error, or does the type of every later binding change?</p>
-<p><a href="https://matthewhammer.org/hazel/reports/098/">Hazel Report 098</a> asked how soon incremental checking pays for building its graph. <a href="../010/#matched">Report 010</a> compared a general environment with direct access to bindings in a smaller checker. Here we use Hazel’s own statics for both applications.</p>
-<aside><b>Try 400 small definitions.</b> DefStatics starts at 36.77 ms, compared with 27.50 ms for dev and 11.64 ms for dev with the context fix. Its typical edit costs 5.19 ms. That puts it ahead of dev after one edit and ahead of the fixed version after three. Bespoke starts slightly below DefStatics and also costs less per edit, so those lines never cross.</aside>
+<nav><a href="#abstract">Abstract</a><a href="#overview">Overview of Techniques</a><a href="#methods">Methods</a><a href="#explorer">Explorer</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#conclusion">Conclusion</a></nav>
+<h2 id="abstract">Abstract</h2>
+<p>How many edits repay the cost of tracking dependencies in Hazel’s type checker? We compare two whole-program checks, DefStatics from the modular editors branch and two applications of <code>adapton-ml</code> across nine generated workloads. We measure the initial check separately from each edit and compare a typical-edit model with recorded sequences that include undo.</p>
+<p>For 400 small definitions, the model puts DefStatics ahead of the optimized whole check after three edits and a general Adapton graph after five. For 400 large definitions, both take the lead on the first edit. A cascading type change reverses the ranking on the recorded 400-definition chain. The optimized whole check finishes ahead of both, while a specialized Adapton graph with direct dependencies finishes first. The latter assumes unique names. Both Adapton applications produce local type information and omit the cost of assembling a complete editor result.</p>
+<p><a href="https://matthewhammer.org/hazel/reports/098/">Hazel Report 098</a> introduced a per-definition Adapton experiment. <a href="../010/#matched">Adapton Report 010</a> compared chunking with direct dependencies in a smaller checker. We bring both strategies to Hazel’s own statics and ask where each earns back its initial cost.</p>
+<p><a href="#explorer">Open the crossover explorer ↓</a></p>
+<h2 id="overview">Overview of Techniques</h2>
+<p>Consider 200 pairs of definitions. Each <code>a</code> binds a literal. Each <code>b</code> uses its partner and, after the first pair, the preceding <code>b</code>. Change one literal. Which results can the checker keep?</p>
+<figure class="walk">
+<div class="controls">
+<label>Program<select id="example"><option value="small">Small sums</option><option value="chain">Dependent chain</option></select></label>
+<label>Change<select id="edit"><option value="1">First integer → integer</option><option value="3" selected>First integer → float</option><option value="7">Middle integer → float</option></select></label>
+<button id="openStep">Inspect this edit in the explorer ↓</button>
+</div>
+<pre id="snippet"></pre>
+<div id="reach" aria-hidden="true"></div>
+<p id="scope" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>Method</th><th>Work reported</th><th>Time for this edit</th></tr></thead><tbody id="work"></tbody></table></div>
+<figcaption>Figure 1. Each column represents a pair, with <code>a</code> above <code>b</code>. Color marks the definitions the Adapton applications need to recheck, inferred from this program’s dependencies. The table gives measured counts and median times at 400 definitions. DefStatics counts items, including the final expression when affected.</figcaption>
+</figure>
+<h3 id="dev">dev · cache the whole program</h3>
+<p>Hazel’s <code>Statics.mk</code> memoizes the whole check. A new literal changes the program used as the cache key. On a miss, the checker walks the term, constructs a map from syntax IDs to type information and produces an elaborated term. Even if the literal keeps its type, the cache cannot supply a result for this new program.</p>
+<p>Undo is different. In the small example the first edit took 20.97 ms. Returning to the original program took 0.028 ms. This asymmetry is why the explorer separates a model of new edits from a replay that includes undo.</p>
+<h3 id="fixed">dev + fix · shorten a context operation</h3>
+<p>At a <code>let</code>, Hazel needs the bindings added by its pattern. Suppose the old context is a list of 300 entries. Extending it with <code>a0</code> puts one entry in front of that same list. The baseline measures both lists to discover that the difference is one. The fix walks only the new entries when it can recognize the old list by identity. Otherwise it falls back to measuring both lists.</p>
+<p>This saves repeated scans as scope grows. The cache key stays the same, so each new program still incurs a whole check. In the small example the fix reduced the first check from 27.50 to 11.64 ms. This makes reuse harder to justify in a short session.</p>
+<h3 id="defstatics">DefStatics · reuse top-level items</h3>
+<p>The modular editors branch’s <code>DefStatics.calc</code> retains the previous analysis of each top-level item, including the names it uses and the bindings it exports. When <code>a0</code> changes, it checks that item and uses the difference in exports to decide which later items need work. The same-type edit stops after one item. A float in a small sum also requires checking <code>b0</code>, where the type error stays local.</p>
+<p>DefStatics maintains a merged information map and program-wide facts such as unused bindings. Its timing includes work an editor needs even when the number of rechecked definitions is small.</p>
+<h3 id="general">General Adapton · chunk the loop and the environment</h3>
+<p>A demanded computation graph (DCG) records which values each suspended computation, or thunk, reads. A tree of thunks runs Hazel’s definition checks in order. Replacing one definition and demanding the root repairs the affected parts of the tree. Each definition has its own memoized analysis, so revisiting a chunk can reuse the analyses inside it.</p>
+<p>A persistent hash trie represents the context. It indexes names by successive bits of their hashes and shares unchanged branches between versions. Each definition looks up the names it mentions in the preceding version and publishes its bindings in the next one. The graph records which parts of the cells along a lookup path the analysis reads. A change elsewhere can leave those reads valid. The explorer varies the granularity of both the loop and the trie.</p>
+<h3 id="bespoke">Bespoke Adapton · read the producer’s export</h3>
+<p>Here every use of <code>b0</code> has the same producer. We can name one cell for its exported binding and let the analysis of <code>b1</code> read that cell directly. This removes the trie path and the need to build successive context versions. The definition loop and Hazel analysis are shared with general K0.</p>
+<figure>
+DCG_FIGURE
+<figcaption>Figure 2. Two ways for the analysis of <code>b1</code> to read <code>b0</code>. Blue circles are thunks, green squares are cells, and each arrow is a <code>get</code> from a reader to a cell. The general view shows two reads along the same path. Intermediate reads and the other variable are omitted.</figcaption>
+</figure>
+<p>The shortcut relies on fixed order and unique names. If a new <code>b0</code> shadows the old one, the correct cell depends on scope. This experiment tests the value of a direct dependency once that ambiguity is absent. It does not measure how much it costs to keep name resolution current.</p>
+<h2 id="methods">Methods</h2>
+<h3>Workloads and edit sequence</h3>
+<p>We vary program size (100, 400 or 1,000 definitions) and expression shape. Small sums add <code>aᵢ</code> to the previous <code>b</code>, starting with zero. Large sums repeat the same inputs in six conditional expressions. In either case an inconsistent operand produces a local error. In the dependent chain, <code>b0 = a0</code> and each later <code>b</code> selects its predecessor in both arms of a conditional on <code>aᵢ</code>. The first literal therefore determines the type of every <code>b</code>.</p>
+<p>Step 0 checks the initial program. At the first, middle and last pair in turn, we replace the integer with another integer, undo, replace it with a float and undo. We preserve syntax IDs. The six forward edits occupy odd steps. Steps 3, 7 and 11 change a type.</p>
+<h3>Parameters and controls</h3>
+<p><b>K</b> sets the level threshold for grouping loop steps. K0, K2 and K4 target 1, 4 and 16 definitions per chunk on average. <b>B</b> in a setting label controls trie depth. B1 and B5 target at most 2 and 32 bindings per leaf on average at the final size. The number of leaves rounds up to a power of two. Earlier versions are sparser. Bespoke always uses K0.</p>
+<p>The <b>Whole checks</b> view adds two fresh controls. They call <code>uexp_to_info_map</code> directly, bypassing both the outer cache and the final pass that fills in equivalent syntax IDs. Their difference from <code>Statics.mk</code> includes both effects. <b>Revised 098 vs current</b> isolates the engine revision in a separate run.</p>
+<h3>Costs and crossover estimates</h3>
+<p>For each method let <em>Y(X) = AX + B</em> be cumulative time in milliseconds after <em>X</em> forward edits. Here <em>B</em> denotes initial time, distinct from the trie setting. We take the median first check for <em>B</em> and the median of the six forward step medians for <em>A</em>. A whole check on a changed program suggests <em>A ≈ B</em>. The explorer can impose equality to show how sensitive the crossing is to this assumption.</p>
+<p>Two lines tie at <em>X = (B₂ − B₁)/(A₁ − A₂)</em> when their slopes differ. The first saving occurs at the next whole edit. If one method starts cheaper and has a lower slope, there is no positive crossover. The measured view sums times within each trial before taking the median at each step. It preserves both cheap restores and expensive cascades.</p>
+<h3>What the clock includes</h3>
+<p>We parse each pair of definitions with Hazel’s FastParse and link the resulting terms before timing. The initial check includes building and naming the graph. For edits the driver supplies the changed definition and position. We exclude parsing, constructing the edited term, locating the edit and rendering.</p>
+<p>The methods produce different amounts of information. Adapton runs Hazel’s <code>uexp_to_info_map</code> on each definition with a hole in place of the remaining program. It keeps the resulting maps separate. The whole-program checks process the tail and return a complete map. DefStatics maintains a merged map. “Analyzed” counts local analyses for Adapton and items for DefStatics. A dash indicates that no comparable counter is available.</p>
+<h3>Validation and repetitions</h3>
+<p>In an untimed validation pass, we compare Adapton’s synthesized and expected expression types, pattern types and error flags with a fresh whole check after each step. We skip the enclosing let and discount the synthetic hole. Reading a result must trigger no new analysis. DefStatics runs its own comparison against monolithic statics. Both checks passed for these programs. They establish neither complete editor equivalence nor identical DCG histories.</p>
+<p>We then run three timed passes with newly constructed terms on one GitHub Actions machine (Intel Xeon Platinum 8573C, Node v27.0.0-alpha.0.4.0). Builds run in sequence, with method order rotating within each build. Small timing differences may reflect garbage collection, JIT compilation or timer resolution.</p>
 <h2 id="explorer">When does reuse pay off?</h2>
 <figure>
 <div class="controls">
@@ -55,37 +112,39 @@ button{font:inherit;color:var(--link);background:none;border:0;cursor:pointer;te
 <div class="controls"><label>Matchups<select id="filter"><option>All comparisons</option><option>DefStatics vs dev</option><option>Adapton vs dev</option><option>Adapton vs DefStatics</option></select></label><label style="display:block"><input type="checkbox" id="only"> Crossings only</label><span id="count"></span></div>
 <div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
 </figure>
-<h2 id="discussion">Discussion</h2>
-<h3>What does a direct dependency buy?</h3>
-<p>In the focused comparison, switch to the chain and inspect step 3. Both applications run the same 201 analyses. The general application follows paths through successive versions of the environment. The bespoke application gets a binding from a single named cell. Its advantage on this edit comes with a restriction. An export cell named by spelling works here because no two definitions share a name. A real editor has to keep those references correct when a new binding shadows an old one.</p>
-<p>Then inspect step 7. Changing a middle <code>a</code> can make the test ill-typed, but it leaves both branches with their preceding type. Only two definitions need analysis. Editing halfway through a program need not invalidate half of it.</p>
-<h3>When does a whole check catch up?</h3>
-<p>For 400 small definitions the general K0 B1 graph takes 66.60 ms to build. With a typical edit costing 0.28 ms, it recovers that cost relative to DefStatics on edit 7. Switch to the measured cumulative trace to see how the actual sequence behaves. The model represents typical forward edits. It can miss a costly cascade, and each undo may reuse a cached whole program on dev.</p>
-<p>Across the nine recorded sequences, general K0 B1 finished ahead of DefStatics in all nine and bespoke in eight. At 1,000 large definitions, bespoke spent 3,096 ms on the initial check alone. Three repetitions give limited evidence about the cause. DefStatics also maintains a merged result and editor metadata that the Adapton applications do not assemble.</p>
+<h2 id="results">Results</h2>
+<h3>Small sums give the whole checker a head start</h3>
+<p>At 400 definitions, the optimized whole check starts at 11.64 ms. Bespoke, DefStatics and general K0 B1 first beat it at modeled edits 2, 3 and 5, respectively. K0 B1 needs seven edits to overtake DefStatics. Bespoke already has a lower initial cost than DefStatics and a lower typical edit cost, so there is no crossing between them.</p>
+<p>The recorded sequence tells a slightly different story. K0 B1 first beats DefStatics at step 9, after five forward edits and four restores. The two axes count different events. A restore can be much cheaper than a new edit.</p>
+<button data-case="small 400 1 9 pair">Replay the K0 B1 and DefStatics crossover ↑</button>
+<h3>Larger expressions move the crossover earlier</h3>
+<p>At 400 large definitions, the optimized whole checker spends 194.37 ms per typical forward edit. DefStatics takes 12.21 ms and both Adapton applications take less than 1 ms. All three recover their initial cost relative to both whole checks on the first modeled edit. K0 B1 starts ahead of DefStatics and stays ahead at all three sizes for large sums.</p>
+<button data-case="large 400 0 0">Compare large sums ↑</button>
+<p>Bespoke can spend most of its time on the initial check. At 1,000 large definitions, its three recorded totals were 616, 3,120 and 6,577 ms, compared with 653, 773 and 670 ms for K0 B1. The linear model puts bespoke’s first saving against DefStatics at edit 79. That projection lies well beyond the six forward edits we observed. The spread makes the exact estimate especially uncertain.</p>
+<h3>A cascade changes the ranking</h3>
+<p>At 400 definitions, changing the first literal’s type in the chain required 201 Adapton analyses. K0 B1 spent 44.50 ms on that edit and bespoke spent 24.57 ms. Moving the change to the middle left only two analyses, costing 0.43 and 0.24 ms, respectively. The first literal controls every <code>b</code> type. A later literal affects only the condition.</p>
+<p>In the model, K0 B1 beats the optimized whole check after three forward edits. In the recorded chain, the cascade and its undo contributed enough work for the optimized whole check to finish ahead, 144.58 versus 168.67 ms. Bespoke finished in 92.02 ms and DefStatics in 193.34 ms.</p>
+<button data-case="chain 400 1 4">Open the recorded chain ↑</button>
 <h3>Has the engine improved since the revised Report 098?</h3>
-<p>Each arrow goes from the engine in <a href="https://github.com/hazelgrove/hazel/actions/runs/49615541867">098’s revised Table 2</a> to the current engine. This <a href="https://github.com/hazelgrove/hazel/actions/runs/50232390070">separate run</a> used one machine for both builds, five timed repetitions and 400 definitions. The edit column gives the median of the six forward step medians. The total includes setup and undo. Compare within a row. Choose “Revised 098 vs current” to inspect these five trials per setting. This run used an AMD EPYC 9V45 and Node v27.0.0-alpha.0.4.0.</p>
+<p>Each arrow goes from the engine in <a href="https://github.com/hazelgrove/hazel/actions/runs/49615541867">098’s revised Table 2</a> to the current engine. This <a href="https://github.com/hazelgrove/hazel/actions/runs/50232390070">separate run</a> used 098’s pair parser and five timed repetitions at 400 definitions. The edit column gives the median of the six forward step medians. The total includes setup and undo. Compare within a row. Both builds ran on the same AMD EPYC 9V45 with the same Node version as the main experiment.</p>
 ENGINE_TABLE
+<button data-case="small 400 1 12 engine">Compare the two engine revisions ↑</button>
 <p>The current engine took 20% less time for K0 B1 and 24% less for bespoke on small sums. For the chain the reductions were 14% and 13%. The first type change alone rechecked 201 definitions in either application. That step fell from 35.48 to 31.30 ms with the trie and from 17.16 to 14.18 ms with direct cells.</p>
-<p>Large sums complicate the picture. Their median totals rose by 5% and 2%, but the ranges overlapped. For example, bespoke totals spanned 115–139 ms with the earlier engine and 118–260 ms with the current one. Five trials on one machine, with the earlier build always running first, give little reason to call that a regression. More of the initial work here goes into analyzing the expressions themselves.</p>
-<h2 id="methods">What each setting measures</h2>
-<h3>Three ways to propagate a change</h3>
-<p>Each pair defines <code>aᵢ</code> as an integer and <code>bᵢ</code> using it. In <b>small sums</b>, we add <code>aᵢ</code> to the previous <code>b</code>, starting with zero. In <b>large sums</b>, six conditionals repeatedly use the same inputs. A bad operand stays local in either sum. In the <b>dependent chain</b>, <code>b₀ = a₀</code>. Later bindings select the preceding <code>b</code> in both arms of a conditional on <code>aᵢ</code>. Change the first literal to a float and every <code>b</code> changes type. Change a later one and only the condition sees the new type.</p>
-<p>Step 0 builds the initial result. At the first, middle and last pair in turn we replace the integer with another integer, undo, replace it with a float and undo. We preserve syntax IDs. Steps 3, 7 and 11 are the type changes. Each size counts individual definitions, so 400 means 200 pairs.</p>
-<h3>Five approaches</h3>
-<ul>
-<li><b>dev</b> calls Hazel’s memoized <code>Statics.mk</code>. Restoring a prior program can hit its whole-term cache. <b>Whole checks</b> adds a fresh call to <code>uexp_to_info_map</code> on every step, without the outer cache or the final alias pass.</li>
-<li><b>dev + fix</b> changes only <code>Ctx.added_bindings</code>. Walking the new entries until the old list is reached avoids measuring both full contexts at each binding. The fresh variant uses the same fix.</li>
-<li><b>DefStatics</b> runs the modular editors branch’s <code>DefStatics.calc</code>, passing the previous result to each edit. This compares a different branch and includes its own bookkeeping.</li>
-<li><b>General</b> runs a level tree of definition steps. Each memoized definition looks up the names it mentions in the preceding version of a persistent hash trie and publishes its bindings in the next version. K0, K2 and K4 set the loop’s level threshold, targeting 1, 4 or 16 definitions per chunk on average. B1 and B5 target at most 2 or 32 bindings per leaf on average at the final size, rounding the leaf count up to a power of two. Earlier versions are sparser.</li>
-<li><b>Bespoke</b> uses a named export cell for each variable. The same analysis reads those cells directly. It uses K0 and assumes unique names, no shadowing and fixed binding order. Renames, moves and nested scopes would need a resolution strategy. This tests a narrower case than the chunk offsets in Report 010.</li>
-</ul>
-<h3>What the clock includes</h3>
-<p>The five-way run uses Hazel’s FastParse on each pair of lets, then links the resulting terms. The separate engine comparison uses Report 098’s original pair parser. In both cases the input is already parsed when the clock starts. The graph starts empty. Setup includes naming and the first analysis. On an edit the driver supplies the changed definition and its position. Adapton replaces that step and demands the loop root. Each definition runs Hazel’s <code>uexp_to_info_map</code> with a hole in place of the remaining program. It retains separate local maps. “Analyzed” counts calls to that analysis or, for DefStatics, its own item counter. A dash means the method does not expose a comparable count. The whole-program methods also process the tail and build a whole result. These measurements exclude parsing, locating the edit, constructing the edited term, rendering and assembling a complete editor view from those local maps.</p>
-<p>A first pass checks each Adapton result against fresh whole-program statics, comparing synthesized and expected expression types, pattern types and error flags. It skips the enclosing let and discounts a synthetic hole per definition. A new analysis triggered by reading back a result fails the check. DefStatics uses its branch’s divergence check against monolithic statics. These tests exercise the generated programs. They do not establish full equivalence of editor output or equality of DCG histories.</p>
-<p>The five-way run uses three further passes with newly constructed terms. The chart takes the median across passes separately at each step, summing within a pass first for cumulative time. In the measured views, lead changes refer to the first observed step with a strict advantage, including reversals. An initial tie has no leader. All five approaches share one GitHub Actions machine with an Intel Xeon Platinum 8573C and Node v27.0.0-alpha.0.4.0. Builds run in sequence, and method order rotates within each build. Small differences can reflect garbage collection, JIT compilation or timer resolution.</p>
-<h3 id="reproduce">Reproduce the comparison</h3>
+<p>Large sums complicate the picture. Their median totals rose by 5% and 2%, but the ranges overlapped. For example, bespoke totals spanned 115–139 ms with the earlier engine and 118–260 ms with the current one. Five trials on one machine, with the earlier build always running first, give little reason to call that a regression. Larger expressions may leave less room for engine improvements to affect the total.</p>
+<h2 id="discussion">Discussion</h2>
+<p>The measurements suggest three experiments. None of the proposed combinations was timed here.</p>
+<h3>Borrow whole-program reuse for undo</h3>
+<p>Every second step restores the original program. A DCG that keeps only the latest state repairs a second time to restore it. Could a small cache of recent roots capture the cheap returns we see in dev? A valid hit would need to restore a consistent environment and type information together. Compare a single retained predecessor with ordinary repair on undo, redo and uninterrupted editing. Measure retained memory as well as latency.</p>
+<h3>Borrow the shared-tail test for context construction</h3>
+<p>The Adapton harness still counts entries before and after a local check to identify new bindings. The optimized whole checker suggests stopping as soon as the old list is reached. This could reduce setup cost across many definitions. The savings might be small because local contexts contain only builtins and referenced entries. A controlled test would change only that extraction step and compare first checks, edits and DCG histories.</p>
+<h3>Borrow DefStatics’ treatment of editor output</h3>
+<p>DefStatics combines reusable items into an editor-facing result. The Adapton prototypes retain local maps. A useful next comparison would maintain a merged map incrementally and charge all methods for answering the same diagnostic and cursor queries. A second experiment could use stable binder IDs for direct reads and consult a versioned scope map when resolution changes. Renaming, shadowing and moving a definition would test whether direct reads still pay once the checker maintains their meaning.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>For a short session of small edits, avoiding setup matters. At 400 small definitions, the context fix delays DefStatics’ modeled first saving from edit 1 to edit 3. With larger expressions at the same size, even one local edit repays the initial cost of all three incremental methods. A chain that propagates a type change can favor a whole check over the general graph for an entire recorded session.</p>
+<p>General K0 B1 finished ahead of DefStatics on all nine measured sequences. Bespoke finished ahead of DefStatics on eight. These are results for a restricted checker workload. The next test is whether those savings survive the cost of maintaining scope and producing the full information Hazel’s editor consumes.</p>
+<h2 id="reproduce">Reproducibility</h2>
 <p><a href="https://github.com/hazelgrove/hazel/tree/47b795d0bcce1444548b96c45b125623852b95eb/.experiment17">Driver and source pins</a> · <a href="https://github.com/hazelgrove/hazel/actions/runs/50240978752">Run and logs</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/hazel17">Raw samples and report builder</a></p>
-<p>The driver uses <a href="https://github.com/hazelgrove/hazel/commit/0693dcafde9dfc46ef202460a4809e2e25b76f07">dev</a>, the context file from <a href="https://github.com/hazelgrove/hazel/pull/3265">#3265</a> and the <a href="https://github.com/hazelgrove/hazel/tree/6103a927accab1f916c0cec6c743e875be6dda06">modular editors</a> sources. The focused <a href="https://github.com/hazelgrove/hazel/tree/02725a72e423bd88b00e978051ad50c0a1658316/.experiment17">engine driver</a> compares the #4 engine from 098’s revised main results with the newer implementation. The newer copy in <a href="https://github.com/hazelgrove/hazel/pull/3248">#3248</a> matches the ML sources at <a href="https://github.com/Adapton/adapton-ml/tree/01e14c227294afb1db399bd2a5170cd80d141415/src">01e14c2</a>. Both use the same harness compiled with js_of_ocaml and executed under Node.</p>
+<p>The driver uses <a href="https://github.com/hazelgrove/hazel/commit/0693dcafde9dfc46ef202460a4809e2e25b76f07">dev</a>, the context file from <a href="https://github.com/hazelgrove/hazel/pull/3265">#3265</a> and the <a href="https://github.com/hazelgrove/hazel/tree/6103a927accab1f916c0cec6c743e875be6dda06">modular editors</a> sources. The focused <a href="https://github.com/hazelgrove/hazel/tree/02725a72e423bd88b00e978051ad50c0a1658316/.experiment17">engine driver</a> compares the #4 engine from 098’s revised main results with the newer implementation. The newer copy in <a href="https://github.com/hazelgrove/hazel/pull/3248">#3248</a> matches the ML sources at <a href="https://github.com/Adapton/adapton-ml/tree/01e14c227294afb1db399bd2a5170cd80d141415/src">01e14c2</a>. Both experiments compile Hazel with js_of_ocaml and run it under Node. To rebuild this HTML from the published samples, run <code>python tools/hazel17/report.py</code> from the reports repository.</p>
 </main>
 <script>
 const data=RAW_DATA, controls=ENGINE_DATA, $=id=>document.getElementById(id), val=id=>$(id).value
@@ -98,6 +157,54 @@ $('inspect').replaceChildren(...Array.from({length:13},(_,j)=>new Option(j+' · 
 const chunks=Array.from($('chunk').options,o=>o.value), apps=['direct',...chunks], devs=['dev','fixed']
 const tint=m=>colors[['dev','fixed','DefStatics','K0B1','direct','fresh','fixed-fresh'].indexOf(m)]||'#008e7b'
 let pair=null
+function walk(){
+ const shape=val('example'), chain=shape==='chain', j=+val('edit'), i=j===7?100:0
+ const dataAt=data[shape+'-400']
+ const literal=j===1?'1000':'1.5'
+ const prev=i?'b99':'0'
+ const rhs=(n,b)=>chain?(n?'if a'+n+' > 0 then '+b+' else '+b:'a0'):'a'+n+' + '+b
+ $('snippet').innerHTML=(i?'…\n':'')+'let a'+i+' = <del>'+i+'</del> <ins>'+literal+'</ins> in\nlet b'+i+' = '+rhs(i,prev)+' in\nlet a'+(i+1)+' = '+(i+1)+' in\nlet b'+(i+1)+' = '+rhs(i+1,'b'+i)+' in\n…'
+ const cascade=chain&&j===3
+ $('reach').innerHTML=['a','b'].map((v,row)=>'<div><b>'+v+'</b><span>'+Array.from({length:200},(_,n)=>'<i class="'+((row===0?n===i:cascade||(n===i&&j!==1))?'hot':'')+'"></i>').join('')+'</span></div>').join('')
+ $('scope').textContent=j===1?'Only a0 needs rechecking. Its exported type stays Int.':cascade?'a0 becomes Float. All 200 b definitions inherit that type.':chain?'The test in b100 has a type error. Both branches still return b99, so propagation stops.':'The addition in b'+i+' has a type error. Its result type stays Int, so the next sum can reuse it.'
+ $('work').innerHTML=['dev','fixed','DefStatics','K0B1','direct'].map(m=>{
+   const runs=[1,2,3].map(r=>dataAt[m][r][j]), n=med(runs.map(x=>x[1]))
+   return '<tr><td style="border-left:5px solid '+tint(m)+'">'+name(m)+'</td><td>'+(devs.includes(m)?'Whole check':n+(m==='DefStatics'?(n===1?' item':' items'):(n===1?' analysis':' analyses')))+'</td><td>'+med(runs.map(x=>x[0])).toFixed(3)+' ms</td></tr>'
+ }).join('')
+}
+$('edit').onchange=$('example').onchange=walk
+$('openStep').onclick=()=>{
+ pair=null
+ $('view').selectedIndex=0
+ $('size').value='400'
+ $('shape').value=val('example')
+ $('mode').selectedIndex=2
+ $('inspect').value=val('edit')
+ $('chunk').value='K0B1'
+ $('filter').selectedIndex=0
+ $('only').checked=false
+ draw()
+ $('inspect').onchange()
+ $('trace').scrollIntoView({block:'center'})
+}
+walk()
+
+document.querySelectorAll('[data-case]').forEach(button=>button.onclick=()=>{
+ const [shape,size,mode,step,comparison]=button.dataset.case.split(' ')
+ $('shape').value=shape
+ $('view').selectedIndex=comparison==='engine'?3:0
+ $('mode').selectedIndex=+mode
+ $('size').value=size
+ $('inspect').value=step
+ $('chunk').value='K0B1'
+ $('filter').selectedIndex=0
+ $('only').checked=$('equal').checked=false
+ $('limit').value='12'
+ pair=comparison==='pair'?['DefStatics','K0B1']:null
+ draw()
+ if(+mode)$('inspect').onchange()
+ $('explorer').scrollIntoView()
+})
 function crossing(a,b){
  const delta=a.A-b.A
  return delta===0?null:(b.B-a.B)/delta
@@ -269,7 +376,7 @@ function draw(){
  })
  $('count').textContent=count+' of '+n+' pairs cross'
 }
-document.querySelectorAll('select:not(#inspect),input').forEach(e=>e.onchange=()=>{if(['view','filter','shape','size','chunk'].includes(e.id))pair=null;draw()})
+document.querySelectorAll('#explorer + figure select:not(#inspect),#explorer + figure input').forEach(e=>e.onchange=()=>{if(['view','filter','shape','size','chunk'].includes(e.id))pair=null;draw()})
 $('reset').onclick=()=>{pair=null;draw()}
 draw()
 </script></body></html>

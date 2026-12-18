@@ -37,8 +37,24 @@ for shape in ['small','large','chain']:
         prev,cur=[metrics(m[k+'-'+method]) for k in ['revised','current']]
         table+='<tr><td>'+shape.title()+'</td><td>'+('Bespoke' if method=='direct' else 'K0 B1')+'</td>'+''.join(f'<td>{prev[j]:.2f} → {cur[j]:.2f}</td>' for j in [0,1,3])+'</tr>'
 table+='</tbody></table></div>'
+# Use the series' DCG key for both applications.
+sys.path.insert(0,str(here.parent))
+from dcg_style import defs,edge,thunk,cell
+def lookup():
+    p='binding17'
+    return ''.join([
+        '<svg class="dcg17" viewBox="0 0 760 180" role="img" aria-label="General reads cells along a trie path. Bespoke reads the export cell directly.">',
+        defs(p),
+        '<text x="180" y="22" text-anchor="middle" font-weight="bold">General · versioned trie</text>',
+        '<text x="570" y="22" text-anchor="middle" font-weight="bold">Bespoke · direct cell</text>',
+        '<path stroke="var(--line)" d="M380 5V171"/>',
+        edge(p,88,89,244,56),edge(p,88,95,244,130),edge(p,479,92,630,92),
+        thunk(75,92,'check b1',r=13),thunk(466,92,'check b1',r=13),
+        cell(256,54,'root',s=11),cell(256,132,'leaf with b0',s=11),
+        cell(642,92,'export of b0',s=11),'</svg>'
+    ])
 css=(reports/'014/index.html').read_text().split('<style>')[1].split('@media print')[0]
-page=(here/'body.html').read_text().replace('BASE_STYLE',css).replace('ENGINE_TABLE',table).replace('ENGINE_DATA',json.dumps(engines,separators=(',',':'))).replace('RAW_DATA',json.dumps(cases,separators=(',',':')))
+page=(here/'body.html').read_text().replace('BASE_STYLE',css).replace('DCG_FIGURE',lookup()).replace('ENGINE_TABLE',table).replace('ENGINE_DATA',json.dumps(engines,separators=(',',':'))).replace('RAW_DATA',json.dumps(cases,separators=(',',':')))
 assert cases and 'MAIN_FINDINGS' not in page
 out=reports/'017'
 out.mkdir(exist_ok=True)
