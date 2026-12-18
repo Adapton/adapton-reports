@@ -30,7 +30,15 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==15:
+    if number==16:
+        add(defs('cover16'))
+        for j in range(7):
+            x=30+j*40
+            add(edge('cover16',x,48,150+(j-3)*4,127,'get'))
+            add(thunk(x,36,r=10))
+        add(cell(150,139,s=12))
+        text(150,176,'One shared input',15,teal)
+    elif number==15:
         add(defs('cover15'))
         for i in range(3):
             y=25+i*49

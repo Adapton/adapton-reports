@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When should a graph forget a reader? · Adapton implementation notes</title>
+<style>BASE_STYLE
+.wip{color:var(--old)}.controls,.keys{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center}
+label{display:grid;color:var(--muted);font-size:.9em;gap:4px}
+select{color:var(--ink);background:var(--paper);border:1px solid var(--muted);font:inherit;padding:6px;border-radius:5px}
+button{font:inherit;color:var(--link);background:none;border:0;cursor:pointer;text-decoration:underline;padding:0}
+.keys{margin:20px 0 4px}.keys b{border-left:12px solid var(--c);padding-left:7px;font-size:.9em}
+#readout{font-variant-numeric:tabular-nums;background:var(--bg);border-radius:6px;padding:10px}
+tbody tr{cursor:pointer}tbody tr:is(.selected,:hover){background:color-mix(in srgb,var(--teal) 10%,transparent)}
+#chart g{cursor:pointer}#chart g:focus{outline:2px solid var(--accent)}
+@media(max-width:550px){#chart text{font-size:11px}.keys{gap:9px}.keys b{font-size:12px}.controls{gap:7px}}
+</style></head><body><main>
+<p class="meta"><a href="../">Adapton implementation notes</a> · Report 016 · 17 December 2026 · <span class="wip">work in progress</span></p>
+<h1>When should a graph forget a reader?</h1>
+<p class="meta">Space consistency under repeated edits in Motoko</p>
+<nav><a href="#explorer">Explorer</a><a href="#discussion">Discussion</a><a href="#methods">Methods</a><a href="#history">History checks</a></nav>
+<p>Suppose 32 thunks all read the same input. One edit makes all 32 replace their dependencies. Should the engine remove each old reader immediately, or wait until it can remove many in one pass?</p>
+<p><a href="../015/#readers">Report 015</a> showed how an unchanged input can keep an obsolete reader after each edit. The <a href="https://github.com/Adapton/adapton-mo/pull/6">merged Motoko fix</a> removes it immediately. Here we test what that costs as more thunks share a target.</p>
+<aside><p>At 32 readers and 512 edits to one input, immediate removal kept <strong>zero obsolete records</strong>. Cleaning in batches kept 49 and reduced cumulative allocation per edit by <strong>37%</strong>. Waiting for the next signal left 16,448 obsolete records.</p></aside>
+<h2 id="explorer">Reader cleanup explorer</h2>
+<figure>
+<div class="controls">
+<label>Change at each step<select id="scenario"><option>One input</option><option>Switch dependency</option><option>Replace thunks</option></select></label>
+<label>Shared readers<select id="width"><option>1</option><option>8</option><option selected>32</option></select></label>
+<label>Measure<select id="measure"><option>Obsolete readers</option><option>Allocated bytes per edit</option><option>Live edges</option></select></label>
+</div>
+<p id="description"></p>
+<div class="keys"><b style="--c:var(--old)">Next signal</b><b style="--c:var(--teal)">Immediate</b><b style="--c:var(--accent)">Batch</b></div>
+<svg id="chart" role="group" aria-label="Reader policy comparison" viewBox="0 0 800 285"></svg>
+<div id="readout" aria-live="polite"></div>
+<figcaption>Hover, tap or focus a column for exact values. The checkpoints are equally spaced on the page and cover different numbers of edits. Lines connect samples. Allocation is the mean since setup. Live edge counts coincide across all policies.</figcaption>
+<h3>Choose a run at 512 edits</h3>
+<div class="scroll"><table><thead><tr><th>Change</th><th>Readers</th><th>Next signal</th><th>Immediate</th><th>Batch</th></tr></thead><tbody id="runs"></tbody></table></div>
+<figcaption id="units"></figcaption>
+</figure>
+<h2 id="discussion">Discussion</h2>
+<h3>Why fan-out matters</h3>
+<p>Motoko stores each target’s readers in a linked list, newest first. To remove a particular reader immediately, the engine searches for it and copies the part of the list that precedes it. Removing many entries separately can copy the same prefix repeatedly. At one reader the two cleanup strategies allocated nearly the same amount. At 32 readers the cost of those repeated searches and copies warrants a closer look.</p>
+<p>In the one-input run, immediate removal allocated about 416 kB per edit and batching allocated 262 kB. The next-signal policy allocated just 211 kB per edit, but its index grew throughout the run. Allocated bytes measure traffic through the allocator. They cannot tell us how much memory remains reachable or which policy takes less time.</p>
+<h3>Changing names and changing dependencies</h3>
+<p>Switching between two quiet targets spreads obsolete entries across both lists. Neither target receives a signal during the loop. Replacing the thunks is worse for deferred cleanup. Neither of the two cells they read changes. At 32 readers, this leaves 32,800 obsolete entries after 512 replacements of the group, even though all names are reused.</p>
+<h3>A bound for the reader index</h3>
+<p>Let <i>L</i> count live entries and <i>D</i> count obsolete entries in a single target’s list. The batch policy cleans when <i>D</i> reaches eight and <i>D</i> is at least <i>L</i>. After each update, either <i>D</i> is at most seven or <i>D</i> is smaller than <i>L</i>. Adding a live entry preserves that condition. Removing one checks the threshold. A signal clears obsolete entries on each list it visits.</p>
+<p>Summing over <i>S</i> target slots gives a loose bound of <strong>2 × live edges + 7 × S</strong> total reader entries. This argument assumes accurate counters and a fixed set of slots. It covers the reader index alone. Cached values, closures, versions and the collector’s roots need separate arguments before we can claim space consistency for the whole engine.</p>
+<h2 id="methods">Methods</h2>
+<p>Each run creates three cells x, y and z holding 0, 3 and 7, a group of <i>w</i> thunks and a root that sums their results. Each thunk reads two cells, and the root forces every thunk. Each completed demand therefore has 3<i>w</i> live edges. The external caller contributes no edges in performance mode.</p>
+<ul>
+<li><b>One input</b> toggles x between 0 and 1. Every thunk reads x and y.</li>
+<li><b>Switch dependency</b> toggles x and selects y when x is zero or z when x is one.</li>
+<li><b>Replace thunks</b> installs new bodies under the same names with an alternating constant. Each still reads x and y. One step replaces the entire group before demanding the root.</li>
+</ul>
+<p>Each run checks the sum against its closed form at setup and after each of 512 edits. A final write changes y to 11 and checks that the remaining readers still respond. Counters are sampled before this final check. The three policies share the same engine and differ in their handling of discarded entries. Next signal reproduces the former behavior, immediate uses the merged fix, and batch is experimental.</p>
+<p>Motoko 2.3.1 runs under Wasmtime 51.0.0. Each policy and setting has its own WASI instance. We subtract the runtime’s total allocation counter at edit zero from later readings and divide by edits completed. These measurements include the driver, checks and earlier checkpoint work. We did not measure elapsed time or post-collection heap size.</p>
+<h2 id="history">History checks</h2>
+<p>For each setting we also ran the initial demand, 16 edits and the final write with history enabled. The ordered, tagged event, node and edge streams had identical SHA-256 digests across all three policies in all nine settings. The cleanup changes apply in performance mode. The short history check guards the recording path, while the full performance runs check outputs and live edge counts separately.</p>
+<p><a href="https://github.com/Adapton/adapton-reports/tree/main/tools/space16">Source and reproduction notes</a> · <a href="https://github.com/Adapton/adapton-reports/blob/main/tools/space16/data.json">Counters and history hashes</a> · <a href="../">Series index</a></p>
+</main>
+<script>
+const data=RAW_DATA;
+const el=id=>document.getElementById(id);
+const chart=el('chart'),scenario=el('scenario'),widthBox=el('width'),measure=el('measure');
+const policies=['deferred','immediate','batch'],names=['Next signal','Immediate','Batch'],colors=['var(--old)','var(--teal)','var(--accent)'];
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+let current=5;
+function draw(){
+ const w=+widthBox.value,s=scenario.selectedIndex,m=measure.selectedIndex,series=data[s+'-'+w];
+ const points=m===1?[1,2,3,4,5]:[0,1,2,3,4,5];
+ if(!points.includes(current))current=5;
+ const value=(rows,i)=>m===0?rows[i][2]:m===1?(rows[i][3]-rows[0][3])/rows[i][0]:rows[i][1];
+ const values=i=>policies.map(k=>value(series[k],i));
+ const peak=Math.max(1,...points.flatMap(values));
+ const step=Math.ceil(peak/4);
+ const width=Math.max(320,Math.min(870,chart.clientWidth)),left=65,gap=(width-left-23)/(points.length-1);
+ const x=i=>left+gap*(i-points[0]),y=v=>225-192*v/(step*4);
+ chart.setAttribute('viewBox','0 0 '+width+' 282');
+ el('description').textContent=['Toggle x while every thunk keeps reading y.','Each thunk follows x to either y or z.','Reinstall all thunks under the same names.'][s]+' Each demand has '+(3*w)+' live edges.';
+ let html='';
+ for(let i=0;i<=4;i++)html+='<path stroke="var(--line)" d="M65 '+y(step*i)+'H'+(width-23)+'"/><text x="58" y="'+(y(step*i)+4)+'" text-anchor="end">'+fmt(step*i)+'</text>';
+ html+='<path id="guide" d="M0 21V231" stroke="var(--muted)" stroke-dasharray="3 5"/>';
+ policies.forEach((k,j)=>{
+   html+='<polyline points="'+points.map(i=>x(i)+','+y(value(series[k],i))).join(' ')+'" fill="none" stroke="'+colors[j]+'" stroke-width="'+(5-j)+'" stroke-dasharray="'+['none','9 4','3 3'][j]+'"/>';
+ });
+ const describe=i=>'Edit '+series.batch[i][0]+' · '+values(i).map((v,j)=>names[j]+' '+fmt(v)).join(' · ');
+ for(const i of points){
+   html+='<g tabindex="0" role="button" aria-label="'+describe(i)+'" data-step="'+i+'">';
+   values(i).forEach((v,j)=>html+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(8-2*j)+'" fill="'+colors[j]+'"/>');
+   html+='<rect x="'+(x(i)-gap/2)+'" y="15" width="'+gap+'" height="236" fill="transparent"/><text x="'+x(i)+'" y="247" text-anchor="middle">'+series.batch[i][0]+'</text></g>';
+ }
+ chart.innerHTML=html+'<text x="'+width/2+'" y="277" text-anchor="middle">Edits completed</text>';
+ function show(i){current=i;el('guide').setAttribute('transform','translate('+x(i)+' 0)');el('readout').textContent=describe(i)}
+ for(const g of chart.querySelectorAll('g')){
+   g.onfocus=g.onclick=g.onpointerenter=()=>show(+g.dataset.step);
+   g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}};
+ }
+ show(current);
+ el('units').textContent=measure.value+' at the last checkpoint. Select a row to load it above.';
+ const body=el('runs');body.replaceChildren();
+ for(let a=0;a<3;a++)for(const b of [1,8,32]){
+   const row=body.insertRow(),button=document.createElement('button');
+   if(a===s&&b===w)row.className='selected';
+   button.textContent=scenario.options[a].text;
+   button.setAttribute('aria-label',button.textContent+', '+b+' readers');
+   row.insertCell().append(button);row.insertCell().textContent=b;
+   for(const k of policies)row.insertCell().textContent=fmt(value(data[a+'-'+b][k],5));
+   row.onclick=()=>{scenario.selectedIndex=a;widthBox.value=b;current=5;draw();el('explorer').scrollIntoView();scenario.focus({preventScroll:true})};
+ }
+}
+for(const item of [scenario,widthBox,measure])item.onchange=()=>{current=5;draw()};
+window.addEventListener('resize',draw);draw();
+</script></body></html>

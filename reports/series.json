@@ -124,5 +124,14 @@
     "date": "2026-12-17",
     "kind": "Implementation study",
     "blurb": "Follow a fixed set of names through merge sort and type checking. See how changing one edit pattern exposes obsolete readers in Motoko."
+  },
+  {
+    "n": 16,
+    "wip": true,
+    "title": "When should a graph forget a reader?",
+    "subtitle": "Space consistency under repeated edits in Motoko",
+    "date": "2026-12-17",
+    "kind": "Implementation study",
+    "blurb": "Compare three ways to remove obsolete readers. Switch dependencies, replace thunks or edit one input and see how allocation changes as readers share a target."
   }
 ]

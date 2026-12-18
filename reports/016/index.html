@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When should a graph forget a reader? · Adapton implementation notes</title>
+<style>
+:root{--bg:#fbfaf7;--paper:white;--ink:#1f2328;--muted:#56616d;--line:#e3e0d8;--accent:#6d28d9;--teal:#0e7490;--link:#1d4ed8;--old:#ac510a}
+@media(prefers-color-scheme:dark){:root{--bg:#15171a;--paper:#1d2024;--ink:#e8e6e3;--muted:#b1b8c2;--line:#39414a;--accent:#c4b5fd;--teal:#67e8f9;--link:#93c5fd;--old:#fbbf24}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 system-ui,sans-serif}main{max-width:1020px;margin:auto;padding:32px 16px 80px}
+h1{font-size:2em;line-height:1.2;margin:0 0 8px}h2{font-size:1.35em;margin:44px 0 10px;border-top:2px solid var(--line);padding-top:9px}h2 a{text-decoration:none;color:var(--muted)}h3{font-size:1.07em;margin:22px 0 4px}
+p,li{max-width:78ch}a{color:var(--link);text-underline-offset:3px}li{margin:7px 0}small,figcaption,.meta,th{color:var(--muted)}.meta{margin:0 0 10px;font-size:.93em}
+aside,figure,pre{background:var(--paper);border:1px solid var(--line);padding:14px 17px;margin:18px 0;border-radius:9px;break-inside:avoid}aside{border-left:4px solid var(--accent)}aside p{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:.91em;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:7px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}tr:hover{background:var(--paper)}
+.scroll,pre{overflow:auto}code{font: .9em/1.55 ui-monospace,monospace}pre code{font-size:14px}summary{cursor:pointer;color:var(--link)}.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}svg{width:100%;display:block}svg text{fill:var(--muted);font:13px system-ui}figcaption{font-size:.9em;margin-top:9px}.plots b{margin-left:12px}nav{line-height:2}nav a{margin-right:13px}
+@media(max-width:710px){.plots{grid-template-columns:1fr}figure{padding:9px}h1{font-size:1.72em}}
+
+.wip{color:var(--old)}.controls,.keys{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center}
+label{display:grid;color:var(--muted);font-size:.9em;gap:4px}
+select{color:var(--ink);background:var(--paper);border:1px solid var(--muted);font:inherit;padding:6px;border-radius:5px}
+button{font:inherit;color:var(--link);background:none;border:0;cursor:pointer;text-decoration:underline;padding:0}
+.keys{margin:20px 0 4px}.keys b{border-left:12px solid var(--c);padding-left:7px;font-size:.9em}
+#readout{font-variant-numeric:tabular-nums;background:var(--bg);border-radius:6px;padding:10px}
+tbody tr{cursor:pointer}tbody tr:is(.selected,:hover){background:color-mix(in srgb,var(--teal) 10%,transparent)}
+#chart g{cursor:pointer}#chart g:focus{outline:2px solid var(--accent)}
+@media(max-width:550px){#chart text{font-size:11px}.keys{gap:9px}.keys b{font-size:12px}.controls{gap:7px}}
+</style></head><body><main>
+<p class="meta"><a href="../">Adapton implementation notes</a> · Report 016 · 17 December 2026 · <span class="wip">work in progress</span></p>
+<h1>When should a graph forget a reader?</h1>
+<p class="meta">Space consistency under repeated edits in Motoko</p>
+<nav><a href="#explorer">Explorer</a><a href="#discussion">Discussion</a><a href="#methods">Methods</a><a href="#history">History checks</a></nav>
+<p>Suppose 32 thunks all read the same input. One edit makes all 32 replace their dependencies. Should the engine remove each old reader immediately, or wait until it can remove many in one pass?</p>
+<p><a href="../015/#readers">Report 015</a> showed how an unchanged input can keep an obsolete reader after each edit. The <a href="https://github.com/Adapton/adapton-mo/pull/6">merged Motoko fix</a> removes it immediately. Here we test what that costs as more thunks share a target.</p>
+<aside><p>At 32 readers and 512 edits to one input, immediate removal kept <strong>zero obsolete records</strong>. Cleaning in batches kept 49 and reduced cumulative allocation per edit by <strong>37%</strong>. Waiting for the next signal left 16,448 obsolete records.</p></aside>
+<h2 id="explorer">Reader cleanup explorer</h2>
+<figure>
+<div class="controls">
+<label>Change at each step<select id="scenario"><option>One input</option><option>Switch dependency</option><option>Replace thunks</option></select></label>
+<label>Shared readers<select id="width"><option>1</option><option>8</option><option selected>32</option></select></label>
+<label>Measure<select id="measure"><option>Obsolete readers</option><option>Allocated bytes per edit</option><option>Live edges</option></select></label>
+</div>
+<p id="description"></p>
+<div class="keys"><b style="--c:var(--old)">Next signal</b><b style="--c:var(--teal)">Immediate</b><b style="--c:var(--accent)">Batch</b></div>
+<svg id="chart" role="group" aria-label="Reader policy comparison" viewBox="0 0 800 285"></svg>
+<div id="readout" aria-live="polite"></div>
+<figcaption>Hover, tap or focus a column for exact values. The checkpoints are equally spaced on the page and cover different numbers of edits. Lines connect samples. Allocation is the mean since setup. Live edge counts coincide across all policies.</figcaption>
+<h3>Choose a run at 512 edits</h3>
+<div class="scroll"><table><thead><tr><th>Change</th><th>Readers</th><th>Next signal</th><th>Immediate</th><th>Batch</th></tr></thead><tbody id="runs"></tbody></table></div>
+<figcaption id="units"></figcaption>
+</figure>
+<h2 id="discussion">Discussion</h2>
+<h3>Why fan-out matters</h3>
+<p>Motoko stores each target’s readers in a linked list, newest first. To remove a particular reader immediately, the engine searches for it and copies the part of the list that precedes it. Removing many entries separately can copy the same prefix repeatedly. At one reader the two cleanup strategies allocated nearly the same amount. At 32 readers the cost of those repeated searches and copies warrants a closer look.</p>
+<p>In the one-input run, immediate removal allocated about 416 kB per edit and batching allocated 262 kB. The next-signal policy allocated just 211 kB per edit, but its index grew throughout the run. Allocated bytes measure traffic through the allocator. They cannot tell us how much memory remains reachable or which policy takes less time.</p>
+<h3>Changing names and changing dependencies</h3>
+<p>Switching between two quiet targets spreads obsolete entries across both lists. Neither target receives a signal during the loop. Replacing the thunks is worse for deferred cleanup. Neither of the two cells they read changes. At 32 readers, this leaves 32,800 obsolete entries after 512 replacements of the group, even though all names are reused.</p>
+<h3>A bound for the reader index</h3>
+<p>Let <i>L</i> count live entries and <i>D</i> count obsolete entries in a single target’s list. The batch policy cleans when <i>D</i> reaches eight and <i>D</i> is at least <i>L</i>. After each update, either <i>D</i> is at most seven or <i>D</i> is smaller than <i>L</i>. Adding a live entry preserves that condition. Removing one checks the threshold. A signal clears obsolete entries on each list it visits.</p>
+<p>Summing over <i>S</i> target slots gives a loose bound of <strong>2 × live edges + 7 × S</strong> total reader entries. This argument assumes accurate counters and a fixed set of slots. It covers the reader index alone. Cached values, closures, versions and the collector’s roots need separate arguments before we can claim space consistency for the whole engine.</p>
+<h2 id="methods">Methods</h2>
+<p>Each run creates three cells x, y and z holding 0, 3 and 7, a group of <i>w</i> thunks and a root that sums their results. Each thunk reads two cells, and the root forces every thunk. Each completed demand therefore has 3<i>w</i> live edges. The external caller contributes no edges in performance mode.</p>
+<ul>
+<li><b>One input</b> toggles x between 0 and 1. Every thunk reads x and y.</li>
+<li><b>Switch dependency</b> toggles x and selects y when x is zero or z when x is one.</li>
+<li><b>Replace thunks</b> installs new bodies under the same names with an alternating constant. Each still reads x and y. One step replaces the entire group before demanding the root.</li>
+</ul>
+<p>Each run checks the sum against its closed form at setup and after each of 512 edits. A final write changes y to 11 and checks that the remaining readers still respond. Counters are sampled before this final check. The three policies share the same engine and differ in their handling of discarded entries. Next signal reproduces the former behavior, immediate uses the merged fix, and batch is experimental.</p>
+<p>Motoko 2.3.1 runs under Wasmtime 51.0.0. Each policy and setting has its own WASI instance. We subtract the runtime’s total allocation counter at edit zero from later readings and divide by edits completed. These measurements include the driver, checks and earlier checkpoint work. We did not measure elapsed time or post-collection heap size.</p>
+<h2 id="history">History checks</h2>
+<p>For each setting we also ran the initial demand, 16 edits and the final write with history enabled. The ordered, tagged event, node and edge streams had identical SHA-256 digests across all three policies in all nine settings. The cleanup changes apply in performance mode. The short history check guards the recording path, while the full performance runs check outputs and live edge counts separately.</p>
+<p><a href="https://github.com/Adapton/adapton-reports/tree/main/tools/space16">Source and reproduction notes</a> · <a href="https://github.com/Adapton/adapton-reports/blob/main/tools/space16/data.json">Counters and history hashes</a> · <a href="../">Series index</a></p>
+</main>
+<script>
+const data={"0-1":{"records":735,"sha256":"4f6a374f3aa5dea94a2f2cf6816f6baebe609a56b695012091e42f57cf139845","deferred":[[0,3,0,5292296],[1,3,3,5301608],[8,3,10,5362712],[32,3,34,5572904],[128,3,130,6415424],[512,3,514,9817304]],"immediate":[[0,3,0,5292312],[1,3,0,5302696],[8,3,0,5371272],[32,3,0,5607088],[128,3,0,6552416],[512,3,0,10365784]],"batch":[[0,3,0,5292648],[1,3,3,5303032],[8,3,2,5371640],[32,3,2,5607488],[128,3,2,6552848],[512,3,2,10366248]]},"1-1":{"records":735,"sha256":"c55c24128462e04e1468efad71dc35afd4d29319211a6a9347e752e1a025e08a","deferred":[[0,3,0,5292296],[1,3,3,5301608],[8,3,10,5362712],[32,3,34,5572904],[128,3,130,6415424],[512,3,514,9817304]],"immediate":[[0,3,0,5292312],[1,3,0,5302696],[8,3,0,5371272],[32,3,0,5607088],[128,3,0,6552416],[512,3,0,10365784]],"batch":[[0,3,0,5292648],[1,3,3,5303032],[8,3,10,5371640],[32,3,2,5607560],[128,3,2,6552920],[512,3,2,10366320]]},"2-1":{"records":639,"sha256":"9cd51d40b07b840ba0f2965a04aeb0cb6d0f27ea9d7a687a2d8282afca3cbfbe","deferred":[[0,3,0,5292296],[1,3,3,5298864],[8,3,17,5340184],[32,3,65,5481128],[128,3,257,6043872],[512,3,1025,8310936]],"immediate":[[0,3,0,5292312],[1,3,0,5299952],[8,3,0,5348744],[32,3,0,5515312],[128,3,0,6180864],[512,3,0,8859416]],"batch":[[0,3,0,5292648],[1,3,3,5300288],[8,3,1,5349112],[32,3,1,5515712],[128,3,1,6181296],[512,3,1,8859880]]},"0-8":{"records":3339,"sha256":"6d5e90cf5e2048425558114411c1b9b2a4eb92cca4ba56e05fd2504625a64649","deferred":[[0,24,0,5331120],[1,24,24,5386016],[8,24,80,5770968],[32,24,272,7096144],[128,24,1040,12425704],[512,24,4112,33899192]],"immediate":[[0,24,0,5331136],[1,24,0,5406784],[8,24,0,5936896],[32,24,0,7760016],[128,24,0,15081608],[512,24,0,44523600]],"batch":[[0,24,0,5331920],[1,24,8,5399728],[8,24,8,5874992],[32,24,8,7509984],[128,24,8,14078968],[512,24,8,40510432]]},"1-8":{"records":3339,"sha256":"a9e6e4a23c1f3dee5bce951a8475a5f09bcaaaa8bbaf1cba32e0d031c7c85556","deferred":[[0,24,0,5331120],[1,24,24,5386016],[8,24,80,5770968],[32,24,272,7096144],[128,24,1040,12425704],[512,24,4112,33899192]],"immediate":[[0,24,0,5331136],[1,24,0,5404544],[8,24,0,5918976],[32,24,0,7688336],[128,24,0,14794888],[512,24,0,43376720]],"batch":[[0,24,0,5331920],[1,24,8,5399168],[8,24,8,5870512],[32,24,8,7492064],[128,24,8,14007288],[512,24,8,40223712]]},"2-8":{"records":3355,"sha256":"c2f4135798bd2bf242f9abd6198f137d5dc8cfd4ec04e2d297d40024c9728599","deferred":[[0,24,0,5331120],[1,24,24,5384704],[8,24,136,5753816],[32,24,520,7018032],[128,24,2056,12075112],[512,24,8200,32317240]],"immediate":[[0,24,0,5331136],[1,24,0,5400992],[8,24,0,5883904],[32,24,0,7538480],[128,24,0,14157512],[512,24,0,40647824]],"batch":[[0,24,0,5331920],[1,24,8,5397296],[8,24,8,5848880],[32,24,8,7395968],[128,24,8,13584952],[512,24,8,38354976]]},"0-32":{"records":12267,"sha256":"ae22155041b933d0709359793a79ecfe8ce387e7f6e3d1a621edadf7f7f774f3","deferred":[[0,96,0,5458288],[1,96,96,5664160],[8,96,320,7121464],[32,96,1088,12151824],[128,96,4160,32405296],[512,96,16448,113645184]],"immediate":[[0,96,0,5458304],[1,96,0,5868992],[8,96,0,8759904],[32,96,0,18705680],[128,96,0,58621232],[512,96,0,218510200]],"batch":[[0,96,0,5460624],[1,96,34,5717552],[8,96,41,7532248],[32,96,34,13790368],[128,96,37,38952496],[512,96,49,139827480]]},"1-32":{"records":12267,"sha256":"ecdfe8b38f18d1fbc03753587a40bce0dba8c5053146c6b6adc5c485d82e6b5b","deferred":[[0,96,0,5458288],[1,96,96,5664160],[8,96,320,7121464],[32,96,1088,12151824],[128,96,4160,32405296],[512,96,16448,113645184]],"immediate":[[0,96,0,5458304],[1,96,0,5829312],[8,96,0,8442464],[32,96,0,17435920],[128,96,0,53542192],[512,96,0,198194040]],"batch":[[0,96,0,5460624],[1,96,33,5716992],[8,96,33,7527768],[32,96,33,13769968],[128,96,33,38870896],[512,96,33,139501080]]},"2-32":{"records":12667,"sha256":"9d08a803a8eaa6e7906dce6e05eb4874909f0b437381e43f3b469fec24789a80","deferred":[[0,96,0,5458288],[1,96,96,5661760],[8,96,544,7077208],[32,96,2080,11930384],[128,96,8224,31344016],[512,96,32800,109001696]],"immediate":[[0,96,0,5458304],[1,96,0,5787232],[8,96,0,8080768],[32,96,0,15944720],[128,96,0,47401872],[512,96,0,173234392]],"batch":[[0,96,0,5460624],[1,96,32,5714032],[8,96,32,7479032],[32,96,32,13530608],[128,96,32,37737936],[512,96,32,134570872]]}};
+const el=id=>document.getElementById(id);
+const chart=el('chart'),scenario=el('scenario'),widthBox=el('width'),measure=el('measure');
+const policies=['deferred','immediate','batch'],names=['Next signal','Immediate','Batch'],colors=['var(--old)','var(--teal)','var(--accent)'];
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+let current=5;
+function draw(){
+ const w=+widthBox.value,s=scenario.selectedIndex,m=measure.selectedIndex,series=data[s+'-'+w];
+ const points=m===1?[1,2,3,4,5]:[0,1,2,3,4,5];
+ if(!points.includes(current))current=5;
+ const value=(rows,i)=>m===0?rows[i][2]:m===1?(rows[i][3]-rows[0][3])/rows[i][0]:rows[i][1];
+ const values=i=>policies.map(k=>value(series[k],i));
+ const peak=Math.max(1,...points.flatMap(values));
+ const step=Math.ceil(peak/4);
+ const width=Math.max(320,Math.min(870,chart.clientWidth)),left=65,gap=(width-left-23)/(points.length-1);
+ const x=i=>left+gap*(i-points[0]),y=v=>225-192*v/(step*4);
+ chart.setAttribute('viewBox','0 0 '+width+' 282');
+ el('description').textContent=['Toggle x while every thunk keeps reading y.','Each thunk follows x to either y or z.','Reinstall all thunks under the same names.'][s]+' Each demand has '+(3*w)+' live edges.';
+ let html='';
+ for(let i=0;i<=4;i++)html+='<path stroke="var(--line)" d="M65 '+y(step*i)+'H'+(width-23)+'"/><text x="58" y="'+(y(step*i)+4)+'" text-anchor="end">'+fmt(step*i)+'</text>';
+ html+='<path id="guide" d="M0 21V231" stroke="var(--muted)" stroke-dasharray="3 5"/>';
+ policies.forEach((k,j)=>{
+   html+='<polyline points="'+points.map(i=>x(i)+','+y(value(series[k],i))).join(' ')+'" fill="none" stroke="'+colors[j]+'" stroke-width="'+(5-j)+'" stroke-dasharray="'+['none','9 4','3 3'][j]+'"/>';
+ });
+ const describe=i=>'Edit '+series.batch[i][0]+' · '+values(i).map((v,j)=>names[j]+' '+fmt(v)).join(' · ');
+ for(const i of points){
+   html+='<g tabindex="0" role="button" aria-label="'+describe(i)+'" data-step="'+i+'">';
+   values(i).forEach((v,j)=>html+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(8-2*j)+'" fill="'+colors[j]+'"/>');
+   html+='<rect x="'+(x(i)-gap/2)+'" y="15" width="'+gap+'" height="236" fill="transparent"/><text x="'+x(i)+'" y="247" text-anchor="middle">'+series.batch[i][0]+'</text></g>';
+ }
+ chart.innerHTML=html+'<text x="'+width/2+'" y="277" text-anchor="middle">Edits completed</text>';
+ function show(i){current=i;el('guide').setAttribute('transform','translate('+x(i)+' 0)');el('readout').textContent=describe(i)}
+ for(const g of chart.querySelectorAll('g')){
+   g.onfocus=g.onclick=g.onpointerenter=()=>show(+g.dataset.step);
+   g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}};
+ }
+ show(current);
+ el('units').textContent=measure.value+' at the last checkpoint. Select a row to load it above.';
+ const body=el('runs');body.replaceChildren();
+ for(let a=0;a<3;a++)for(const b of [1,8,32]){
+   const row=body.insertRow(),button=document.createElement('button');
+   if(a===s&&b===w)row.className='selected';
+   button.textContent=scenario.options[a].text;
+   button.setAttribute('aria-label',button.textContent+', '+b+' readers');
+   row.insertCell().append(button);row.insertCell().textContent=b;
+   for(const k of policies)row.insertCell().textContent=fmt(value(data[a+'-'+b][k],5));
+   row.onclick=()=>{scenario.selectedIndex=a;widthBox.value=b;current=5;draw();el('explorer').scrollIntoView();scenario.focus({preventScroll:true})};
+ }
+}
+for(const item of [scenario,widthBox,measure])item.onchange=()=>{current=5;draw()};
+window.addEventListener('resize',draw);draw();
+</script></body></html>
