@@ -48,11 +48,24 @@ h3{margin-top:1.7em}figcaption{margin-top:1em}
 .pair code{font:inherit}
 .pair [data-line]::before{content:attr(data-line);display:inline-block;width:2.5em;text-align:right;color:var(--muted);opacity:.8;font-size:.85em;margin-right:1.2em;user-select:none}
 .margin{border-left:1px solid var(--line);padding:12px 15px;font-size:.9rem;line-height:1.5}
-.margin b{display:block;color:var(--teal);margin-bottom:4px}.margin a{white-space:nowrap;font-size:.88em}
+.margin .cost{display:block;border-top:1px solid var(--line);padding-top:5px;margin-top:6px;font-weight:550}.margin b{display:block;color:var(--teal);margin-bottom:4px}.margin a{white-space:nowrap;font-size:.88em}
 .tok-kw{color:var(--accent);font-weight:600}.tok-str,.tok-num{color:var(--old)}.tok-tag{color:var(--teal)}.tok-op{color:var(--link);font-weight:600}
 .fragment svg{min-width:640px}.fragment{padding:8px 14px 14px}
 @media(max-width:820px){.pair{grid-template-columns:minmax(0,1fr)}.margin{border-left:0;padding-top:0}.pair pre{font-size:13px}}
 @media print{.pair{break-inside:avoid}.pair pre{font-size:8pt}.margin{font-size:8pt}.jump,.margin a{display:none}}
+.fragment{scroll-margin-top:1rem}
+@media(max-width:750px){.fragment .scroll:before{content:"Scroll across to follow the reader →";font-size:.82em;color:var(--muted)}}
+.fragment .hot,.fragment .ring{display:none}
+.fragment.repairing .ring{display:inline}
+.dcgbar{display:flex;gap:6px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0}
+.replay{gap:4px;margin:14px 0}
+.replay button{border:1px solid var(--line);padding:6px 10px;border-radius:6px;text-decoration:none;font-size:.9em;color:var(--ink)}
+.replay button:disabled{opacity:.4;cursor:default}
+.replay button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.replay button:hover:enabled{border-color:var(--teal)}
+.story{padding:10px 14px;background:var(--wash);border-left:3px solid var(--teal);font-size:.95em;min-height:7em}
+.story strong{display:block}
+@media(max-width:650px){.replay{display:grid;grid-template-columns:repeat(3,1fr)}.replay button{padding:7px 2px}.story{min-height:11em}}
 </style></head><body><main>
 <p class="meta"><a href="../">Adapton implementation notes</a> · Report 017 · Updated 18 December 2026 · <span class="wip">work in progress</span></p>
 <h1>How much of Hazel needs rechecking?</h1>
@@ -120,7 +133,8 @@ DCG_FIGURE
 <p>For each method let <em>Y(X) = AX + B</em> be cumulative time in milliseconds after <em>X</em> forward edits. Here <em>B</em> denotes initial time, distinct from the trie setting. We take the median first check for <em>B</em> and the median of the six forward step medians for <em>A</em>. A whole check on a changed program suggests <em>A ≈ B</em>. The explorer can impose equality to show how sensitive the crossing is to this assumption.</p>
 <p>Two lines tie at <em>X = (B₂ − B₁)/(A₁ − A₂)</em> when their slopes differ. The first saving occurs at the next whole edit. If one method starts cheaper and has a lower slope, there is no positive crossover. The measured view sums times within each trial before taking the median at each step. It preserves both cheap restores and expensive cascades.</p>
 <h3>What the clock includes</h3>
-<p>We parse each pair of definitions with Hazel’s FastParse and link the resulting terms before timing. The initial check includes building and naming the graph. For edits the driver supplies the changed definition and position. We exclude parsing, constructing the edited term, locating the edit and rendering.</p>
+<p>We parse each pair of definitions with Hazel’s FastParse and link the resulting terms before timing. The <a href="https://github.com/hazelgrove/hazel/blob/47b795d0bcce1444548b96c45b125623852b95eb/.experiment17/run.re.in">benchmark driver</a> flattens the definition list and selects each edited item while preparing the trace, before timing. Both Adapton variants receive the index and replacement directly. Their initial times include loop construction. Repair times exclude constructing the edited term, locating the edit, verifying the result and rendering. An editor would need to supply the changed definition directly or maintain an index to avoid that scan. See <a href="#scan-cost">how much one edit scans</a>.</p>
+
 <p>The methods produce different amounts of information. Adapton runs Hazel’s <code>uexp_to_info_map</code> on each definition with a hole in place of the remaining program. It keeps the resulting maps separate. The whole-program checks process the tail and return a complete map. DefStatics maintains a merged map. “Analyzed” counts local analyses for Adapton and items for DefStatics. A dash indicates that no comparable counter is available.</p>
 <h3>Validation and repetitions</h3>
 <p>In an untimed validation pass, we compare Adapton’s synthesized and expected expression types, pattern types and error flags with a fresh whole check after each step. We skip the enclosing let and discount the synthetic hole. Reading a result must trigger no new analysis. DefStatics runs its own comparison against monolithic statics. Both checks passed for these programs. They establish neither complete editor equivalence nor identical DCG histories.</p>
@@ -189,15 +203,22 @@ ENGINE_TABLE
 <p>Follow a single use in <code>a0 = 0</code> and <code>b0 = a0</code>. The first edit changes 0 to 1000. The second changes 1000 to 1.5. Which cell does the check of <code>b0</code> read, and which step writes it?</p>
 <div class="jump"><a href="#ocaml-general">A1 · OCaml general</a><a href="#ocaml-bespoke">A2 · OCaml bespoke</a><a href="#fumola-general">A3 · Fumola general</a><a href="#fumola-bespoke">A4 · Fumola bespoke</a></div>
 <p>All four listings give each definition a stable identity, memoize its analysis and demand the loop after an edit. General passes a versioned environment from step to step. Bespoke addresses each export by name. The right margin follows this choice from lookup through publication. Use <em>See general</em> or <em>See bespoke</em> to jump to the corresponding block.</p>
+<p>Margin notes count iterations as the number of definitions <em>N</em> grows. <em>C</em> is the size of one chunk and <em>D</em> the trie depth. A constant number of calls can still do variable work inside the checker or the trie.</p>
 <div class="controls codecontrols"><span>Unshaded blocks share the same role.</span><span class="swatch">Shaded blocks show where the strategies differ.</span></div>
-<p>Each diagram shows the producer step on the left and the consumer step on the right, at K0. Circles denote thunks and squares denote cells. <code>put</code> publishes a value. <code>get</code> reads one. <code>putForce</code> names and demands an analysis. We omit the loop tree, state handoff and unrelated edges. These fragments show the first demand, before any signals.</p>
+<p>Each diagram shows the producer step on the left and the consumer step on the right, at K0. Circles denote thunks and squares denote cells. A <code>put</code> names a cell or thunk, a <code>get</code> reads a cell and a <code>force</code> demands a thunk. We draw the two parts of <code>putForce</code> separately because only the force signals here.</p>
+<p><a href="#ocaml-general-graph">Replay the two edits</a> with the arrows or select a stage. All four diagrams stay in sync. Choose <em>Compare</em> to keep the same stage and switch strategies. Follow pink edges against the arrows to see how a change reaches callers. A gold ring marks the reader under repair.</p>
+<p>The seven stages summarize the Fumola histories and illustrate the corresponding OCaml operations. They show the active dependencies for these two definitions, omitting superseded writes, the producer’s internal check, the loop state handoff and top-level observations. The OCaml diagrams assume that the first edit preserves the exported entry and the second changes it.</p>
 <h3>OCaml · the measured implementation</h3>
 <p>Hazel writes OCaml in Reason syntax. These excerpts translate the <a href="https://github.com/hazelgrove/hazel/blob/003843e50c773cb4115891fb9c432ce5127b15d5/test/Test_StaticsAdapton.re">Hazel harness</a> with the <a href="https://github.com/hazelgrove/hazel/blob/47b795d0bcce1444548b96c45b125623852b95eb/.experiment17/build.py">measured changes</a> into conventional OCaml syntax. We split the runtime <code>direct</code> branch into two listings, abbreviate module names and factor out setup and repair. They rely on Hazel’s <code>ctx0</code>, <code>vars_of</code> and <code>analyze</code>. The benchmark ran the integrated harness.</p>
 <p>The input of each step is a tuple of syntax annotation, pattern, definition and stable ID. Both branches run the same local Hazel analysis and retain its information map. The K0 comparison isolates the lookup and publication strategy. Increasing K in the general case also changes which steps share a thunk.</p>
+<h4 id="scan-cost">How much does one edit scan?</h4>
+<p><strong>The loop spans definitions. The list folds work inside one definition.</strong> Before the first demand, setup reads the whole program and builds a <a href="https://github.com/hazelgrove/hazel/blob/003843e50c773cb4115891fb9c432ce5127b15d5/src/adapton_ml/loop.ml">tree of chunk thunks</a>. On a replacement, <code>L.replace</code> indexes the affected chunk and rebuilds its thunk. <code>L.run</code> forces the root. The chunk runs its steps again, but a step can reuse its memoized analysis. A change that propagates down the chain can still reach every dependent definition.</p>
+<p>When an analysis runs, <code>vars_of</code> traverses one right-hand side, then sorts and deduplicates its variable occurrences. Even the large sum has at most 24 occurrences of two distinct names. <code>List.fold_left</code> therefore makes at most two lookups. The length calls scan the builtins plus those resolved inputs and, on output, one new entry. The remaining list operations process that one export. These bounds hold as the number of definitions grows in this experiment. The cost of each trie lookup can still grow with depth and leaf occupancy.</p>
+<p>For arbitrary Hazel code, one expression can mention the entire preceding program and one pattern can bind many names. K controls grouping between definitions. It places no bound on work inside one definition. For such inputs, a next experiment would retain a tree of expression fragments and combine their name sets incrementally, so a local edit need only revisit affected paths.</p>
 OCAML_LISTINGS
 <h3>Fumola · executable examples</h3>
 <p>Fumola gives the graph operations surface syntax. A backtick introduces a name, <code>:=</code> publishes a value, <code>@</code> reads a cell, and <code>force</code> demands a <code>thunk</code>. These modules use Fumola’s <a href="https://github.com/Adapton/Fumola/blob/7ba76803ffa35271d4f5991e1689b738522ad015/fumola/examples/typecheck/typecheck.fumola">small expression checker</a>. Its result is a type and an error count. The examples illustrate the algorithm and contribute no timings to the explorer.</p>
-<p>Each <code>demo()</code> checks the initial demand and both edits. In OCaml, <code>L.replace</code> updates the loop in place. In Fumola we pass the loop returned by <code>L.replace</code> to the next demand. Their graphs use the recorded node names. In general, <code>check(b0)</code> reads the root and leaf of the version created by <code>a0</code>. In bespoke, the same thunk reads <code>export(a0)</code> directly.</p>
+<p>Each <code>demo()</code> checks the initial demand and both edits. In OCaml, <code>L.replace</code> updates the loop in place. Fumola’s <a href="https://github.com/Adapton/Fumola/blob/7ba76803ffa35271d4f5991e1689b738522ad015/fumola/collections/loop.fumola"><code>L.replace</code></a> copies the input sequence by visiting every element. This linear traversal occurs before demand, even when the DCG limits repair to one chunk. Their graphs use the recorded node names. In general, <code>check(b0)</code> reads the root and leaf of the version created by <code>a0</code>. In bespoke, the same thunk reads <code>export(a0)</code> directly.</p>
 FUMOLA_LISTINGS
 <p><a href="#overview">Back to the techniques</a> · <a href="#explorer">Compare their costs</a></p>
 </section>
@@ -442,4 +463,55 @@ function draw(){
 document.querySelectorAll('#explorer + figure select:not(#inspect),#explorer + figure input').forEach(e=>e.onchange=()=>{if(['view','filter','shape','size','chunk'].includes(e.id))pair=null;draw()})
 $('reset').onclick=()=>{pair=null;draw()}
 draw()
+
+{
+ const graphs = document.querySelectorAll('.fragment[data-method]')
+ let frame = 0
+ function show(i) {
+   frame = Math.max(0, Math.min(6, i))
+   const values = {
+     input: frame === 0 ? '0' : frame < 3 ? '1000' : '1.5',
+     binding: frame < 4 ? 'Int' : 'Float',
+     result: frame < 6 ? 'Int' : 'Float',
+     output: frame < 6 ? 'Int' : 'Float'
+   }
+   for (const fig of graphs) {
+     const direct = fig.dataset.method === 'bespoke'
+     const steps = [
+       ['Initial demand', direct ? 'The reader gets a0’s type from one export cell. The step for b0 publishes Int.' : 'The reader follows a0’s hash through the root to the leaf. The step for b0 publishes Int.'],
+       ['Edit 1 · 0 → 1000', 'Replacing the step for a0 signals the loop’s force edge. The stored type is still Int. Demand the loop to check the new literal.'],
+       ['Reuse b0', direct ? 'Rechecking a0 yields Int again. Writing the same type to the export cell leaves the reader aligned. The cached b0 result stands.' : 'Rechecking a0 yields Int again. The path and the projected type are unchanged. Neither read signals, so the cached b0 result stands.'],
+       ['Edit 2 · 1000 → 1.5', 'The same force edge signals again. The new literal has yet to be checked. The stored Int still describes the previous program.'],
+       ['Signal the reader', (direct ? 'The producer publishes Float in the export cell. Its single get signals.' : 'The leaf now maps a0 to Float. Only the leaf get signals. The root still selects the same child.') + ' The signal travels back along force edges. The reader still holds Int.'],
+       ['Repair b0', (direct ? 'Demand reaches the reader. Its recorded Int differs from the Float in the export cell.' : 'Demand reaches the reader. The root read still agrees, but the leaf projection changed from Int to Float.') + ' The reader must run again. The separate put still names the same check.'],
+       ['Publish the result', (direct ? 'The reader gets Float directly and the step publishes it in b0’s export cell.' : 'The reader follows the trie path again and the step publishes Float in b0’s environment version.') + ' Both strategies recheck b0 once on this edit.']
+     ]
+     fig.querySelectorAll('[data-value]').forEach(el => el.textContent = values[el.dataset.value])
+     fig.querySelectorAll('[data-edge]').forEach(el => {
+       const active = el.dataset.edge === 'a' ? frame === 1 || frame === 3 :
+                      el.dataset.edge === 'b' && (frame === 4 || frame === 5)
+       el.style.display = active === el.classList.contains('hot') ? 'inline' : 'none'
+     })
+     fig.classList.toggle('repairing',frame === 5)
+     fig.querySelectorAll('[data-frame]').forEach(b => b.setAttribute('aria-pressed',+b.dataset.frame === frame))
+     fig.querySelector('[data-move="-1"]').disabled = frame === 0
+     fig.querySelector('[data-move="1"]').disabled = frame === 6
+     const [title, detail] = steps[frame]
+     const head = document.createElement('strong')
+     head.textContent = (frame+1) + ' / 7 · ' + title
+     fig.querySelector('.story').replaceChildren(head,detail)
+   }
+ }
+ for (const fig of graphs) {
+   fig.querySelectorAll('[data-frame]').forEach(b => b.onclick = () => show(+b.dataset.frame))
+   fig.querySelectorAll('[data-move]').forEach(b => b.onclick = () => show(frame + Number(b.dataset.move)))
+   fig.querySelector('.replay').onkeydown = e => {
+     if (!['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return
+     e.preventDefault()
+     show(e.key === 'Home' ? 0 : e.key === 'End' ? 6 : frame + (e.key === 'ArrowRight' ? 1 : -1))
+     fig.querySelector('[aria-pressed="true"]').focus()
+   }
+ }
+ show(0)
+}
 </script></body></html>

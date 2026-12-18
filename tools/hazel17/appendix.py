@@ -64,6 +64,29 @@ def notes(lang,d):
        'Demand the loop before reading the result. The replacement changes the literal but still exports Int. '+('Read the output through its named cell.' if d else 'Read the output from the returned map.'),False),
       ('edit','Change the type','Keep the same name and replace the literal with a float. The assertions require the dependent binding to become Float with zero errors. Both modules test the same outcomes.',False)]
 
+def iterations(lang,d,tag):
+    if lang=='ml':
+        return {
+          'name':'O(1) handle constructions per call.',
+          'read':'O(1) list iterations per definition here. The fold visits 0–2 names. Each length scans the fixed builtins plus at most 3 entries. The take copies one entry.',
+          'demand':'O(1) here. Reverse and filter each visit one new entry per step.',
+          'write':('O(1) here. One iteration writes one export.' if d else
+                   'O(1) here. Length and fold each visit one export. The trie update follows one path of depth D and processes a leaf.'),
+          'start':'N initial steps. Setup also indexes all N inputs and scans chunk ranges recursively to build the tree.',
+          'edit':'O(1) index access. Rebuilding a chunk visits its C inputs. Repair can reach O(N) steps in a cascade.'
+        }.get(tag)
+    return {
+      'lookup':'O(1) cell reads per use. One use in b0.',
+      'name':'O(1) state reads per step.',
+      'read':('One lookup per occurrence. Here a0 has zero and b0 has one.' if d else
+              'One trie lookup per distinct name. Here b0 reads two path cells at D = 1.'),
+      'write':('O(1) here. Two cell writes per step.' if d else
+               'One error write and one trie update. At D = 1 the update writes a leaf and a root.'),
+      'start':'N initial steps, here just two.',
+      'same':'O(N) iterations. Fumola rebuilds the input array even when the reader can reuse its answer.',
+      'edit':'O(N) input visits again, plus demand. Both definitions run this time.'
+    }.get(tag)
+
 def graph(lang,d,anchor):
     fum=lang=='fumola'
     left='defs(def(a0)-step)' if fum else 'defs(def-A-step)'
@@ -72,24 +95,58 @@ def graph(lang,d,anchor):
     targets=(['export(a0)' if fum else 'export-a0'] if d else
              ['ctx(a0)(/)','ctx(a0)(/0)'] if fum else ['ctx-A(/)','ctx-A(/0)'])
     p=anchor+'-graph'
-    chunks=[f'<svg viewBox="0 0 800 226" role="img" aria-label="{left} writes {", ".join(targets)}. {right} demands {check}, which reads those cells.">',defs(p)]
-    def label(x,y,s,code=False):
-        chunks.append(f'<text x="{x}" y="{y}" text-anchor="middle" style="fill:var(--{"ink" if code else "muted"});font:{"bold 15px monospace" if code else "15px system-ui"}">{s}</text>')
+    chunks=[f'<svg viewBox="0 0 800 310" role="img" aria-label="{left} writes {", ".join(targets)}. {right} demands {check}, which reads those cells.">',defs(p)]
+    def label(x,y,s,code=False,field=''):
+        attr=f' data-value="{field}"' if field else ''
+        chunks.append(f'<text{attr} x="{x}" y="{y}" text-anchor="middle" style="fill:var(--{"ink" if code else "muted"});font:{"bold 15px monospace" if code else "15px system-ui"}">{s}</text>')
+    def route(key,kind,*coords):
+        for signaled in (False,True):
+            flag='hot' if signaled else 'cold'
+            chunks.append(f'<g class="{flag}" data-edge="{key}">'+edge(p,*coords,kind,state='signaled' if signaled else None)+'</g>')
+    for x,title,key in [(103,'Loop · a0','a'),(704,'Loop · b0','b')]:
+        label(x,24,title)
+        chunks.append(thunk(x,52,r=13))
+        route(key,'force',x,66,x,154)
+        label(x+37,112,'force')
+    route('b','force',117,52,690,52)
+    label(403,40,'force')
     for x,s,t in [(103,left,'Producer · a0'),(521,check,'Reader · b0'),(704,right,'Step · b0')]:
-        chunks.append(thunk(x,107,r=15))
-        label(x,42,t)
-        label(x,149,s,True)
-    chunks.append(edge(p,688,107,537,107,'putForce'))
-    label(613,92,'putForce')
+        chunks.append(thunk(x,170,r=15))
+        label(x,214,s,True)
+        label(x,237,t)
+    chunks.append('<circle class="ring" cx="521" cy="170" r="20" stroke="#e6b775" stroke-width="3" fill="none"/>')
+    label(103,266,'0',True,'input')
+    label(521,266,'Int',True,'result')
+    label(704,266,'Int',True,'output')
+    # Only force is signaled on the consumer. Keep the parallel put visible.
+    chunks.append(edge(p,690,162,535,162,'put'))
+    route('b','force',690,178,535,178)
+    label(613,147,'put')
+    label(613,199,'force')
     for i,t in enumerate(targets):
-        y=107 if d else [64,168][i]
+        y=170 if d else [115,230][i]
         dy=0 if d else [-5,5][i]
-        chunks.extend([cell(311,y,s=13),edge(p,118,107+dy,297,y,'put'),edge(p,506,107+dy,325,y,'get')])
+        chunks.extend([cell(311,y,s=13),edge(p,118,170+dy,297,y,'put')])
+        route('b' if d or i else 'root','get',506,170+dy,325,y)
         label(311,y+36,t,True)
-        label(205,86+dy*5,'put')
-        label(415,86+dy*5,'get')
+        if d or i:
+            label(311,y+58,'Int',True,'binding')
+        label(205,150+dy*6,'put')
+        label(415,150+dy*6,'get')
     chunks.append('</svg>')
     return ''.join(chunks)
+
+def replay(lang,d,anchor,key,other):
+    phases=['Initial','Edit 1','Reuse','Edit 2','Signal','Repair','Result']
+    buttons=''.join(f'<button data-frame="{i}" aria-pressed="{str(i==0).lower()}">{title}</button>' for i,title in enumerate(phases))
+    peer=anchor.split('-')[0]+'-'+other+'-graph'
+    return f"""<figure id="{anchor}-graph" class="fragment" data-method="{'bespoke' if d else 'general'}">
+    <div class="dcgbar"><strong>DCG {key} · {TITLES[lang]} · {'Bespoke' if d else 'General'}</strong><a href="#{peer}">Compare {other} ↗</a></div>
+    <div class="controls replay" role="group" aria-label="Replay {key}">
+    <button data-move="-1" aria-label="Previous step" disabled>←</button>{buttons}<button data-move="1" aria-label="Next step">→</button></div>
+    <div class="dcgbar"><code>a0 = <span data-value="input">0</span> &nbsp; b0 = a0</code><small>Pink edges carry signals</small></div>
+    <div class="scroll">{graph(lang,d,anchor)}</div>
+    <div class="story" role="status" aria-atomic="true"></div>"""
 
 def listing(lang,d):
     name='bespoke' if d else 'general'
@@ -109,12 +166,15 @@ def listing(lang,d):
     line=1
     for block,(tag,title,note,different) in zip(parts,annotations):
         code='\n'.join(f'<span data-line="{line+i}">{paint(x)}</span>' for i,x in enumerate(block.splitlines()))
+        cost=iterations(lang,d,tag)
+        if cost:
+            note+=f'<span class="cost">{cost}</span>'
         target='read' if tag=='lookup' else tag
         out.append(f'<div id="{anchor}-{tag}" class="pair {"different" if different else "shared"}"><pre><code>{code}</code></pre><div class="margin"><b>{title}</b> {note} <a href="#{prefix}-{other}-{target}">See {other} ↗</a></div></div>')
         line+=len(block.splitlines())+1
     detail=('Fumola names from the recorded first demand.' if lang=='fumola' else
             'A and B stand for the two syntax IDs. The drawing uses illustrative IDs and depth 1 for the general case.')
-    out.extend(['</div>',f'<figure class="fragment"><div class="scroll">{graph(lang,d,anchor)}</div>',
+    out.extend(['</div>',replay(lang,d,anchor,key,other),
                 f'<figcaption>DCG {key}. {detail} The <a href="#{anchor}-write">producer writes</a> '+('one export cell' if d else 'a root and a leaf')+f'. The <a href="#{anchor}-read">reader depends on</a> '+('that cell' if d else 'both cells through projected reads')+'.</figcaption></figure></section>'])
     return ''.join(out)
 
