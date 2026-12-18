@@ -30,7 +30,19 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==17:
+    if number==18:
+        rect(20,12,260,166,teal,5,.06)
+        path('M20 12H280V178H20ZM150 12V178M20 95H280M85 12V95M20 54H150',teal,1.7)
+        rect(20,115,260,24,gold,1,.15)
+        path('M20 115H280M20 139H280',gold,2)
+        for x,y,r in [(54,32,8),(111,74,11),(235,43,12),(54,156,9),(249,126,8)]:
+            dot(x,y,r,violet)
+        for y in [35,74,126,157]:
+            dot(150,y,10,rose)
+        path('M87 127H136',ink,2,'4 3')
+        dot(86,127,5,ink)
+        dot(86,127,2,paper)
+    elif number==17:
         text(150,26,'Hazel · type checking',16,ink,650)
         card(13,48,116,36,violet,'let a = 1')
         card(171,48,116,36,rose,'let a = 1.5')

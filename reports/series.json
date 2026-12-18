@@ -142,5 +142,14 @@
     "date": "2026-12-17",
     "kind": "Implementation study",
     "blurb": "Edit a literal, change its type, then undo. Compare Hazel dev, a context fix, DefStatics and two ways to use Adapton on the same programs."
+  },
+  {
+    "n": 18,
+    "wip": true,
+    "title": "How far must a spatial query look?",
+    "subtitle": "Fixed addresses, seam trees and demand-driven nearest neighbors in OCaml",
+    "date": "2026-12-18",
+    "kind": "Design study",
+    "blurb": "Move a disk across a quadtree boundary. Compare seven search strategies for point and shape intersections and lazy nearest neighbors. When objects line up on a seam, can an interval tree recover locality?"
   }
 ]

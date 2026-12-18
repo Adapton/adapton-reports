@@ -1,0 +1,114 @@
+const $=id=>document.getElementById(id), data=TRIAL_DATA,xs=CHECKPOINTS
+const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'64-way',side:'Side trees',plainSide:'Plain + sides'}
+const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592']
+const fmt=t=>t.toLocaleString('en-US',{maximumFractionDigits:3})
+const shapes={point:'Point intersection',rect:'Rectangle intersection',object:'Scene disk intersection',one:'Nearest 1',eight:'Nearest 8',many:'Nearest 32',from:'Nearest 8 to scene disk'}
+const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam'}
+const opts=(id,d,initial)=>{for(const [k,v] of Object.entries(d))$(id).add(new Option(v,k,false,k===initial))}
+opts('pattern',patterns,'seam');opts('query',shapes,'eight');opts('baseline',names,'scan')
+const key=()=>[$('n').value,$('pattern').value,$('query').value].join('-')
+let pair=null
+function scene(){
+ const x=+$('px').value,y=+$('py').value,r=+$('radius').value
+ const aux=$('aux').checked
+ let a=0,b=0,u=16,v=16,way='1',axis='',depth=0
+ let svg='<rect width="320" height="320" rx="4" fill="var(--bg)"/>'
+ function line(x1,y1,x2,y2,c){
+   return '<line x1="'+20*x1+'" y1="'+(320-y1*20)+'" x2="'+20*x2+'" y2="'+(320-y2*20)+'" stroke="'+c+'" stroke-width="1.7"/>'
+ }
+ while(depth<4){
+   const i=(a+u)/2,j=(b+v)/2
+   const sx=x-r>=i?1:x+r<=i?0:-1,sy=y-r>=j?1:y+r<=j?0:-1
+   if(axis!=='y')svg+=line(i,b,i,v,axis?'var(--gold)':'var(--teal)')
+   if(axis!=='x')svg+=line(a,j,u,j,axis?'var(--gold)':'var(--teal)')
+   if(sx<0&&sy<0)break
+   if(!axis&&(sx<0||sy<0)){
+     if(!aux)break
+     axis=sx<0?'y':'x'
+     way+=' · '+axis+'/'
+   }
+   if(axis==='x'&&sx<0||axis==='y'&&sy<0)break
+   if(axis!=='y'){if(sx)a=i;else u=i}
+   if(axis!=='x'){if(sy)b=j;else v=j}
+   way+=axis?(axis==='x'?sx:sy):sx+2*sy
+   depth++
+ }
+ $('grid').innerHTML=svg+'<rect x="'+20*a+'" y="'+(320-20*v)+'" width="'+20*(u-a)+'" height="'+20*(v-b)+'" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-width="2"/><circle cx="'+20*x+'" cy="'+(320-20*y)+'" r="'+20*r+'" fill="var(--rose)" fill-opacity=".65" stroke="var(--rose)" stroke-width="2"/>'
+ $('where').textContent='Disk ('+(x-8)+', '+(y-8)+'), r = '+r+' · address '+way
+ $('home').textContent='Home ['+(a-8)+', '+(u-8)+'] × ['+(b-8)+', '+(v-8)+']. '+(axis?'The side tree keeps splitting '+axis+'.':depth===0?'This disk stays at the root.':'Each digit selects a quadrant.')
+}
+for(const id of ['px','py','radius','aux'])$(id).oninput=scene
+scene()
+function compare(key,a,b,j){
+ const t=data[key][a][0][j],other=data[key][b][0][j]
+ return t===other?'tie with '+names[b]:fmt(Math.max(t,other)/Math.min(t,other))+'× '+(t<other?'speedup':'slowdown')+' vs '+names[b]
+}
+function crossings(k,a,b){
+ const out=[]
+ let last=0,at=0
+ xs.forEach((x,j)=>{
+   const sign=Math.sign(data[k][a][0][j]-data[k][b][0][j])
+   if(sign&&last&&sign!==last)out.push([xs[at],x,sign<0?a:b])
+   if(sign){last=sign;at=j}
+ })
+ return out
+}
+function pick(k,which){
+ const [n,p,q]=k.split('-')
+ $('n').value=n;$('pattern').value=p;$('query').value=q;pair=which
+ render();$('explorer').scrollIntoView()
+}
+function render(){
+ const k=key(),sample=data[k],group=pair||ms
+ $('all').disabled=!pair
+ $('caption').textContent=patterns[$('pattern').value]+' · '+shapes[$('query').value]+' · '+Number($('n').value).toLocaleString('en-US')+' objects'
+ const log=$('scale').checked, top=Math.max(...group.map(m=>sample[m][0].at(-1)))*1.05
+ const X=j=>70+112*j,Y=t=>292-246*(log?Math.log1p(t)/Math.log1p(top):t/top)
+ let svg='<text x="12" y="22">Cumulative CPU time (ms)</text>'
+ for(let i=0;i<=4;i++){
+   const t=log?Math.expm1(i*Math.log1p(top)/4):i*top/4
+   svg+='<path d="M70 '+Y(t)+'H742" stroke="var(--line)"/><text x="62" y="'+(Y(t)+5)+'" text-anchor="end">'+(+t.toPrecision(3))+'</text>'
+ }
+ xs.forEach((x,j)=>svg+='<text x="'+X(j)+'" y="316" text-anchor="middle">'+x+'</text>')
+ svg+='<text x="406" y="348" text-anchor="middle">Moves so far · sampled checkpoints</text>'
+ const color=m=>colors[ms.indexOf(m)]
+ for(const m of group)svg+='<polyline stroke="'+color(m)+'" fill="none" stroke-width="2.8" points="'+sample[m][0].map((t,j)=>X(j)+','+Y(t)).join(' ')+'"/>'
+ for(const m of group)sample[m][0].forEach((t,j)=>svg+='<g tabindex="0" role="button" data-m="'+m+'" data-j="'+j+'" aria-label="'+names[m]+', '+xs[j]+' moves, '+fmt(t)+' ms"><circle cx="'+X(j)+'" cy="'+Y(t)+'" r="10" fill="transparent"/><circle cx="'+X(j)+'" cy="'+Y(t)+'" r="4.8" fill="'+color(m)+'" stroke="var(--paper)"/></g>')
+ $('chart').innerHTML=svg
+ $('legend').innerHTML=group.map(m=>'<span style="--c:'+color(m)+'"><button data-m="'+m+'" data-j="0">'+names[m]+'</button> <button data-m="'+m+'" data-j="6">'+fmt(sample[m][0][6])+' ms</button></span>').join('')
+ function detail(m,j){
+   $('detail').innerHTML='<b>'+names[m]+' · '+(j?xs[j]+' moves':'initial build and query')+' · '+fmt(sample[m][0][j])+' ms</b>'+group.filter(b=>b!==m).map(b=>'<div>'+compare(k,m,b,j)+'</div>').join('')
+ }
+ document.querySelectorAll('[data-m]').forEach(e=>e.onfocus=e.onclick=e.onpointerenter=()=>detail(e.dataset.m,+e.dataset.j))
+ const winner=group.reduce((a,b)=>sample[a][0].at(-1)<=sample[b][0].at(-1)?a:b)
+ detail(winner,6)
+ $('vals').innerHTML=group.map(m=>{
+   const [t,gets,lo,hi]=sample[m]
+   return '<tr><td style="border-left:4px solid '+color(m)+'">'+names[m]+(winner===m?' 🏆':'')+'</td><td>'+fmt(t[0])+'</td><td>'+fmt(t[6])+'</td><td>'+fmt(lo)+'–'+fmt(hi)+'</td><td>'+((!sample[m][1])?'—':fmt(gets))+'</td></tr>'
+ }).join('')
+ table()
+}
+function table(){
+ const base=$('baseline').value, rows=[]
+ for(const k of $('scope').checked?[key()]:Object.keys(data)){
+   const [n,p,q]=k.split('-')
+   for(const other of ms)if(other!==base){
+     const flips=crossings(k,base,other)
+     if(!flips.length&&$('only').checked)continue
+     const lead=data[k][base][0][6]-data[k][other][0][6]
+     const result=flips.map(([a,b,m])=>a+'–'+b+' → '+names[m]).join(', ')||(lead===0?'Ends tied':names[lead<0?base:other]+' · no reversal')
+     const tr=document.createElement('tr')
+     tr.innerHTML='<td><button>'+names[other]+'</button></td><td>'+n+'</td><td>'+patterns[p]+'</td><td>'+shapes[q]+'</td><td>'+result+'</td>'
+     tr.onclick=()=>pick(k,[base,other])
+     rows.push([flips[0]?.[1]??Infinity,tr])
+   }
+ }
+ $('rows').replaceChildren(...rows.sort((a,b)=>a[0]-b[0]).map(r=>r[1]))
+ $('count').textContent=rows.length+' comparisons against '+names[base]+(rows.length?'':' · clear the reversal filter to see all')
+}
+for(const id of ['n','pattern','query'])$(id).onchange=()=>{pair=null;render()}
+for(const id of ['baseline','scope','only'])$(id).onchange=()=>{pair=null;render()}
+$('scale').onchange=render
+$('all').onclick=()=>{pair=null;render()}
+document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>pick(b.dataset.load,null))
+render()

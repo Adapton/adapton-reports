@@ -1,0 +1,33 @@
+from csv import DictReader
+from statistics import median
+from pathlib import Path
+from collections import defaultdict
+here=Path(__file__).parent
+marks=[0,1,4,16,64,256,1024]
+methods=['scan','plain','quad','pack2','pack3','side','plainSide']
+def read():
+    samples=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
+    with (here/'trials.csv').open() as f:
+        for row in DictReader(f):
+            key='-'.join(row[x] for x in ('n','pattern','query'))
+            trial=samples[key][row['method']][int(row['trial'])]
+            assert int(row['edits'])==marks[len(trial)]
+            trial.append((float(row['ms']),int(row['gets'])))
+    result={}
+    for key,group in samples.items():
+        if len(group)!=7 or any(len(ts)!=3 or any(len(t)!=7 for t in ts.values()) for ts in group.values()):continue
+        result[key]={}
+        for m in methods:
+            ts=list(group[m].values())
+            elapsed=[median(a[i][0] for a in ts) for i in range(7)]
+            assert elapsed==sorted(elapsed)
+            reads=[a[-1][1]-a[0][1] for a in ts]
+            assert len(set(reads))==1
+            result[key][m]=[elapsed,reads[0],min(t[-1][0] for t in ts),max(t[-1][0] for t in ts)]
+    return result
+if __name__=='__main__':
+    data=read()
+    print('complete',len(data))
+    for k,g in data.items():
+        if k.startswith('4096') or k.startswith('1024-seam'):
+            print(k,*[round(g[m][0][-1],2) for m in methods],g['quad'][1],g['side'][1])

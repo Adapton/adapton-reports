@@ -1,0 +1,261 @@
+module A = Adapton
+let name = A.Symbol.text
+
+(* @geometry *)
+type box = { x:int; y:int; u:int; v:int }
+type shape = { box:box; r:int }
+let rect x y u v = {box={x;y;u;v}; r=0}
+let disk x y r = {box={x;y;u=x;v=y}; r}
+let bounds {box=b;r} =
+  {x=b.x-r; y=b.y-r; u=b.u+r; v=b.v+r}
+let distance a b =
+  let dx = max 0 (max (a.box.x-b.box.u) (b.box.x-a.box.u)) in
+  let dy = max 0 (max (a.box.y-b.box.v) (b.box.y-a.box.v)) in
+  let d = dx*dx + dy*dy and r = a.r+b.r in
+  if d <= r*r then (0,0) else (d,r)
+
+(* @compare *)
+(* Compare sqrt(a)-r with sqrt(b)-s. Inputs are bounded by the scene. *)
+let rec order (a,r) (b,s) =
+  if r < s then -(order (b,s) (a,r))
+  else if r = s then compare a b
+  else
+    let d = r-s in
+    let t = a-b-d*d in
+    if t < 0 then -1 else compare (t*t) (4*d*d*b)
+
+(* @address *)
+let world = (rect 0 0 1024 1024).box
+let depth = 8
+let side lo hi mid =
+  if lo >= mid then 1 else if hi <= mid then 0 else -1
+
+let route shape =
+  let b = bounds shape in
+  let rec go p k a path =
+    let path = (p,k,a)::path in
+    let h = (a.u-a.x)/2 in
+    let i = side b.x b.u (a.x+h) in
+    let j = side b.y b.v (a.y+h) in
+    if k = depth || i < 0 || j < 0 then path
+    else
+      let x = a.x+i*h and y = a.y+j*h in
+      go (4*p+i+2*j) (k+1) {x;y;u=x+h;v=y+h} path
+  in
+  if b.x<0 || b.y<0 || b.u>1024 || b.v>1024 then
+    invalid_arg "outside the scene";
+  go 1 0 world []
+
+(* @seams *)
+(* Negative addresses separate side trees from quadrant paths. *)
+let with_seams shape path =
+  let p,k,a = List.hd path in
+  let b = bounds shape in
+  let xcut = side b.x b.u ((a.x+a.u)/2) < 0 in
+  let ycut = side b.y b.v ((a.y+a.v)/2) < 0 in
+  let rec split a k code path =
+    if k=depth then path else
+    let lo,hi,left,right =
+      if xcut then b.y,b.v,a.y,a.v else b.x,b.u,a.x,a.u in
+    let mid = (left+right)/2 in
+    let bit = side lo hi mid in
+    if bit<0 then path else
+    let l,h = if bit=0 then left,mid else mid,right in
+    let next = if xcut then {a with y=l;v=h} else {a with x=l;u=h} in
+    let code = 2*code+bit in
+    let axis = if xcut then 0 else 1 in
+    let id = -((2*p+axis)*512+code) in
+    split next (k+1) code ((id,k+1,next)::path)
+  in
+  if xcut=ycut then path else split a k 1 path
+
+(* @storage *)
+type 'a slot = Plain of 'a ref | Tracked of 'a A.cell
+let slot tracked label value =
+  if tracked then Tracked (A.cell (name label) value)
+  else Plain (ref value)
+let read = function Plain r -> !r | Tracked c -> A.get c
+let write s v = match s with
+  | Plain r -> r := v
+  | Tracked c -> A.poke c v
+
+type node = {
+  groups : (int * box * int list) list;
+  children : (int * box) list;
+}
+type scene = {
+  width:int; tracked:bool; seams:bool;
+  objects:shape slot array;
+  nodes:(int,node slot) Hashtbl.t;
+}
+
+(* @insert *)
+let bucket s shape =
+  let path = route shape in
+  let path = if s.seams then with_seams shape path else path in
+  let rec ensure = function
+    | [] -> None
+    | (p,k,b)::rest ->
+      if k mod s.width <> 0 then ensure rest
+      else begin
+        if not (Hashtbl.mem s.nodes p) then (
+          let parent = ensure rest in
+          let empty = {groups=[];children=[]} in
+          let c = slot s.tracked ("region/"^string_of_int p) empty in
+          Hashtbl.add s.nodes p c;
+          Option.iter (fun up ->
+            let old = read up in
+            write up {old with children=(p,b)::old.children}) parent);
+        Some (Hashtbl.find s.nodes p)
+      end
+  in
+  let p,_,b = List.hd path in
+  Option.get (ensure path),p,b
+
+let change (cell,p,b) f =
+  let node = read cell in
+  let rec edit = function
+    | [] -> [p,b,f []]
+    | (q,_,ids)::rest when q=p ->
+        (match f ids with [] -> rest | xs -> (p,b,xs)::rest)
+    | g::rest -> g::edit rest
+  in write cell {node with groups=edit node.groups}
+
+let build tracked width input =
+  let objects = Array.mapi (fun i v ->
+    slot tracked ("object/"^string_of_int i) v) input in
+  let s = {width=max 1 width;seams=(width=0);tracked;objects;nodes=Hashtbl.create 128} in
+  Array.iteri (fun i v -> change (bucket s v) (List.cons i)) input;
+  s
+
+(* @move *)
+let move s id shape =
+  let c = s.objects.(id) in
+  let old = bucket s (read c) and dest = bucket s shape in
+  let _,p,_ = old and _,q,_ = dest in
+  if p <> q then (
+    change old (List.filter ((<>) id));
+    change dest (List.cons id));
+  write c shape
+
+(* @intersections *)
+type query = Probe of shape | Object of int
+let resolve s = function
+  | Probe q -> q,-1
+  | Object id -> read s.objects.(id),id
+
+let intersects s query =
+  let q,skip = resolve s query in
+  let overlaps box = distance q {box;r=0} = (0,0) in
+  let found = ref [] in
+  let rec visit p =
+    let n = read (Hashtbl.find s.nodes p) in
+    List.iter (fun (_,b,ids) ->
+      if overlaps b then List.iter (fun i ->
+        if i<>skip && distance q (read s.objects.(i))=(0,0)
+        then found := i::!found) ids) n.groups;
+    List.iter (fun (child,b) ->
+      if overlaps b then visit child) n.children
+  in
+  visit 1;
+  List.sort compare !found
+
+(* @queue *)
+type work = Region of int | Group of int list | Hit of int
+type heap = Empty | Heap of (int*int) * work * heap list
+let tie = function Hit i -> i | _ -> -1
+let merge a b = match a,b with
+  | Empty,x | x,Empty -> x
+  | Heap (d,x,l),Heap (e,y,r) ->
+    let c = order d e in
+    if c<0 || (c=0 && tie x <= tie y) then Heap (d,x,b::l)
+    else Heap (e,y,a::r)
+let push d x h = merge (Heap (d,x,[])) h
+let rec pairs = function
+  | [] -> Empty | [x] -> x
+  | a::b::rest -> merge (merge a b) (pairs rest)
+
+(* @expand *)
+let rec advance s q skip = function
+  | Empty -> None
+  | Heap (d,task,children) ->
+    let rest = pairs children in
+    match task with
+    | Hit i -> Some ((i,d),rest)
+    | Region p ->
+      let n = read (Hashtbl.find s.nodes p) in
+      let lower box = distance q {box;r=0} in
+      let h = List.fold_left (fun h (p,b) ->
+        push (lower b) (Region p) h) rest n.children in
+      let h = List.fold_left (fun h (_,b,ids) ->
+        push (lower b) (Group ids) h) h n.groups in
+      advance s q skip h
+    | Group ids ->
+      let h = List.fold_left (fun h i ->
+        if i=skip then h else
+          push (distance q (read s.objects.(i))) (Hit i) h
+      ) rest ids in
+      advance s q skip h
+
+(* @stream *)
+type step = Done | Next of (int * (int*int)) * step A.thunk
+let start = push (0,0) (Region 1) Empty
+let nearest s query =
+  let rec next (rank,q,skip,h) =
+    match advance s q skip h with
+    | None -> Done
+    | Some (hit,rest) ->
+      let tail = A.thunk (name ("tail/"^string_of_int rank))
+        next (rank+1,q,skip,rest) in
+      Next (hit,tail)
+  in
+  A.thunk (name "first") (fun query ->
+    let q,skip = resolve s query in
+    next (1,q,skip,start)) query
+
+let rec take k thunk =
+  if k=0 then [] else match A.force thunk with
+    | Done -> []
+    | Next ((id,_),tail) -> id :: take (k-1) tail
+(* @end *)
+
+let index tracked width input query k =
+  let s = build tracked width input in
+  let ask =
+    if not tracked then
+      if k=0 then fun () -> intersects s query
+      else fun () ->
+        let q,skip = resolve s query in
+        let rec prefix n h = if n=0 then [] else
+          match advance s q skip h with None -> []
+          | Some ((id,_),rest) -> id :: prefix (n-1) rest
+        in prefix k start
+    else if k=0 then
+      let t = A.thunk (name "overlaps") (intersects s) query in
+      fun () -> A.force t
+    else
+      let t = nearest s query in fun () -> take k t
+  in (move s,ask)
+
+let compare_hit (i,d) (j,e) =
+  let c = order d e in if c=0 then compare i j else c
+
+let scan input query k =
+  let q,skip = match query with Probe q -> q,-1 | Object i -> input.(i),i in
+  if k=0 then (
+    let found = ref [] in
+    for i=Array.length input-1 downto 0 do
+      if i<>skip && distance q input.(i)=(0,0) then found:=i::!found
+    done; !found)
+  else (
+    let best = Array.make k (-1,(0,0)) and used = ref 0 in
+    Array.iteri (fun i obj ->
+      if i<>skip then (
+        let x = i,distance q obj in
+        if !used<k || compare_hit x best.(k-1)<0 then (
+          let j = ref (min !used (k-1)) in
+          while !j>0 && compare_hit x best.(!j-1)<0 do
+            best.(!j)<-best.(!j-1); decr j
+          done;
+          best.(!j)<-x; used:=min k (!used+1)))) input;
+    List.init !used (fun i -> fst best.(i)))

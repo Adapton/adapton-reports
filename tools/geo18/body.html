@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How far must a spatial query look? · Adapton implementation notes</title>
+<style>
+:root{--bg:#fbfaf7;--paper:white;--ink:#1f2328;--muted:#56616d;--line:#dfded6;--accent:#7140bb;--teal:#0e7490;--link:#1d4ed8;--gold:#b46700;--rose:#cb4865}
+@media(prefers-color-scheme:dark){:root{--bg:#15171a;--paper:#1d2024;--ink:#e8e6e3;--muted:#b1b8c2;--line:#39414a;--accent:#c4b5fd;--teal:#67e8f9;--link:#93c5fd;--gold:#fbbf24;--rose:#f77191}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 system-ui,sans-serif}main{max-width:1020px;margin:auto;padding:32px 16px 80px}
+h1{font-size:2em;line-height:1.2;margin:0 0 8px}h2{font-size:1.38em;margin:44px 0 10px;border-top:2px solid var(--line);padding-top:9px}h3{font-size:1.08em;margin:22px 0 4px}
+p,li{max-width:78ch}a,button{color:var(--link);text-underline-offset:3px}li{margin:7px 0}small,figcaption,.meta,th,label{color:var(--muted)}.meta{margin:0 0 10px;font-size:.93em}
+nav,.controls,#legend{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}nav{margin:20px 0;font-size:.94em}figure,pre{background:var(--paper);border:1px solid var(--line);padding:16px;margin:18px 0;border-radius:9px}figcaption{font-size:.91em;margin:14px 0 2px}
+label{font-size:.91em}select{max-width:100%;margin-left:5px;border:1px solid var(--muted);background:var(--paper);color:var(--ink);padding:5px;border-radius:5px;font:inherit}
+input{accent-color:var(--teal)}button{border:none;padding:0;background:none;font:inherit;text-decoration:underline;cursor:pointer}button:disabled{color:var(--muted);cursor:default}
+#placement-demo{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:28px;align-items:center}
+#placement-demo label{display:block;margin:9px 0}input[type=range]{width:65%;vertical-align:middle}
+svg{display:block;width:100%;fill:var(--muted);font:14px system-ui}#grid{border:1px solid var(--muted)}
+#legend{margin-bottom:8px}#legend span{border-left:8px solid var(--c);padding-left:6px;font-size:.9em}#legend button:first-child{color:var(--ink);font-weight:600}
+#detail{padding:12px;background:var(--bg);border-radius:6px;display:grid;grid-template-columns:1fr 1fr;font-size:.9em;font-variant-numeric:tabular-nums}#detail b{grid-column:1/-1}#caption{font-weight:650;color:var(--teal)}
+.scroll,pre{overflow:auto}.scroll{max-height:400px}table{border-collapse:collapse;width:100%;font-size:.89em;font-variant-numeric:tabular-nums}td,th{padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}td:first-child,th:first-child{text-align:left}th{position:sticky;top:0;background:var(--paper)}#rows tr{cursor:pointer}tbody tr:hover{background:var(--bg)}
+.listing{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(210px,1fr);gap:18px;align-items:start}
+article{scroll-margin-top:10px}article:target h3{color:var(--accent)}pre{font:13px/1.6 ui-monospace,monospace;padding:13px;margin:9px 0}
+aside{border-left:3px solid var(--teal);padding:0 13px;font-size:.92em;margin:12px 0}
+.k,.kc,.kw,.kt,.o{color:var(--accent)}.nf,.nc,.nn,.nb{color:var(--teal)}.s,.s2,.mi{color:var(--gold)}.c,.cm{color:var(--muted);font-style:italic}
+@media(max-width:710px){.listing,#placement-demo,#detail{grid-template-columns:1fr}#placement-demo{gap:12px}#grid{max-width:320px;margin:auto}figure{padding:11px}.controls{gap:8px}h1{font-size:1.7em}#chart{min-width:580px}#plot{overflow-x:auto}.listing{gap:2px}}
+</style></head><body><main>
+<p class="meta"><a href="../">Adapton implementation notes</a> · Report 018 · 18 December 2026 · <strong style="color:var(--gold)">Work in progress</strong></p>
+<h1>How far must a spatial query look?</h1>
+<p class="meta">Fixed addresses, seam trees and demand-driven nearest neighbors in OCaml</p>
+<nav><a href="#abstract">Abstract</a><a href="#placement">Addresses</a><a href="#seam">Seam trees</a><a href="#queries">Queries</a><a href="#nearest">Nearest first</a><a href="#setup">Experimental setup</a><a href="#explorer">Crossover explorer</a><a href="#results">Results</a><a href="#conclusion">Conclusion</a><a href="#appendix">A · Code</a></nav>
+<h2 id="abstract">Abstract</h2>
+<p>A quadtree can lose most of its advantage when many objects cross the same dividing line. A query near the south end of the line then inspects objects far to the north. We test a second tree that indexes these objects <em>along</em> the line. We also ask how much of the search Adapton can reuse after a move and how much can wait until the caller demands another neighbor.</p>
+<p>For the nearest eight objects on a crowded seam, an ordinary index with side trees cuts the 4,096-object trace from 331 to 28 ms. Tracking that side index with Adapton brings it to 18 ms. When a disk repeatedly moves onto and off the probe in a scattered scene, the plain quadtree wins. This is an OCaml design study for a possible extension to the <a href="https://github.com/Adapton/adapton-consensus/tree/main/standard">Adapton standard</a>. It covers a bounded plane. Earth coordinates, curved distances and ellipses are left for later.</p>
+<p><a href="#explorer">Try the measured crossovers ↓</a></p>
+<h2 id="placement">What determines an address?</h2>
+<p>The origin and spacing belong to the grid. Neither changes when objects arrive or leave. Choose a fixed square, halve both axes, and descend only if the object’s entire bounding box fits one child. Stop at the first crossing or at a fixed depth. Store each object ID once. A node can own objects and still have children.</p>
+<p>A disk centered on the vertical split illustrates the problem. Move it north or south below. The purple rectangle is the region that owns the disk. Switch off the side tree to see how much of the world shares its address.</p>
+<figure>
+<div id="placement-demo">
+<svg id="grid" role="img" aria-label="Fixed grid and the region containing a movable disk" viewBox="0 0 320 320"></svg>
+<div><strong>Figure 1 · Where does the disk live?</strong>
+<label>West / east <input type="range" id="px" min="2" max="14" value="8"></label>
+<label>South / north <input type="range" id="py" min="2" max="14" value="3"></label>
+<label>Radius <input type="range" id="radius" min="1" max="2" value="1"></label>
+<label><input id="aux" type="checkbox" checked> Index along seams</label>
+<p id="where" aria-live="polite"></p><p id="home"></p>
+<small>Blue lines divide quadrants. Gold lines split a seam. The disk is pink. The viewer shows just the decisions for this disk.</small></div>
+</div>
+<figcaption>Illustrative square [−8, 8]², four subdivisions. The benchmark translates the origin to grid coordinates (512, 512) in a 1,024 × 1,024 square and allows eight subdivisions.</figcaption>
+</figure>
+<p>The root has address 1. Append a base-four digit for each quadrant, going from southwest (0) through southeast (1), northwest (2) and northeast (3). A box touching a line from one side stays on that side. A point on the line goes to the high side. Query regions include their boundaries, so contact across an edge still counts. The <a href="#code-address">routing code</a> returns the deepest prefix first.</p>
+<p>Only occupied paths need to be created. The first insertion down a missing path creates the links. A crowded bucket does not trigger subdivision. This choice keeps an object’s address independent of its neighbors. It also leaves some sparse paths long. Empty paths survive moves in this prototype.</p>
+<h3>Object identity and spatial identity</h3>
+<p>Each shape has a cell addressed by its ID. Each region has a separate cell containing local groups of IDs and links to children. A move within a logical bucket writes only the shape. A move to another bucket also removes and reinserts the ID. The query runs after both writes. See <a href="#code-storage">cells</a>, <a href="#code-insert">path creation</a> and <a href="#code-move">the move operation</a>.</p>
+<p>As in <a href="../017/#continuum">Report 017</a>, we can vary the number of decisions per cell. Packing two or three quadrant digits produces up to 16 or 64 child links. A box that stops between those boundaries keeps its own logical prefix inside the packed cell. The packing changes which reads share a dependency. It leaves the geometry intact.</p>
+<h2 id="seam">A second tree along a seam</h2>
+<p>Suppose every disk crosses x = 0. In the ordinary quadtree each disk belongs at the root. Reading the root reveals all the IDs, and a query can end up depending on every disk. A move anywhere along that line can then invalidate the query.</p>
+<p>A vertical crossing still leaves a useful coordinate, y. Start an interval tree at that quadrant and keep halving the y interval while the bounding box fits. For a horizontal crossing use x. <a href="#code-seams">The side-tree address</a> records the host quadrant, axis and binary path. Moving between two intervals can now leave a remote reader alone.</p>
+<p>Objects spanning both splits stay at the host. For these rectangles and disks, crossing both lines does <em>not</em> always imply containing the center. A disk centered at (3, 3) with radius 4 crosses both axes but misses (0, 0). Its bounding box is only a conservative filter. We test the actual shape before returning it.</p>
+<h2 id="queries">What is a hit?</h2>
+<h3 id="geometry">One distance for three query forms</h3>
+<p>The caller supplies a point, a hypothetical shape or an object ID. A scene query reads the current shape and excludes that ID. A hypothetical query inserts nothing and excludes nothing. Intersections include touching. For example, a disk used as a probe finds an identical disk already in the scene.</p>
+<p>Represent a rectangle as its own box with radius zero, a disk as its center box with radius r, and a point as a center box with radius zero. If the gaps between the two core boxes are dx and dy, their filled shapes are separated by</p>
+<p><strong>max(0, √(dx² + dy²) − r₁ − r₂).</strong></p>
+<p>Zero means intersection. The <a href="#code-geometry">distance representation</a> and <a href="#code-compare">ordering</a> avoid floating-point ties by comparing integers within this bounded world. <a href="#code-intersections">An intersection query</a> visits every overlapping region and returns exact hits in ID order.</p>
+<h2 id="nearest">Nearest first, with a thunk for more</h2>
+<p>Imagine a probe at (2, 2) in a 16 × 16 square starting at (0, 0). A disk centered at (4, 2) with radius 1 lies one unit away. The northeast quadrant begins at (8, 8), at least √72 units away. Its contents cannot beat that disk. We can return the disk without opening the quadrant once the remaining lower bounds also rule out a closer hit.</p>
+<ol>
+<li>Keep regions, local groups and exact hits in <a href="#code-queue">one priority queue</a>. A region’s distance is a lower bound for every shape it contains.</li>
+<li><a href="#code-expand">Open the nearest candidate</a>. A region contributes links and local groups. A group contributes exact hits. Break ties by opening groups and regions first, then taking the lowest object ID.</li>
+<li>Return the first exact hit with <a href="#code-stream">a thunk holding the remaining queue</a>. A caller that takes one result leaves the next search suspended. Asking for more can reuse the frontier. A crowded group can still require a full scan before the first answer.</li>
+</ol>
+<p>After an edit, demand again from the stream head. The first ID can stay the same while the next changes. The tail’s arguments include the remaining queue and query geometry. Its rank by itself is insufficient. A separate fixture moves a distant object, demands the same first answer with zero new cell reads, then checks a changing second answer and an approaching tie.</p>
+<h2 id="setup">Experimental setup</h2>
+<p>We use OCaml 5.3 and <a href="https://github.com/Adapton/adapton-ml/commit/6da5ea2088f623fa39d5be562fad0e7fc17f6d06">adapton-ml</a> in performance mode. A fixed seed generates 256, 1,024 or 4,096 integer rectangles and disks. Each scene includes a radius-six disk at the probe (512, 224). It guarantees a point hit and a nearest result at distance zero. Queries by ID use that disk and exclude it. The rectangle probe covers [492, 532] × [200, 248].</p>
+<ul>
+<li><b>Distant moves</b> move a second disk near (920, 900), far from the probe. The other objects are scattered.</li>
+<li><b>In and out</b> repeatedly moves that disk onto the probe and back. The lowest-ID point hit stays in place even as the set of overlapping objects changes.</li>
+<li><b>Vertical seam</b> centers every generated object except the distant disk on x = 512. Each replacement picks a random non-anchor ID and changes its geometry along the line.</li>
+</ul>
+<p><b>Scan</b> copies the input and checks all objects after every move. For nearest k it retains a sorted buffer of k hits. <b>Plain tree</b> and <b>Plain + sides</b> maintain the index in ordinary references and restart the query after each move. <b>4-way</b>, <b>16-way</b> and <b>64-way</b> use tracked cells and memoized queries. <b>Side trees</b> adds interval trees to tracked 4-way branches. All methods use the same exact geometry and tie rule.</p>
+<p>Each trial starts with a fresh graph. Edit zero includes building the index and obtaining the requested answer. Subsequent CPU times include the moves and demands. We rotate the method order across three trials. We check every ordered ID list against Scan outside the timed intervals. The reference shares the distance kernel. Separate tests cover tangency, ties, changing query objects, both seam orientations and the distance ordering.</p>
+<h2 id="explorer">When does an index repay its setup cost?</h2>
+<figure>
+<div class="controls">
+<label>Objects<select id="n"><option value="256">256</option><option value="1024">1,024</option><option value="4096" selected>4,096</option></select></label>
+<label>Moves<select id="pattern"></select></label><label>Query<select id="query"></select></label>
+<label><input type="checkbox" id="scale" checked> Log(1 + ms)</label><button id="all">Show all methods</button>
+</div>
+<p id="caption"></p><div id="legend"></div>
+<div id="plot"><svg viewBox="0 0 790 360" id="chart" role="group" aria-label="Median cumulative CPU time at seven edit checkpoints"></svg></div>
+<div id="detail" aria-live="polite"></div>
+<figcaption>Hover, focus or tap a marker to compare methods. In the legend the name selects edit zero and the time selects move 1,024. Horizontal spacing is by checkpoint. Connecting segments guide the eye. We do not time every prefix separately.</figcaption>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Method</th><th>Initial ms</th><th>Final ms</th><th>Final range · ms</th><th>Gets after setup</th></tr></thead><tbody id="vals"></tbody></table></div>
+<figcaption>🏆 marks the lowest displayed median at 1,024 moves. Ranges span all three final totals. Gets count Adapton reads during updates and queries. Plain methods use no Adapton cells.</figcaption>
+<h3>Find a crossover</h3>
+<p>Select a row to compare two methods. Each interval brackets a change of leader between measured checkpoints. The arrow points to the new leader. Additional crossings inside an interval may be invisible.</p>
+<div class="controls"><label>Against<select id="baseline"></select></label><label><input id="scope" type="checkbox" checked> This setting only</label><label><input id="only" type="checkbox"> Reversals only</label><small id="count"></small></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Challenger</th><th>Objects</th><th>Moves</th><th>Query</th><th>Reversal interval → leader</th></tr></thead><tbody id="rows"></tbody></table></div>
+</figure>
+<h2 id="results">Results</h2>
+<h3>Most of the seam gain comes from the index</h3>
+<p><button data-load="4096-seam-eight">Ask for eight neighbors on the vertical seam</button>. After 1,024 moves the scan has used 205 ms. The plain quadtree takes 331 ms. It must open the crowded root group and build a queue of exact candidates. Adding side trees to that plain index brings the time down to 28.18 ms. Tracking the side trees brings it to 18.45 ms, a further 1.53× speedup. The tracked version first leads the plain side index between the 64 and 256 move checkpoints.</p>
+<p>The ordinary tracked quadtree is especially vulnerable. It makes 4,195,328 gets after setup, compared with 45,038 with side trees. Its cumulative time is 1,492 ms. Packing more quadrants into each region leaves this root bucket just as crowded. Counting gets includes the writer’s reads. It does not count every queue operation.</p>
+<h3>The same query can favor a different tree</h3>
+<p><button data-load="4096-far-eight">Move a distant object in a scattered scene</button>. The 64-way tree takes 5.62 ms, including 4.34 ms of setup. The tracked side index takes 11.93 ms, including 9.91 ms of setup. For this workload, most of the extra cost is paid before the first move.</p>
+<p>Now <button data-load="4096-near-eight">move the disk onto the probe and back</button>. The ordinary tree takes 21.66 ms, ahead of tracked 4-way at 42.69 ms and tracked 64-way at 53.06 ms. Almost every demand must revisit the changed neighborhood. A small search from scratch in an existing index can cost less than repairing the graph.</p>
+<h3>How much does the tail cost?</h3>
+<p>Compare <button data-load="4096-near-one">one hit</button> and <button data-load="4096-near-many">32 hits</button> under the same moves. The tracked 4-way tree takes 36.45 and 96.77 ms. A caller that stops after the first hit saves work, even though the first hit requires checking all possible ties in a group. The plain tree also stops early, taking 19.73 and 36.46 ms respectively.</p>
+<h2>Discussion</h2>
+<p>Packing and seam indexing solve different problems. Packing reduces the number of cells along a path. It also makes several logical buckets share a dependency. A side tree helps precisely where the quadtree runs out of useful quadrant decisions. The two changes could be combined. We did not measure that combination.</p>
+<p>The next fixtures should include a large cluster spanning both axes, queries outside every object, moving probes and repeated insertion and deletion. They should check which regions the first demand leaves unread, then move an object into contention. The full history should agree across ports for a given layout. Different layouts naturally have different edge lists.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>First choose a partition that separates what the query can ignore. Then decide whether to retain the search itself. Side trees earn their keep when a line carries many objects. Packing helps some distant edits. On repeated nearby moves a plain maintained index can win. A proposed standard should test answers, ordering, and which parts of the scene remain undemanded, with timing kept outside conformance.</p>
+<h2 id="appendix">Appendix A · Program listings in OCaml</h2>
+<p>These excerpts come from the <a href="https://github.com/Adapton/adapton-reports/blob/main/tools/geo18/geo.ml">measured source</a>. One experiment uses one scene and one active query. A shared engine would need a namespace per scene and query. The notes link each step back to the design.</p>
+LISTINGS
+<h3>Reproduce the experiment</h3>
+<p>From <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/geo18">tools/geo18</a>, run the following with Dune, OCaml 5.3 and Python with Pygments. The first command takes an absolute path to the pinned adapton-ml checkout. The second rebuilds the page from the CSV. <a href="#explorer">Return to the explorer ↑</a></p>
+<pre><code>bash run.sh /path/to/adapton-ml &gt; trials.csv
+python3 report.py</code></pre>
+</main><script>SCRIPT_JS</script></body></html>

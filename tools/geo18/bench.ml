@@ -1,0 +1,142 @@
+open Geo
+let sample = disk 512 224 0
+let fixtures () =
+  (* Compare distance order against a separate floating reference on small inputs. *)
+  for d=0 to 128 do for e=0 to 128 do
+    for r=0 to 5 do for t=0 to 5 do
+      if d>=r*r && e>=t*t then (
+        let c=order (d,r) (e,t) in
+        let f a b = sqrt (float a) -. float b in
+        let diff=f d r -. f e t in
+        assert (c=(if abs_float diff < 1e-10 then 0 else compare diff 0.)))
+    done done
+  done done;
+  assert (distance (disk 3 4 5) (disk 0 0 0)=(0,0));
+  assert (distance (rect 0 0 8 8) (disk 11 3 3)=(0,0));
+  let points = [|disk 10 10 1;disk 15 10 1;disk 10 14 1;disk 900 900 1|] in
+  List.iter (fun mode ->
+    List.iter (fun w ->
+      A.set_mode mode;
+      let s = build true w points in
+      let first = nearest s (Probe (disk 10 10 0)) in
+      assert (take 1 first=[0]);
+      move s 3 (disk 910 910 1);
+      A.reset_stats ();
+      assert (take 1 first=[0]);
+      assert ((A.stats ()).gets=0);
+      assert (take 2 first=[0;2]);
+      move s 1 (disk 12 10 1);
+      assert (take 2 first=[0;1]);
+      move s 3 (disk 10 10 1);
+      assert (take 6 first=[0;3;1;2]);
+      move s 0 (disk 980 980 2);
+      assert (take 1 first=[3]);
+      assert (intersects s (Object 3)=[1]);
+      assert (intersects s (Probe (disk 10 10 1))=[1;3])
+    ) [0;1;2;3]
+  ) [A.History;A.Performance]
+
+let gen rng seam =
+  let next n = Random.State.int rng n in
+  let x = if seam then 512 else 16+next 992 in
+  let y = 16+next 992 in
+  let r = 1+next 7 in
+  if next 2=0 then disk x y r
+  else rect (x-r) (y-r) (x+r) (y+1+next 7)
+
+let make n pattern =
+  let rng = Random.State.make [|1802;n|] in
+  let seam = pattern="seam" in
+  let input = Array.init n (fun _ -> gen rng seam) in
+  input.(0)<-disk 512 224 6;
+  input.(1)<-disk 920 900 4;
+  let edits = Array.init 1024 (fun i ->
+    match pattern with
+    | "far" -> 1,disk (920+i mod 5) (900+i mod 7) 4
+    | "near" -> 1,(if i mod 2=0 then disk 512 224 4 else disk 920 900 4)
+    | _ -> 2+Random.State.int rng (n-2),gen rng true) in
+  input,edits
+
+let methods = [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
+let queries = [
+  "point",Probe sample,0;
+  "rect",Probe (rect 492 200 532 248),0;
+  "object",Object 0,0;
+  "one",Probe sample,1;
+  "eight",Probe sample,8;
+  "many",Probe sample,32;
+  "from",Object 0,8
+]
+let prepare m input q k =
+  if m="scan" then
+    let a=Array.copy input in
+    (fun i v -> a.(i)<-v),(fun ()->scan a q k)
+  else index (m<>"plain" && m<>"plainSide") (match m with "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
+
+let test () =
+  fixtures ();
+  assert (List.length (with_seams (disk 512 512 4) (route (disk 512 512 4)))=1);
+  assert (List.length (with_seams (disk 512 224 4) (route (disk 512 224 4)))>1);
+  assert (List.length (with_seams (disk 224 512 4) (route (disk 224 512 4)))>1);
+  let rng=Random.State.make [|811|] in
+  let initial=Array.init 96 (fun i->gen rng (i mod 3=0)) in
+  let edits=Array.init 128 (fun i->i mod 96,gen rng (i mod 4=0)) in
+  List.iter (fun (_,q,k) ->
+    Array.iter (fun m->
+      A.set_mode A.Performance;
+      let a=Array.copy initial in
+      let edit,ask=prepare m initial q k in
+      assert (ask ()=scan a q k);
+      Array.iter (fun (i,v)->a.(i)<-v;edit i v;assert (ask ()=scan a q k)) edits
+    ) methods
+  ) queries
+
+let run n pattern trial (label,q,k) input edits answers m =
+  A.set_mode A.Performance;
+  Gc.full_major ();
+  A.reset_stats ();
+  let start=Sys.time () in
+  let edit,ask=prepare m input q k in
+  let first=ask () in
+  let cpu=ref (Sys.time ()-.start) in
+  assert (first=answers.(0));
+  let report j =
+    Printf.printf "%d,%s,%s,%d,%s,%d,%.6f,%d\n" n pattern label trial m j (!cpu*.1000.) (A.stats ()).gets
+  in
+  report 0;
+  let prev=ref 0 in
+  let got=Array.make (Array.length edits) [] in
+  List.iter (fun stop ->
+    let start=Sys.time () in
+    for i= !prev to stop-1 do
+      let id,v=edits.(i) in edit id v;got.(i)<-ask ()
+    done;
+    cpu:= !cpu+.(Sys.time ()-.start);
+    report stop;
+    for i= !prev to stop-1 do
+      assert (got.(i)=answers.(i+1)); got.(i)<-[]
+    done;
+    prev:=stop
+  ) [1;4;16;64;256;1024]
+
+let () =
+  test ();
+  print_endline "n,pattern,query,trial,method,edits,ms,gets";
+  List.iter (fun n ->
+    List.iter (fun pattern ->
+      let input,edits=make n pattern in
+      List.iter (fun ((_,q,k) as query) ->
+        let a=Array.copy input in
+        let answers = Array.init 1025 (fun j ->
+          if j>0 then (let i,v=edits.(j-1) in a.(i)<-v);
+          scan a q k) in
+        for trial=0 to 2 do
+          for i=0 to Array.length methods-1 do
+            let j=(i+2*trial) mod Array.length methods in
+            run n pattern trial query input edits answers methods.(j)
+          done
+        done;
+        flush stdout
+      ) queries
+    ) ["far";"near";"seam"]
+  ) [256;1024;4096]
