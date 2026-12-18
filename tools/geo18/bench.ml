@@ -33,7 +33,7 @@ let fixtures () =
       assert (take 1 first=[3]);
       assert (intersects s (Object 3)=[1]);
       assert (intersects s (Probe (disk 10 10 1))=[1;3])
-    ) [-1;0;1;2;3]
+    ) [-2;-1;0;1;2;3]
   ) [A.History;A.Performance]
 
 let gen rng seam =
@@ -72,7 +72,7 @@ let crowded n =
   let edits = Array.init 1024 (fun _ -> pick n,shape ()) in
   input,edits
 
-let methods = if double then [|"scan";"plainSide";"side";"plainReach";"reach"|] else [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
+let methods = if double then [|"scan";"plainSide";"side";"plainReach";"reach";"plainMin";"minID"|] else [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
 let queries = if double then [
   "corner",Probe (disk 896 896 0),0;
   "top",Probe (disk 896 896 0),8;
@@ -88,12 +88,41 @@ let queries = if double then [
   "from",Object 0,8
 ]
 let prepare m input q k =
-  if m="scan" then
+  if m="scan" || m="short" then
     let a=Array.copy input in
-    (fun i v -> a.(i)<-v),(fun ()->scan a q k)
-  else index (m<>"plain" && m<>"plainSide" && m<>"plainReach") (match m with "reach" | "plainReach" -> -1 | "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
+    (fun i v -> a.(i)<-v),(fun ()->scan ~stop:(m="short") a q k)
+  else index (m<>"plain" && m<>"plainSide" && m<>"plainReach" && m<>"plainMin") (match m with "minID" | "plainMin" -> -2 | "reach" | "plainReach" -> -1 | "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
+
+(* Check every cached bound, including empty branches and both move paths. *)
+let verify_minima s =
+  let rec visit p =
+    let n = read (Hashtbl.find s.nodes p) in
+    let ids = List.concat_map (fun (_,_,ids) -> ids) n.groups in
+    let below = List.concat_map (fun (child,_,m) ->
+      let sub = visit child in
+      assert (least sub=m); sub) n.children in
+    let all = ids @ below in
+    assert (least all=n.minimum); all
+  in
+  assert (List.sort compare (visit 1)=Array.to_list (Array.mapi (fun i _ -> i) s.objects))
+
+let check_ties mode =
+  A.set_mode mode;
+  let a,_ = crowded 48 in
+  let s = build true (-2) a in
+  let q = Probe (disk 512 512 0) in
+  let stream = nearest s q in
+  let check () =
+    verify_minima s;
+    List.iter (fun k -> assert (take k stream=scan a q k)) [1;8;49] in
+  check ();
+  List.iter (fun (i,v) ->
+    a.(i)<-v; move s i v; check ())
+    [0,rect 0 0 1024 1024;1,disk 512 512 1;0,disk 515 515 4;
+     0,disk 512 512 2;1,disk 300 300 4;1,disk 512 512 1]
 
 let test () =
+  List.iter check_ties [A.History;A.Performance];
   fixtures ();
   assert (List.length (with_seams (disk 512 512 4) (route (disk 512 512 4)))=1);
   assert (List.length (with_seams (disk 512 224 4) (route (disk 512 224 4)))>1);
@@ -158,6 +187,33 @@ let () =
       ) edits
     ) [256;1024;4096];
     exit 0);
+  if Array.length Sys.argv>1 && Sys.argv.(1)="prefix" then (
+    let input,edits = crowded 4096 in
+    List.iter (fun x ->
+      let a = Array.copy input in
+      let q = Probe (disk x x 0) in
+      let depth () = 1 + List.nth (scan a q 0) 7 in
+      let lo = ref (depth ()) and hi = ref (depth ()) in
+      Array.iter (fun (id,v) ->
+        a.(id)<-v;
+        let d = depth () in
+        lo := min !lo d; hi := max !hi d) edits;
+      Printf.printf "scan,%d,%d,%d\n" x !lo !hi
+    ) [512;896];
+    let q = Probe (disk 512 512 0) in
+    List.iter (fun w ->
+      A.set_mode A.Performance;
+      let s = build true w input in
+      A.reset_stats ();
+      let head = nearest s q in
+      List.iter (fun k ->
+        let ids = take k head in
+        assert (ids=scan input q k);
+        Printf.printf "%s,%d,%d\n" (if w= -2 then "minID" else "reach")
+          k (A.stats ()).gets
+      ) [1;8;32]
+    ) [-1;-2];
+    exit 0);
   print_endline "n,pattern,query,trial,method,edits,ms,gets";
   List.iter (fun n ->
     List.iter (fun pattern ->
@@ -167,9 +223,10 @@ let () =
         let answers = Array.init 1025 (fun j ->
           if j>0 then (let i,v=edits.(j-1) in a.(i)<-v);
           scan a q k) in
+        let methods = if double && k>0 then Array.append methods [|"short"|] else methods in
         for trial=0 to 2 do
           for i=0 to Array.length methods-1 do
-            let j=(i+2*trial) mod Array.length methods in
+            let j=(i+(if double then 3 else 2)*trial) mod Array.length methods in
             run n pattern trial query input edits answers methods.(j)
           done
         done;

@@ -104,10 +104,11 @@ let write s v = match s with
 
 type node = {
   groups : (int * box * int list) list;
-  children : (int * box) list;
+  children : (int * box * int) list;
+  minimum : int;
 }
 type scene = {
-  width:int; tracked:bool; seams:bool; reach:bool;
+  width:int; tracked:bool; seams:bool; reach:bool; ranked:bool;
   objects:shape slot array;
   nodes:(int,node slot) Hashtbl.t;
 }
@@ -123,42 +124,61 @@ let bucket s shape =
       else begin
         if not (Hashtbl.mem s.nodes p) then (
           let parent = ensure rest in
-          let empty = {groups=[];children=[]} in
+          let empty = {groups=[];children=[];minimum=max_int} in
           let c = slot s.tracked ("region/"^string_of_int p) empty in
           Hashtbl.add s.nodes p c;
           Option.iter (fun up ->
             let old = read up in
-            write up {old with children=(p,b)::old.children}) parent);
+            write up {old with children=(p,b,max_int)::old.children}) parent);
         Some (Hashtbl.find s.nodes p)
       end
   in
   let p,_,b = List.hd path in
-  Option.get (ensure path),p,b
+  Option.get (ensure path),p,b,List.tl path
 
-let change (cell,p,b) f =
+(* @minimum *)
+let least ids = List.fold_left min max_int ids
+
+let rec publish s p cell old node ancestors =
+  if not s.ranked then write cell node else
+  let local = List.fold_left (fun lo (_,_,ids) ->
+    min lo (least ids)) max_int node.groups in
+  let minimum = List.fold_left (fun lo (_,_,m) ->
+    min lo m) local node.children in
+  write cell {node with minimum};
+  if minimum <> old.minimum then match ancestors with
+  | [] -> ()
+  | (up,_,_)::rest ->
+    let parent = Hashtbl.find s.nodes up in
+    let before = read parent in
+    let children = List.map (fun ((q,b,_) as link) ->
+      if p=q then (q,b,minimum) else link) before.children in
+    publish s up parent before {before with children} rest
+
+let change s (cell,p,b,ancestors) f =
   let node = read cell in
   let rec edit = function
     | [] -> [p,b,f []]
     | (q,_,ids)::rest when q=p ->
         (match f ids with [] -> rest | xs -> (p,b,xs)::rest)
     | g::rest -> g::edit rest
-  in write cell {node with groups=edit node.groups}
+  in publish s p cell node {node with groups=edit node.groups} ancestors
 
 let build tracked width input =
   let objects = Array.mapi (fun i v ->
     slot tracked ("object/"^string_of_int i) v) input in
-  let s = {width=max 1 width;seams=(width=0);reach=(width= -1);tracked;objects;nodes=Hashtbl.create 128} in
-  Array.iteri (fun i v -> change (bucket s v) (List.cons i)) input;
+  let s = {width=max 1 width;seams=(width=0);reach=(width<0);ranked=(width= -2);tracked;objects;nodes=Hashtbl.create 128} in
+  Array.iteri (fun i v -> change s (bucket s v) (List.cons i)) input;
   s
 
 (* @move *)
 let move s id shape =
   let c = s.objects.(id) in
   let old = bucket s (read c) and dest = bucket s shape in
-  let _,p,_ = old and _,q,_ = dest in
+  let _,p,_,_ = old and _,q,_,_ = dest in
   if p <> q then (
-    change old (List.filter ((<>) id));
-    change dest (List.cons id));
+    change s old (List.filter ((<>) id));
+    change s dest (List.cons id));
   write c shape
 
 (* @intersections *)
@@ -177,16 +197,16 @@ let intersects s query =
       if overlaps b then List.iter (fun i ->
         if i<>skip && distance q (read s.objects.(i))=(0,0)
         then found := i::!found) ids) n.groups;
-    List.iter (fun (child,b) ->
+    List.iter (fun (child,b,_) ->
       if overlaps b then visit child) n.children
   in
   visit 1;
   List.sort compare !found
 
 (* @queue *)
-type work = Region of int | Group of int list | Hit of int
+type work = Region of int * int | Group of int list * int | Hit of int
 type heap = Empty | Heap of (int*int) * work * heap list
-let tie = function Hit i -> i | _ -> -1
+let tie = function Hit i -> i | Region (_,m) | Group (_,m) -> m
 let merge a b = match a,b with
   | Empty,x | x,Empty -> x
   | Heap (d,x,l),Heap (e,y,r) ->
@@ -205,15 +225,17 @@ let rec advance s q skip = function
     let rest = pairs children in
     match task with
     | Hit i -> Some ((i,d),rest)
-    | Region p ->
+    | Region (p,_) ->
       let n = read (Hashtbl.find s.nodes p) in
       let lower box = distance q {box;r=0} in
-      let h = List.fold_left (fun h (p,b) ->
-        push (lower b) (Region p) h) rest n.children in
+      let h = List.fold_left (fun h (p,b,m) ->
+        let key = if s.ranked then m else -1 in
+        push (lower b) (Region (p,key)) h) rest n.children in
       let h = List.fold_left (fun h (_,b,ids) ->
-        push (lower b) (Group ids) h) h n.groups in
+        let key = if s.ranked then least ids else -1 in
+        push (lower b) (Group (ids,key)) h) h n.groups in
       advance s q skip h
-    | Group ids ->
+    | Group (ids,_) ->
       let h = List.fold_left (fun h i ->
         if i=skip then h else
           push (distance q (read s.objects.(i))) (Hit i) h
@@ -222,7 +244,7 @@ let rec advance s q skip = function
 
 (* @stream *)
 type step = Done | Next of (int * (int*int)) * step A.thunk
-let start = push (0,0) (Region 1) Empty
+let start = push (0,0) (Region (1,-1)) Empty
 let nearest s query =
   let rec next (rank,q,skip,h) =
     match advance s q skip h with
@@ -240,7 +262,7 @@ let rec take k thunk =
   if k=0 then [] else match A.force thunk with
     | Done -> []
     | Next ((id,_),tail) -> id :: take (k-1) tail
-(* @end *)
+(* @omit *)
 
 let index tracked width input query k =
   let s = build tracked width input in
@@ -260,10 +282,11 @@ let index tracked width input query k =
       let t = nearest s query in fun () -> take k t
   in (move s,ask)
 
+(* @scan *)
 let compare_hit (i,d) (j,e) =
   let c = order d e in if c=0 then compare i j else c
 
-let scan input query k =
+let scan ?(stop=false) input query k =
   let q,skip = match query with Probe q -> q,-1 | Object i -> input.(i),i in
   if k=0 then (
     let found = ref [] in
@@ -272,7 +295,8 @@ let scan input query k =
     done; !found)
   else (
     let best = Array.make k (-1,(0,0)) and used = ref 0 in
-    Array.iteri (fun i obj ->
+    let rec loop i = if i<Array.length input then (
+      let obj = input.(i) in
       if i<>skip then (
         let x = i,distance q obj in
         if !used<k || compare_hit x best.(k-1)<0 then (
@@ -280,5 +304,9 @@ let scan input query k =
           while !j>0 && compare_hit x best.(!j-1)<0 do
             best.(!j)<-best.(!j-1); decr j
           done;
-          best.(!j)<-x; used:=min k (!used+1)))) input;
+          best.(!j)<-x; used:=min k (!used+1)));
+      if not (stop && !used=k && snd best.(k-1)=(0,0)) then
+        loop (i+1))
+    in loop 0;
     List.init !used (fun i -> fst best.(i)))
+(* @end *)

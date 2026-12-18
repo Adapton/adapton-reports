@@ -5,9 +5,9 @@ from collections import defaultdict
 here=Path(__file__).parent
 marks=[0,1,4,16,64,256,1024]
 methods=['scan','plain','quad','pack2','pack3','side','plainSide']
-extra=['scan','plainSide','side','plainReach','reach']
+extra=['scan','plainSide','side','plainReach','reach','plainMin','minID']
 def read(file='trials.csv'):
-    layouts=extra if file=='double.csv' else methods
+    base=extra if file=='double.csv' else methods
     samples=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
     with (here/file).open() as f:
         for row in DictReader(f):
@@ -17,6 +17,7 @@ def read(file='trials.csv'):
             trial.append((float(row['ms']),int(row['gets'])))
     result={}
     for key,group in samples.items():
+        layouts=base+(['short'] if key.endswith(('-double-top','-double-ties')) else [])
         assert set(group)==set(layouts) and all(set(ts)=={0,1,2} and all(len(t)==7 for t in ts.values()) for ts in group.values())
         result[key]={}
         for m in layouts:

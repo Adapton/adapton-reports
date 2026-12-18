@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id), data=TRIAL_DATA,xs=CHECKPOINTS
-const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'64-way',side:'Side trees',plainSide:'Plain + sides',plainReach:'Plain + reach',reach:'Reach tree'}
-const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592','#678b33','#008dad']
+const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'64-way',side:'Side trees',plainSide:'Plain + sides',plainReach:'Plain + reach',reach:'Reach tree',plainMin:'Plain + min ID',minID:'Reach + min ID',short:'Scan + early stop'}
+const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592','#678b33','#008dad','#b15618','#665ddd','#a35587']
 const fmt=t=>t.toLocaleString('en-US',{maximumFractionDigits:3})
 const shapes={point:'Point intersection',rect:'Rectangle intersection',object:'Scene disk intersection',one:'Nearest 1',eight:'Nearest 8',many:'Nearest 32',from:'Nearest 8 to scene disk'}
 const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam',double:'Both seams'}
@@ -108,7 +108,7 @@ function table(){
      const lead=data[k][base][0][6]-data[k][other][0][6]
      const result=flips.map(([a,b,m])=>a+'–'+b+' → '+names[m]).join(', ')||(lead===0?'Ends tied':names[lead<0?base:other]+' · no reversal')
      const tr=document.createElement('tr')
-     tr.innerHTML='<td><button>'+names[other]+'</button></td><td>'+n+'</td><td>'+patterns[p]+'</td><td>'+shapes[q]+'</td><td>'+result+'</td>'
+     tr.innerHTML='<td><button>'+names[other]+'</button></td><td>'+n+'</td><td>'+patterns[p]+'</td><td>'+(shapes[q]||crowded[q])+'</td><td>'+result+'</td>'
      tr.onclick=()=>pick(k,[base,other])
      rows.push([flips[0]?.[1]??Infinity,tr])
    }
@@ -117,9 +117,10 @@ function table(){
  $('count').textContent=rows.length+' comparisons against '+names[base]+(rows.length?'':' · clear the reversal filter to see all')
 }
 $('pattern').onchange=()=>{menus($('query').value);pair=null;render()}
-for(const id of ['n','query'])$(id).onchange=()=>{pair=null;render()}
+$('query').onchange=$('pattern').onchange
+$('n').onchange=()=>{pair=null;render()}
 for(const id of ['baseline','scope','only'])$(id).onchange=()=>{pair=null;render()}
 $('scale').onchange=render
 $('all').onclick=()=>{pair=null;render()}
-document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>pick(b.dataset.load,null))
+document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>pick(b.dataset.load,b.dataset.pair?.split(',')||null))
 render()
