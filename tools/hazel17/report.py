@@ -97,7 +97,15 @@ def diagrams():
 
 css=(reports/'014/index.html').read_text().split('<style>')[1].split('@media print')[0]
 continuum=(here/'continuum.html').read_text()+'<script>'+(here/'continuum.js').read_text().replace('CONTINUUM_DATA',json.dumps(samples(),separators=(',',':')))+'</script>'
-page=(here/'body.html').read_text().replace('BASE_STYLE',css).replace('CONTINUUM_SECTION',continuum).replace('ANALYSIS_SECTION',appendix_b()).replace('OCAML_LISTINGS',render('ml')).replace('FUMOLA_LISTINGS',render('fumola')).replace('DCG_FIGURE',diagrams()).replace('FLOW_FIGURE',flow(False)+flow(True)).replace('ENGINE_TABLE',table).replace('ENGINE_DATA',json.dumps(engines,separators=(',',':'))).replace('RAW_DATA',json.dumps(cases,separators=(',',':')))
+fan = json.loads((here/'fan.json').read_text())
+space = json.loads((here/'memory.json').read_text())
+assert fan.keys()==space.keys()==cases.keys()
+for key in fan:
+    assert fan[key].keys()==space[key].keys()==cases[key].keys()|{'Root','W1','W3','W6','WP','WL'}
+    for m in fan[key]:
+        assert len(fan[key][m])==4 and all(len(t)==13 for t in fan[key][m].values())
+        assert len(space[key][m])==3 and all(len(t)==4 for t in space[key][m])
+page=(here/'body.html').read_text().replace('BASE_STYLE',css).replace('FAN_FINDINGS',(here/'findings.html').read_text()).replace('FAN_SAMPLES',json.dumps(fan,separators=(',',':'))).replace('FAN_SPACE',json.dumps(space,separators=(',',':'))).replace('CONTINUUM_SECTION',continuum).replace('ANALYSIS_SECTION',appendix_b()).replace('OCAML_LISTINGS',render('ml')).replace('FUMOLA_LISTINGS',render('fumola')).replace('DCG_FIGURE',diagrams()).replace('FLOW_FIGURE',flow(False)+flow(True)).replace('ENGINE_TABLE',table).replace('ENGINE_DATA',json.dumps(engines,separators=(',',':'))).replace('RAW_DATA',json.dumps(cases,separators=(',',':')))
 assert cases and 'MAIN_FINDINGS' not in page
 out=reports/'017'
 out.mkdir(exist_ok=True)

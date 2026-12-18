@@ -85,7 +85,7 @@ h3{margin-top:1.7em}figcaption{margin-top:1em}
 <p class="meta"><a href="../">Adapton implementation notes</a> · Report 017 · Updated 18 December 2026 · <span class="wip">work in progress</span></p>
 <h1>How much of Hazel needs rechecking?</h1>
 <p class="meta">General chunking and direct dependencies in Hazel’s type checker</p>
-<nav><a href="#abstract">Abstract</a><a href="#overview">Overview of Techniques</a><a href="#experimental-setup">Experimental Setup</a><a href="#explorer">Explorer</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#conclusion">Conclusion</a><a href="#listings">A · Listings</a><a href="#tradeoffs">B · Tradeoffs</a><a href="#continuum">C · Environment costs</a></nav>
+<nav><a href="#abstract">Abstract</a><a href="#overview">Overview of Techniques</a><a href="#experimental-setup">Experimental Setup</a><a href="#explorer">Explorer</a><a href="#fan-results">Hazel fan-out</a><a href="#results">Original results</a><a href="#discussion">Discussion</a><a href="#conclusion">Conclusion</a><a href="#listings">A · Listings</a><a href="#tradeoffs">B · Tradeoffs</a><a href="#continuum">C · Environment costs</a></nav>
 <figure id="propagation" class="illustration">
 <h3>Figure 1 · One edit, two very different repairs</h3>
 <p>Change <code>a0</code> from <del>0</del> to <ins>1.5</ins>. Both programs have 400 definitions. Purple marks the ones Adapton rechecks.</p>
@@ -94,7 +94,8 @@ h3{margin-top:1.7em}figcaption{margin-top:1em}
 </figure>
 <h2 id="abstract">Abstract</h2>
 <p>How many edits repay the cost of tracking dependencies in Hazel’s type checker? We compare two whole-program checks, DefStatics from the modular editors branch and two applications of <code>adapton-ml</code> across nine generated workloads. We measure the initial check separately from each edit and compare a typical-edit model with recorded sequences that include undo.</p>
-<p>For 400 small definitions, the model puts DefStatics ahead of the optimized whole check after three edits and a general Adapton graph after five. For 400 large definitions, both take the lead on the first edit. A cascading type change reverses the ranking on the recorded 400-definition chain. The optimized whole check finishes ahead of both, while a specialized Adapton graph with direct dependencies finishes first. The latter assumes unique names. Both Adapton applications produce local type information and omit the cost of assembling a complete editor result.</p>
+<p>In the original run at 400 small definitions, the model puts DefStatics ahead of the optimized whole check after three edits and a general Adapton graph after five. For 400 large definitions, both take the lead on the first edit. A cascading type change reverses the ranking on the recorded 400-definition chain. The optimized whole check finishes ahead of both, while a specialized Adapton graph with direct dependencies finishes first. The latter assumes unique names. Both Adapton applications produce local type information and omit the cost of assembling a complete editor result.</p>
+<p>In a <a href="#fan-results">second Hazel run</a>, grouping three hash bits at a time reduces median elapsed time for General by 11–40% across the nine workloads. Direct dependencies retain an advantage on chains where a type change propagates.</p>
 <p><a href="https://matthewhammer.org/hazel/reports/098/">Hazel Report 098</a> introduced a per-definition Adapton experiment. <a href="../010/#matched">Adapton Report 010</a> compared chunking with direct dependencies in a smaller checker. We bring both strategies to Hazel’s own statics and ask where each earns back its initial cost.</p>
 <p><a href="#explorer">Open the crossover explorer ↓</a></p>
 <h2 id="overview">Overview of Techniques</h2>
@@ -153,24 +154,38 @@ DCG_FIGURE
 <p>The methods produce different amounts of information. Adapton runs Hazel’s <code>uexp_to_info_map</code> on each definition with a hole in place of the remaining program. It keeps the resulting maps separate. The whole-program checks process the tail and return a complete map. DefStatics maintains a merged map. “Analyzed” counts local analyses for Adapton and items for DefStatics. A dash indicates that no comparable counter is available.</p>
 <h3>Validation and repetitions</h3>
 <p>In an untimed validation pass, we compare Adapton’s synthesized and expected expression types, pattern types and error flags with a fresh whole check after each step. We skip the enclosing let and discount the synthetic hole. Reading a result must trigger no new analysis. DefStatics runs its own comparison against monolithic statics. Both checks passed for these programs. They establish neither complete editor equivalence nor identical DCG histories.</p>
-<p>We then run three timed passes with newly constructed terms on one GitHub Actions machine (Intel Xeon Platinum 8573C, Node v27.0.0-alpha.0.4.0). Builds run in sequence, with method order rotating within each build. Small timing differences may reflect garbage collection, JIT compilation or timer resolution.</p>
+<p>In the original experiment we then run three timed passes with newly constructed terms on one GitHub Actions machine (Intel Xeon Platinum 8573C, Node v27.0.0-alpha.0.4.0). Builds run in sequence, with method order rotating within each build. Small timing differences may reflect garbage collection, JIT compilation or timer resolution.</p>
+<h3>Varying branch width in Hazel</h3>
+<p>We repeat the same programs, edits and controls with the <a href="https://github.com/Adapton/adapton-ml/pull/16">new OCaml map API</a>. All new General lines use K0 B1. Each program still has one step per definition. We keep the same D hash bits and the same leaves. Only the path between the root and each leaf changes.</p>
+<ul>
+<li><b>General K0 B1</b> keeps a count at every binary branch. <b>Binary · root counts</b> keeps exact counts at the root and leaves. These edits change expressions and preserve binder names, so the rename effect in <a href="#continuum">Appendix C</a> has little opportunity to help.</li>
+<li><b>2-way array</b> keeps root and leaf counts and replaces the two child fields with a width and an array. This controls for the new representation and its extra projected read. <b>8-way</b> and <b>64-way</b> take three or six bits at once, clipping the last digit. Wider branches copy more slots when written.</li>
+<li><b>Program</b> chooses one width from the initial definition count. <b>Local</b> counts distinct initial names under each prefix. Both choose the smallest width w in 1…6 for which 8<sup>w</sup> covers the population. We charge planning to setup, then freeze the layout for all 12 edits.</li>
+</ul>
+<p>The two <b>Hazel</b> views use the rerun. Choose <b>branch width</b> to compare General with Bespoke or <b>width vs baselines</b> to compare a layout with both dev lines, DefStatics and Bespoke. The other views retain the original measurements and engine control. No crossover combines times from different jobs.</p>
 <h2 id="explorer">When does reuse pay off?</h2>
 <figure>
 <div class="controls">
 <label>Program<select id="shape"><option value="small">Small sums</option><option value="large">Large sums</option><option value="chain">Dependent chain</option></select></label>
 <label>Definitions<select id="size"><option>100</option><option selected>400</option><option>1000</option></select></label>
-<label>Compare<select id="view"><option>Five approaches</option><option>All chunks</option><option>Whole checks</option><option>Revised 098 vs current</option></select></label>
-<label>Chunk setting<select id="chunk"><option>K0B1</option><option>K2B1</option><option>K4B1</option><option>K0B5</option><option>K2B5</option><option>K4B5</option></select></label>
+<label>Compare<select id="view"><option>Original · five approaches</option><option>Original · all chunks</option><option>Original · whole checks</option><option>Revised 098 vs current</option><option selected>Hazel · branch width</option><option>Hazel · width vs baselines</option></select></label>
+<label id="setting17">Chunk setting<select id="chunk"><option>K0B1</option><option>K2B1</option><option>K4B1</option><option>K0B5</option><option>K2B5</option><option>K4B5</option></select></label>
+<label id="layout17" hidden>General layout<select id="layout"><option value="K0B1">Original binary</option><option value="Root">Root counts</option><option value="W1">2-way array</option><option value="W3" selected>8-way</option><option value="W6">64-way</option><option value="WP">Program</option><option value="WL">Local</option></select></label>
 <label>Cost<select id="mode"><option>Linear model</option><option>Measured cumulative</option><option>Individual steps</option></select></label>
 <label id="range">Edits shown<select id="limit"><option>5</option><option selected>12</option><option>25</option><option>50</option><option>100</option></select></label>
 <label id="constraint" style="display:block"><input type="checkbox" id="equal"> Assume A = B for both dev lines</label>
 </div>
-<p id="note"></p>
+<p id="run17"></p><p id="note"></p>
 <div class="keys" id="keys"></div>
 <div id="plot"><svg id="chart" viewBox="0 0 790 330" width="100%" role="group" aria-label="Checker time in milliseconds by edit"></svg><div hidden id="tip"></div></div>
 <p id="readout" aria-live="polite"></p>
 <figcaption>Hover, focus or tap any marker to compare times at that edit. When points overlap, use the legend label for the initial check or the time beside it for the final comparison. A hollow circle marks a modeled tie. 🏆 marks the lowest cumulative cost among the displayed lines at the right edge. <button id="reset">Show group</button></figcaption>
 <div class="scroll"><table><thead><tr><th>Method</th><th>B · initial ms</th><th>A · ms/edit</th><th id="raw">Measured ms/edit</th><th id="total"></th></tr></thead><tbody id="coeff"></tbody></table></div>
+<div id="memory17" hidden>
+<h3>Observed totals and heap use</h3>
+<p>The time range covers the three recorded totals including setup and undo. Heap figures are medians in MiB from a separate run. Allocation counts bytes over a span. Retained heap is the change from the pre-check baseline after a forced collection. Edits include all six changes and six undos, regardless of the plot horizon.</p>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Method</th><th>Trace ms · min–max</th><th>Initial allocation</th><th>Retained initially</th><th>12 edits allocated</th><th>Retained at end</th></tr></thead><tbody id="memrows"></tbody></table></div>
+</div>
 <div id="trace">
 <label>Inspect a step<select id="inspect"></select></label>
 <div class="scroll"><table><thead><tr><th>Method</th><th>Analyzed</th><th>Step ms</th><th>Range across runs (ms)</th><th>Total to step (ms)</th></tr></thead><tbody id="detail"></tbody></table></div>
@@ -180,7 +195,8 @@ DCG_FIGURE
 <div class="controls"><label>Matchups<select id="filter"><option>All comparisons</option><option>DefStatics vs dev</option><option>Adapton vs dev</option><option>Adapton vs DefStatics</option></select></label><label style="display:block"><input type="checkbox" id="only"> Crossings only</label><span id="count"></span></div>
 <div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
 </figure>
-<h2 id="results">Results</h2>
+FAN_FINDINGS
+<h2 id="results">Results from the original run</h2>
 <h3>Small sums give the whole checker a head start</h3>
 <p>At 400 definitions, the optimized whole check starts at 11.64 ms. Bespoke, DefStatics and general K0 B1 first beat it at modeled edits 2, 3 and 5, respectively. K0 B1 needs seven edits to overtake DefStatics. Bespoke already has a lower initial cost than DefStatics and a lower typical edit cost, so there is no crossing between them.</p>
 <p>The recorded sequence tells a slightly different story. K0 B1 first beats DefStatics at step 9, after five forward edits and four restores. The two axes count different events. A restore can be much cheaper than a new edit.</p>
@@ -208,11 +224,13 @@ ENGINE_TABLE
 <h3>Borrow DefStatics’ treatment of editor output</h3>
 <p>DefStatics combines reusable items into an editor-facing result. The Adapton prototypes retain local maps. A useful next comparison would maintain a merged map incrementally and charge all methods for answering the same diagnostic and cursor queries. A second experiment could use stable binder IDs for direct reads and consult a versioned scope map when resolution changes. Renaming, shadowing and moving a definition would test whether direct reads still pay once the checker maintains their meaning.</p>
 <h2 id="conclusion">Conclusion</h2>
-<p>For a short session of small edits, avoiding setup matters. At 400 small definitions, the context fix delays DefStatics’ modeled first saving from edit 1 to edit 3. With larger expressions at the same size, even one local edit repays the initial cost of all three incremental methods. A chain that propagates a type change can favor a whole check over the general graph for an entire recorded session.</p>
-<p>General K0 B1 finished ahead of DefStatics on all nine measured sequences. Bespoke finished ahead of DefStatics on eight. These are results for a restricted checker workload. The next test is whether those savings survive the cost of maintaining scope and producing the full information Hazel’s editor consumes. A separate <a href="#churn">native stress test in Appendix B</a> finds a reversal even with unique names. Repeated fresh renames make the direct design retain obsolete exports. A <a href="#stable-ids">stable-ID resolver</a> prevents this growth in a fixed-order prototype. <a href="#five-thousand">At 5,000 definitions</a>, the trie’s larger starting footprint delays the space crossover.</p>
+<p>In the original experiment, for a short session of small edits, avoiding setup matters. At 400 small definitions, the context fix delays DefStatics’ modeled first saving from edit 1 to edit 3. With larger expressions at the same size, even one local edit repays the initial cost of all three incremental methods. A chain that propagates a type change can favor a whole check over the general graph for an entire recorded session.</p>
+<p>In the original run, General K0 B1 finished ahead of DefStatics on all nine measured sequences. Bespoke finished ahead of DefStatics on eight. These are results for a restricted checker workload. The next test is whether those savings survive the cost of maintaining scope and producing the full information Hazel’s editor consumes. A separate <a href="#churn">native stress test in Appendix B</a> finds a reversal even with unique names. Repeated fresh renames make the direct design retain obsolete exports. A <a href="#stable-ids">stable-ID resolver</a> prevents this growth in a fixed-order prototype. <a href="#five-thousand">At 5,000 definitions</a>, the trie’s larger starting footprint delays the space crossover.</p>
+<p>How much of the gap to Bespoke comes from the representation? On the largest chain the eight-way trie recovers about two fifths of it. This keeps General’s versioned environment, including its ability to represent shadowing. The workload itself uses unique names. Measuring mixed renames and shadowing inside Hazel is still an open test.</p>
 <p><a href="#continuum">Appendix C</a> isolates a further tradeoff in the environment. Wider branches shorten lookup paths during chain repair. Narrow branches often limit the work of scattered renames.</p>
 <h2 id="reproduce">Reproducibility</h2>
 <p><a href="https://github.com/hazelgrove/hazel/tree/47b795d0bcce1444548b96c45b125623852b95eb/.experiment17">Driver and source pins</a> · <a href="https://github.com/hazelgrove/hazel/actions/runs/50240978752">Run and logs</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/tools/hazel17">Raw samples and report builder</a></p>
+<p><a href="https://github.com/hazelgrove/hazel/tree/eecbb624b9f5c846ed46235b6dd3f3016f9aef8f/.experiment17">Fan-out driver</a> · <a href="https://github.com/hazelgrove/hazel/actions/runs/50347068766">Timing rerun</a> · <a href="https://github.com/hazelgrove/hazel/actions/runs/50359724516">Space rerun</a>. From <code>tools/hazel17</code>, run <code>python3 collect.py /path/to/artifact/*.log17</code> to rebuild <code>fan.json</code> and <code>memory.json</code> from three timing logs (dev, mod and fixed) from the timing rerun and the three <code>*-space.log17</code> files from the space rerun. The original Node 27 trace lacked usable allocation counters. We exclude its space logs.</p>
 <p>The driver uses <a href="https://github.com/hazelgrove/hazel/commit/0693dcafde9dfc46ef202460a4809e2e25b76f07">dev</a>, the context file from <a href="https://github.com/hazelgrove/hazel/pull/3265">#3265</a> and the <a href="https://github.com/hazelgrove/hazel/tree/6103a927accab1f916c0cec6c743e875be6dda06">modular editors</a> sources. The focused <a href="https://github.com/hazelgrove/hazel/tree/02725a72e423bd88b00e978051ad50c0a1658316/.experiment17">engine driver</a> compares the #4 engine from 098’s revised main results with the newer implementation. The newer copy in <a href="https://github.com/hazelgrove/hazel/pull/3248">#3248</a> matches the ML sources at <a href="https://github.com/Adapton/adapton-ml/tree/01e14c227294afb1db399bd2a5170cd80d141415/src">01e14c2</a>. Both experiments compile Hazel with js_of_ocaml and run it under Node. To rebuild this HTML from the published samples, run <code>python tools/hazel17/report.py</code> from the reports repository.</p>
 <section id="listings">
 <small>Appendix A</small><h2>Program Listings: OCaml and Fumola</h2>
@@ -242,10 +260,12 @@ ANALYSIS_SECTION
 CONTINUUM_SECTION
 </main>
 <script>
+const fanSamples=FAN_SAMPLES, fanSpace=FAN_SPACE
 const data=RAW_DATA, controls=ENGINE_DATA, $=id=>document.getElementById(id), val=id=>$(id).value
-const names={dev:'dev',fixed:'dev + fix',direct:'Bespoke',fresh:'Fresh','fixed-fresh':'Fresh + fix',DefStatics:'DefStatics'}
+const layouts=['K0B1','Root','W1','W3','W6','WP','WL']
+const names={Root:'Binary · root counts',W1:'2-way array',W3:'8-way',W6:'64-way',WP:'Program',WL:'Local',dev:'dev',fixed:'dev + fix',direct:'Bespoke',fresh:'Fresh','fixed-fresh':'Fresh + fix',DefStatics:'DefStatics'}
 const name=m=>m.startsWith('revised-')?'098 #4 · '+name(m.slice(8)):m.startsWith('current-')?'Current · '+name(m.slice(8)):names[m]||'General '+m.replace('B',' B')
-const colors=['#d65366','#ae790b','#4488da','#008e7b','#ac62ae','#859635','#9c7960']
+const colors=['#d65366','#ae790b','#4488da','#008e7b','#ac62ae','#859635','#9c7960','#b54e91','#459396','#9675cd']
 const med=xs=>xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)], fmt=x=>x.toFixed(2)
 const action=j=>!j?'Initial check':(j%2===0?'Undo':j%4===1?'Integer → integer':'Integer → float')+' · '+['first','middle','last'][Math.floor((j-1)/4)]+' pair'
 $('inspect').replaceChildren(...Array.from({length:13},(_,j)=>new Option(j+' · '+action(j),j,false,j===3)))
@@ -307,6 +327,19 @@ document.querySelectorAll('[data-case]').forEach(button=>button.onclick=()=>{
  if(+mode)$('inspect').onchange()
  $('explorer').scrollIntoView()
 })
+document.querySelectorAll('[data-fan]').forEach(button=>button.onclick=()=>{
+ const [shape,size,layout,mode]=button.dataset.fan.split(' ')
+ $('shape').value=shape
+ $('size').value=size
+ $('view').selectedIndex=layout==='all'?4:5
+ if(layout!=='all')$('layout').value=layout
+ $('mode').selectedIndex=Number(mode)
+ $('only').checked=$('equal').checked=false
+ $('limit').value='12'
+ pair=null
+ draw()
+ $('explorer').scrollIntoView()
+})
 function crossing(a,b){
  const delta=a.A-b.A
  return delta===0?null:(b.B-a.B)/delta
@@ -315,11 +348,17 @@ function draw(){
  const view=$('view').selectedIndex,k=val('chunk'),focused=view===3,model=$('mode').selectedIndex===0
  $('size').disabled=focused
  if(focused)$('size').value='400'
- const sample=(focused?controls:data)[val('shape')+'-'+val('size')]
- const group=[['dev','fixed','DefStatics',k,'direct'],apps,['dev','fresh','fixed','fixed-fresh'],['revised-K0B1','current-K0B1','revised-direct','current-direct']][view]
+ const wide=view>=4, caseKey=val('shape')+'-'+val('size')
+ const sample=(focused?controls:wide?fanSamples:data)[caseKey]
+ $('setting17').hidden=wide
+ $('layout17').hidden=view!==5
+ $('memory17').hidden=!wide
+ $('run17').textContent=wide?'Hazel fan-out rerun · K0 B1. Program and Local choose widths once at setup. Compare the same methods below for heap use.':focused?'Separate engine control · 400 definitions.':'Original Hazel run. Choose “Hazel · branch width” for the new layouts.'
+
+ const group=[['dev','fixed','DefStatics',k,'direct'],apps,['dev','fresh','fixed','fixed-fresh'],['revised-K0B1','current-K0B1','revised-direct','current-direct'],[...layouts,'direct'],['dev','fixed','DefStatics',val('layout'),'direct']][view]
  $('chunk').disabled=view>0
  $('range').hidden=!model
- $('constraint').hidden=!model||view===1||focused
+ $('constraint').hidden=!model||view===1||focused||view===4
  $('trace').hidden=model
  $('filter').parentElement.hidden=view>0
  $('tip').hidden=true
@@ -332,17 +371,28 @@ function draw(){
    })
    const rates=points.filter((_,j)=>j%2).map(p=>p.step).sort((a,b)=>a-b)
    const measured=(rates[2]+rates[3])/2,B=points[0].step
-   const A=model&&$('equal').checked&&devs.includes(m)?B:measured
+   const A=model&&!$('constraint').hidden&&$('equal').checked&&devs.includes(m)?B:measured
    map[m]={m,points,A,B,measured,at:x=>A*x+B}
  }
  const keys=pair||group, visible=keys.map(m=>map[m])
- visible.forEach((s,i)=>s.color=view===0?tint(s.m):colors[group.indexOf(s.m)])
+ visible.forEach((s,i)=>s.color=view===0||view===5?tint(s.m):colors[group.indexOf(s.m)])
+ if(wide){
+   $('memrows').innerHTML=visible.map(s=>{
+     const runs=fanSpace[caseKey][s.m]
+     const totals=[1,2,3].map(i=>sample[s.m][i].reduce((a,[t])=>a+t,0))
+     const cols='<td>'+fmt(Math.min(...totals))+'–'+fmt(Math.max(...totals))+'</td>'+[0,1,2,3].map(i=>{
+       const vals=runs.map(r=>r[i]/1048576)
+       return '<td>'+fmt(med(vals))+'</td>'
+     }).join('')
+     return '<tr><td style="border-left:5px solid '+s.color+'">'+name(s.m)+'</td>'+cols+'</tr>'
+   }).join('')
+ }
  if(visible.length===2&&visible[0].color===visible[1].color)visible[1].color=colors[2]
  const end=model?+val('limit'):12
  const value=(s,j)=>model?s.at(j):$('mode').selectedIndex===1?s.points[j].total:s.points[j].step
  const top=Math.max(.01,...visible.flatMap(s=>model?[s.at(end)]:s.points.map((_,j)=>value(s,j))))*1.07
  const X=j=>75+j*684/end,Y=t=>272-226*t/top
- $('note').textContent=model?'Y = AX + B. B is the median first check. A is the median of the six forward edit costs, each measured as a median across runs. Undo is excluded. '+($('equal').checked&&!$('constraint').hidden?'Both dev slopes use their initial cost instead.':'The two dev methods recheck the entire program, so we expect A ≈ B. We measure them separately.'):'Step 0 is the initial check. Each forward edit is followed by undo. Hover, tap or focus any point to inspect that step.'
+ $('note').textContent=model?'Y = AX + B. B is the median first check. A is the median of the six forward edit costs, each measured as a median across runs. Undo is excluded. '+($('equal').checked&&!$('constraint').hidden?'Both dev slopes use their initial cost instead.':view===4?'All layouts use the same twelve-step trace.':'The two dev methods recheck the entire program, so we expect A ≈ B. We measure them separately.'):'Step 0 is the initial check. Each forward edit is followed by undo. Hover, tap or focus any point to inspect that step.'
  $('keys').innerHTML=visible.map(s=>'<span style="--c:'+s.color+'"><button>'+name(s.m)+'</button><button class="finish">'+fmt(value(s,end))+' ms</button></span>').join('')
  let svg='<g fill="var(--muted)" font-size="14"><text x="12" y="19">'+($('mode').selectedIndex===2?'Step':'Cumulative')+' time (ms)</text>'
  for(let i=0;i<=4;i++){
@@ -478,7 +528,7 @@ function draw(){
  })
  $('count').textContent=count+' of '+n+' pairs cross'
 }
-document.querySelectorAll('#explorer + figure select:not(#inspect),#explorer + figure input').forEach(e=>e.onchange=()=>{if(['view','filter','shape','size','chunk'].includes(e.id))pair=null;draw()})
+document.querySelectorAll('#explorer + figure select:not(#inspect),#explorer + figure input').forEach(e=>e.onchange=()=>{if(['view','filter','shape','size','chunk','layout'].includes(e.id))pair=null;draw()})
 $('reset').onclick=()=>{pair=null;draw()}
 draw()
 

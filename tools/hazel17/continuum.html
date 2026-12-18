@@ -1,7 +1,7 @@
 <section>
 <h2 id="continuum">Appendix C · Between General and Direct</h2>
 <p>How much of General’s cost buys us scope and shadowing? Quite a bit of the work in <a href="#five-thousand">B.7</a> came from maintaining counts that the checker never reads. Once we remove that cost, another choice comes into focus. How many bits of a name should share one DCG node?</p>
-<p>These are controlled OCaml experiments with scalar results and fixed definition order. They isolate publication and lookup in the environment. The <a href="#explorer">Hazel measurements</a> above still use the original implementations.</p>
+<p>These are controlled OCaml experiments with scalar results and fixed definition order. They isolate publication and lookup in the environment. The <a href="#fan-results">Hazel rerun</a> above tests the count and width choices in the checker itself. The character and partition experiments remain separate.</p>
 <figure id="cplot">
 <div class="controls">
 <label>Experiment<select id="cstudy"><option value="wide">Branch width</option><option value="env">Counts and keys</option><option value="route">Partitions</option></select></label>
