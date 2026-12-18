@@ -2,6 +2,12 @@
 
 Browse by the publication year of the **citing** work. To start with a concrete example, see [InferGen and append-only inference](2026.md). For an application to static analysis, follow [Demanded Abstract Interpretation](2021.md#demanded-abstract-interpretation) through to [demanded summarization](2024.md#interactive-abstract-interpretation-with-demanded-summarization).
 
+## Discussions
+
+- [18 December 2026 · Ten papers for the next Adapton implementations](discussions/2026-12-18.md)
+
+## Papers by year
+
 | Year | Works |
 | --- | ---: |
 | [2026](2026.md) | 34 |
