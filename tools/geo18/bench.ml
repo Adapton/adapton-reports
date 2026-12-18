@@ -33,7 +33,7 @@ let fixtures () =
       assert (take 1 first=[3]);
       assert (intersects s (Object 3)=[1]);
       assert (intersects s (Probe (disk 10 10 1))=[1;3])
-    ) [0;1;2;3]
+    ) [-1;0;1;2;3]
   ) [A.History;A.Performance]
 
 let gen rng seam =
@@ -57,8 +57,28 @@ let make n pattern =
     | _ -> 2+Random.State.int rng (n-2),gen rng true) in
   input,edits
 
-let methods = [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
-let queries = [
+let double = Array.length Sys.argv>1 && Sys.argv.(1)="double"
+let crowded n =
+  let rng = Random.State.make [|1818;n|] in
+  let pick n = Random.State.int rng n in
+  let shape () =
+    if pick 2=0 then
+      rect (511-pick 512) (511-pick 512) (513+pick 512) (513+pick 512)
+    else
+      let r = 1+pick 256 in
+      let center () = 513-r+pick (2*r-1) in
+      disk (center ()) (center ()) r in
+  let input = Array.init n (fun _ -> shape ()) in
+  let edits = Array.init 1024 (fun _ -> pick n,shape ()) in
+  input,edits
+
+let methods = if double then [|"scan";"plainSide";"side";"plainReach";"reach"|] else [|"scan";"plain";"quad";"pack2";"pack3";"side";"plainSide"|]
+let queries = if double then [
+  "corner",Probe (disk 896 896 0),0;
+  "top",Probe (disk 896 896 0),8;
+  "center",Probe (disk 512 512 0),0;
+  "ties",Probe (disk 512 512 0),8
+] else [
   "point",Probe sample,0;
   "rect",Probe (rect 492 200 532 248),0;
   "object",Object 0,0;
@@ -71,15 +91,21 @@ let prepare m input q k =
   if m="scan" then
     let a=Array.copy input in
     (fun i v -> a.(i)<-v),(fun ()->scan a q k)
-  else index (m<>"plain" && m<>"plainSide") (match m with "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
+  else index (m<>"plain" && m<>"plainSide" && m<>"plainReach") (match m with "reach" | "plainReach" -> -1 | "side" | "plainSide" -> 0 | "pack2" -> 2 | "pack3" -> 3 | _ -> 1) input q k
 
 let test () =
   fixtures ();
   assert (List.length (with_seams (disk 512 512 4) (route (disk 512 512 4)))=1);
   assert (List.length (with_seams (disk 512 224 4) (route (disk 512 224 4)))>1);
   assert (List.length (with_seams (disk 224 512 4) (route (disk 224 512 4)))>1);
+  let miss=disk 515 515 4 in
+  assert (distance miss (disk 512 512 0)<>(0,0));
+  assert (List.length (with_reach miss (route miss))=9);
   let rng=Random.State.make [|811|] in
   let initial=Array.init 96 (fun i->gen rng (i mod 3=0)) in
+  initial.(0)<-miss;
+  initial.(1)<-disk 256 256 7;
+  initial.(2)<-rect 0 0 1024 1024;
   let edits=Array.init 128 (fun i->i mod 96,gen rng (i mod 4=0)) in
   List.iter (fun (_,q,k) ->
     Array.iter (fun m->
@@ -121,10 +147,21 @@ let run n pattern trial (label,q,k) input edits answers m =
 
 let () =
   test ();
+  if Array.length Sys.argv>1 && Sys.argv.(1)="hits" then (
+    List.iter (fun n ->
+      let a,edits=crowded n in
+      let count x = List.length (scan a (Probe (disk x x 0)) 0) in
+      Printf.printf "%d,%d,%d,%d\n" n 0 (count 512) (count 896);
+      Array.iteri (fun i (id,v) ->
+        a.(id)<-v;
+        Printf.printf "%d,%d,%d,%d\n" n (i+1) (count 512) (count 896)
+      ) edits
+    ) [256;1024;4096];
+    exit 0);
   print_endline "n,pattern,query,trial,method,edits,ms,gets";
   List.iter (fun n ->
     List.iter (fun pattern ->
-      let input,edits=make n pattern in
+      let input,edits=if double then crowded n else make n pattern in
       List.iter (fun ((_,q,k) as query) ->
         let a=Array.copy input in
         let answers = Array.init 1025 (fun j ->
@@ -138,5 +175,5 @@ let () =
         done;
         flush stdout
       ) queries
-    ) ["far";"near";"seam"]
+    ) (if double then ["double"] else ["far";"near";"seam"])
   ) [256;1024;4096]

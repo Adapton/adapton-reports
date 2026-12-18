@@ -8,11 +8,14 @@ import json,re
 here=Path(__file__).parent
 data=read()
 assert len(data)==63
+data.update(read('double.csv'))
+assert len(data)==75
 notes={
 'geometry':('One distance for three shapes','A point is a disk of radius zero. Expand the core box by r only for placement. The squared distance between cores and the sum of radii give the exact distance without rounding. Constant work.','geometry'),
 'compare':('Which object comes first?','Swap the two arguments at most once. With d = r − s, the comparison is between a − b − d² and 2d√b. Check the sign before squaring. Products fit the 63-bit OCaml integers for this world.','geometry'),
 'address':('A stable address','Start at 1. Each quadrant appends an x bit and a y bit as one base-four digit. A point exactly on a split goes to the high side. The list comes back deepest first. At most eight subdivisions per object.','placement'),
-'seams':('Index a straddler along its other axis','A vertical crossing fixes x and lets y keep splitting. The negative ID encodes the host quadrant, axis and binary prefix. The 512 slots per namespace accommodate a leading 1 and eight more bits. Both-seam objects stay local.','seam'),
+'seams':('Index a straddler along its other axis','A vertical crossing fixes x and lets y keep splitting. The negative ID encodes the host quadrant, axis and binary prefix. The 512 slots per namespace accommodate a leading 1 and eight more bits. In this baseline, objects crossing both axes stay local.','seam'),
+'reach':('Separate objects that cross both seams','Cycle through west, south, east and north twice. The current upper bound minus half the bin width gives its midpoint. A zero bit shrinks the envelope. A one bit keeps its outer face. Child envelopes can overlap, but each ID has one home. The offset clears all quadrant IDs at depth eight. The work is bounded by eight decisions.','double'),
 'storage':('What changes together?','The ordinary index uses mutable references. Tracked variants use named Adapton cells. Each region cell contains local groups and links. Reading a group here observes the whole cell. A sibling membership change can signal the query.','placement'),
 'insert':('Materialize only occupied paths','The address of the containing cell is the first multiple of width encountered on the way back up. Missing ancestors are created once. Packed nodes keep the logical bucket and its box. The list walk in change costs up to the number of groups in one cell.','placement'),
 'move':('One shape write, sometimes two membership changes','Only a change of logical home edits the lists. Removing an ID scans its old bucket, up to all n objects on a bad seam. The caller demands results only after the move is complete. Empty branches remain available.','seam'),

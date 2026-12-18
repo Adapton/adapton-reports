@@ -1,12 +1,21 @@
 const $=id=>document.getElementById(id), data=TRIAL_DATA,xs=CHECKPOINTS
-const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'64-way',side:'Side trees',plainSide:'Plain + sides'}
-const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592']
+const names={scan:'Scan',plain:'Plain tree',quad:'4-way',pack2:'16-way',pack3:'64-way',side:'Side trees',plainSide:'Plain + sides',plainReach:'Plain + reach',reach:'Reach tree'}
+const ms=Object.keys(names),colors=['#ce5068','#977141','#247dd2','#009783','#8b6bc5','#eb8a1a','#ac6592','#678b33','#008dad']
 const fmt=t=>t.toLocaleString('en-US',{maximumFractionDigits:3})
 const shapes={point:'Point intersection',rect:'Rectangle intersection',object:'Scene disk intersection',one:'Nearest 1',eight:'Nearest 8',many:'Nearest 32',from:'Nearest 8 to scene disk'}
-const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam'}
+const patterns={far:'Distant moves',near:'In and out',seam:'Vertical seam',double:'Both seams'}
 const opts=(id,d,initial)=>{for(const [k,v] of Object.entries(d))$(id).add(new Option(v,k,false,k===initial))}
-opts('pattern',patterns,'seam');opts('query',shapes,'eight');opts('baseline',names,'scan')
+opts('pattern',patterns,'seam');const crowded={corner:'Corner · intersection',top:'Corner · nearest 8',center:'Origin · intersection',ties:'Origin · nearest 8'}
+function menus(q){
+ const dbl=$('pattern').value==='double',base=$('baseline').value
+ $('query').replaceChildren()
+ opts('query',dbl?crowded:shapes,q)
+ const sample=data[key()]
+ $('baseline').replaceChildren()
+ opts('baseline',Object.fromEntries(Object.keys(sample).map(m=>[m,names[m]])),base)
+}
 const key=()=>[$('n').value,$('pattern').value,$('query').value].join('-')
+menus('eight')
 let pair=null
 function scene(){
  const x=+$('px').value,y=+$('py').value,r=+$('radius').value
@@ -55,13 +64,13 @@ function crossings(k,a,b){
 }
 function pick(k,which){
  const [n,p,q]=k.split('-')
- $('n').value=n;$('pattern').value=p;$('query').value=q;pair=which
+ $('n').value=n;$('pattern').value=p;menus(q);pair=which
  render();$('explorer').scrollIntoView()
 }
 function render(){
- const k=key(),sample=data[k],group=pair||ms
+ const k=key(),sample=data[k],group=pair||Object.keys(sample)
  $('all').disabled=!pair
- $('caption').textContent=patterns[$('pattern').value]+' · '+shapes[$('query').value]+' · '+Number($('n').value).toLocaleString('en-US')+' objects'
+ $('caption').textContent=patterns[$('pattern').value]+' · '+({...shapes,...crowded})[$('query').value]+' · '+Number($('n').value).toLocaleString('en-US')+' objects'
  const log=$('scale').checked, top=Math.max(...group.map(m=>sample[m][0].at(-1)))*1.05
  const X=j=>70+112*j,Y=t=>292-246*(log?Math.log1p(t)/Math.log1p(top):t/top)
  let svg='<text x="12" y="22">Cumulative CPU time (ms)</text>'
@@ -92,7 +101,8 @@ function table(){
  const base=$('baseline').value, rows=[]
  for(const k of $('scope').checked?[key()]:Object.keys(data)){
    const [n,p,q]=k.split('-')
-   for(const other of ms)if(other!==base){
+   if(!data[k][base])continue
+   for(const other of Object.keys(data[k]))if(other!==base){
      const flips=crossings(k,base,other)
      if(!flips.length&&$('only').checked)continue
      const lead=data[k][base][0][6]-data[k][other][0][6]
@@ -106,7 +116,8 @@ function table(){
  $('rows').replaceChildren(...rows.sort((a,b)=>a[0]-b[0]).map(r=>r[1]))
  $('count').textContent=rows.length+' comparisons against '+names[base]+(rows.length?'':' · clear the reversal filter to see all')
 }
-for(const id of ['n','pattern','query'])$(id).onchange=()=>{pair=null;render()}
+$('pattern').onchange=()=>{menus($('query').value);pair=null;render()}
+for(const id of ['n','query'])$(id).onchange=()=>{pair=null;render()}
 for(const id of ['baseline','scope','only'])$(id).onchange=()=>{pair=null;render()}
 $('scale').onchange=render
 $('all').onclick=()=>{pair=null;render()}

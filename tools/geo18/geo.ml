@@ -69,6 +69,29 @@ let with_seams shape path =
   in
   if xcut=ycut then path else split a k 1 path
 
+(* @reach *)
+let with_reach shape path =
+  let p,k,a = List.hd path in
+  let x = (a.x+a.u)/2 and y = (a.y+a.v)/2 in
+  let b = bounds shape in
+  let reach = [|x-b.x; y-b.y; b.u-x; b.v-y|] in
+  if k=depth || Array.exists ((>=) 0) reach then
+    with_seams shape path
+  else
+    let hi = Array.make 4 (a.u-x) in
+    let rec split j code path =
+      if j=8 || (a.u-x) lsr (j/4) < 2 then path else
+      let i = j mod 4 in
+      let half = (a.u-x) lsr (1+j/4) in
+      let bit = if reach.(i) > hi.(i)-half then 1 else 0 in
+      if bit=0 then hi.(i) <- hi.(i)-half;
+      let box = {x=x-hi.(0);y=y-hi.(1);
+                 u=x+hi.(2);v=y+hi.(3)} in
+      let code = 2*code+bit in
+      let id = 200000+p*512+code in
+      split (j+1) code ((id,k+j+1,box)::path)
+    in split 0 1 path
+
 (* @storage *)
 type 'a slot = Plain of 'a ref | Tracked of 'a A.cell
 let slot tracked label value =
@@ -84,7 +107,7 @@ type node = {
   children : (int * box) list;
 }
 type scene = {
-  width:int; tracked:bool; seams:bool;
+  width:int; tracked:bool; seams:bool; reach:bool;
   objects:shape slot array;
   nodes:(int,node slot) Hashtbl.t;
 }
@@ -92,7 +115,7 @@ type scene = {
 (* @insert *)
 let bucket s shape =
   let path = route shape in
-  let path = if s.seams then with_seams shape path else path in
+  let path = if s.reach then with_reach shape path else if s.seams then with_seams shape path else path in
   let rec ensure = function
     | [] -> None
     | (p,k,b)::rest ->
@@ -124,7 +147,7 @@ let change (cell,p,b) f =
 let build tracked width input =
   let objects = Array.mapi (fun i v ->
     slot tracked ("object/"^string_of_int i) v) input in
-  let s = {width=max 1 width;seams=(width=0);tracked;objects;nodes=Hashtbl.create 128} in
+  let s = {width=max 1 width;seams=(width=0);reach=(width= -1);tracked;objects;nodes=Hashtbl.create 128} in
   Array.iteri (fun i v -> change (bucket s v) (List.cons i)) input;
   s
 

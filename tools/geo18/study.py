@@ -5,9 +5,11 @@ from collections import defaultdict
 here=Path(__file__).parent
 marks=[0,1,4,16,64,256,1024]
 methods=['scan','plain','quad','pack2','pack3','side','plainSide']
-def read():
+extra=['scan','plainSide','side','plainReach','reach']
+def read(file='trials.csv'):
+    layouts=extra if file=='double.csv' else methods
     samples=defaultdict(lambda:defaultdict(lambda:defaultdict(list)))
-    with (here/'trials.csv').open() as f:
+    with (here/file).open() as f:
         for row in DictReader(f):
             key='-'.join(row[x] for x in ('n','pattern','query'))
             trial=samples[key][row['method']][int(row['trial'])]
@@ -15,9 +17,9 @@ def read():
             trial.append((float(row['ms']),int(row['gets'])))
     result={}
     for key,group in samples.items():
-        if len(group)!=7 or any(len(ts)!=3 or any(len(t)!=7 for t in ts.values()) for ts in group.values()):continue
+        assert set(group)==set(layouts) and all(set(ts)=={0,1,2} and all(len(t)==7 for t in ts.values()) for ts in group.values())
         result[key]={}
-        for m in methods:
+        for m in layouts:
             ts=list(group[m].values())
             elapsed=[median(a[i][0] for a in ts) for i in range(7)]
             assert elapsed==sorted(elapsed)

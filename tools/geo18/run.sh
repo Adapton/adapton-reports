@@ -11,4 +11,4 @@ echo '(executable (name bench) (libraries adapton))' > "$d/dune"
 cp geo.ml bench.ml "$d"
 cd "$d"
 dune build --profile release bench.exe
-_build/default/bench.exe
+_build/default/bench.exe "${2:-original}"
