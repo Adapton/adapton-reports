@@ -116,10 +116,11 @@ let answer k x y traverse =
   in
   traverse consider (fun d -> d<=ds.(k-1)); ids
 
-let query s k x y =
+let query ?(visit=ignore) s k x y =
   answer k x y (fun consider possible ->
     let rec walk p a b size =
       if possible (distance x y a b (a+size) (b+size)) then (
+        visit p;
         let i = ref s.heads.(p) in
         while !i>=0 do consider s.items.(!i); i:=s.next.(!i) done;
         if size>1024 then (
@@ -130,6 +131,33 @@ let query s k x y =
             walk (4*p+c) (a+(c mod 2)*h) (b+(c/2)*h) h
           done))
     in walk 1 0 0 side)
+
+(* @reuse *)
+let tracked_search s k x y =
+  (* Pack the six levels and root into 1 + 4 + ... + 4096 slots. *)
+  let slot p =
+    let rec find base =
+      if p>=base then (base-1)/3 + p-base else find (base/4)
+    in find 4096
+  in
+  let stamps = Array.init 5461 (fun j ->
+    A.cell (S.tag (S.nat j) "bucket") 0) in
+  let touch p =
+    let cell = stamps.(slot p) in
+    A.put cell (1 + Option.get (A.peek cell))
+  in
+  let update i value =
+    let old = s.items.(i) in
+    let src = if id old<0 then -1 else home old in
+    change s i value;
+    if src>=0 then touch src;
+    Option.iter (fun v ->
+      let dst = home v in if dst<>src then touch dst) value
+  in
+  let visit p = ignore (A.get stamps.(slot p)) in
+  let result = A.thunk (S.text "nearest") (fun (k,x,y) ->
+    query ~visit s k x y) (k,x,y) in
+  update,(fun () -> A.force result)
 
 (* @edit *)
 let edit rng n blocks write kind t =
@@ -185,35 +213,45 @@ let () =
   let build () =
     let s = empty (n+steps) in iter (add s) root; s
   in
+  let tracked = ref None in
   let results = Array.make (steps+1) [||] in
   let elapsed = ref 0. in
   Gc.full_major ();
   for t=0 to steps do
     A.reset_stats ();
     let writes = ref 0 and counts = ref (0,0,0) in
-    let apply i v = incr writes; change !index i v in
+    let apply i v =
+      incr writes;
+      match !tracked with None -> change !index i v | Some (update,_) -> update i v
+    in
+    let before_query = ref None in
     let x = 31045 and y = 27123 in
     let start = Sys.time () in
     let patch = if t=0 then [] else edit rng n blocks write kind t in
     results.(t) <- (match m with
       | "scan" -> answer k x y (fun consider _ -> iter consider root)
       | "rebuild" -> query (build ()) k x y
-      | "direct" | "derived" ->
+      | "direct" | "derived" | "reuse" ->
         if t=0 then (
-          if m="derived" then last:=observe root;
-          index:=build ())
+          if m<>"direct" then last:=observe root;
+          index:=build ();
+          if m="reuse" then tracked:=Some (tracked_search !index k x y))
         else if m="direct" then List.iter (fun (i,v) -> apply i v) patch
         else (
           let next = observe root in
           counts:=reconcile !last next apply; last:=next);
-        query !index k x y
+        before_query:=Some (A.stats ());
+        (match !tracked with None -> query !index k x y | Some (_,ask) -> ask ())
       | _ -> invalid_arg m);
     elapsed:= !elapsed +. (Sys.time () -. start);
     let c,a,b = !counts and st = A.stats () in
-    Printf.printf "%d,%s,%d,%s,%d,%d,%.6f,%d,%d,%d,%d,%d,%d\n"
-      n kind k m trial t (!elapsed*.1000.) c a b !writes st.gets st.reevaluations;
-    if t>0 && m="derived" then assert (!writes=List.length patch);
-    if (m="direct" || m="derived") && (t=steps || Sys.getenv_opt "AUDIT"<>None)
+    let input = Option.value ~default:st !before_query in
+    let reads = st.gets-input.gets and reuses = st.reuses-input.reuses in
+    if m="reuse" then assert ((reads>0 && reuses=0) || (reads=0 && reuses=1));
+    Printf.printf "%d,%s,%d,%s,%d,%d,%.6f,%d,%d,%d,%d,%d,%d,%d,%d\n"
+      n kind k m trial t (!elapsed*.1000.) c a b !writes input.gets input.reevaluations reads reuses;
+    if t>0 && (m="derived" || m="reuse") then assert (!writes=List.length patch);
+    if (m="direct" || m="derived" || m="reuse") && (t=steps || Sys.getenv_opt "AUDIT"<>None)
     then check !index blocks
   done;
   Array.iter (fun ids -> Array.iter (Printf.eprintf "%d ") ids; prerr_newline ()) results

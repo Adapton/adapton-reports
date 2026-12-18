@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),data=TRIAL_DATA
-const names={scan:'Scan',rebuild:'Rebuild',direct:'Direct',derived:'Adapton'}
-const colors={scan:'#cf5269',rebuild:'#bf851c',direct:'#088876',derived:'#4485db'}
+const names={scan:'Scan',rebuild:'Rebuild',direct:'Explicit maintenance',derived:'Adapton · edits',reuse:'Adapton · edits + query'}
+const colors={scan:'#cf5269',rebuild:'#bf851c',direct:'#088876',derived:'#4485db',reuse:'#b15dc1'}
 const edits={insert:'Insert at front',remove:'Remove at front',replace:'Random replacement',hot:'Move onto probe and away',swap:'Swap first and last'}
 const sizes={10000:'10,000 · Small',50000:'50,000 · Medium-small',100000:'100,000 · Medium',1000000:'1,000,000 · Large'}
 const fmt=t=>t.toLocaleString('en-US',{maximumFractionDigits:3})
@@ -19,18 +19,24 @@ function load(s,methods){
  if(pair)$('baseline').value=pair[0]
  draw();$('explorer').scrollIntoView()
 }
+const phase=()=>Number($('after').checked)
 function work(){
- const i=+$('step').value, [blocks,old,now,writes,gets,repairs]=data[key()].derived[5][i]
+ const i=+$('step').value, history=data[key()].reuse[5]
+ const [blocks,old,now,writes,gets,repairs,reads,reused]=history[i]
+ const total=history.reduce((n,r)=>n+r[7],0)
+ $('reuseInfo').textContent='Adapton · edits + query reused '+total+' of 32 answers. At edit '+i+(reused?' it reused the answer without reading any buckets.':' it reran the search and read '+reads+' bucket cells.')
+ $('strip').innerHTML=history.slice(1).map((r,j)=>'<button class="'+(r[7]?'saved':'ran')+'" aria-pressed="'+(i===j+1)+'" title="Edit '+(j+1)+' · '+(r[7]?'reused':'searched')+'" aria-label="Edit '+(j+1)+' · '+(r[7]?'reused':'searched')+'">'+(j+1)+'</button>').join('')
+ $('strip').querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{$('step').value=j+1;work();$('strip').children[j].focus({preventScroll:true})})
  $('at').textContent='Edit '+i
  $('counts').innerHTML=[[gets,'Cell reads'],[repairs,'Thunks reevaluated'],[blocks,'Blocks compared'],[old+' → '+now,'Old → new entries'],[writes,'Spatial changes']].map(([v,s])=>'<div><b>'+v+'</b>'+s+'</div>').join('')
 }
 function draw(){
  const group=data[key()],methods=pair||Object.keys(names)
  $('all').disabled=!pair
- $('caption').textContent=sizes[$('n').value]+' · '+edits[$('edit').value]+' · nearest '+$('k').value
+ $('caption').textContent=sizes[$('n').value]+' · '+edits[$('edit').value]+' · nearest '+$('k').value+(phase()?' · excluding setup':' · including setup')
  const log=$('log').checked
  const scale=t=>log?Math.log1p(t):t
- const top=scale(Math.max(...methods.map(m=>group[m][0][32]))*1.08)
+ const top=scale(Math.max(...methods.map(m=>group[m][phase()][32]))*1.08)
  const X=i=>68+21*i,Y=t=>285-242*scale(t)/top
  let svg='<text x="12" y="20">Cumulative CPU time (ms)</text>'
  for(let i=0;i<=4;i++){
@@ -40,23 +46,23 @@ function draw(){
  for(let i=0;i<=32;i+=4)svg+='<text x="'+X(i)+'" y="310" text-anchor="middle">'+i+'</text>'
  svg+='<text x="404" y="340" text-anchor="middle">Edits so far</text>'
  for(const m of methods){
-  const points=group[m][0].map((v,i)=>X(i)+','+Y(v)).join(' ')
+  const points=group[m][phase()].map((v,i)=>X(i)+','+Y(v)).join(' ')
   svg+='<polyline fill="none" stroke="'+colors[m]+'" stroke-width="2.6" points="'+points+'"/>'
  }
- for(const m of methods)group[m][0].forEach((v,i)=>{
+ for(const m of methods)group[m][phase()].forEach((v,i)=>{
   svg+='<g data-m="'+m+'" data-i="'+i+'" role="button" tabindex="0" aria-label="'+names[m]+', '+i+' edits, '+fmt(v)+' milliseconds"><circle cx="'+X(i)+'" cy="'+Y(v)+'" r="9" fill="transparent"/><circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(i===0||i===32?5:3)+'" fill="'+colors[m]+'" stroke="var(--paper)"/></g>'
  })
  $('chart').innerHTML=svg
- $('legend').innerHTML=methods.map(m=>'<span style="--c:'+colors[m]+'"><button data-m="'+m+'" data-i="0">'+names[m]+'</button> <button data-m="'+m+'" data-i="32">'+fmt(group[m][0][32])+' ms</button></span>').join('')
+ $('legend').innerHTML=methods.map(m=>'<span style="--c:'+colors[m]+'"><button data-m="'+m+'" data-i="0">'+names[m]+'</button> <button data-m="'+m+'" data-i="32">'+fmt(group[m][phase()][32])+' ms</button></span>').join('')
  function detail(m,i){
-   const t=group[m][0][i]
-   $('detail').innerHTML='<b>'+names[m]+' · '+(i?'after '+i+' edits':'setup and first query')+' · '+fmt(t)+' ms</b>'+methods.filter(b=>b!==m).map(b=>{
-    const v=group[b][0][i]
+   const t=group[m][phase()][i]
+   $('detail').innerHTML='<b>'+names[m]+' · '+(i?'after '+i+' edits':phase()?'setup excluded':'setup and first query')+' · '+fmt(t)+' ms</b>'+methods.filter(b=>b!==m).map(b=>{
+    const v=group[b][phase()][i]
     return '<div>'+(t===v?'Tie with ':fmt(Math.max(v,t)/Math.min(v,t))+'× '+(t<v?'speedup':'slowdown')+' vs ')+names[b]+'</div>'
    }).join('')
  }
  document.querySelectorAll('[data-m]').forEach(el=>el.onfocus=el.onclick=el.onpointerenter=()=>detail(el.dataset.m,+el.dataset.i))
- const win=methods.reduce((a,b)=>group[a][0][32]<=group[b][0][32]?a:b)
+ const win=methods.reduce((a,b)=>group[a][phase()][32]<=group[b][phase()][32]?a:b)
  detail(win,32)
  $('vals').innerHTML=methods.map(m=>{
    const [times,_,lo,hi,after]=group[m]
@@ -71,8 +77,8 @@ function table(){
   for(const b of Object.keys(names))if(a!==b){
    let last=0,at=0,first=Infinity
    const changes=[]
-   g[a][0].forEach((t,i)=>{
-     const sign=Math.sign(t-g[b][0][i])
+   g[a][phase()].forEach((t,i)=>{
+     const sign=Math.sign(t-g[b][phase()][i])
      if(sign&&last&&sign!==last){
        first=Math.min(first,i)
        changes.push(at+'–'+i+' → '+names[sign<0?a:b])
@@ -90,8 +96,8 @@ function table(){
 }
 for(const id of ['n','edit','k','baseline'])$(id).onchange=()=>{pair=null;draw()}
 $('step').oninput=work
-$('log').onchange=draw
+$('log').onchange=$('after').onchange=draw
 $('scope').onchange=$('only').onchange=table
 $('all').onclick=()=>{pair=null;draw()}
-document.querySelectorAll('[data-load]').forEach(el=>el.onclick=()=>load(el.dataset.load,el.dataset.pair?.split(',')||null))
+document.querySelectorAll('[data-load]').forEach(el=>el.onclick=()=>{$('after').checked=el.hasAttribute('data-after');load(el.dataset.load,el.dataset.pair?.split(',')||null)})
 draw()

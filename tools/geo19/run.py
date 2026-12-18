@@ -3,7 +3,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import tempfile,sys,subprocess,shutil,os
 here=Path(__file__).resolve().parent
-methods=['scan','rebuild','direct','derived']
+methods=['scan','rebuild','direct','derived','reuse']
 def run(job):
     n,kind,k,m,t=job
     p=subprocess.run([binary,*map(str,job)],capture_output=True,text=True)
@@ -21,14 +21,21 @@ with tempfile.TemporaryDirectory() as tmp:
     (root/'src/dune').write_text('(library (name adapton))\n')
     (root/'dune').write_text('(executable (name bench) (libraries adapton))\n')
     subprocess.run(['dune','build','--profile','release','bench.exe'],cwd=root,check=True)
+    if 'AUDIT' in os.environ:
+        tests=root/'tests'
+        tests.mkdir()
+        prefix=(here/'bench.ml').read_text().split('(* @edit *)')[0]
+        (tests/'check.ml').write_text(prefix+(here/'check.ml').read_text())
+        (tests/'dune').write_text('(executable (name check) (libraries adapton))\n')
+        subprocess.run(['dune','exec','--profile','release','./tests/check.exe'],cwd=root,check=True)
     binary=root/'_build/default/bench.exe'
-    print('n,edit,k,method,trial,t,ms,blocks,old,new,writes,gets,repairs',flush=True)
+    print('n,edit,k,method,trial,t,ms,blocks,old,new,writes,gets,repairs,qreads,reuses',flush=True)
     sizes=[10000] if 'AUDIT' in os.environ else [1000000,100000,50000,10000]
     with ThreadPoolExecutor(max_workers=4) as pool:
         for n in sizes:
             for kind in (['hot'] if 'HOT' in os.environ else ['insert','remove','replace','swap']):
                 for k in [8,64]:
-                    jobs=[(n,kind,k,methods[(j+t)%4],t) for t in range(3) for j in range(4)]
+                    jobs=[(n,kind,k,methods[(j+2*t)%5],t) for t in range(3) for j in range(5)]
                     rows=list(pool.map(run,jobs))
                     assert len({ids for _,ids in rows})==1,(n,kind,k)
                     if kind=='hot':
