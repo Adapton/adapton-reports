@@ -16,7 +16,7 @@
 <figcaption>Only C and F reach level 2 in this example. Before the edit, groups of three were ABC, DEF and GH. All three groups change. With local cuts, C and F still start the same chunks. Their incoming state can still change.</figcaption>
 </figure>
 <p>Insert a high-level X and one chunk splits. Remove it and the neighbors join. Replace a value while retaining its symbol and the partition stays put. A changed search order can move many symbols. The useful test is whether the computation recognizes a shared suffix once it returns to it.</p>
-<h2>What crosses a boundary?</h2>
+<p><a href="#frontier">BFS frontier naming</a> · <a href="#pitfalls">Common pitfalls</a></p><h2>What crosses a boundary?</h2>
 <div style="overflow:auto"><table><thead><tr><th>Pattern</th><th>Local decision</th><th>State to keep</th></tr></thead><tbody>
 <tr><td><a href="#loop">Loop</a></td><td>Before a high step</td><td>Predecessor cell</td></tr>
 <tr><td><a href="#tree">Level tree</a></td><td>Split at a high gap</td><td>Child summaries</td></tr>
@@ -25,7 +25,7 @@
 <tr><td><a href="#types">Type checking</a></td><td>Before a high definition ID</td><td>Environment or exported cells</td></tr>
 <tr><td><a href="#quad">Quadtree</a></td><td>Group edits by region</td><td>Stable bucket addresses</td></tr>
 <tr><td><a href="#astar">A*</a></td><td>After a high settled tile</td><td>Priority frontier and distances</td></tr>
-</tbody></table></div>
+<tr><td><a href="#frontier">BFS</a></td><td>At a branch, then after high pops</td><td>Both ends, visited root and layer counts</td></tr></tbody></table></div>
 <p>The Fumola listings are excerpts and design sketches. They omit imports and domain helpers. <code>L</code> denotes <a href="https://github.com/Adapton/Fumola/blob/7ba76803ffa35271d4f5991e1689b738522ad015/fumola/collections/loop.fumola">Loop</a>. A backtick introduces a symbol. <code>:=</code> puts a named cell or thunk, <code>@</code> reads a cell and <code>force</code> demands a thunk. Scope each listing to one computation. Add the enclosing search, merge or index name when several coexist.</p>
 <pre><code><b>func</b> cut(s, k) { L.wholeLevel(s) &gt;= k };
 <b>func</b> starts(xs, i, k) {
@@ -141,6 +141,27 @@
 };</code></pre>
 <p>Here <code>u</code> is a tile symbol. Unit costs and a consistent Manhattan heuristic let a tile settle once. A search that reopens tiles needs distinct stable event identities for repeated settlements. Keep the first move with each distance and record reads of blocked neighbors too. A removed boulder can open a shorter route.</p>
 <p>For distance storage, scan tiles in row-major order and start a page at the first tile or when <code>cut(`page(u), p)</code> holds. Copy a page on first write. At a search boundary, either batch dirty pages into a trie or keep a shallow copy of the page directory. The latter pays for every directory slot per span. Compare the two at identical cuts in <a href="../020/#levels">Report 020</a>.</p>
+<h2 id="frontier">8 · BFS names the continuation by its frontier</h2>
+<p>A backward search starts at the same gem on every board. On the two-exit fork in <a href="../020/#rejoin">Report 020</a>, only one exit is open. If the first continuation takes its name from the gem, both routes compete for one thunk. Even an extra cut after the gem leaves that competition intact.</p>
+<pre><code><b>func</b> startFork(gem, k) {
+  <b>let</b> (q, delta) = expandGem(gem);
+  <b>let</b> u = onlyTile(q);
+  <b>let</b> seen = publishBatch(empty, <i>`seed</i>(u), delta);
+  <b>force</b>(<i>`front</i>(u) := <b>thunk</b> {
+    bfs(q, seen, 1, 0, 2, k)
+  })
+};</code></pre>
+<p>Give the seed version and the next thunk distinct roles under the first frontier tile’s symbol. Pass the queue, visited version, current and next layer sizes, distance and search level to the continuation. The gem expansion is a semantic boundary. Resume ordinary local-level cuts thereafter. On the fork, warm undo and redo dropped from 58 and 3 pops to one each.</p>
+<p><code>onlyTile</code> requires a singleton frontier. Handle an empty frontier as failure. For a wider frontier, choose a stable local anchor and retain the complete inputs and dependencies. A shared anchor can cause replacement when the other inputs differ. The name alone never proves that a cached result is valid.</p>
+<h2 id="pitfalls">Common pitfalls</h2>
+<ul>
+<li><b>Counting to 64.</b> A splice shifts every subsequent cut. Use the local symbol’s whole level and report the realized lengths. Keep word packing and page layout separate from execution boundaries.</li>
+<li><b>Naming both branches after their common predecessor.</b> Cutting sooner can still overwrite the other branch’s continuation and visited version. <a href="#frontier">Name both by the emerging frontier</a> with separate role tags. Test move, undo, redo and reversed starting order.</li>
+<li><b>Inferring reconvergence from a cache hit.</b> A hit may precede the edited region or recover a previously visited board. Use a <a href="../020/#unique">self-avoiding walk</a>. Verify a changed pop sequence before crediting reuse and distinguish a short cached stretch from a cached suffix.</li>
+<li><b>Equating a matching queue with matching search state.</b> Two queues can agree while visited memberships differ. Keep the visited root and layer state in the computation and track reads, including failed membership and blocked-neighbor checks.</li>
+<li><b>Reading only the last published version.</b> Within a chunk, earlier writes must be visible. Read the local overlay first, then flush each modified path once.</li>
+<li><b>Counting fewer pops as a speedup.</b> Check fresh answers and measure total time including setup. Traversing cached thunks and maintaining trie paths still cost time.</li>
+</ul>
 <h2>Review an implementation</h2>
 <ol>
 <li><b>Find the cut predicate.</b> Ask which occurrence supplies its symbol. A modulus on a running count, a span ordinal in a name or a silent length cap changes the experiment. Label fixed-count controls explicitly.</li>
