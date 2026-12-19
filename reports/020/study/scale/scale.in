@@ -1,0 +1,160 @@
+open Engine
+module F=Frontier
+module H=Hash_trie
+let arg i=int_of_string Sys.argv.(i)
+let seed=arg 1 and k=arg 2 and region=Sys.argv.(3) and edits=arg 4 and repeats=arg 5
+let w=14*k and h=16*k
+let n=w*h
+let start=w/2 and goal=6*k*w+10*k
+let man a b=abs(a/w-b/w)+abs(a mod w-b mod w)
+let neighbors u f=
+ if u>=w then f(u-w);
+ if u mod w<w-1 then f(u+1);
+ if u<n-w then f(u+w);
+ if u mod w>0 then f(u-1)
+let mask=In_channel.with_open_text "../snapshots.txt" (fun f->
+ List.find_map(fun l->match String.split_on_char ' ' l with
+ |[a;"0";_;_;s] when int_of_string a=seed->Some s|_->None)(In_channel.input_lines f)|>Option.get)
+let a,b=match region with
+ |"remote"->(h-1)*w,(h-1)*w+1
+ |"start"->start+1,start+w
+ |"goal"->goal-1,goal-w
+ |_->assert false
+let base=Array.init n(fun i->mask.[(i/w mod 16)*14+i mod w mod 14]<>'#')
+let ()=List.iter(fun u->base.(u)<-true)[start;goal;start+1;start+w;goal-1;goal-w;(h-1)*w;(h-1)*w+1]
+let block=32
+let slots=Array.init ((n+block-1)/block)(fun i->Symbol.tag(Symbol.nat i)"map")
+let pr=Array.init block(fun j->[Proj.index j])
+let cap=64
+let size=56
+let m=n/size
+let keys=Array.init m Symbol.nat
+let depth=H.depth_for m
+let checks=ref false
+let paths=ref 0 and pops=ref 0 and spans=ref 0
+let bump r=if !checks then incr r
+INSERT
+let name=Symbol.text "search"
+let root=Symbol.text "root"
+let init=Symbol.text "initial"
+let map=ref [||]
+let enter u : bool=get_at !map.(u/block) pr.(u mod block)
+let fresh_bfs open_tile =
+ let seen=Array.make n false in seen.(goal)<-true;
+ let rec go d layer next=match layer,next with
+ |[],[]->(-1,-1)
+ |[],_->go (d+1) next []
+ |u::rest,_->bump pops;if man u start=1 then d,u else (
+ let acc=ref next in
+ neighbors u(fun v->if not seen.(v)&&open_tile v then(seen.(v)<-true;acc:=v:: !acc));
+ go d rest !acc) in go 1 [goal] []
+module Q=Set.Make(struct type t=int*int*int let compare=Stdlib.compare end)
+let initial_q=Q.singleton(man start goal,0,start)
+(* One integer carries distance and first cell. Never update on a tie. *)
+let astep open_tile read write q =
+ let ((_,d,u) as elt)=Q.min_elt q in
+ let q=ref(Q.remove elt q) and code=read u in
+ if code/n=d then (
+ bump pops;
+ if u=goal then raise(Exit) else
+ neighbors u(fun v->if d+1<read v/n && open_tile v then (
+ write v ((d+1)*n+(if d=0 then v else code mod n));
+ q:=Q.add(d+1+man v goal,d+1,v) !q)));
+ !q
+let fresh_a open_tile =
+ let best=Array.make n max_int in best.(start)<-0;
+ let step=astep open_tile (Array.get best) (Array.set best) in
+ let rec go q=if Q.is_empty q then (-1,-1) else go(step q) in
+ try go initial_q with Exit->best.(goal)/n,best.(goal) mod n
+type 'a result=Done of (int*int) | Next of 'a
+let bfs_span (j,tag,q0,t,rem,count,distance)=
+ bump spans;
+ let q=ref q0 and left=ref rem and pending=ref count and d=ref distance in
+ let cache=Array.make m (-1) and dirty=Array.make m false and changed=ref [] in
+ let read i=if cache.(i)<0 then cache.(i)<-Option.value ~default:0 (H.find t keys.(i)); cache.(i) in
+ let add u=let i=u/size in
+ if not dirty.(i) then(dirty.(i)<-true;changed:=i:: !changed);
+ cache.(i)<-read i lor (1 lsl (u mod size)) in
+ if j=0 then add goal;
+ let rec loop r=
+ if !left=0 then Done(-1,-1) else
+ if r=0 then
+  let t'=batch t tag (List.map(fun i->i,cache.(i)) !changed) in
+  Next(!q,t',!left,!pending,!d)
+ else match take !q with
+ |None,_->assert false
+ |Some(u,_),rest->bump pops;
+ if man u start=1 then Done(!d,u) else (
+ q:=rest;decr left;
+ neighbors u(fun v->if read (v/size) land (1 lsl (v mod size))=0 && enter v then
+   (add v;q:=F.add_item(v,0) !q;incr pending));
+ if !left=0 && !pending>0 then(q:=flip !q;left:= !pending;pending:=0;incr d);
+ loop(r-1)) in loop cap
+let search_b t=
+ let rec go j (q,t,r,c,d)=
+  let tag=Symbol.call name (Symbol.nat j) in
+  match memo tag bfs_span (j,tag,q,t,r,c,d) with
+  |Done a->a|Next s->go(j+1)s in
+ go 0 (F.add_item(goal,0)(F.initial "ends" 3),t,1,0,1)
+let a_span (j,tag,q0,t)=
+ bump spans;
+ let cache=Array.make m None and dirty=Array.make m false and changed=ref [] in
+ let page i=match cache.(i) with Some a->a|None->
+  let a=match H.find t keys.(i) with Some a->a|None->Array.make size max_int in
+  cache.(i)<-Some a;a in
+ let read u=(page(u/size)).(u mod size) in
+ let write u code=let i=u/size in
+ if not dirty.(i) then (dirty.(i)<-true;changed:=i:: !changed;cache.(i)<-Some(Array.copy(page i)));
+ (page i).(u mod size)<-code in
+ if j=0 then write start 0;
+ let step=astep enter read write in
+ let rec go r q=if Q.is_empty q then Done(-1,-1) else
+ if r=0 then Next(q,batch t tag (List.map(fun i->i,page i) !changed))
+ else go (r-1) (step q) in
+ try go cap q0 with Exit->Done(read goal/n,read goal mod n)
+let search_a t=
+ let rec go j (q,t)=let tag=Symbol.call name (Symbol.nat j) in
+ match memo tag a_span (j,tag,q,t) with
+ |Done a->a|Next s->go(j+1)s in go 0 (initial_q,t)
+let reference rock =
+ let free u=u<>rock&&base.(u) in
+ let b=fresh_bfs free and a=fresh_a free in
+ assert(fst a=fst b && fst b>0);
+ let dist=Array.make n (-1) and pending=Queue.create() in
+ dist.(goal)<-0;Queue.add goal pending;
+ while not(Queue.is_empty pending) do let u=Queue.take pending in
+ neighbors u(fun v->if free v&&dist.(v)<0 then(dist.(v)<-dist.(u)+1;Queue.add v pending)) done;
+ List.iter(fun(d,u)->assert(d=dist.(start)&&man u start=1&&dist.(u)=d-1))[a;b];b,a
+let expected=[|reference a;reference b|]
+let algorithms=[|"BF";"BW";"BC";"AF";"AW";"AC"|]
+let run rep id =
+ let alg=algorithms.(id) in
+ let astar=alg.[0]='A' and kind=alg.[1] in
+ let fresh=if astar then fresh_a else fresh_bfs in
+ checks:=rep=0;set_mode(if !checks then Performance else Timing);
+ map:=[||];F.clear();Gc.full_major();
+ let data=Array.copy base in data.(a)<-false;
+ let shadow=ref [||] and task=ref None in
+ let setup ()=
+  shadow:=Array.init(Array.length slots)(fun i->Array.sub data (i*block) (min block (n-i*block)));
+  map:=Array.mapi(fun i sym->cell sym !shadow.(i))slots;
+  task:=Some(if kind='W' then thunk root (fun ()->fresh enter) ()
+    else if astar then thunk root search_a (H.empty ~name:init ~depth)
+    else thunk root search_b (H.empty ~name:init ~depth)) in
+ let publish i=
+  let p=Array.sub data (i*block) (Array.length !shadow.(i)) in
+  !shadow.(i)<-p;put !map.(i) p in
+ let total=ref 0. in
+ for e=0 to (if rep=0 then 2 else edits) do
+  pops:=0;spans:=0;paths:=0;
+  let t=Sys.time() in
+  if e=0 then (if kind<>'F' then setup()) else (
+   data.(a)<-e mod 2=1;data.(b)<-e mod 2=0;
+   if kind<>'F' then(publish(a/block);if b/block<>a/block then publish(b/block)));
+  let ans=if kind='F' then fresh(Array.get data) else force(Option.get !task) in
+  total:= !total+.(Sys.time()-.t)*.1e6;
+  let rb,ra=expected.(e mod 2) in
+  if ans<>(if astar then ra else rb) then failwith(Printf.sprintf "%s %d %d" alg rep e);
+  Printf.printf "%d,%d,%s,%s,%d,%d,%.3f,%d,%d,%d,%d,%d\n" seed k region alg rep e !total !pops !spans !paths (fst ans)(snd ans)
+ done;flush stdout
+let ()=for rep=0 to repeats do for i=0 to 5 do run rep ((i+rep)mod 6) done done

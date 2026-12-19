@@ -165,9 +165,9 @@
     "n": 20,
     "wip": true,
     "title": "Will the gnome change course?",
-    "subtitle": "Live programming in Gnome Dig and Gnome World · Two open chunks in a BFS queue",
+    "subtitle": "Live programming in Gnome Dig · Crossover explorer for BFS and A*",
     "date": "2026-12-19",
     "kind": "Pilot study",
-    "blurb": "Can BFS reuse part of its frontier after a robot rule changes? On 877 Gnome Dig decisions, a chunked queue with batched hash-trie updates skips 18% of pops. Fresh BFS still finishes first."
+    "blurb": "Move one boulder on boards up to 224 × 256. A* can reuse most of a search when the edit comes near the gem. Explore where that pays off, even when the gnome changes direction, and compare with fresh BFS."
   }
 ]
