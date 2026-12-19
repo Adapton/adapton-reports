@@ -34,3 +34,7 @@ After build.sh, run `bash trace.sh` and `python3 analyze_trace.py`. trace.py spe
 ## Distinct boards
 
 After build.sh, run `bash unique.sh` followed by `python3 unique_summary.py`. The generated unique.ml uses the level-based BFS with no singleton-frontier specialization. The .trace files in paths give edit, boulder tile, incoming boundary (−1 for begin), last execution edit, pop count, first and last pop, and whether the named list matches the previous demand. The source verifies each reconstructed sequence against independent traversal outside timing. In unique.csv the first_suffix field identifies the preceding tile of the first cached suffix span. after_change counts matching cached pops after the first changed span. Times are cumulative microseconds. Each layout has its own independent engine and no repeated position.
+
+## Direct repair costs
+
+After unique.sh, run `bash counters.sh` with the original OCaml sources in ML. This applies counts.patch in a temporary directory, compiles a separate counted driver and checks every span trace against the original. costs.csv contains totals plus pub_ fields for the publication window. Subtract those fields to obtain demand counts. The counters are cumulative between resets and history recording is disabled. readers_scanned counts callback visits in the propagation loop. The diagnostic comparison of memo arguments runs only in this untimed pass.
