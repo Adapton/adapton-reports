@@ -36,12 +36,12 @@ details{margin:1rem 0;background:var(--panel);padding:.85em 1em;border-radius:9p
 .xOpts b{margin-right:auto}
 .xSlider input{flex:1;min-width:100px}
 #scaleLab input{accent-color:var(--route)}
-#xGraph{cursor:crosshair;touch-action:pan-y;display:block;overflow:visible;margin:.4rem 0}
-#xGraph text{fill:var(--muted);font-family:system-ui,sans-serif}
-#xLegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:.8em;margin:1.2em 0 .5em}
-#xLegend div{border-top:3px solid;padding-top:.4em;font-size:.9rem}
-#xLegend b{display:block;font-size:1.12rem}
-#xLegend small{display:block}
+:is(#xGraph,#xPlain){cursor:crosshair;touch-action:pan-y;display:block;overflow:visible;margin:.4rem 0}
+:is(#xGraph,#xPlain) text{fill:var(--muted);font-family:system-ui,sans-serif}
+:is(#xLegend,#xBaseLegend){display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:.8em;margin:1.2em 0 .5em}
+:is(#xLegend,#xBaseLegend) div{border-top:3px solid;padding-top:.4em;font-size:.9rem}
+:is(#xLegend,#xBaseLegend) b{display:block;font-size:1.12rem}
+:is(#xLegend,#xBaseLegend) small{display:block}
 #xTable{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.9rem}
 #xTable :is(th,td){padding:.5em;border-bottom:1px solid var(--line);text-align:center}
 #xTable tr>:first-child{text-align:left}
@@ -50,7 +50,7 @@ details{margin:1rem 0;background:var(--panel);padding:.85em 1em;border-radius:9p
 #xTable tbody tr:hover{color:var(--route)}
 #xTable button{padding:.18em .48em;font-size:inherit}
 #xTable td.focus{color:var(--route);text-decoration:underline;text-underline-offset:4px}
-@media(max-width:600px){#scaleLab{padding:.75em}.xIntro{gap:.7em}#xHeadline{font-size:1.08rem}#xWhat{font-size:.86rem}#xLegend{grid-template-columns:1fr 1fr}#xTable :is(th,td){padding:.32em}#xTable{font-size:.79rem}}
+@media(max-width:600px){#scaleLab{padding:.75em}.xIntro{gap:.7em}#xHeadline{font-size:1.08rem}#xWhat{font-size:.86rem}:is(#xLegend,#xBaseLegend){grid-template-columns:1fr 1fr}#xTable :is(th,td){padding:.32em}#xTable{font-size:.79rem}}
 </style></head><body>
 <header><nav><a href="../">← Adapton implementation notes</a><span>Report 020 · Updated 19 December 2026</span></nav>
 <p class="meta"><strong class="status">Work in progress</strong> · Pilot study</p>
@@ -60,29 +60,36 @@ details{margin:1rem 0;background:var(--panel);padding:.85em 1em;border-radius:9p
 <p>Imagine a Hazel notebook showing every recorded decision affected by this edit. Can it skip the decisions that never asked about a boulder support? We tested that question with 877 snapshots from the game. The <a href="#demo">interactive grid</a> below is a separate illustration.</p><p class="meta"><a href="#crossovers">Crossover explorer</a> · <a href="#levels">A* level sweep</a> · <a href="../design-patterns/">Design patterns</a> · <a href="#bfs">Integrated BFS results</a> · <a href="#fifo">One queue, two open chunks</a> · <a href="#qbench">FIFO results</a> · <a href="#appendix">OCaml listings</a></p></header><section id="crossovers">
 <p class="meta">Fixed-count control · OCaml · 19 December 2026</p>
 <h2>Move one boulder. When does reuse pay?</h2>
-<p>On a 112 × 128 board, the gnome has two routes to a gem. Move the boulder from one entrance to the other and the gnome must switch its first move. <strong>With fixed spans, chunked A* overtook fresh A* at edit 12.</strong> Fresh BFS still beat both over 64 edits on this fork. Change to the open terrain near the gem and the ranking changes again.</p>
+<p>On the 112 × 128 fork, the boulder forces the gnome to switch routes on every move. Across the first search and 64 edits, <strong>fresh BFS took 5.59 ms and fresh A* took 31.63 ms.</strong> Adapton A* beat fresh A* at edit 12 but still cost 13.12 ms in total. The faster starting algorithm matters.</p>
 <p>These larger boards are controlled extensions of three Gnome Dig snapshots. The game itself uses 14 × 16 boards and searches backward from the gems. Here we keep one gem, scale the distance to it, and replay identical boulder moves in each planner.</p>
 </section>
 <section id="methods20">
 <h3>What each line does</h3>
-<p>Each point includes the first answer at edit zero and every boulder move and search through the selected edit. The solid dark line is the fresh baseline for the selected search. The thicker green line shows the same search with Adapton. Switching searches replaces both lines.</p>
+<p>Each point includes the first answer at edit zero and every boulder move and search through the selected edit. First compare the two fresh searches. Then compare each with its own incremental implementation.</p>
 <p><b id="method-AF"><a href="https://github.com/Adapton/adapton-reports/blob/main/reports/020/study/scale/scale.ml#L87-L101">Fresh A*</a></b> starts at the gnome with an empty distance table except for the start tile. It expands the lowest estimated total cost first and stops when it settles the gem. Each move discards the old frontier and distances.</p>
 <p><b id="method-BF"><a href="https://github.com/Adapton/adapton-reports/blob/main/reports/020/study/scale/scale.ml#L75-L84">Fresh BFS</a></b> starts at the gem. It visits one distance layer at a time until it finds a neighbor of the gnome. Every move rebuilds the layers and visited set.</p>
 
 <p><b id="method-AC"><a href="https://github.com/Adapton/adapton-reports/blob/main/reports/020/study/scale/scale.ml#L132-L151">Adapton A*</a></b> keeps the priority frontier and a trie of distance pages between spans. It records blocked tiles as well as open ones. A late change can leave the early expansions intact.</p>
-<p><b id="method-BC"><a href="https://github.com/Adapton/adapton-reports/blob/main/reports/020/study/scale/scale.ml#L103-L131">Adapton BFS</a></b> keeps both ends of the queue and a trie of visited bits. A span collects discoveries locally and publishes them together. Both chunked lines pay for these checkpoints on the initial search. The thick line shows the selected one.</p>
+<p><b id="method-BC"><a href="https://github.com/Adapton/adapton-reports/blob/main/reports/020/study/scale/scale.ml#L103-L131">Adapton BFS</a></b> keeps both ends of the queue and a trie of visited bits. A span collects discoveries locally and publishes them together. Both chunked lines pay for these checkpoints on the initial search. The selector controls the second plot.</p>
 <p><strong>Fixed-count control.</strong> This five-size comparison uses up to 64 removals per search span. The <a href="#levels">A* level sweep</a> below uses local symbols for both search and storage.</p>
 </section>
 <figure id="scaleLab" class="queue">
 <div class="filters">
 <label>Boulder move<select id="xZone"><option value="fork">Fork · switch routes</option><option value="goal">Beside the gem</option><option value="start">Beside the gnome</option><option value="walk">Walk through the middle</option><option value="remote">Distant corner</option></select></label>
-<label>Search<select id="xAlg"><option value="A">A* · forward</option><option value="B">BFS · backward</option></select></label>
+
 <label>Board<select id="xSize"><option value="1">14 × 16</option><option value="2">28 × 32</option><option value="4">56 × 64</option><option value="8" selected>112 × 128</option><option value="16">224 × 256</option></select></label>
 <label>Layout<select id="xSeed"><option value="all">Median of three</option><option>12345</option><option>12346</option><option>12347</option></select></label>
 </div>
 <div class="xIntro"><canvas id="xBoard" width="392" height="448" role="img" aria-label="Scaled board with the gnome, gem and boulder"></canvas>
-<div><div id="xHeadline"></div><p id="xWhat"></p><div id="xKey"></div></div></div>
+<div><p id="xWhat"></p><div id="xKey"></div></div></div>
 <div class="xOpts"><b>Cumulative CPU time · ms</b><label><input id="xLog" type="checkbox" checked> Log scale</label></div>
+<h3 id="fresh-searches">1 · Which search is faster from scratch?</h3>
+<p>Both searches restart after every move. Fresh BFS expands layers from the gem. Fresh A* uses a Manhattan estimate to prioritize tiles from the gnome. They can choose different first moves on equally short paths. Lower cumulative time wins.</p>
+<div id="xBaseLegend"></div><svg id="xPlain" role="img" aria-label="Fresh BFS and fresh A* cumulative CPU milliseconds by edit"></svg>
+<label class="xSlider">Edit <output id="xBaseN"></output><input type="range" min="0" id="xBaseEdit" value="0"></label>
+<h3>2 · Does Adapton pay off for the same search?</h3>
+<div class="filters"><label>Search<select id="xAlg"><option value="A">A* · forward</option><option value="B">BFS · backward</option></select></label><div id="xHeadline"></div></div>
+<p>The dark line repeats the selected fresh baseline. Green shows Adapton including its initial setup. Both plots use cumulative CPU milliseconds and share the edit cursor. Their vertical scales fit each comparison separately.</p>
 <div id="xLegend"></div><svg id="xGraph" role="img" aria-label="Cumulative time by number of boulder moves"></svg>
 <label class="xSlider">Edit <output id="xN"></output><input type="range" min="0" id="xEdit" value="0"></label>
 
@@ -685,7 +692,7 @@ const median=xs=>xs.sort((a,b)=>a-b)[1];
 const algName={A:'A*',B:'BFS'}, colors=['var(--ink)','var(--route)'];
 const desc={fork:'The boulder seals one of two entrances. Moving it switches the first step while the route length stays fixed.',goal:'The gem has two entrances in open terrain. A* reaches the edit late. BFS starts beside it.',start:'The boulder switches between east and south of the gnome. Forward A* encounters it immediately.',remote:'The boulder moves along the bottom edge, outside both search footprints. This control runs for 512 edits.',walk:'One boulder moves to a neighboring open tile at each edit, starting near the middle of the route.'};
 const dims=k=>14*k+' × '+16*k;
-let alg,zone,seed,k,tracks,limit,methods,names,curves,frame,summary;
+let plain,baseFrame,alg,zone,seed,k,tracks,limit,methods,names,curves,frame,summary;
 const ms=t=>(t/1000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:3});
 function series(scale,which){
  const layouts=data[zone+'-'+scale];
@@ -720,19 +727,25 @@ function configure(){
  tracks=data[zone+'-'+k];limit=zone==='remote'?512:64;
  methods=[alg+'F',alg+'C'];
  names=['Fresh '+algName[alg],'Adapton '+algName[alg]];
+ plain=[series(k,"BF"),series(k,"AF")];
  curves=methods.map(c=>series(k,c));
  summary=cross(curves[1],curves[0]);
  $('Headline').textContent='Adapton '+algName[alg]+(summary.first<0?' · no crossover in '+limit+' edits':' · first lead at edit '+summary.first);
  $('What').textContent=desc[zone];
- $('Edit').max=limit;$('Edit').value=limit;table();plot();
+ $('BaseEdit').max=$('Edit').max=limit;$('Edit').value=limit;table();plot();
 }
 function plot(){
- const svg=$('Graph'),ww=Math.max(300,Math.round(svg.getBoundingClientRect().width)),H=ww<480?247:295,L=ww<480?53:67,R=ww-13,T=20,B=H-32;
+ baseFrame=render($('Plain'),plain,['var(--ink)','var(--old)'],-1,'xBaseCursor');
+ frame=render($('Graph'),curves,colors,summary.first,'xCursor');
+ inspect();
+}
+function render(svg,curves,colors,f,cursor){
+ const ww=Math.max(300,Math.round(svg.getBoundingClientRect().width)),H=ww<480?247:295,L=ww<480?53:67,R=ww-13,T=20,B=H-32;
  const log=$('Log').checked,low=Math.min(...curves.map(l=>l[0])),high=Math.max(...curves.map(l=>l[limit]));
  const trans=log?t=>Math.log10(Math.max(0.1,t)):t=>t;
  const bottom=log?trans(low)-.08:0,top=trans(high)+(trans(high)-bottom)*.07;
  const X=i=>L+(R-L)*i/limit,Y=v=>B-(trans(v)-bottom)*(B-T)/(top-bottom);
- frame={L,R,T,B,X,Y};
+
  svg.setAttribute('viewBox','0 0 '+ww+' '+H);
  let s='';
  for(let j=0;j<=5;j++){
@@ -746,9 +759,9 @@ function plot(){
   const pts=line.map((v,j)=>X(j).toFixed(2)+','+Y(v).toFixed(2)).join(' ');
   s+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="'+(i===1?3:2)+'" stroke-dasharray="'+['none','none'][i]+'" points="'+pts+'"/>';
  });
- const f=summary.first;
+
  if(f>=0)s+='<circle cx="'+X(f)+'" cy="'+Y(curves[1][f])+'" r="5" fill="var(--bg)" stroke="var(--route)" stroke-width="2.5"/>';
- svg.innerHTML=s+'<g id="xCursor"></g>';inspect();
+ svg.innerHTML=s+'<g id="'+cursor+'"></g>';return {L,R,T,B,X,Y};
 }
 function board(j){
  const layout=seed==='all'?seeds[0]:seed,w=14*k,h=16*k,start=w/2,goal=6*k*w+10*k;
@@ -778,12 +791,17 @@ function board(j){
 function inspect(){
  const e=+$('Edit').value,{T,B,X,Y}=frame;
  $('N').textContent=e+' / '+limit;
- $('Cursor').innerHTML='<path stroke="currentColor" opacity=".5" d="M'+X(e)+' '+T+'V'+B+'"/>'+curves.map((l,i)=>'<circle cx="'+X(e)+'" cy="'+Y(l[e])+'" r="3.7" fill="'+colors[i]+'"/>').join('');
- $('Legend').innerHTML=curves.map((l,i)=>{
+ $('BaseN').textContent=$('N').textContent;$('BaseEdit').value=e;
+ function show({T,B,X,Y},curves,colors,methods,names,cursor,legend){
+ $(cursor).innerHTML='<path stroke="currentColor" opacity=".5" d="M'+X(e)+' '+T+'V'+B+'"/>'+curves.map((l,i)=>'<circle cx="'+X(e)+'" cy="'+Y(l[e])+'" r="3.7" fill="'+colors[i]+'"/>').join('');
+ $(legend).innerHTML=curves.map((l,i)=>{
   const a=l[e],b=curves[0][e];
   const comparison=i===0?'Reference':a===b?'Tied':(Math.max(a,b)/Math.min(a,b)).toFixed(2)+'× '+(a<b?'faster':'slower');
   return '<div style="border-color:'+colors[i]+'">'+'<a href="#method-'+methods[i]+'">'+names[i]+'</a><b>'+ms(a)+' ms</b><small>'+comparison+'</small></div>';
  }).join('');
+ }
+ show(baseFrame,plain,['var(--ink)','var(--old)'],['BF','AF'],['Fresh BFS','Fresh A*'],'BaseCursor','BaseLegend');
+ show(frame,curves,colors,methods,names,'Cursor','Legend');
  const j=zone==='walk'?e:e===0?0:e%2===1?1:2;
  function stat(c,index){
   const field=s=>tracks[s][alg+c][1][j][index];
@@ -793,13 +811,15 @@ function inspect(){
  $('Inspect').textContent='Initial Adapton cost '+cost.toFixed(2)+'× fresh. '+(seed==='all'?'Median pops':'Pops')+' at '+(j===e?'edit '+j:'the first matching '+(j===1?'move':'undo'))+' · fresh '+stat('F',0)+', chunked '+stat('C',0)+' in '+stat('C',1)+' spans. The outlined point marks the first Adapton lead when present.';
  board(e);
 }
-$('Graph').addEventListener('pointermove',e=>{
- const {L,R} = frame;
- const i=Math.max(0,Math.min(limit,Math.round((e.clientX-$('Graph').getBoundingClientRect().left-L)*limit/(R-L))));
+$('BaseEdit').addEventListener('input',()=>{$('Edit').value=$('BaseEdit').value;inspect()});
+for(const id of ['Graph','Plain'])$(id).addEventListener('pointermove',e=>{
+ const {L,R} = id==='Plain'?baseFrame:frame;
+ const i=Math.max(0,Math.min(limit,Math.round((e.clientX-$(id).getBoundingClientRect().left-L)*limit/(R-L))));
  if(i!==+$('Edit').value){$('Edit').value=i;inspect()}
 });
 $('Edit').addEventListener('input',inspect);
-['Size','Alg','Seed','Zone'].forEach(id=>$(id).addEventListener('change',configure));
+$('Alg').addEventListener('change',()=>{const e=$('Edit').value;configure();$('Edit').value=e;inspect()});
+['Size','Seed','Zone'].forEach(id=>$(id).addEventListener('change',configure));
 $('Log').addEventListener('change',plot);window.addEventListener('resize',plot);configure();
 })();
 </script><script>
