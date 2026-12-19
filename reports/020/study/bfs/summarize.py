@@ -11,8 +11,8 @@ for r in csv.DictReader(open(d/'measurements.csv')):
 a=list(csv.DictReader(open(d/'decisions.csv')))
 assert len(a)==877
 pops=sum(int(r['edited_pops']) for r in a)
-whole=sum(int(r['edited_pops']) for r in a if r['read']=='True')
-assert (pops,whole)==(52147,48507)
+reader_pops=sum(int(r['edited_pops']) for r in a if r['read']=='True')
+assert (pops,reader_pops)==(52147,48507)
 with open(d/'summary.csv','w') as f:
     w=csv.writer(f,lineterminator='\n')
     w.writerow('mode cap level depth initial_ms edit_ms undo_ms edit_MB pops edit_paths edit_nodes edit_edges edit_reads'.split())
@@ -21,9 +21,9 @@ with open(d/'summary.csv','w') as f:
         def med(key,step,div=1):
             return round(median(float(g[i,step][key]) for i in (1,2,3))/div,3)
         row=g[0,1]
-        if config[0] not in ('fresh','whole'):
+        if config[0] != 'fresh':
             assert int(g[0,0]['pops'])==sum(int(r['pops']) for r in a)
-        work={'fresh':pops,'whole':whole}.get(config[0],int(row['pops']))
+        work={'fresh':pops}.get(config[0],int(row['pops']))
         w.writerow([*config,*[med('ms',s) for s in range(3)],med('bytes',1,1e6),work,*[row[x] for x in ('paths','nodes','edges','gets')]])
 if (d/'repeated.csv').exists():
     runs=defaultdict(lambda:defaultdict(list))

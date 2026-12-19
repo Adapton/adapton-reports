@@ -189,8 +189,7 @@ let run rep id =
  let setup ()=
   shadow:=Array.init(Array.length slots)(fun i->Array.sub data (i*block) (min block (n-i*block)));
   map:=Array.mapi(fun i sym->cell sym !shadow.(i))slots;
-  task:=Some(if kind='W' then thunk root (fun ()->fresh enter) ()
-    else if kind='D' then thunk root flat_search (Array.init m (fun i->Array.make (length i) max_int))
+  task:=Some(if kind='D' then thunk root flat_search (Array.init m (fun i->Array.make (length i) max_int))
     else if astar then thunk root search_a (H.empty ~name:init ~depth)
     else assert false) in
  let publish i=

@@ -7,6 +7,7 @@ for path in sorted(Path('runs').glob('*.csv')):
     counts=collections.defaultdict(list)
     for row in csv.reader(open(path)):
         seed,k,zone,alg,rep,e,us,pops,spans,paths,dist,move=row
+        if alg not in ('AF','BF','AC','BC'):continue
         t=tracks[alg][int(rep)]
         assert int(e)==len(t)
         t.append(round(float(us)))
@@ -28,7 +29,7 @@ with open('crossovers.csv','w') as out:
         for name in [*layouts,'median']:
             def col(alg):
                 return layouts[name][alg][0] if name!='median' else list(map(median,zip(*(v[alg][0] for v in layouts.values()))))
-            for alg in ['BW','BC','AW','AC']:
+            for alg in ['BC','AC']:
                 a=col(alg);b=col(alg[0]+'F')
                 f,l=crossings(a,b)
                 w.writerow([*key.split('-'),name,alg,f,l,a[0],a[-1],b[-1]])

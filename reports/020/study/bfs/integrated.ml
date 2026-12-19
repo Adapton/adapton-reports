@@ -3,7 +3,7 @@ open Board
 module H=Hash_trie
 module F=Frontier
 let mode=Sys.argv.(1)
-let ()=assert(List.mem mode ["fresh";"whole";"bits";"single";"batch";"packed";"rows"])
+let ()=assert(List.mem mode ["fresh";"bits";"single";"batch";"packed";"rows"])
 let cap=int_of_string Sys.argv.(2)
 let level=int_of_string Sys.argv.(3)
 let depth=int_of_string Sys.argv.(4)
@@ -112,11 +112,10 @@ let plan (i,seen)=
   let tag=Symbol.call names.(i) (Symbol.nat j) in
   match memo tag expand (i,tag,s) with Stop a->a|More s'->loop(j+1)s' in
  loop 0 {q=F.initial "ends" level;seen;remaining=0;next=0;dist=0}
-let whole i=spread boards.(i) strict
 let setup ()=
  if mode="fresh" then (fun protect->Array.init len(fun i->spread boards.(i)(fun()->protect))) else
  let c=cell rule_name false in
- let ts=if mode="whole" then Array.init len(fun i->thunk names.(i) whole i) else
+ let ts=
   let seen=if mode="bits" then Bits(String.make 224 'n')
    else Trie(H.empty ~name:(Symbol.text "empty") ~depth) in
   Array.init len(fun i->thunk names.(i) plan (i,seen)) in

@@ -159,7 +159,7 @@ let reference rock =
  neighbors u(fun v->if free v&&dist.(v)<0 then(dist.(v)<-dist.(u)+1;Queue.add v pending)) done;
  List.iter(fun(d,u)->assert(d=dist.(start)&&man u start=1&&dist.(u)=d-1))[a;b];b,a
 let expected=[|reference a;reference b|]
-let algorithms=[|"BF";"BW";"BC";"AF";"AW";"AC"|]
+let algorithms=[|"BF";"BC";"AF";"AC"|]
 let run rep id =
  let alg=algorithms.(id) in
  let astar=alg.[0]='A' and kind=alg.[1] in
@@ -171,8 +171,7 @@ let run rep id =
  let setup ()=
   shadow:=Array.init(Array.length slots)(fun i->Array.sub data (i*block) (min block (n-i*block)));
   map:=Array.mapi(fun i sym->cell sym !shadow.(i))slots;
-  task:=Some(if kind='W' then thunk root (fun ()->fresh enter) ()
-    else if astar then thunk root search_a (H.empty ~name:init ~depth)
+  task:=Some(if astar then thunk root search_a (H.empty ~name:init ~depth)
     else thunk root search_b (H.empty ~name:init ~depth)) in
  let publish i=
   let p=Array.sub data (i*block) (Array.length !shadow.(i)) in
@@ -190,4 +189,4 @@ let run rep id =
   if ans<>(if astar then ra else rb) then failwith(Printf.sprintf "%s %d %d" alg rep e);
   Printf.printf "%d,%d,%s,%s,%d,%d,%.3f,%d,%d,%d,%d,%d\n" seed k region alg rep e !total !pops !spans !paths (fst ans)(snd ans)
  done;flush stdout
-let ()=for rep=0 to repeats do for i=0 to 5 do run rep ((i+rep)mod 6) done done
+let ()=for rep=0 to repeats do for i=0 to 3 do run rep ((i+rep)mod 4) done done
