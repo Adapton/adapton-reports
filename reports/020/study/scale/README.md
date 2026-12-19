@@ -26,3 +26,7 @@ The script runs three layouts concurrently, varying search levels 3–11 and pag
 ## BFS with symbol-level cuts
 
 Run `bash blevels.sh` and `python3 summarize_blevels.py` after build.sh. The fork and level grid match the A* pilot. BC keeps queue item K3, uses a popped tile to end a search span, and batches variable-length visited pages of Boolean flags into a trie. Run `python3 sweep_curves.py` after both sweeps for the embedded curves and median per-layout initial mean span lengths. The two sweeps have independent fresh measurements.
+
+## Rejoining a previously explored branch
+
+After build.sh, run `bash trace.sh` and `python3 analyze_trace.py`. trace.py specializes blevel.ml for the controlled fork. The first frontier has exactly one tile. Negative internal keys below −1 encode the front tile separately from ordinary after-tile keys. The full Engine.History exports are generated in histories/*.json. The .spans files record calls from the root, which can see a cached result after the engine has already repaired begin. Use .csv body counts for actual work. repairs.csv pairs those counters with timeEnd events. events.csv selects repair outcomes and the first two map signals in the forward runs. Timing runs exclude history capture. rejoin.csv uses pointwise medians over nine trials within each layout and then across layouts. The long series is an independent measurement.
