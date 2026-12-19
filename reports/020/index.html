@@ -262,6 +262,10 @@ let search_a t=
 <p>Smaller spans saved more pops but wrote more paths. With the tile trie, going from 32 pops per span to 8 lowered executed pops from 44,411 to 41,323 while raising visited-node writes from 32,587 to 91,357. The 32-pop version finished the edit in 274 ms, compared with 432 ms for 8 pops.</p>
 <h3>Can the construction cost pay off?</h3>
 <p>We ran a separate sequence of 20 alternating edits and undos. The two chunked variants use 32 pops per span here. Neither pulled ahead of fresh BFS. The whole-search cache held a small lead at edits 9 and 10, then fell behind again.</p>
+<h3>What the four replay lines measure</h3><p>Each point adds one rule change and another demand for all 877 decisions to the wall time already spent. Edit zero includes setup and the first demand. This fixed-count control changes the safety rule on recorded boards. The scaled experiment above moves a boulder.</p><p id="replay-line-0"><b><a href="https://github.com/Adapton/adapton-reports/blob/main/reports/020/study/bfs/integrated.ml#L117">Fresh BFS</a></b> reruns every decision with the current rule. This is the baseline.</p>
+<p id="replay-line-1"><b><a href="https://github.com/Adapton/adapton-reports/blob/main/reports/020/study/bfs/integrated.ml#L115-L123">Whole search</a></b> stores one thunk per decision and updates one shared rule cell. A decision that never read the rule can keep its answer. An affected decision restarts its entire BFS.</p>
+<p id="replay-line-2"><b><a href="https://github.com/Adapton/adapton-reports/blob/main/reports/020/study/bfs/integrated.ml#L58-L114">Byte array</a></b> retains the two-ended queue across spans and copies 224 bytes of visited flags at each continuing boundary. It can reuse earlier spans within an affected decision.</p>
+<p id="replay-line-3"><b><a href="https://github.com/Adapton/adapton-reports/blob/main/reports/020/study/bfs/integrated.ml#L58-L114">Four-row trie</a></b> keeps the same queue and span boundaries. It packs four rows into each visited mask and publishes changed masks in one trie batch per continuing span.</p>
 </section>
 <figure class="queue bfsresults" id="bfstime">
 <label for="bfsEdit"><b>Cumulative time through edit <output id="bfsN">20</output></b></label>
@@ -672,7 +676,7 @@ function update(){
   const i=Number(byId('bfsEdit').value);
   byId('bfsN').textContent=i;
   byId('bfscursor').setAttribute('d','M'+(54+26*i)+' 20V275');
-  byId('bfsRead').innerHTML=labels.map((label,j)=>'<span style="border-color:var(--'+colors[j]+')">'+label+'<b>'+rows[i][j+1].toFixed(2)+' ms</b></span>').join('');
+  byId('bfsRead').innerHTML=labels.map((label,j)=>'<span style="border-color:var(--'+colors[j]+')">'+'<a href="#replay-line-'+j+'">'+label+'</a><b>'+rows[i][j+1].toFixed(2)+' ms</b></span>').join('');
  }
  byId('bfsEdit').addEventListener('input',updateTime);updateTime();
 })();
