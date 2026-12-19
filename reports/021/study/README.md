@@ -35,3 +35,24 @@ The script runs four passes.
 4. probes.py inserts seven additional direct counters into disposable engine and benchmark copies. No timings come from these copies. probes.csv holds the five run identifiers through edit, then dirtyScan (individual edge tests inside any_signaled), repairForces (recursive force_slot entries on behalf of an existing edge), repairWalk (entries visited in repair's walk, including clean entries), championVisits and filterVisits (points scanned inside executed kernels), expanded (Hull tasks visited, including memo hits), and emitted (points appended to output buffers). The original counters must match the uninstrumented count run byte for byte.
 
 The generated repair-counts.csv and probes.csv are local intermediates. repair_summary.py checks the previous iterator counts for both existing clients and compares selected event totals to the direct counts, reporting signal differences separately. It writes edit-samples.csv for the 36 traced edit/client combinations and repair-summary.csv for all 108 seed/level/workload/client combinations. Each summary row gives the median of nine times and totals over a single 128-edit count replay. The report takes the median of each column across the three seeds. Individual columns can have different median seeds.
+
+## Farthest-point tournament
+
+Run `ML=/absolute/path/to/adapton-ml bash tour.sh` with the same checkout and OCaml 5.3.0. The script builds two native executables. tour_build.py reuses the point generator, oracle, reduction and iterator, inserting tournament.ml inside the existing level-7 leaves. The ordinary level-tree joins stay in place. tour_run.ml fixes the consumer to Tree at output level 2. The arc generator matches iter.sh.
+
+The count process runs first. The second executable omits the point probes and runs with engine counts and history disabled. Each of the eight settings occupies each timing position once per seed and workload. The level stays constant through a graph's lifetime. Every counted run verifies the ordered closed hull against gift wrapping after the build and after every edit, outside counter snapshots. Output export is excluded from the timing run.
+
+The four headerless CSV files use these columns. In the filenames below, .log also denotes comma-separated text. Level -1 means the original scan. Levels 0 through 6 refine only the maximum reduction. Rep 0 contains counts, reps 1–8 contain CPU times in microseconds. Ignore times in count rows and the zero counters in timing rows.
+
+    tour-count.csv and tour-timed.csv
+    case,seed,level,rep,build_us,edits_us,nodes,edges,gets,forces,signals,checks,reruns,misses,alignedRepairs,puts,visits,leaderReads,newJoins,buildVisits,buildLeaves,largestLeaf,buildLeaderReads,buildJoins,buildLosingReads
+
+    tour-count.log
+    level,edit,x,gets,forces,signals,checks,reruns,misses,alignedRepairs,puts,visits,leaderReads,newJoins
+
+    tour-timed.log
+    case,seed,level,rep,cumulative_us_1,...,cumulative_us_128
+
+The count log covers the first three arc edits for seed 12345. Nodes and edges cover the initial graph. Gets through newJoins are totals over the 128 edits including publication. Visits count candidate iterations in executed champion scans, excluding gap searches. Leader reads count exact height reads when a candidate takes the lead. A losing read is one of those reads for a point other than the final segment winner. Its unit is a point within a particular segment, so a point can contribute repeatedly. Joins count extra internal matches executed inside the original leaves. BuildLeaves counts executed terminal scans across all initial segments. The maximum and realized mean leaf sizes refer to those scans.
+
+Run `python3 tour_summary.py` to verify count and timing consistency and regenerate tour.json, embedded as tournamentData in the report. The baseline counts are checked against repair-summary.csv. Each plotted point uses the median of the eight runs per seed and then the median across seeds. For even samples the median averages the two central values. Counts use the median across seeds. Build, edits and total are aggregated independently.
