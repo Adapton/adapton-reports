@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Will the gnome change course? · Adapton 020</title>
+<style>
+:root{color-scheme:light dark;--bg:#fffdf8;--ink:#202e35;--muted:#50616a;--line:#d6dfdc;--panel:#f2f5f0;--route:#007563;--old:#8752b9;--water:#b6ddf5;--rock:#7d756e;--gold:#a54512;--read:#526d88}
+@media(prefers-color-scheme:dark){:root{--bg:#132026;--ink:#edf6ef;--muted:#b3c7cf;--panel:#1c2e35;--line:#3a525a;--route:#67e2c1;--old:#cfabff;--water:#29506d;--rock:#887f77;--gold:#ffb684;--read:#aec2de}}
+*{box-sizing:border-box}body{margin:auto;padding:2rem 5% 5rem;max-width:1020px;background:var(--bg);color:var(--ink);font:17px/1.58 system-ui,sans-serif}
+a{color:var(--route)}header,section,footer{max-width:740px;margin:auto}nav,small,footer,.key,.meta{color:var(--muted);font-size:.88rem}nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}strong.status{color:var(--gold)}
+h1,h2,h3{line-height:1.12;letter-spacing:-.03em}h1{font: bold clamp(2.6rem,6vw,4.35rem)/1.02 Georgia,serif;margin:.45em 0 .25em;letter-spacing:-.04em}h2{font-size:1.65em;margin-top:1.65em}h3{margin-bottom:.45em}p{margin:.75em 0 1em}.lead{font:1.32em/1.45 Georgia,serif}
+figure{margin:2em auto;padding:clamp(12px,3vw,28px);background:var(--panel);border:1px solid var(--line);border-radius:16px}
+button{font:inherit;font-size:.93rem;padding:.48em .82em;background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:hover{border-color:var(--route)}.choices,.key{display:flex;flex-wrap:wrap;gap:.5em 1em}.choices{gap:.45em}
+.grid{display:grid;grid-template-columns:1.8fr 1fr;gap:1.3em;align-items:center}svg{display:block;width:100%;margin:.9em 0}.key{justify-content:center}.now{color:var(--route)}.old{color:var(--old)}
+code,pre{font: .92em/1.6 monospace}pre{white-space:pre-wrap;background:var(--bg);padding:.7em;border-radius:6px;border-left:3px solid var(--route);margin:.6em 0}dl{margin:0}dl div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:.33em 0;font-size:.92rem}dd{margin:0;font-weight:650}figcaption{margin-top:1em}footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem}li{margin-bottom:.7em}
+@media(max-width:730px){.grid{display:block}body{font-size:16px}.key{font-size:.8rem}figure{margin-inline:-2%}}
+</style></head><body>
+<header><nav><a href="../">← Adapton implementation notes</a><span>Report 020 · 18 December 2026</span></nav>
+<p class="meta"><strong class="status">Work in progress</strong> · Experimental plan</p>
+<h1>Will the gnome change course?</h1>
+<p class="lead">A live programming experiment with A* in Gnome Dig and Gnome World</p>
+<p>Pause the game just before the gnome takes a step. Dig through one wall. The old route still works, but the new tunnel might save six moves. How much of the previous search can a live notebook reuse to show the programmer what the gnome will do now?</p>
+<p>In <a href="../019/">Report 019</a> a scientist edits data and asks a spatial query again. Here the programmer can also edit the rule that decides which moves are legal. We want to separate the cost of discovering what changed from the cost of finding a new route.</p></header>
+<figure aria-label="Live route comparison">
+<div class="choices" role="group" aria-label="Choose one edit"></div>
+<div class="grid"><div>
+<svg id="map" viewBox="0 0 520 280" role="img" aria-label="Route map"></svg>
+<div class="key"><b class="old">┄ Before</b><b class="now">━ After</b><span>• Inspected before</span><span style="color:var(--gold)">□ Edited tile</span></div>
+</div><div aria-live="polite"><h3 id="label"></h3><pre id="rule"></pre><dl id="stats"></dl></div></div>
+<figcaption id="explain"></figcaption>
+<small>Each button starts from the same snapshot. Both routes use fresh A* in your browser. Counts describe search work in this example. Adapton and D* Lite measurements are pending.</small>
+</figure>
+<section>
+<h2>One rule, one crossing</h2>
+<p>The middle gate is shut. The gnome can go around the north or south end of the ridge. A rule attached to the middle gate can allow passage when the gnome carries a key. In this snapshot the gnome already has one. Opening the gate and digging the tile therefore produce the same graph. They take different paths through the notebook.</p>
+<ul><li><b>Dig.</b> Change one map cell. Its neighbors may now have an extra move.</li>
+<li><b>Edit the guard.</b> Replace one game rule. The map stays fixed. Can we reuse the search if the rule reads the key and still refuses passage?</li>
+<li><b>Dig beyond the search.</b> A distant tile may have no readers at all. An edit here tests whether the planner depends on the entire map.</li></ul>
+<p>A global change to swimming cost could affect every body of water. We would use that as a stress test. The main comparison varies how many places share the edited rule, starting with one. A single source edit can still reach every expansion if every move consults the same function.</p>
+<h2>What the notebook should recompute</h2>
+<p>Give each location a stable name. A move from <i>u</i> to <i>v</i> reads the destination terrain and, for a gate, the rule named by that gate. Keep a separate computation for the legal moves from each location. The planner demands these computations as it expands the frontier.</p>
+<pre style="background:var(--panel)">moves(u) = for v in neighbors(u)
+             if admits(tile[v], inventory)
+             then yield (v, enterCost(v))
+
+route = astar(start, goal, moves)
+preview = firstMove(route)</pre>
+<p>This pseudocode hides a critical choice. A single thunk around A* can reuse move generation while rebuilding its entire priority queue. A second version would save the frontier and best known costs at named checkpoints. After an edit, resume from the last valid checkpoint before the first affected expansion. Measure how much of the search survives and how much memory the checkpoints retain.</p>
+<p><b>Why track rejected moves?</b> The original route never visits the gate. Search still consulted it and learned that passage was impossible. Forget that read and the old route can survive incorrectly. Checking only that its steps remain legal misses the shortcut.</p>
+<h2>Two Hazel applications</h2>
+<h3><a href="https://matthewhammer.github.io/hazeljs-examples/dig/">Gnome Dig</a> · Replay a decision</h3>
+<p>Freeze the existing Hazel robot as it heads for a gem. Open one tunnel or edit the rule for entering the square below a wobbling boulder. Show the old and new first actions side by side. Then run each action through the game’s update function. A tunnel can also admit a monster. The shortest path on a frozen map alone cannot establish that a sequence of actions is safe.</p>
+<h3><a href="https://matthewhammer.github.io/hazeljs-examples/world/">Gnome World</a> · Replay a crossing</h3>
+<p>Pick two banks of a river. Let the programmer edit whether the gnome can climb out at one ledge. Generate candidate jumps, climbs and swims by replaying short input sequences from a saved state. Compare a change at that ledge with the same change to the shared climbing rule. If velocity or the water state affects the outcome, position alone is an unsound cache key.</p>
+<p>These are proposed integrations. The small grid above isolates a planning question and uses neither game’s engine. For both games, begin with a fixed snapshot and a fixed target. Once those agree with fresh execution, advance the simulation one tick and ask again.</p>
+<h2>The robotics comparison</h2>
+<p>In ROS 2 navigation, <a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/planners_plugins/smac/">Nav2’s Smac 2D planner</a> uses cost-aware A*. Imagine pausing a recorded robot run and editing the traversability rule for one doorway. Replaying the same observation separates a programmer’s edit from the robot’s motion. A second experiment lets the robot move toward a fixed goal while it discovers obstacles, the setting that motivates <a href="https://www.cs.cmu.edu/~motionplanning/papers/sbp_papers/integrated3/koenig_dstarlite_aaai02b.pdf">Koenig and Likhachev’s D* Lite</a>.</p>
+<p>Adapton could maintain the graph that a dedicated replanner consumes. That combination deserves its own measurement. A replanner handed a list of changed edges for free has skipped the work of discovering those edges after a program edit.</p>
+<h2>Experimental setup for review</h2>
+<ol>
+<li><b>Fix the contract.</b> On four-neighbor grids use unit steps, Manhattan distance and a fixed goal. Check reachability and optimal cost against fresh Dijkstra after every edit. For the preview choose the first optimal move in north, east, south, west order. Check ties and unreachable goals explicitly.</li>
+<li><b>Replay identical edits.</b> On 32², 128² and 512² maps, alternate openings and closures. Include an inspected dead end, an untouched tile, a broken route and a new shortcut. Bind the same rule to one, eight or all gates. Record rule readers, changed edges and expanded states separately.</li>
+<li><b>Compare five implementations.</b> Run fresh A*, A* with Adapton-maintained moves, checkpointed A*, D* Lite with explicit updates, and D* Lite fed by Adapton. Charge each for deriving its updates from the same inputs. Also time the planner alone.</li>
+<li><b>Plot cumulative time.</b> Start at edit zero with graph construction and the first plan. Add each edit through the requested preview. Report the first crossover with fresh A*, per-edit latency and peak retained memory. Separate next action from full route extraction. Even one optimal action may require a complete search.</li>
+</ol>
+<p><b>The question for the first run.</b> When the guard changes but its answer stays the same, can recomputation stop at the gate? When the answer flips and the first move changes, does maintaining the graph still pay for itself?</p>
+</section>
+<footer>Adapton implementation notes · 020 · <a href="../">All reports</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/020">Source</a></footer>
+<script>
+const $=id=>document.getElementById(id), gate=45, start=44, goal=49, far=12;
+const walls=new Set([19,32,45,58,71,far]);
+const edits=[
+['Dig a tunnel','Open the middle tile','tile[gate] = floor',gate,true,'The direct path wins. The old detour is still legal.'],
+['Edit one guard','Allow a key holder','gate.allows = hasKey',gate,true,'The key is in the inventory. One rule edit produces exactly the same shortcut as digging.'],
+['Keep it shut','Require two keys','gate.allows = keys ≥ 2',gate,false,'The gnome has one key. The rule changed, but its answer did not. Can the planner skip all search work?'],
+['Dig far away','Open the far corner','tile[corner] = floor',far,true,'The original search never inspected this corner. A planner with precise dependencies could reuse its result.']];
+function search(open){
+ const dist={[start]:0},prev={},q=[start],read=new Set(),done=new Set();
+ const f=i=>dist[i]+Math.abs(i%13-10)+Math.abs(Math.floor(i/13)-3);
+ while(q.length){
+ q.sort((a,b)=>f(a)-f(b)||a-b);
+ const u=q.shift();if(done.has(u))continue;
+ if(u===goal){const path=[goal];while(path[0]!==start)path.unshift(prev[path[0]]);return {path,read,count:done.size}}
+ done.add(u);
+ for(const v of [u-13,u+1,u+13,u-1]){
+ if(v<0||v>=91||Math.abs(v%13-u%13)>1)continue;
+ read.add(v);if(walls.has(v)&&v!==open)continue;
+ if((dist[v]??Infinity)>dist[u]+1){dist[v]=dist[u]+1;prev[v]=u;q.push(v)}
+ }
+ }
+}
+const before=search(-1),x=i=>i%13*40+20,y=i=>Math.floor(i/13)*40+20;
+function render(n){
+ const [name,title,rule,tile,allow,note]=edits[n],after=search(allow?tile:-1);
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ let s='';
+ for(let i=0;i<91;i++){
+ let wall=walls.has(i)&&!(i===tile&&allow);
+ s+='<rect x="'+(x(i)-18)+'" y="'+(y(i)-18)+'" width="36" height="36" rx="6" fill="var(--'+(wall?'rock':'bg')+')" stroke="var(--'+(i===tile?'gold':'line')+')" stroke-width="'+(i===tile?3:1)+'"/>';
+ if(before.read.has(i))s+='<circle cx="'+(x(i)-10)+'" cy="'+(y(i)-10)+'" r="2.6" fill="'+(wall?'white':'var(--read)')+'"/>';
+ }
+ for(const [r,c,w] of [[before,'old',10],[after,'route',5]])s+='<polyline points="'+r.path.map(i=>x(i)+','+y(i)).join(' ')+'" fill="none" stroke="var(--'+c+')" stroke-width="'+w+'" stroke-linejoin="round" stroke-dasharray="'+(w===10?'9 6':'none')+'"/>';
+ s+='<g transform="translate(220 140)"><circle r="14" fill="#f6bb73" stroke="#263647" stroke-width="2"/><path d="M-16 -4L-6 -24L16 -4Z" fill="#ca4833" stroke="#632821" stroke-width="2"/><circle cx="6" r="2"/><path d="M-11 4Q0 10 12 4L1 18Z" fill="white" stroke="#687681"/></g><path d="M404 136L412 127H428L436 136L420 155Z" fill="#f8bc42" stroke="#915020" stroke-width="2"/>';
+ $('map').innerHTML=s;$('label').textContent=title;$('rule').textContent=rule;$('explain').textContent=note;
+ let move=r=>({"-13":"North",1:"East",13:"South","-1":"West"})[r.path[1]-start];
+ $('stats').innerHTML=[['First move',move(before)+' → '+move(after)],['Steps',before.path.length-1+' → '+(after.path.length-1)],['Expanded',before.count+' → '+after.count],['Edit inspected before',before.read.has(tile)?'Yes':'No']].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('');
+ $('map').setAttribute('aria-label','Gnome to gem. '+note+' '+$('stats').innerText);
+}
+edits.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>render(i);document.querySelector('.choices').append(b)});render(0);
+</script></body></html>

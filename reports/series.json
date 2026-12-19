@@ -160,5 +160,14 @@
     "date": "2026-12-18",
     "kind": "Design study",
     "blurb": "A scientist reads station data, builds a spatial index and asks for the nearest stations. When the data change, how much can the notebook reuse? Geo19 compares repairing the build with fresh execution and dedicated updates."
+  },
+  {
+    "n": 20,
+    "wip": true,
+    "title": "Will the gnome change course?",
+    "subtitle": "Live programming with A* in Gnome Dig and Gnome World",
+    "date": "2026-12-18",
+    "kind": "Experimental plan",
+    "blurb": "Dig a tunnel or change the cost of swimming. Which edits change the gnome’s next move? Try a live A* search, then compare the proposed roles of Adapton and a dedicated replanner in a Hazel notebook."
   }
 ]
