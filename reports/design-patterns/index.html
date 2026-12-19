@@ -16,7 +16,7 @@
 <figcaption>Only C and F reach level 2 in this example. Before the edit, groups of three were ABC, DEF and GH. All three groups change. With local cuts, C and F still start the same chunks. Their incoming state can still change.</figcaption>
 </figure>
 <p>Insert a high-level X and one chunk splits. Remove it and the neighbors join. Replace a value while retaining its symbol and the partition stays put. A changed search order can move many symbols. The useful test is whether the computation recognizes a shared suffix once it returns to it.</p>
-<p><a href="#frontier">BFS frontier naming</a> · <a href="#pitfalls">Common pitfalls</a></p><h2>What crosses a boundary?</h2>
+<p><a href="#frontier">BFS frontier naming</a> · <a href="#output">Output chunks</a> · <a href="#pitfalls">Common pitfalls</a></p><h2>What crosses a boundary?</h2>
 <div style="overflow:auto"><table><thead><tr><th>Pattern</th><th>Local decision</th><th>State to keep</th></tr></thead><tbody>
 <tr><td><a href="#loop">Loop</a></td><td>Before a high step</td><td>Predecessor cell</td></tr>
 <tr><td><a href="#tree">Level tree</a></td><td>Split at a high gap</td><td>Child summaries</td></tr>
@@ -25,7 +25,8 @@
 <tr><td><a href="#types">Type checking</a></td><td>Before a high definition ID</td><td>Environment or exported cells</td></tr>
 <tr><td><a href="#quad">Quadtree</a></td><td>Group edits by region</td><td>Stable bucket addresses</td></tr>
 <tr><td><a href="#astar">A*</a></td><td>After a high settled tile</td><td>Priority frontier and distances</td></tr>
-<tr><td><a href="#frontier">BFS</a></td><td>At a branch, then after high pops</td><td>Both ends, visited root and layer counts</td></tr></tbody></table></div>
+<tr><td><a href="#frontier">BFS</a></td><td>At a branch, then after high pops</td><td>Both ends, visited root and layer counts</td></tr>
+<tr><td><a href="#output">Sequence output</a></td><td>Before a high emitted occurrence</td><td>Destination and pending items per stream</td></tr></tbody></table></div>
 <p>The Fumola listings are excerpts and design sketches. They omit imports and domain helpers. <code>L</code> denotes <a href="https://github.com/Adapton/Fumola/blob/7ba76803ffa35271d4f5991e1689b738522ad015/fumola/collections/loop.fumola">Loop</a>. A backtick introduces a symbol. <code>:=</code> puts a named cell or thunk, <code>@</code> reads a cell and <code>force</code> demands a thunk. Scope each listing to one computation. Add the enclosing search, merge or index name when several coexist.</p>
 <pre><code><b>func</b> cut(s, k) { L.wholeLevel(s) &gt;= k };
 <b>func</b> starts(xs, i, k) {
@@ -153,8 +154,40 @@
 };</code></pre>
 <p>Give the seed version and the next thunk distinct roles under the first frontier tile’s symbol. Pass the queue, visited version, current and next layer sizes, distance and search level to the continuation. The gem expansion is a semantic boundary. Resume ordinary local-level cuts thereafter. On the fork, warm undo and redo dropped from 58 and 3 pops to one each.</p>
 <p><code>onlyTile</code> requires a singleton frontier. Handle an empty frontier as failure. For a wider frontier, choose a stable local anchor and retain the complete inputs and dependencies. A shared anchor can cause replacement when the other inputs differ. The name alone never proves that a cached result is valid.</p>
+<h2 id="output">9 · Carry an open output across producer boundaries</h2>
+<p>Trace an emitted item all the way to the consumer. Three decisions can have different answers. Which items share an input leaf? Which steps share a thunk? Which results share a published output cell? For a sequence, start with one open builder per output stream. Keep its destination symbol and pending items together. Choose cuts from the symbols of the items that actually enter that stream.</p>
+<p><b>Measured example.</b> <a href="../021/#appendix">Report 021</a> chunks the input level tree. Its filter returns up to two smaller arrays per leaf and preserves surviving branches. The farthest-point reduction combines local champions. The <a href="https://github.com/Adapton/adapton-reports/blob/0aa202f1c98e663e9413fa8b72140114eb32e9b1/reports/021/study/quick.ml#L73-L108">final hull</a> uses CEAL-style destination passing. Each pivot names its own tail cell. The left child can link to that tail without reading it. This gives the children useful independence, but the result still has one cons per vertex.</p>
+<p><b>Proposed chunked output.</b> Give the producer a head destination. Each call to <code>offer</code> consumes exactly one emitted occurrence. When a high symbol arrives after pending items, publish the preceding chunk with a forward reference to the new destination. Start the next chunk with the triggering item. Only the consumer follows the reference.</p>
+<pre><code><b>func</b> offer(out, x, k) {
+  <b>let</b> (dest, pending) = out;
+  <b>if</b> (hasItems(pending) <b>and</b> cut(x.symbol, k)) {
+    <b>let</b> next = <i>`chunk</i>(x.symbol);
+    <b>let</b> _ = dest := #chunk(freeze(pending), pointer(next));
+    (next, singleton(x))
+  } <b>else</b> (dest, append(pending, x))
+};
+<b>func</b> finishStream(out) {
+  <b>let</b> (dest, pending) = out;
+  dest := <b>if</b> (hasItems(pending)) #chunk(freeze(pending), #end)
+          <b>else</b> #end
+};</code></pre>
+<p>Here <code>pointer</code> forms a handle without reading its contents. Scope the head and chunk symbols by the owning stream. Give the repeated closing point of a polygon its own occurrence symbol. Keep a private builder within a span and freeze any pending state that crosses a memo boundary. A cached call must account for both the incoming destination and the pending contents.</p>
+<p><b>One input, two filtered outputs.</b> For a packed split, route each point to the left builder, the right builder or neither. A rejected point cannot start a chunk. A left cut leaves the right builder untouched. An input refill preserves both. Finish the streams at the end of that split. Retaining the original tree gaps, as in Report 021, is a separate strategy. Measure how sparse the surviving leaves become before choosing between them.</p>
+<p><b>Two recursive producers, one hull.</b> In hull order, pass the builder returned by the left child through the pivot and into the right child. Only the outermost producer finishes the stream, after the closing point.</p>
+<pre><code><b>func</b> emit(t, out, k) {
+  <b>if</b> (empty(t)) out
+  <b>else</b> {
+    <b>let</b> (left, pivot, right) = splitAtFarthest(t);
+    <b>let</b> a = emit(left, out, k);
+    <b>let</b> b = offer(a, pivot, k);
+    emit(right, b, k)
+  }
+};</code></pre>
+<p>This sketch specifies output order and ownership. Passing pending items makes the right child depend on part of the left answer. Test whether that additional dependence outweighs the saved cells. A producer iterator could instead expose a resumable position at an output cut, as in <a href="#merge">merge sort</a>. Measure both the output cells and the thunks. Packing the former can still leave a thunk per point.</p>
 <h2 id="pitfalls">Common pitfalls</h2>
 <ul>
+<li id="unchunked-output"><b>Chunked input, unchunked output.</b> A loop over an array can still publish one cons cell and one next pointer per result. Destination passing alone does not group writes. Inspect the output type and count publications. <a href="#output">Carry an open output</a> across input refills and recursive returns. Label a deliberate per-item baseline explicitly and explain any need for independently addressable results.</li>
+<li><b>Sealing at every return.</b> A sparse filter can turn large input chunks into singleton outputs. In a packed stream, seal on that stream’s own high occurrences and finish once. Never flush both sides because one side reached a cut.</li>
 <li><b>Counting to 64.</b> A splice shifts every subsequent cut. Use the local symbol’s whole level and report the realized lengths. Keep word packing and page layout separate from execution boundaries.</li>
 <li><b>Naming both branches after their common predecessor.</b> Cutting sooner can still overwrite the other branch’s continuation and visited version. <a href="#frontier">Name both by the emerging frontier</a> with separate role tags. Test move, undo, redo and reversed starting order.</li>
 <li><b>Inferring reconvergence from a cache hit.</b> A hit may precede the edited region or recover a previously visited board. Use a <a href="../020/#unique">self-avoiding walk</a>. Verify a changed pop sequence before crediting reuse and distinguish a short cached stretch from a cached suffix.</li>
@@ -165,6 +198,7 @@
 <h2>Review an implementation</h2>
 <ol>
 <li><b>Find the cut predicate.</b> Ask which occurrence supplies its symbol. A modulus on a running count, a span ordinal in a name or a silent length cap changes the experiment. Label fixed-count controls explicitly.</li>
+<li><b>Trace the output independently.</b> At K2 let a left child emit low L, the parent emit low P and the right child emit low R followed by high H. Expect chunks [L, P, R] and [H] even if an input refill falls between L and P. Reject H and expect only [L, P, R]. Check that a cut on one filtered stream leaves its sibling open. Report input and output lengths separately, plus cells published and thunks evaluated.</li>
 <li><b>Trace a splice.</b> Insert a low symbol, then a high symbol, then undo. Compare boundary names, incoming values and the actual thunks re-executed. Equal names alone do not prove reuse.</li>
 <li><b>Check semantics.</b> Compare with fresh execution after each edit. Include empty input, consecutive high symbols, a long low run, repeated values, ties and edits on both sides of a cut.</li>
 <li><b>Sweep independent thresholds.</b> Record K, realized lengths, number of chunks, work redone, initial cost and cumulative crossover. Keep physical packing, trie depth and board dimensions separate. A 56-bit word can hold 56 flags without dictating when a thunk ends.</li>
