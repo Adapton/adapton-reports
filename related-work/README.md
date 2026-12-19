@@ -1,6 +1,6 @@
-# Related work citing Adapton
+# Adapton related work
 
-Browse by the publication year of the **citing** work. To start with a concrete example, see [InferGen and append-only inference](2026.md). For an application to static analysis, follow [Demanded Abstract Interpretation](2021.md#demanded-abstract-interpretation) through to [demanded summarization](2024.md#interactive-abstract-interpretation-with-demanded-summarization).
+From 2014 onward, each page lists papers that cite Adapton, grouped by publication year. The [pre-2014 collection](pre2014.md) traces the ideas that preceded Adapton. To start with a concrete example, see [InferGen and append-only inference](2026.md). For an application to static analysis, follow [Demanded Abstract Interpretation](2021.md#demanded-abstract-interpretation) through to [demanded summarization](2024.md#interactive-abstract-interpretation-with-demanded-summarization).
 
 ## Discussions
 
@@ -23,12 +23,11 @@ Browse by the publication year of the **citing** work. To start with a concrete 
 | [2016](2016.md) | 14 |
 | [2015](2015.md) | 11 |
 | [2014](2014.md) | 2 |
-
-Looking the other way, [2013 and earlier](2013AndEarlier.md) lists the 52 earlier works that the two Adapton papers cite, with duplicates removed, and 16 that they omit.
+| [Pre-2014](pre2014.md) | 52 cited + 16 additional |
 
 ## Reading the entries
 
-The title links to the work or its catalog record. Beneath it, each Adapton paper has an evidence link. **Crossref** points to a matching title or DOI in the deposited references. **OpenAlex** and **Semantic Scholar** indicate an indexed citation that may still need checking against the text. A **PDF** link points to the relevant page. A citation alone tells us little about whether the authors implemented, extended or measured Adapton.
+For entries from 2014 onward, the title links to the work or its catalog record. Beneath it, each Adapton paper has an evidence link. **Crossref** points to a matching title or DOI in the deposited references. **OpenAlex** and **Semantic Scholar** indicate an indexed citation that may still need checking against the text. A **PDF** link points to the relevant page. A citation alone tells us little about whether the authors implemented, extended or measured Adapton.
 
 ## Search coverage
 

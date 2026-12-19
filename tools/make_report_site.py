@@ -63,7 +63,7 @@ article h2{font-size:1.35em;line-height:1.25;margin:0 0 4px}article p{margin:6px
 </style></head><body><main>
 <p class="meta"><a href="https://github.com/Adapton/adapton-consensus">Adapton consensus</a> · Implementation notes</p>
 <h1>Adapton implementation notes</h1>
-<p><a href="https://github.com/Adapton/adapton-reports/tree/main/related-work">Papers citing Adapton by year</a></p>
+<p><a href="https://github.com/Adapton/adapton-reports/blob/main/related-work/README.md">Related work by year, including pre-2014 foundations</a></p>
 <p class="meta">Reports on implementing Adapton: what the members measure, where their time goes, and what the next implementation should check. Newest first.</p>
 CARDS
 </main></body></html>
