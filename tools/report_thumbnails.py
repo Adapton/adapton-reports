@@ -30,7 +30,15 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==20:
+    if number==21:
+        path('M22 125L139 25L276 125Z',teal,2)
+        path('M22 125L54 63L139 25L226 54L276 125',gold,3)
+        for x,y in [(102,97),(154,66),(172,110),(204,92)]: dot(x,y,3,ink)
+        for x,y in [(22,125),(54,63),(139,25),(226,54),(276,125)]: dot(x,y,6,teal)
+        for i,s in enumerate('ALPRB'):
+            card(23+54*i,148,38,28,violet,s)
+            if i<4: path(f'M{61+54*i} 162h16',ink)
+    elif number==20:
         for y in range(5):
             for x in range(9):
                 rect(17+30*x,22+30*y,26,26,gold if x==4 and y in (1,3) else line,4,.65 if x==4 else .32)

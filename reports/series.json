@@ -169,5 +169,14 @@
     "date": "2026-12-19",
     "kind": "Pilot study",
     "blurb": "Move one boulder on boards up to 224 × 256. A* can reuse most of a search when the edit comes near the gem. Explore where that pays off, even when the gnome changes direction, and compare with fresh BFS."
+  },
+  {
+    "n": 21,
+    "wip": true,
+    "title": "QuickHull without append",
+    "subtitle": "Level trees in, a linked hull out",
+    "date": "2026-12-19",
+    "kind": "Pilot study",
+    "blurb": "How can the left half of a hull finish before the right half knows its first point? Revisit CEAL’s destination-passing QuickHull with named cells and level trees. Explore when a point can move without disturbing the computation."
   }
 ]
