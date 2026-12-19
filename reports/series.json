@@ -167,7 +167,7 @@
     "title": "Will the gnome change course?",
     "subtitle": "Live programming with A* in Gnome Dig and Gnome World",
     "date": "2026-12-18",
-    "kind": "Experimental plan",
-    "blurb": "Dig a tunnel or change the cost of swimming. Which edits change the gnome’s next move? Try a live A* search, then compare the proposed roles of Adapton and a dedicated replanner in a Hazel notebook."
+    "kind": "Pilot study",
+    "blurb": "Should the robot dig under a resting boulder? Replay 877 decisions from Gnome Dig. Adapton skips most A* searches after a rule edit, yet the robot’s breadth-first strategy is faster. Three snapshots suggest a correctness test."
   }
 ]

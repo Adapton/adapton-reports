@@ -15,11 +15,40 @@ code,pre{font: .92em/1.6 monospace}pre{white-space:pre-wrap;background:var(--bg)
 @media(max-width:730px){.grid{display:block}body{font-size:16px}.key{font-size:.8rem}figure{margin-inline:-2%}}
 </style></head><body>
 <header><nav><a href="../">← Adapton implementation notes</a><span>Report 020 · 18 December 2026</span></nav>
-<p class="meta"><strong class="status">Work in progress</strong> · Experimental plan</p>
+<p class="meta"><strong class="status">Work in progress</strong> · Pilot study</p>
 <h1>Will the gnome change course?</h1>
 <p class="lead">A live programming experiment with A* in Gnome Dig and Gnome World</p>
-<p>Pause the game just before the gnome takes a step. Dig through one wall. The old route still works, but the new tunnel might save six moves. How much of the previous search can a live notebook reuse to show the programmer what the gnome will do now?</p>
-<p>In <a href="../019/">Report 019</a> a scientist edits data and asks a spatial query again. Here the programmer can also edit the rule that decides which moves are legal. We want to separate the cost of discovering what changed from the cost of finding a new route.</p></header>
+<p>Pause <a href="https://matthewhammer.github.io/hazeljs-examples/dig/">Gnome Dig</a> at tick 135 of seed 12345. The robot wants to dig east, directly under a resting boulder. Edit its policy to leave that support intact. The robot now goes south. The nearest eligible target is seven moves away instead of five.</p>
+<p>Imagine a Hazel notebook showing every recorded decision affected by this edit. Can it skip the decisions that never asked about a boulder support? We tested that question with 877 snapshots from the game. The <a href="#demo">interactive grid</a> below is a separate illustration.</p></header>
+<section id="replay"><h2>What the robot does today</h2>
+<p>The <a href="https://github.com/matthewhammer/hazeljs-examples/blob/dc4751e10b580e98f58d5226b8d3071190a434c1/dig/app.js#L925-L932">game loop</a> asks for a direction, flash and blast, then advances the simulation. The <a href="https://github.com/matthewhammer/hazeljs-examples/blob/dc4751e10b580e98f58d5226b8d3071190a434c1/dig/rules/Dig.hz#L243-L321">Hazel robot</a> estimates which cells awake monsters can reach in one or two moves. It also checks falling rocks, trapped animals and water. Its priorities include catching stunned monsters, aiming while waiting, surfacing for air, hunting and fetching equipment.</p>
+<p>When it searches for gems, <code>spread</code> works backward from all eligible targets, one breadth-first layer at a time. It stops next to the gnome. The resulting direction can still change if the robot tries to avoid reversing. Digging and walking each count as one move here, although digging takes longer in the simulation.</p>
+<h2>One edit across sixteen games</h2>
+<p>The existing rules already protect animals below rocks. We added a condition to <code>risky</code> for the robot’s own decisions. In pseudocode,</p>
+<pre style="background:var(--panel)">risky(tile) =
+  oldRisk(tile) or
+  (diggableSupport(tile) and read(protect))</pre>
+<p>We captured calls to the gem search on level zero, seeds 12345–12360, up to 1,800 ticks each. We replayed the same states under both rules. We also ran a modified copy of the compiled Hazel robot on those states. The OCaml breadth-first version matched all 877 original and edited search answers. <strong>32 search directions changed and 33 final choices changed.</strong> At seed 12351, tick 450, the search answer stayed west but the old robot continued east. The new rule vetoed that anti-reversal move.</p>
+<p>These are counterfactual decisions on the old trajectory. We have not tested whether the revised robot clears more levels. The game currently starts a new game after a successful source rebuild. The replay notebook is a proposed editing tool.</p>
+<h2>What did Adapton save?</h2>
+<p>Each recorded search gets one named thunk. All thunks share a Boolean cell. A search reads the cell only when it tests an otherwise eligible support. After the edit, the notebook demands all answers again. An affected search starts over. Its frontier is local scratch.</p>
+<p>We also tried forward A* with minimum Manhattan distance to any original goal. It agreed with independent reverse BFS on optimal cost, but chose a different equally short first move in 177 original cases. This matters for a game where the next move changes the world.</p>
+<div style="overflow:auto"><table style="width:100%;text-align:right;white-space:nowrap;font-size:.93em;border-spacing:10px 6px"><caption style="text-align:left">Median milliseconds for the full set of 877 decisions</caption><thead><tr><th style="text-align:left">Search and cache</th><th>First run</th><th>Per edit</th><th>Initial + 20 edits</th></tr></thead><tbody>
+<tr><th style="text-align:left">BFS · fresh</th><td>1.49</td><td>1.55</td><td>33.17</td></tr>
+<tr><th style="text-align:left">BFS · manual</th><td>1.55</td><td>1.43</td><td>31.17</td></tr>
+<tr><th style="text-align:left">BFS · Adapton</th><td>2.05</td><td>1.84</td><td>40.47</td></tr>
+<tr><th style="text-align:left">A* · fresh</th><td>4.91</td><td>5.17</td><td>107.21</td></tr>
+<tr><th style="text-align:left">A* · manual</th><td>4.69</td><td>2.48</td><td>58.65</td></tr>
+<tr><th style="text-align:left">A* · Adapton</th><td>5.91</td><td>2.70</td><td>63.01</td></tr>
+</tbody></table></div>
+<p><strong>Adapton reran 213 A* searches and 553 breadth-first searches per edit.</strong> With A* it overtook fresh execution on the first edit, 8.32 versus 10.80 ms cumulative. With BFS it lost over the twenty edits. Even fresh BFS beat incremental A*. A hand-written cache that remembers which searches read the rule had the lowest cumulative cost in both groups.</p>
+<p>Fewer reruns can still mean a lot of work. A long search has more chances to encounter a support. A* also scans the goal list to evaluate its heuristic. These results are for OCaml searches over precomputed 14 × 16 boards. They exclude collecting snapshots, computing hazards, compiling Hazel and rendering. They do not measure the game’s frame rate.</p>
+<p class="meta">OCaml 5.3.0 native, Xeon Platinum 8573C. One warm-up and 15 measured repetitions in rotating order, toggling protection 20 times. Each column takes its own median. Timing mode for elapsed time, separate runs for counts and histories. <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/020/study">Reproduce the study and inspect the raw samples</a>.</p>
+<h2>A candidate for the standard</h2>
+<p>Three snapshots of seed 12345 suffice. At tick 9 the A* search never consults protection. At tick 0 it consults protection but returns the same answer. At tick 135 it changes direction and distance. Enable the rule, then undo it. Compare outputs and the sequence of reads, signals and repairs. We generated the <a href="study/expected.json">OCaml history</a> twice and checked that it repeats exactly. Cross-port agreement remains open.</p>
+<p>For a moving robot, the next experiment should preserve <code>spread</code> and maintain the danger map as monsters move. Track each monster’s footprint and count how many footprints cover each tile. Removing one monster must leave overlapping danger intact. Compare a fresh array BFS over that map with incrementally repaired distance labels. This would test reuse within a single changing game.</p>
+<h2 id="demo">Try a smaller example</h2>
+<p>A gate isolates one decision. Open a shortcut while the old route is still legal, or change a rule without changing its answer.</p></section>
 <figure aria-label="Live route comparison">
 <div class="choices" role="group" aria-label="Choose one edit"></div>
 <div class="grid"><div>
@@ -27,7 +56,7 @@ code,pre{font: .92em/1.6 monospace}pre{white-space:pre-wrap;background:var(--bg)
 <div class="key"><b class="old">┄ Before</b><b class="now">━ After</b><span>• Inspected before</span><span style="color:var(--gold)">□ Edited tile</span></div>
 </div><div aria-live="polite"><h3 id="label"></h3><pre id="rule"></pre><dl id="stats"></dl></div></div>
 <figcaption id="explain"></figcaption>
-<small>Each button starts from the same snapshot. Both routes use fresh A* in your browser. Counts describe search work in this example. Adapton and D* Lite measurements are pending.</small>
+<small>Each button starts from the same snapshot. Both routes use fresh A* in your browser. Counts describe search work in this example. The pilot above uses a different map and workload.</small>
 </figure>
 <section>
 <h2>One rule, one crossing</h2>
@@ -55,14 +84,14 @@ preview = firstMove(route)</pre>
 <h2>The robotics comparison</h2>
 <p>In ROS 2 navigation, <a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/planners_plugins/smac/">Nav2’s Smac 2D planner</a> uses cost-aware A*. Imagine pausing a recorded robot run and editing the traversability rule for one doorway. Replaying the same observation separates a programmer’s edit from the robot’s motion. A second experiment lets the robot move toward a fixed goal while it discovers obstacles, the setting that motivates <a href="https://www.cs.cmu.edu/~motionplanning/papers/sbp_papers/integrated3/koenig_dstarlite_aaai02b.pdf">Koenig and Likhachev’s D* Lite</a>.</p>
 <p>Adapton could maintain the graph that a dedicated replanner consumes. That combination deserves its own measurement. A replanner handed a list of changed edges for free has skipped the work of discovering those edges after a program edit.</p>
-<h2>Experimental setup for review</h2>
+<h2>Proposed follow-up on larger maps</h2>
 <ol>
 <li><b>Fix the contract.</b> On four-neighbor grids use unit steps, Manhattan distance and a fixed goal. Check reachability and optimal cost against fresh Dijkstra after every edit. For the preview choose the first optimal move in north, east, south, west order. Check ties and unreachable goals explicitly.</li>
 <li><b>Replay identical edits.</b> On 32², 128² and 512² maps, alternate openings and closures. Include an inspected dead end, an untouched tile, a broken route and a new shortcut. Bind the same rule to one, eight or all gates. Record rule readers, changed edges and expanded states separately.</li>
 <li><b>Compare five implementations.</b> Run fresh A*, A* with Adapton-maintained moves, checkpointed A*, D* Lite with explicit updates, and D* Lite fed by Adapton. Charge each for deriving its updates from the same inputs. Also time the planner alone.</li>
 <li><b>Plot cumulative time.</b> Start at edit zero with graph construction and the first plan. Add each edit through the requested preview. Report the first crossover with fresh A*, per-edit latency and peak retained memory. Separate next action from full route extraction. Even one optimal action may require a complete search.</li>
 </ol>
-<p><b>The question for the first run.</b> When the guard changes but its answer stays the same, can recomputation stop at the gate? When the answer flips and the first move changes, does maintaining the graph still pay for itself?</p>
+<p><b>The next question.</b> When the guard changes but its answer stays the same, can recomputation stop at the gate? When the answer flips and the first move changes, does maintaining the graph still pay for itself?</p>
 </section>
 <footer>Adapton implementation notes · 020 · <a href="../">All reports</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/020">Source</a></footer>
 <script>

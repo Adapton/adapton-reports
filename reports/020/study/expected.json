@@ -1,0 +1,186 @@
+{ "events": 
+[
+{ "metaTime":1, "type": "addNode", "nodeId": ["protect","Now","1"]},
+{ "metaTime":1, "type": "addEdge", "edgeId": "1001"},
+{ "metaTime":2, "type": "addNode", "nodeId": ["1","Now","2"]},
+{ "metaTime":2, "type": "addEdge", "edgeId": "1002"},
+{ "metaTime":3, "type": "addNode", "nodeId": ["0","Now","3"]},
+{ "metaTime":3, "type": "addEdge", "edgeId": "1003"},
+{ "metaTime":4, "type": "addNode", "nodeId": ["11","Now","4"]},
+{ "metaTime":4, "type": "addEdge", "edgeId": "1004"},
+{ "metaTime":5, "type": "addEdge", "edgeId": "1005"},
+{ "metaTime":5, "type": "forceBegin", "edgeId": "1005", "cacheMiss": true},
+{ "metaTime":6, "type": "forceEnd", "edgeId": "1005"},
+{ "metaTime":6, "type": "updateEdge", "edgeId": "1005"},
+{ "metaTime":7, "type": "addEdge", "edgeId": "1006"},
+{ "metaTime":7, "type": "forceBegin", "edgeId": "1006", "cacheMiss": true},
+{ "metaTime":8, "type": "addEdge", "edgeId": "1007"},
+{ "metaTime":9, "type": "forceEnd", "edgeId": "1006"},
+{ "metaTime":9, "type": "updateEdge", "edgeId": "1006"},
+{ "metaTime":10, "type": "addEdge", "edgeId": "1008"},
+{ "metaTime":10, "type": "forceBegin", "edgeId": "1008", "cacheMiss": true},
+{ "metaTime":11, "type": "addEdge", "edgeId": "1009"},
+{ "metaTime":12, "type": "forceEnd", "edgeId": "1008"},
+{ "metaTime":12, "type": "updateEdge", "edgeId": "1008"},
+{ "metaTime":13, "type": "addNode", "nodeId": ["protect","Now","13"]},
+{ "metaTime":13, "type": "addEdge", "edgeId": "1010"},
+{ "metaTime":13, "type": "signalingBegin", "nodeId": ["protect","Now","13"]},
+{ "metaTime":13, "type": "edgeSignaled", "edgeId": "1007"},
+{ "metaTime":13, "type": "edgeSignaled", "edgeId": "1009"},
+{ "metaTime":13, "type": "edgeSignaled", "edgeId": "1008"},
+{ "metaTime":13, "type": "edgeSignaled", "edgeId": "1006"},
+{ "metaTime":13, "type": "signalingEnd", "nodeId": ["protect","Now","13"]},
+{ "metaTime":14, "type": "forceBegin", "edgeId": "1011", "cacheHit": 6},
+{ "metaTime":14, "type": "forceEnd", "edgeId": "1011"},
+{ "metaTime":15, "type": "forceBegin", "edgeId": "1012", "cacheHit": 9},
+{ "metaTime":15, "type": "repairBegin", "nodeId": ["0","Now","3"]},
+{ "metaTime":15, "type": "removeEdge", "edgeId": "1007"},
+{ "metaTime":16, "type": "addNode", "nodeId": ["0","Now","16"]},
+{ "metaTime":16, "type": "repairEnd", "nodeId": ["0","Now","3"], "outcome": "reevaluated"},
+{ "metaTime":17, "type": "addEdge", "edgeId": "1013"},
+{ "metaTime":18, "type": "forceEnd", "edgeId": "1012"},
+{ "metaTime":18, "type": "updateEdge", "edgeId": "1012"},
+{ "metaTime":19, "type": "forceBegin", "edgeId": "1014", "cacheHit": 12},
+{ "metaTime":19, "type": "repairBegin", "nodeId": ["11","Now","4"]},
+{ "metaTime":19, "type": "removeEdge", "edgeId": "1009"},
+{ "metaTime":20, "type": "addNode", "nodeId": ["11","Now","20"]},
+{ "metaTime":20, "type": "repairEnd", "nodeId": ["11","Now","4"], "outcome": "reevaluated"},
+{ "metaTime":21, "type": "addEdge", "edgeId": "1015"},
+{ "metaTime":22, "type": "addEdge", "edgeId": "1016"},
+{ "metaTime":23, "type": "addEdge", "edgeId": "1017"},
+{ "metaTime":24, "type": "addEdge", "edgeId": "1018"},
+{ "metaTime":25, "type": "forceEnd", "edgeId": "1014"},
+{ "metaTime":25, "type": "updateEdge", "edgeId": "1014"},
+{ "metaTime":26, "type": "addNode", "nodeId": ["protect","Now","26"]},
+{ "metaTime":26, "type": "addEdge", "edgeId": "1019"},
+{ "metaTime":26, "type": "signalingBegin", "nodeId": ["protect","Now","26"]},
+{ "metaTime":26, "type": "edgeSignaled", "edgeId": "1013"},
+{ "metaTime":26, "type": "edgeSignaled", "edgeId": "1015"},
+{ "metaTime":26, "type": "edgeSignaled", "edgeId": "1016"},
+{ "metaTime":26, "type": "edgeSignaled", "edgeId": "1017"},
+{ "metaTime":26, "type": "edgeSignaled", "edgeId": "1018"},
+{ "metaTime":26, "type": "edgeSignaled", "edgeId": "1014"},
+{ "metaTime":26, "type": "edgeSignaled", "edgeId": "1012"},
+{ "metaTime":26, "type": "signalingEnd", "nodeId": ["protect","Now","26"]},
+{ "metaTime":27, "type": "forceBegin", "edgeId": "1020", "cacheHit": 6},
+{ "metaTime":27, "type": "forceEnd", "edgeId": "1020"},
+{ "metaTime":28, "type": "forceBegin", "edgeId": "1021", "cacheHit": 18},
+{ "metaTime":28, "type": "repairBegin", "nodeId": ["0","Now","16"]},
+{ "metaTime":28, "type": "removeEdge", "edgeId": "1013"},
+{ "metaTime":29, "type": "addNode", "nodeId": ["0","Now","29"]},
+{ "metaTime":29, "type": "repairEnd", "nodeId": ["0","Now","16"], "outcome": "reevaluated"},
+{ "metaTime":30, "type": "addEdge", "edgeId": "1022"},
+{ "metaTime":31, "type": "forceEnd", "edgeId": "1021"},
+{ "metaTime":31, "type": "updateEdge", "edgeId": "1021"},
+{ "metaTime":32, "type": "forceBegin", "edgeId": "1023", "cacheHit": 25},
+{ "metaTime":32, "type": "repairBegin", "nodeId": ["11","Now","20"]},
+{ "metaTime":32, "type": "removeEdge", "edgeId": "1015"},
+{ "metaTime":32, "type": "removeEdge", "edgeId": "1016"},
+{ "metaTime":32, "type": "removeEdge", "edgeId": "1017"},
+{ "metaTime":32, "type": "removeEdge", "edgeId": "1018"},
+{ "metaTime":33, "type": "addNode", "nodeId": ["11","Now","33"]},
+{ "metaTime":33, "type": "repairEnd", "nodeId": ["11","Now","20"], "outcome": "reevaluated"},
+{ "metaTime":34, "type": "addEdge", "edgeId": "1024"},
+{ "metaTime":35, "type": "forceEnd", "edgeId": "1023"},
+{ "metaTime":35, "type": "updateEdge", "edgeId": "1023"}
+]
+,
+"nodes": 
+[
+{ "metaTime":1, "nodeId": ["protect","Now","1"], "node": { "type": "nonThunk" , "value": "0"}},
+{ "metaTime":2, "nodeId": ["1","Now","2"], "node": { "type": "thunk" , "body": "1", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":3, "nodeId": ["0","Now","3"], "node": { "type": "thunk" , "body": "0", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":4, "nodeId": ["11","Now","4"], "node": { "type": "thunk" , "body": "11", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":6, "nodeId": ["1","Now","2"], "node": { "type": "thunk" , "body": "1", "trace": [
+
+], "space": "Here", "result": ["6", "(7, 5)"]}},
+{ "metaTime":9, "nodeId": ["0","Now","3"], "node": { "type": "thunk" , "body": "0", "trace": [
+"1007"
+], "space": "Here", "result": ["9", "(8, 8)"]}},
+{ "metaTime":12, "nodeId": ["11","Now","4"], "node": { "type": "thunk" , "body": "11", "trace": [
+"1009"
+], "space": "Here", "result": ["12", "(5, 102)"]}},
+{ "metaTime":13, "nodeId": ["protect","Now","13"], "node": { "type": "nonThunk" , "value": "1"}},
+{ "metaTime":16, "nodeId": ["0","Now","16"], "node": { "type": "thunk" , "body": "0", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":18, "nodeId": ["0","Now","16"], "node": { "type": "thunk" , "body": "0", "trace": [
+"1013"
+], "space": "Here", "result": ["18", "(8, 8)"]}},
+{ "metaTime":20, "nodeId": ["11","Now","20"], "node": { "type": "thunk" , "body": "11", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":25, "nodeId": ["11","Now","20"], "node": { "type": "thunk" , "body": "11", "trace": [
+"1015",
+"1016",
+"1017",
+"1018"
+], "space": "Here", "result": ["25", "(7, 115)"]}},
+{ "metaTime":26, "nodeId": ["protect","Now","26"], "node": { "type": "nonThunk" , "value": "0"}},
+{ "metaTime":29, "nodeId": ["0","Now","29"], "node": { "type": "thunk" , "body": "0", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":31, "nodeId": ["0","Now","29"], "node": { "type": "thunk" , "body": "0", "trace": [
+"1022"
+], "space": "Here", "result": ["31", "(8, 8)"]}},
+{ "metaTime":33, "nodeId": ["11","Now","33"], "node": { "type": "thunk" , "body": "11", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":35, "nodeId": ["11","Now","33"], "node": { "type": "thunk" , "body": "11", "trace": [
+"1024"
+], "space": "Here", "result": ["35", "(5, 102)"]}}
+]
+,
+"edges": 
+[
+{ "metaTime":1, "edgeId": "1001", "edge": { "source":["Here","Now","0"], "target": ["protect","Now","1"], "action": { "type": "put" , "value": "0"}, "metaTimes": 1, "status": "aligned"}},
+{ "metaTime":2, "edgeId": "1002", "edge": { "source":["Here","Now","0"], "target": ["1","Now","2"], "action": { "type": "put" , "value": "1"}, "metaTimes": 2, "status": "aligned"}},
+{ "metaTime":3, "edgeId": "1003", "edge": { "source":["Here","Now","0"], "target": ["0","Now","3"], "action": { "type": "put" , "value": "0"}, "metaTimes": 3, "status": "aligned"}},
+{ "metaTime":4, "edgeId": "1004", "edge": { "source":["Here","Now","0"], "target": ["11","Now","4"], "action": { "type": "put" , "value": "11"}, "metaTimes": 4, "status": "aligned"}},
+{ "metaTime":5, "edgeId": "1005", "edge": { "source":["Here","Now","0"], "target": ["1","Now","5"], "action": { "type": "forceBegin" , "thunk": "1"}, "metaTimes": 5, "status": "aligned"}},
+{ "metaTime":6, "edgeId": "1005", "edge": { "source":["Here","Now","0"], "target": ["1","Now","5"], "action": { "type": "force" , "thunk": "1", "value": "(7, 5)"}, "metaTimes": [5, 6], "status": "aligned"}},
+{ "metaTime":7, "edgeId": "1006", "edge": { "source":["Here","Now","0"], "target": ["0","Now","7"], "action": { "type": "forceBegin" , "thunk": "0"}, "metaTimes": 7, "status": "aligned"}},
+{ "metaTime":8, "edgeId": "1007", "edge": { "source":["0","Now","3"], "target": ["protect","Now","8"], "action": { "type": "get" , "value": "0"}, "metaTimes": 8, "status": "aligned"}},
+{ "metaTime":9, "edgeId": "1006", "edge": { "source":["Here","Now","0"], "target": ["0","Now","7"], "action": { "type": "force" , "thunk": "0", "value": "(8, 8)"}, "metaTimes": [7, 9], "status": "aligned"}},
+{ "metaTime":10, "edgeId": "1008", "edge": { "source":["Here","Now","0"], "target": ["11","Now","10"], "action": { "type": "forceBegin" , "thunk": "11"}, "metaTimes": 10, "status": "aligned"}},
+{ "metaTime":11, "edgeId": "1009", "edge": { "source":["11","Now","4"], "target": ["protect","Now","11"], "action": { "type": "get" , "value": "0"}, "metaTimes": 11, "status": "aligned"}},
+{ "metaTime":12, "edgeId": "1008", "edge": { "source":["Here","Now","0"], "target": ["11","Now","10"], "action": { "type": "force" , "thunk": "11", "value": "(5, 102)"}, "metaTimes": [10, 12], "status": "aligned"}},
+{ "metaTime":13, "edgeId": "1010", "edge": { "source":["Here","Now","0"], "target": ["protect","Now","13"], "action": { "type": "put" , "value": "1"}, "metaTimes": 13, "status": "aligned"}},
+{ "metaTime":13, "edgeId": "1007", "edge": { "source":["0","Now","3"], "target": ["protect","Now","8"], "action": { "type": "get" , "value": "0"}, "metaTimes": 8, "status": "signaled"}},
+{ "metaTime":13, "edgeId": "1009", "edge": { "source":["11","Now","4"], "target": ["protect","Now","11"], "action": { "type": "get" , "value": "0"}, "metaTimes": 11, "status": "signaled"}},
+{ "metaTime":13, "edgeId": "1008", "edge": { "source":["Here","Now","0"], "target": ["11","Now","10"], "action": { "type": "force" , "thunk": "11", "value": "(5, 102)"}, "metaTimes": [10, 12], "status": "signaled"}},
+{ "metaTime":13, "edgeId": "1006", "edge": { "source":["Here","Now","0"], "target": ["0","Now","7"], "action": { "type": "force" , "thunk": "0", "value": "(8, 8)"}, "metaTimes": [7, 9], "status": "signaled"}},
+{ "metaTime":14, "edgeId": "1011", "edge": { "source":["Here","Now","0"], "target": ["1","Now","14"], "action": { "type": "force" , "thunk": "1", "value": "(7, 5)"}, "metaTimes": 14, "status": "aligned"}},
+{ "metaTime":15, "edgeId": "1012", "edge": { "source":["Here","Now","0"], "target": ["0","Now","15"], "action": { "type": "force" , "thunk": "0", "value": "(8, 8)"}, "metaTimes": 15, "status": "aligned"}},
+{ "metaTime":17, "edgeId": "1013", "edge": { "source":["0","Now","16"], "target": ["protect","Now","17"], "action": { "type": "get" , "value": "1"}, "metaTimes": 17, "status": "aligned"}},
+{ "metaTime":18, "edgeId": "1012", "edge": { "source":["Here","Now","0"], "target": ["0","Now","15"], "action": { "type": "force" , "thunk": "0", "value": "(8, 8)"}, "metaTimes": [16, 18], "status": "aligned"}},
+{ "metaTime":19, "edgeId": "1014", "edge": { "source":["Here","Now","0"], "target": ["11","Now","19"], "action": { "type": "force" , "thunk": "11", "value": "(5, 102)"}, "metaTimes": 19, "status": "aligned"}},
+{ "metaTime":21, "edgeId": "1015", "edge": { "source":["11","Now","20"], "target": ["protect","Now","21"], "action": { "type": "get" , "value": "1"}, "metaTimes": 21, "status": "aligned"}},
+{ "metaTime":22, "edgeId": "1016", "edge": { "source":["11","Now","20"], "target": ["protect","Now","22"], "action": { "type": "get" , "value": "1"}, "metaTimes": 22, "status": "aligned"}},
+{ "metaTime":23, "edgeId": "1017", "edge": { "source":["11","Now","20"], "target": ["protect","Now","23"], "action": { "type": "get" , "value": "1"}, "metaTimes": 23, "status": "aligned"}},
+{ "metaTime":24, "edgeId": "1018", "edge": { "source":["11","Now","20"], "target": ["protect","Now","24"], "action": { "type": "get" , "value": "1"}, "metaTimes": 24, "status": "aligned"}},
+{ "metaTime":25, "edgeId": "1014", "edge": { "source":["Here","Now","0"], "target": ["11","Now","19"], "action": { "type": "force" , "thunk": "11", "value": "(7, 115)"}, "metaTimes": [20, 25], "status": "aligned"}},
+{ "metaTime":26, "edgeId": "1019", "edge": { "source":["Here","Now","0"], "target": ["protect","Now","26"], "action": { "type": "put" , "value": "0"}, "metaTimes": 26, "status": "aligned"}},
+{ "metaTime":26, "edgeId": "1013", "edge": { "source":["0","Now","16"], "target": ["protect","Now","17"], "action": { "type": "get" , "value": "1"}, "metaTimes": 17, "status": "signaled"}},
+{ "metaTime":26, "edgeId": "1015", "edge": { "source":["11","Now","20"], "target": ["protect","Now","21"], "action": { "type": "get" , "value": "1"}, "metaTimes": 21, "status": "signaled"}},
+{ "metaTime":26, "edgeId": "1016", "edge": { "source":["11","Now","20"], "target": ["protect","Now","22"], "action": { "type": "get" , "value": "1"}, "metaTimes": 22, "status": "signaled"}},
+{ "metaTime":26, "edgeId": "1017", "edge": { "source":["11","Now","20"], "target": ["protect","Now","23"], "action": { "type": "get" , "value": "1"}, "metaTimes": 23, "status": "signaled"}},
+{ "metaTime":26, "edgeId": "1018", "edge": { "source":["11","Now","20"], "target": ["protect","Now","24"], "action": { "type": "get" , "value": "1"}, "metaTimes": 24, "status": "signaled"}},
+{ "metaTime":26, "edgeId": "1014", "edge": { "source":["Here","Now","0"], "target": ["11","Now","19"], "action": { "type": "force" , "thunk": "11", "value": "(7, 115)"}, "metaTimes": [20, 25], "status": "signaled"}},
+{ "metaTime":26, "edgeId": "1012", "edge": { "source":["Here","Now","0"], "target": ["0","Now","15"], "action": { "type": "force" , "thunk": "0", "value": "(8, 8)"}, "metaTimes": [16, 18], "status": "signaled"}},
+{ "metaTime":27, "edgeId": "1020", "edge": { "source":["Here","Now","0"], "target": ["1","Now","27"], "action": { "type": "force" , "thunk": "1", "value": "(7, 5)"}, "metaTimes": 27, "status": "aligned"}},
+{ "metaTime":28, "edgeId": "1021", "edge": { "source":["Here","Now","0"], "target": ["0","Now","28"], "action": { "type": "force" , "thunk": "0", "value": "(8, 8)"}, "metaTimes": 28, "status": "aligned"}},
+{ "metaTime":30, "edgeId": "1022", "edge": { "source":["0","Now","29"], "target": ["protect","Now","30"], "action": { "type": "get" , "value": "0"}, "metaTimes": 30, "status": "aligned"}},
+{ "metaTime":31, "edgeId": "1021", "edge": { "source":["Here","Now","0"], "target": ["0","Now","28"], "action": { "type": "force" , "thunk": "0", "value": "(8, 8)"}, "metaTimes": [29, 31], "status": "aligned"}},
+{ "metaTime":32, "edgeId": "1023", "edge": { "source":["Here","Now","0"], "target": ["11","Now","32"], "action": { "type": "force" , "thunk": "11", "value": "(7, 115)"}, "metaTimes": 32, "status": "aligned"}},
+{ "metaTime":34, "edgeId": "1024", "edge": { "source":["11","Now","33"], "target": ["protect","Now","34"], "action": { "type": "get" , "value": "0"}, "metaTimes": 34, "status": "aligned"}},
+{ "metaTime":35, "edgeId": "1023", "edge": { "source":["Here","Now","0"], "target": ["11","Now","32"], "action": { "type": "force" , "thunk": "11", "value": "(5, 102)"}, "metaTimes": [33, 35], "status": "aligned"}}
+]
+
+}
