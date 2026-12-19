@@ -20,13 +20,15 @@ select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:
 #qtable{width:100%;font-size:.91rem;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}#qtable td,#qtable th{text-align:right;padding:.48em .6em;border-bottom:1px solid var(--line)}#qtable tr>:first-child{text-align:left}#qtable caption{text-align:left;margin:1.3em 0 .4em;font-weight:650}#qtable tbody tr:last-child{background:var(--bg);color:var(--route)}#qnote{font-size:.93rem}
 details{margin:1rem 0;background:var(--panel);padding:.85em 1em;border-radius:9px}summary{font-weight:650;cursor:pointer}details pre{white-space:pre;overflow:auto;font-size:.83rem}details b{color:var(--old)}details i{color:var(--muted)}details em{color:var(--route);font-style:normal}
 @media(max-width:610px){.scrollq:after{content:"Scroll horizontally to inspect the full figure or table.";font-size:.78rem;color:var(--muted)}}
+#bfsEdit{width:100%;accent-color:var(--route)}.popbar{display:grid;grid-template-columns:42635fr 5872fr 3640fr;height:24px;border-radius:5px;overflow:hidden}.popbar span:nth-child(1){background:var(--read)}.popbar span:nth-child(2){background:var(--route)}.popbar span:nth-child(3){background:var(--old)}.popkey{list-style:none;padding:0;font-size:.94rem}.popkey li:before{content:"■";margin-right:8px}.popkey li:first-child:before{color:var(--read)}.popkey li:nth-child(2):before{color:var(--route)}.popkey li:last-child:before{color:var(--old)}
+.bfsresults table{width:100%;font-size:.92rem;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}.bfsresults td,.bfsresults th{border-bottom:1px solid var(--line);text-align:right;padding:.5em}.bfsresults tr>:first-child,.bfsresults caption{text-align:left}.bfsresults caption{font-weight:650;padding:.5em}.bfsresults tr:nth-child(7){color:var(--route);font-weight:bold}#bfsRead{display:grid;gap:.45em;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));font-size:.9rem;font-variant-numeric:tabular-nums}#bfsRead span{border-top:3px solid;padding-top:6px}#bfsRead b{display:block;font-size:1.16rem}
 </style></head><body>
 <header><nav><a href="../">← Adapton implementation notes</a><span>Report 020 · Updated 19 December 2026</span></nav>
 <p class="meta"><strong class="status">Work in progress</strong> · Pilot study</p>
 <h1>Will the gnome change course?</h1>
 <p class="lead">Live programming in Gnome Dig and Gnome World · A* and the breadth-first frontier</p>
 <p>Pause <a href="https://matthewhammer.github.io/hazeljs-examples/dig/">Gnome Dig</a> at tick 135 of seed 12345. The robot wants to dig east, directly under a resting boulder. Edit its policy to leave that support intact. The robot now goes south. The nearest eligible target is seven moves away instead of five.</p>
-<p>Imagine a Hazel notebook showing every recorded decision affected by this edit. Can it skip the decisions that never asked about a boulder support? We tested that question with 877 snapshots from the game. The <a href="#demo">interactive grid</a> below is a separate illustration.</p><p class="meta"><a href="#fifo">One queue, two open chunks</a> · <a href="#qbench">FIFO results</a> · <a href="#appendix">OCaml listings</a></p></header>
+<p>Imagine a Hazel notebook showing every recorded decision affected by this edit. Can it skip the decisions that never asked about a boulder support? We tested that question with 877 snapshots from the game. The <a href="#demo">interactive grid</a> below is a separate illustration.</p><p class="meta"><a href="#bfs">Integrated BFS results</a> · <a href="#fifo">One queue, two open chunks</a> · <a href="#qbench">FIFO results</a> · <a href="#appendix">OCaml listings</a></p></header>
 <section id="replay"><h2>What the robot does today</h2>
 <p>The <a href="https://github.com/matthewhammer/hazeljs-examples/blob/dc4751e10b580e98f58d5226b8d3071190a434c1/dig/app.js#L925-L932">game loop</a> asks for a direction, flash and blast, then advances the simulation. The <a href="https://github.com/matthewhammer/hazeljs-examples/blob/dc4751e10b580e98f58d5226b8d3071190a434c1/dig/rules/Dig.hz#L243-L321">Hazel robot</a> estimates which cells awake monsters can reach in one or two moves. It also checks falling rocks, trapped animals and water. Its priorities include catching stunned monsters, aiming while waiting, surfacing for air, hunting and fetching equipment.</p>
 <p>When it searches for gems, <code>spread</code> works backward from all eligible targets, one breadth-first layer at a time. It stops next to the gnome. The resulting direction can still change if the robot tries to avoid reversing. Digging and walking each count as one move here, although digging takes longer in the simulation.</p>
@@ -93,8 +95,54 @@ details{margin:1rem 0;background:var(--panel);padding:.85em 1em;border-radius:9p
 <p><b>Where did the time go?</b> The two-ended tree with level-5 chunks allocated about 190 KB per forward edit against 954 KB for fresh execution, but took 0.420 ms against 0.154 ms. It still visits every command span, compares inputs and maintains the graph. Tightening the command level to 5 reduced replay to 573 commands and increased edit time to 0.629 ms. The benchmark is small enough for garbage collection to affect individual timings. Treat small differences cautiously.</p>
 <p><b>Where does reuse fail?</b> Insert just a push. Every subsequent pop is shifted and one item remains at the end. At levels 7 and 5 every variant reran all 16,897 commands. Stable names help when the states meet again. They cannot make unequal queues interchangeable.</p>
 <p class="meta">OCaml 5.3.0 · Separate Performance and Timing runs. Five timed repetitions per setting. Inputs are already partitioned. Replay includes naming command cells and collecting chunked answers. Reference checks and final draining are outside the timer. Interned versions and lazy promises are retained until reset. <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/020/study/fifo">Code and reproduction steps</a> · <a href="study/fifo/results.csv.gz">Raw samples</a> · <a href="#appendix">Annotated listings</a></p>
-<h3>Back to BFS</h3>
-<p>A recorded stream fixes tomorrow’s pushes in advance. A live search discovers them as it pops. The next test should run the neighbor expansion inside the span, name a discovery by its search and destination, and carry the visited set across spans. Two equal frontiers can have different visited sets. A cached expansion must account for the cells it read, including rejected moves. Compare the first direction as well as distance against Hazel before timing the result.</p>
+</section>
+<section id="bfs">
+<p class="meta">19 December 2026 · Integrated search</p>
+<h2>What happens when BFS generates its own queue?</h2>
+<p><strong>Batching helped the trie. Fresh BFS still won.</strong> We replaced the recorded push and pop stream with actual neighbor expansion on the 877 Gnome Dig snapshots. Each search now decides what to enqueue as it runs. The fastest tested trie took 31.23 ms to refresh the whole batch after the boulder edit. Fresh BFS took 1.52 ms.</p>
+<h3>One frontier, two kinds of chunk</h3>
+<p>A thunk performs up to 16 pops in our reference configuration. It carries the two open ends of the queue, the sealed middle, the visited root and the current layer counts. Each discovered tile enters the rear immediately. At the end of a layer, the remaining queue contains exactly the next layer. We reverse its order by swapping the open ends, reversing the sealed handles and flipping their orientation. This preserves Hazel’s choice between equally short paths.</p>
+<p>Suppose two popped tiles both lead to the same unvisited neighbor. The first discovery marks it in a local table, so the second lookup sees it immediately. At the span boundary we group all changed keys by hash bit and write each touched trie node once. The next thunk gets a single new root. A span that finds the answer needs no successor and discards its pending writes.</p>
+<p>Queue item chunks have their own boundaries. At item level 3, a push whose symbol reaches level 3 seals the current rear. The thunk can refill and seal multiple times before it returns. Its name combines the snapshot identity and span number. Equal frontier values alone cannot justify reuse. Membership tests also depend on the visited set.</p>
+<h3>Where did the saved work come from?</h3>
+<p>Fresh execution under the stricter rule popped 52,147 tiles. The original rule had 553 readers among the 877 searches. Those readers accounted for 48,507 pops under the new rule. Skipping the other 324 decisions therefore saved only 7% of the work.</p>
+<div class="popbar" role="img" aria-label="Of 52,147 pops under the edited rule, 42,635 ran, 5,872 were saved inside searches and 3,640 by skipping whole searches"><span></span><span></span><span></span></div>
+<ul class="popkey"><li><b>42,635</b> pops still executed</li><li><b>5,872</b> further pops saved inside searches</li><li><b>3,640</b> pops saved by skipping entire searches</li></ul>
+<p>With 16 pops per span, reuse inside searches saved 12.1% of the work left after whole-search caching. Together the two effects saved 18.2% of fresh pops. The cost of tracking those dependencies outweighed the savings on a 14 × 16 board.</p>
+<h3>How much did batching save?</h3>
+<p>At depth 4 with one key per tile, we first published the distinct discoveries of each span by calling <code>Hash_trie.add</code> once per key. We then published the same keys in a single traversal. Both runs made exactly 42,635 pops. On the forward edit, the batch writer reduced visited-node writes from <strong>228,420 to 59,286</strong> and median time from 705 to 341 ms.</p>
+</section>
+<figure class="queue bfsresults">
+<div class="scrollq"><table><caption>Milliseconds for 877 decisions · median of three runs</caption>
+<thead><tr><th>Visited set and search</th><th>Pops per<br>span</th><th>Initial</th><th>Edit</th><th>Undo</th><th>Trie writes<br>on edit</th></tr></thead>
+<tbody><tr><td>Fresh BFS</td><td>—</td><td>1.54</td><td>1.52</td><td>1.52</td><td>—</td></tr>
+<tr><td>Whole-search cache</td><td>—</td><td>1.88</td><td>1.71</td><td>1.68</td><td>—</td></tr>
+<tr><td>Trie · one add per tile</td><td>16</td><td>594.62</td><td>704.81</td><td>834.21</td><td>228,420</td></tr>
+<tr><td>Trie · batched tiles</td><td>16</td><td>232.46</td><td>340.72</td><td>470.37</td><td>59,286</td></tr>
+<tr><td>Trie · one row per key</td><td>16</td><td>115.84</td><td>119.96</td><td>166.45</td><td>30,107</td></tr>
+<tr><td>Trie · four rows per key</td><td>16</td><td>44.13</td><td>50.57</td><td>59.17</td><td>7,085</td></tr>
+<tr><td>Trie · four rows per key</td><td>32</td><td>26.71</td><td>31.23</td><td>38.25</td><td>3,365</td></tr>
+<tr><td>Byte array · chunked BFS</td><td>16</td><td>24.20</td><td>23.17</td><td>25.66</td><td>—</td></tr>
+</tbody></table></div>
+<figcaption>All chunked rows use the same two-ended queue at item level 3. The byte array control copies 224 bytes at a continuing span. The trie uses depth 4 for individual tiles, 3 for row masks and 1 for four-row masks. A dash indicates no trie updates. <a href="study/bfs/summary.csv">All 12 configurations</a></figcaption>
+</figure>
+<section>
+<p>Four rows fit into one 56-bit mask, so the whole board needs only four keys. With 16 pops per span, this reduced recorded reads from 549,827 to 34,437 compared with the batched tile trie. Even replacing the trie with a byte array left a 23.17 ms edit. Tracking the visited set explains part of the cost. The queue, span calls and other graph maintenance also cost time.</p>
+<p>Smaller spans saved more pops but wrote more paths. With the tile trie, going from 32 pops per span to 8 lowered executed pops from 44,411 to 41,323 while raising visited-node writes from 32,587 to 91,357. The 32-pop version finished the edit in 274 ms, compared with 432 ms for 8 pops.</p>
+<h3>Can the construction cost pay off?</h3>
+<p>We ran a separate sequence of 20 alternating edits and undos. The two chunked variants use 32 pops per span here. Neither pulled ahead of fresh BFS. The whole-search cache held a small lead at edits 9 and 10, then fell behind again.</p>
+</section>
+<figure class="queue bfsresults" id="bfstime">
+<label for="bfsEdit"><b>Cumulative time through edit <output id="bfsN">20</output></b></label>
+<input id="bfsEdit" type="range" min="0" max="20" value="20" step="1">
+<div class="scrollq"><svg viewBox="0 0 610 316" class="qfig" role="img" aria-label="Cumulative milliseconds on a logarithmic scale. At 20 edits fresh takes 35.71 and packed trie takes 840.64. Neither chunked version crosses fresh."><path stroke="var(--line)" d="M54 273.0H574"/><text x="45" y="278.0" text-anchor="end" font-size="14">1</text><path stroke="var(--line)" d="M54 234.35317836770736H574"/><text x="45" y="239.35317836770736" text-anchor="end" font-size="14">3</text><path stroke="var(--line)" d="M54 192.0H574"/><text x="45" y="197.0" text-anchor="end" font-size="14">10</text><path stroke="var(--line)" d="M54 153.35317836770736H574"/><text x="45" y="158.35317836770736" text-anchor="end" font-size="14">30</text><path stroke="var(--line)" d="M54 111.0H574"/><text x="45" y="116.0" text-anchor="end" font-size="14">100</text><path stroke="var(--line)" d="M54 72.35317836770733H574"/><text x="45" y="77.35317836770733" text-anchor="end" font-size="14">300</text><path stroke="var(--line)" d="M54 30.0H574"/><text x="45" y="35.0" text-anchor="end" font-size="14">1000</text><text x="54" y="298" text-anchor="middle" font-size="14">0</text><text x="106" y="298" text-anchor="middle" font-size="14">2</text><text x="158" y="298" text-anchor="middle" font-size="14">4</text><text x="210" y="298" text-anchor="middle" font-size="14">6</text><text x="262" y="298" text-anchor="middle" font-size="14">8</text><text x="314" y="298" text-anchor="middle" font-size="14">10</text><text x="366" y="298" text-anchor="middle" font-size="14">12</text><text x="418" y="298" text-anchor="middle" font-size="14">14</text><text x="470" y="298" text-anchor="middle" font-size="14">16</text><text x="522" y="298" text-anchor="middle" font-size="14">18</text><text x="574" y="298" text-anchor="middle" font-size="14">20</text><polyline fill="none" stroke="var(--route)"  stroke-width="4" points="54,254.35 80,232.35 106,218.98 132,207.24 158,199.81 184,190.13 210,185.56 236,180.17 262,175.96 288,171.55 314,168.51 340,165.67 366,162.55 392,160.15 418,157.92 444,156.01 470,153.95 496,152.20 522,150.41 548,148.87 574,147.22"/><polyline fill="none" stroke="var(--old)" stroke-dasharray="5 5" stroke-width="2.6" points="54,251.26 80,227.33 106,214.10 132,203.38 158,195.75 184,189.56 210,184.38 236,179.89 262,175.87 288,172.02 314,168.57 340,163.88 366,160.92 392,158.43 418,155.98 444,153.66 470,151.60 496,149.72 522,147.97 548,146.27 574,144.46"/><polyline fill="none" stroke="var(--read)"  stroke-width="2.6" points="54,172.69 80,135.67 106,126.09 132,119.20 158,113.40 184,108.21 210,103.38 236,98.90 262,94.65 288,90.47 314,87.43 340,82.91 366,80.19 392,77.25 418,74.84 444,72.74 470,70.35 496,68.64 522,66.20 548,62.44 574,60.48"/><polyline fill="none" stroke="var(--gold)"  stroke-width="2.6" points="54,161.98 80,135.45 106,119.13 132,108.09 158,99.11 184,91.80 210,85.10 236,79.78 262,74.01 288,68.39 314,64.12 340,60.97 366,56.46 392,53.51 418,50.71 444,48.38 470,45.20 496,42.70 522,40.17 548,38.43 574,36.11"/><path id="bfscursor" stroke="currentColor" opacity=".55" d="M574 20V275"/></svg></div>
+<div id="bfsRead" aria-live="polite"></div>
+<figcaption>Logarithmic time axis in milliseconds. Edit zero includes graph setup and the first search. Move the slider to inspect each cumulative median. <a href="study/bfs/cumulative.csv">Cumulative data</a></figcaption>
+</figure>
+<section>
+<h3>What should go into the standard?</h3>
+<p>For Gnome Dig’s current boards I would keep fresh BFS. For a correctness test, the useful case is a shared neighbor discovered twice within a span, then queried again from a later span. A second case should make two same-distance moves compete across a layer boundary. The test should check the exact first move, the visited set at the handoff and the history after an edit and undo. These remain proposals.</p>
+<p class="meta">All 12 configurations matched the original Hazel gem-search decision on every snapshot and the reference BFS distance and first cell before the edit, after it and after undo. An independent reverse search checked optimal distances. We replayed frozen game states from 16 seeds. These are planner timings, excluding hazard generation, game simulation and rendering. The current run used native OCaml 5.3.0 on an AMD EPYC 9V74. We reran both baselines on this host. Earlier tables use a different host. Counts come from separate Performance runs. <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/020/study/bfs">Reproduce the experiment</a> · <a href="study/bfs/decisions.csv">Decisions</a> · <a href="study/bfs/measurements.csv">Raw timings</a> · <a href="#bfs-code">OCaml code</a></p>
 </section>
 <section><h2 id="demo">Try a smaller example</h2>
 <p>A gate isolates one decision. Open a shortcut while the old route is still legal, or change a rule without changing its answer.</p></section>
@@ -142,7 +190,7 @@ preview = firstMove(route)</pre>
 </ol>
 <p><b>The next question.</b> When the guard changes but its answer stays the same, can recomputation stop at the gate? When the answer flips and the first move changes, does maintaining the graph still pay for itself?</p>
 </section>
-<section id="appendix"><h2>Appendix · Where the cache lives</h2><p>These extracts come from the measured OCaml programs. The first lists the original decision cache. The remaining listings move the unit of reuse inside the queue experiment. Each listing links to the complete file.</p><details open><summary>A · One thunk per recorded search</summary><p>The original pilot gives each board one name. The rule is read inside solve. A miss starts a fresh search.</p><pre><code><b>let</b> make_graph ids =
+<section id="appendix"><h2>Appendix · Where the cache lives</h2><p>These extracts come from the measured OCaml programs. The first lists the original decision cache. Listings B–F isolate the queue. Listings G–I integrate it with BFS and batch the visited set. Each listing links to the complete file.</p><details open><summary>A · One thunk per recorded search</summary><p>The original pilot gives each board one name. The rule is read inside solve. A miss starts a fresh search.</p><pre><code><b>let</b> make_graph ids =
  <b>let</b> rule=cell(Symbol.text <em>&quot;</em><em>protect</em><em>&quot;</em>)false <b>in</b>
  <b>let</b> plan i=solve boards.(i)(<b>fun</b>()-&gt;get rule) <b>in</b>
  <b>let</b> ts=Array.map(<b>fun</b> i-&gt;thunk(Symbol.nat i)plan i)ids <b>in</b>
@@ -300,7 +348,98 @@ preview = firstMove(route)</pre>
   <b>assert</b>(List.map snd (Array.to_list answers |&gt; List.concat)=
     List.map (<b>fun</b> i-&gt;Some(i,<b>if</b> i=2 <b>then</b> value <b>else</b> i))[1;0;2;12;4;16;5;22;7] @ [None])
  <b>in</b> pass 2;pass 42;pass 2; History.to_json(history())
-</code></pre><a href="study/fifo/fifo.ml">fifo.ml · lines 212–224</a></details></section><footer>Adapton implementation notes · 020 · <a href="../">All reports</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/020">Source</a></footer>
+</code></pre><a href="study/fifo/fifo.ml">fifo.ml · lines 212–224</a></details><h3 id="bfs-code">Inside a search</h3><details><summary>G · Restore Hazel layer order</summary><p>The complement of a handle marks reverse orientation. A refill reads the original cell. The two immutable open lists swap ends.</p><pre><code><b>let</b> flip = <b>function</b>
+ | F.Open(k,f,F.Fingers middle,r) -&gt;
+   <b>let</b> <b>rec</b> loop m a=<b>match</b> F.uncons m <b>with</b>
+    | None,_-&gt;a
+    | Some(u,v),tail-&gt;loop tail ((u,lnot v)::a) <b>in</b>
+   <b>let</b> m=List.fold_left(<b>fun</b> t x-&gt;F.snoc x t) F.Empty (loop middle []) <b>in</b>
+   F.Open(k,r,F.Fingers m,f)
+ | _-&gt;<b>assert</b> false
+<b>let</b> take = <b>function</b>
+ | F.Open(k,[],F.Fingers m,r) <b>as</b> q -&gt;
+   (<b>match</b> F.uncons m <b>with</b>
+    | Some(_,v),tail <b>when</b> v&lt;0 -&gt;
+      incr F.refills;
+      (<b>match</b> List.rev(get(Hashtbl.find F.handles (lnot v))) <b>with</b>
+       | x::xs-&gt;Some x,F.Open(k,xs,F.Fingers tail,r)
+       | []-&gt;<b>assert</b> false)
+    | _-&gt;F.remove_item q)
+ | q-&gt;F.remove_item q
+</code></pre><a href="study/bfs/integrated.ml">integrated.ml · lines 24–41</a></details><details><summary>H · Write a batch of visits</summary><p>Partition each batch by the next hash bit. An untouched child keeps its handle. A packed key can acquire additional bits without increasing the number of keys.</p><pre><code><i>(*</i><i> Keys in one batch are distinct. A packed key can replace an old mask. Descend
+   shared prefixes once, retaining both counts and all untouched handles. </i><i>*)</i>
+<b>let</b> batch (old:<b>int</b> H.t) name items =
+ <b>let</b> <b>rec</b> go d path node xs=<b>match</b> xs <b>with</b> []-&gt;node,0 | _-&gt;
+  bump paths;
+  <b>let</b> fresh,delta=<b>match</b> get node <b>with</b>
+  | H.Leaf(n,kvs)-&gt;
+    <b>let</b> kvs&#x27;=List.fold_left(<b>fun</b> l (u,v)-&gt;H.update keys.(u) (H.Set v) l)kvs xs <b>in</b>
+    <b>let</b> n&#x27;=List.length kvs&#x27; <b>in</b> H.Leaf(n&#x27;,kvs&#x27;),n&#x27;-n
+  | H.Branch(n,l,r)-&gt;
+    <b>let</b> a,b=List.partition(<b>fun</b> (u,_)-&gt;H.bit keys.(u) d=0)xs <b>in</b>
+    <b>let</b> l&#x27;,dl=go (d+1)(path^<em>&quot;</em><em>0</em><em>&quot;</em>)l a <b>in</b>
+    <b>let</b> r&#x27;,dr=go (d+1)(path^<em>&quot;</em><em>1</em><em>&quot;</em>)r b <b>in</b>
+    H.Branch(n+dl+dr,l&#x27;,r&#x27;),dl+dr <b>in</b>
+  cell (H.node_name name path) fresh,delta <b>in</b>
+ {old <b>with</b> name;root=fst(go 0 <em>&quot;</em><em>/</em><em>&quot;</em> old.root items)}
+</code></pre><a href="study/bfs/integrated.ml">integrated.ml · lines 42–57</a></details><details><summary>I · Expand, check and hand off</summary><p>The local cache remembers absent keys too. The first discovery marks its bit before the next neighbor test. Only continuing searches publish the updated trie.</p><pre><code><b>type</b> visited=Trie <b>of</b> <b>int</b> H.t | Bits <b>of</b> <b>string</b>
+<b>type</b> state={q:F.state; seen:visited; remaining:<b>int</b>; next:<b>int</b>; dist:<b>int</b>}
+<b>type</b> answer=Stop <b>of</b> (<b>int</b>*<b>int</b>)| More <b>of</b> state
+<b>let</b> width=<b>match</b> mode <b>with</b> <em>&quot;</em><em>rows</em><em>&quot;</em>-&gt;14 | <em>&quot;</em><em>packed</em><em>&quot;</em>-&gt;56 | _-&gt;1
+<b>let</b> ()=<b>assert</b>(Sys.int_size&gt;=63)
+<b>let</b> expand (i,tag,s) =
+ bump spans;
+ <b>let</b> b=boards.(i) <b>and</b> q=ref s.q <b>and</b> remaining=ref s.remaining <b>and</b> next=ref s.next <b>and</b> d=ref s.dist <b>in</b>
+ <i>(*</i><i> Read a key at most once. Only modified keys enter the write batch. </i><i>*)</i>
+ <b>let</b> changes=ref [] <b>and</b> cache=Array.make (224/width) (-1)
+ <b>and</b> dirty=Bytes.make (224/width) <em>&#x27;n&#x27;</em> <b>in</b>
+ <b>let</b> read k=
+   <b>if</b> cache.(k)&lt;0 <b>then</b> cache.(k)&lt;-(<b>match</b> s.seen <b>with</b>
+    |Bits a-&gt;<b>if</b> a.[k]=<em>&#x27;y&#x27;</em> <b>then</b> 1 <b>else</b> 0
+    |Trie t-&gt;Option.value ~default:0 (H.find t keys.(k)));
+   cache.(k) <b>in</b>
+ <b>let</b> seen u= read (u/width) land (1 lsl (u mod width)) &lt;&gt; 0 <b>in</b>
+ <b>let</b> discover u =
+  bump adds;
+  <b>let</b> k=u/width <b>in</b>
+  <b>if</b> Bytes.get dirty k=<em>&#x27;n&#x27;</em> <b>then</b> (Bytes.set dirty k <em>&#x27;y&#x27;</em>;changes:=k:: !changes);
+  cache.(k)&lt;-(<b>if</b> width=1 <b>then</b> 1 <b>else</b> read k lor (1 lsl (u mod width)));
+  q:=F.add_item(u,0) !q;incr next <b>in</b>
+ <b>let</b> commit ()=
+  <b>if</b> !changes=[] <b>then</b> s.seen <b>else</b> (
+  bump commits;
+  <b>match</b> s.seen <b>with</b>
+  | Bits a-&gt;<b>let</b> c=Bytes.of_string a <b>in</b> List.iter(<b>fun</b> u-&gt;Bytes.set c u <em>&#x27;y&#x27;</em>)!changes;
+    Bits(Bytes.unsafe_to_string c)
+  | Trie t-&gt;
+    <b>let</b> updates=List.rev_map(<b>fun</b> k-&gt;k,cache.(k)) !changes <b>in</b>
+    <b>if</b> mode=<em>&quot;</em><em>single</em><em>&quot;</em> <b>then</b> Trie(List.fold_left(<b>fun</b> m (u,v)-&gt;
+      <b>if</b> !checks <b>then</b> paths:= !paths+depth+1;
+      H.add m ~name:(Symbol.call tag keys.(u)) keys.(u) v)t updates)
+    <b>else</b> Trie(batch t (Symbol.tag tag <em>&quot;</em><em>visited</em><em>&quot;</em>) updates)) <b>in</b>
+ <b>if</b> !d=0 <b>then</b> (
+  List.iter(<b>fun</b> u-&gt;<b>if</b> allowed b strict u <b>then</b> discover u)b.goals;
+  remaining:= !next;next:=0;d:=1);
+ <b>let</b> <b>rec</b> loop budget =
+  <b>if</b> !remaining=0 <b>then</b> Stop(-1,-1) <b>else</b>
+  <b>if</b> budget=0 <b>then</b> More{q= !q;seen=commit();remaining= !remaining;next= !next;dist= !d}
+  <b>else</b> <b>match</b> take !q <b>with</b>
+  |None,_-&gt;<b>assert</b> false
+  |Some(u,_),rest-&gt;
+    bump pops;
+    <b>if</b> man u b.start=1 <b>then</b> Stop(!d,u) <b>else</b> (
+      q:=rest;decr remaining;
+      neighbors u(<b>fun</b> v-&gt;<b>if</b> not(seen v)&amp;&amp;allowed b strict v <b>then</b> discover v);
+      <b>if</b> !remaining=0 &amp;&amp; !next&gt;0 <b>then</b> (
+        q:=flip !q;remaining:= !next;next:=0;incr d);
+      loop(budget-1)) <b>in</b>
+ loop cap
+<b>let</b> plan (i,seen)=
+ <b>let</b> <b>rec</b> loop j s=
+  <b>let</b> tag=Symbol.call names.(i) (Symbol.nat j) <b>in</b>
+  <b>match</b> memo tag expand (i,tag,s) <b>with</b> Stop a-&gt;a|More s&#x27;-&gt;loop(j+1)s&#x27; <b>in</b>
+ loop 0 {q=F.initial <em>&quot;</em><em>ends</em><em>&quot;</em> level;seen;remaining=0;next=0;dist=0}
+</code></pre><a href="study/bfs/integrated.ml">integrated.ml · lines 58–114</a></details></section><footer>Adapton implementation notes · 020 · <a href="../">All reports</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/020">Source</a></footer>
 <script>
 const $=id=>document.getElementById(id), gate=45, start=44, goal=49, far=12;
 const walls=new Set([19,32,45,58,71,far]);
@@ -355,5 +494,17 @@ function update(){
  get('qnote').textContent='On a forward edit the two-ended tree executed '+Number(e.commands).toLocaleString('en-US')+' commands. The lazy banker’s queue evaluated '+l.bodies+' deferred bodies and its largest reversal handled '+l.max_reverse+' '+(l.item==='-1'?'individual items.':'sealed chunks.');
 }
 ['qedit','qcmd','qitem'].forEach(id=>get(id).addEventListener('change',update));update();
+})();
+</script><script>
+(()=>{
+ const rows=[[0.0, 1.699, 1.855, 17.315, 23.476], [1.0, 3.176, 3.663, 49.588, 49.91], [2.0, 4.644, 5.335, 65.127, 79.355], [3.0, 6.484, 7.237, 79.212, 108.62], [4.0, 8.01, 8.99, 93.414, 140.198], [5.0, 10.546, 10.717, 108.264, 172.598], [6.0, 12.008, 12.418, 124.197, 208.783], [7.0, 13.997, 14.111, 141.048, 242.879], [8.0, 15.779, 15.817, 159.169, 286.231], [9.0, 17.886, 17.648, 179.263, 335.762], [10.0, 19.501, 19.466, 195.411, 379.162], [11.0, 21.135, 22.24, 222.244, 414.616], [12.0, 23.099, 24.195, 240.093, 471.379], [13.0, 24.726, 25.969, 261.023, 512.541], [14.0, 26.351, 27.845, 279.524, 555.066], [15.0, 27.816, 29.743, 296.721, 592.997], [16.0, 29.495, 31.531, 317.612, 649.117], [17.0, 31.002, 33.263, 333.441, 697.023], [18.0, 32.616, 34.965, 357.315, 748.874], [19.0, 34.075, 36.695, 397.673, 786.913], [20.0, 35.711, 38.634, 420.404, 840.642]], labels=['Fresh BFS','Whole search','Byte array','Four-row trie'],colors=['route','old','read','gold'];
+ const byId=id=>document.getElementById(id);
+ function updateTime(){
+  const i=Number(byId('bfsEdit').value);
+  byId('bfsN').textContent=i;
+  byId('bfscursor').setAttribute('d','M'+(54+26*i)+' 20V275');
+  byId('bfsRead').innerHTML=labels.map((label,j)=>'<span style="border-color:var(--'+colors[j]+')">'+label+'<b>'+rows[i][j+1].toFixed(2)+' ms</b></span>').join('');
+ }
+ byId('bfsEdit').addEventListener('input',updateTime);updateTime();
 })();
 </script></body></html>
