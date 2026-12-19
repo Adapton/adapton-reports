@@ -165,9 +165,9 @@
     "n": 20,
     "wip": true,
     "title": "Will the gnome change course?",
-    "subtitle": "Live programming with A* in Gnome Dig and Gnome World",
-    "date": "2026-12-18",
+    "subtitle": "Live programming in Gnome Dig and Gnome World · Two open chunks in a BFS queue",
+    "date": "2026-12-19",
     "kind": "Pilot study",
-    "blurb": "Should the robot dig under a resting boulder? Replay 877 decisions from Gnome Dig. Adapton skips most A* searches after a rule edit, yet the robot’s breadth-first strategy is faster. Three snapshots suggest a correctness test."
+    "blurb": "Replay 877 robot decisions, then look inside the breadth-first frontier. Can a queue with two open chunks recover the same structure after an edit? Compare level trees, two exposed ends and eager and lazy banker’s queues."
   }
 ]

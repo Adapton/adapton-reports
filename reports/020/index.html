@@ -13,13 +13,20 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:hover{bor
 .grid{display:grid;grid-template-columns:1.8fr 1fr;gap:1.3em;align-items:center}svg{display:block;width:100%;margin:.9em 0}.key{justify-content:center}.now{color:var(--route)}.old{color:var(--old)}
 code,pre{font: .92em/1.6 monospace}pre{white-space:pre-wrap;background:var(--bg);padding:.7em;border-radius:6px;border-left:3px solid var(--route);margin:.6em 0}dl{margin:0}dl div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:.33em 0;font-size:.92rem}dd{margin:0;font-weight:650}figcaption{margin-top:1em}footer{border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem}li{margin-bottom:.7em}
 @media(max-width:730px){.grid{display:block}body{font-size:16px}.key{font-size:.8rem}figure{margin-inline:-2%}}
+
+.queue{padding:1em}.scrollq{overflow-x:auto}.qfig{max-width:660px;min-width:500px;margin:0 auto;fill:currentColor;font-family:system-ui,sans-serif}
+.queue figcaption{font-size:.93rem}.filters{display:flex;gap:1em;flex-wrap:wrap;font-size:.9rem}.filters label{display:grid;gap:4px;flex:auto}
+select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:5px;background:var(--bg);padding:.45em}
+#qtable{width:100%;font-size:.91rem;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}#qtable td,#qtable th{text-align:right;padding:.48em .6em;border-bottom:1px solid var(--line)}#qtable tr>:first-child{text-align:left}#qtable caption{text-align:left;margin:1.3em 0 .4em;font-weight:650}#qtable tbody tr:last-child{background:var(--bg);color:var(--route)}#qnote{font-size:.93rem}
+details{margin:1rem 0;background:var(--panel);padding:.85em 1em;border-radius:9px}summary{font-weight:650;cursor:pointer}details pre{white-space:pre;overflow:auto;font-size:.83rem}details b{color:var(--old)}details i{color:var(--muted)}details em{color:var(--route);font-style:normal}
+@media(max-width:610px){.scrollq:after{content:"Scroll horizontally to inspect the full figure or table.";font-size:.78rem;color:var(--muted)}}
 </style></head><body>
-<header><nav><a href="../">← Adapton implementation notes</a><span>Report 020 · 18 December 2026</span></nav>
+<header><nav><a href="../">← Adapton implementation notes</a><span>Report 020 · Updated 19 December 2026</span></nav>
 <p class="meta"><strong class="status">Work in progress</strong> · Pilot study</p>
 <h1>Will the gnome change course?</h1>
-<p class="lead">A live programming experiment with A* in Gnome Dig and Gnome World</p>
+<p class="lead">Live programming in Gnome Dig and Gnome World · A* and the breadth-first frontier</p>
 <p>Pause <a href="https://matthewhammer.github.io/hazeljs-examples/dig/">Gnome Dig</a> at tick 135 of seed 12345. The robot wants to dig east, directly under a resting boulder. Edit its policy to leave that support intact. The robot now goes south. The nearest eligible target is seven moves away instead of five.</p>
-<p>Imagine a Hazel notebook showing every recorded decision affected by this edit. Can it skip the decisions that never asked about a boulder support? We tested that question with 877 snapshots from the game. The <a href="#demo">interactive grid</a> below is a separate illustration.</p></header>
+<p>Imagine a Hazel notebook showing every recorded decision affected by this edit. Can it skip the decisions that never asked about a boulder support? We tested that question with 877 snapshots from the game. The <a href="#demo">interactive grid</a> below is a separate illustration.</p><p class="meta"><a href="#fifo">One queue, two open chunks</a> · <a href="#qbench">FIFO results</a> · <a href="#appendix">OCaml listings</a></p></header>
 <section id="replay"><h2>What the robot does today</h2>
 <p>The <a href="https://github.com/matthewhammer/hazeljs-examples/blob/dc4751e10b580e98f58d5226b8d3071190a434c1/dig/app.js#L925-L932">game loop</a> asks for a direction, flash and blast, then advances the simulation. The <a href="https://github.com/matthewhammer/hazeljs-examples/blob/dc4751e10b580e98f58d5226b8d3071190a434c1/dig/rules/Dig.hz#L243-L321">Hazel robot</a> estimates which cells awake monsters can reach in one or two moves. It also checks falling rocks, trapped animals and water. Its priorities include catching stunned monsters, aiming while waiting, surfacing for air, hunting and fetching equipment.</p>
 <p>When it searches for gems, <code>spread</code> works backward from all eligible targets, one breadth-first layer at a time. It stops next to the gnome. The resulting direction can still change if the robot tries to avoid reversing. Digging and walking each count as one move here, although digging takes longer in the simulation.</p>
@@ -47,7 +54,49 @@ code,pre{font: .92em/1.6 monospace}pre{white-space:pre-wrap;background:var(--bg)
 <h2>A candidate for the standard</h2>
 <p>Three snapshots of seed 12345 suffice. At tick 9 the A* search never consults protection. At tick 0 it consults protection but returns the same answer. At tick 135 it changes direction and distance. Enable the rule, then undo it. Compare outputs and the sequence of reads, signals and repairs. We generated the <a href="study/expected.json">OCaml history</a> twice and checked that it repeats exactly. Cross-port agreement remains open.</p>
 <p>For a moving robot, the next experiment should preserve <code>spread</code> and maintain the danger map as monsters move. Track each monster’s footprint and count how many footprints cover each tile. Removing one monster must leave overlapping danger intact. Compare a fresh array BFS over that map with incrementally repaired distance labels. This would test reuse within a single changing game.</p>
-<h2 id="demo">Try a smaller example</h2>
+</section><section id="fifo">
+<p class="meta">19 December 2026 · Queue experiment</p>
+<h2>One queue, two open chunks</h2>
+<p>The first experiment puts a thunk around a whole search. Once that thunk runs again, it starts with an empty frontier. Can we recover work <em>inside</em> a search? We started by isolating the queue, just as we isolated the list-to-tree-to-list computation in merge sort.</p>
+<p>A chunked merge keeps two input chunks and one output chunk open. In breadth-first search the input and output meet. The robot takes a cell from the front, inspects its neighbors and adds newly discovered cells at the back. <strong>Today’s output becomes a later input to the same queue.</strong></p>
+<p>There is a wrinkle in Gnome Dig. Hazel prepends each newly discovered neighbor to the next layer. That reverses discovery order within the layer. A FIFO preserves breadth-first distances but can change which direction wins a tie. We tested the queue independently. To reproduce the game’s decisions we would also have to preserve its layer order.</p>
+<h3>Follow a push until it becomes a pop</h3>
+<p>Give each command a unique symbol and an item. A push stores both. A pop carries a request item and returns the oldest push with its identity intact, or an empty answer. Two equal payloads can therefore be distinguished. Editing a payload leaves the command’s name alone.</p>
+<figure class="queue"><div class="scrollq"><svg class="qfig" role="img" aria-label="Front 0, three sealed spans rooted at S16, rear 7. The left span S12 comes out first." viewBox="0 0 620 266" xmlns="http://www.w3.org/2000/svg"><defs><marker id="q20tree-get" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#0088aa"/></marker><marker id="q20tree-force" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1.5 l10 5.5 -10 5.5 Z" fill="none" stroke="#0088aa" stroke-width="2" stroke-linejoin="round"/></marker><marker id="q20tree-put" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#008877"/><path d="M10 2 l9 5 -9 5 Z" fill="#008877"/></marker><marker id="q20tree-putForce" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#008877"/><path d="M10 1.5 l10 5.5 -10 5.5 Z" fill="none" stroke="#0088aa" stroke-width="2" stroke-linejoin="round"/></marker><marker id="q20tree-get-sig" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#f06ecb"/></marker><marker id="q20tree-force-sig" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1.5 l10 5.5 -10 5.5 Z" fill="none" stroke="#f06ecb" stroke-width="2" stroke-linejoin="round"/></marker><marker id="q20tree-put-sig" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#f06ecb"/><path d="M10 2 l9 5 -9 5 Z" fill="#f06ecb"/></marker><marker id="q20tree-putForce-sig" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#f06ecb"/><path d="M10 1.5 l10 5.5 -10 5.5 Z" fill="none" stroke="#f06ecb" stroke-width="2" stroke-linejoin="round"/></marker></defs><text x="310" y="24" font-size="18" font-weight="650" text-anchor="middle">After pop 8 · eight items remain</text><rect x="15" y="91" width="122" height="87" rx="8" fill="currentColor" fill-opacity=".055" stroke="currentColor" stroke-opacity=".38"/><text x="76" y="119" font-size="16" font-weight="650" text-anchor="middle">Pop end</text><text x="76" y="153" font-size="22" font-weight="450" text-anchor="middle">0</text><rect x="483" y="91" width="122" height="87" rx="8" fill="currentColor" fill-opacity=".055" stroke="currentColor" stroke-opacity=".38"/><text x="544" y="119" font-size="16" font-weight="650" text-anchor="middle">Push end</text><text x="544" y="153" font-size="22" font-weight="450" text-anchor="middle">7</text><path d="M209 130L310 65" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/><path d="M310 65L411 130" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/><rect x="195.0" y="116.0" width="28" height="28" fill="#55aa44"/><text x="209" y="165" font-size="15" font-weight="650" text-anchor="middle">S12</text><text x="209" y="185" font-size="15" font-weight="450" text-anchor="middle">2, 12</text><rect x="296.0" y="51.0" width="28" height="28" fill="#55aa44"/><text x="310" y="100" font-size="15" font-weight="650" text-anchor="middle">S16</text><text x="310" y="120" font-size="15" font-weight="450" text-anchor="middle">4, 16</text><rect x="397.0" y="116.0" width="28" height="28" fill="#55aa44"/><text x="411" y="165" font-size="15" font-weight="650" text-anchor="middle">S22</text><text x="411" y="185" font-size="15" font-weight="450" text-anchor="middle">5, 22</text><text x="310" y="224" font-size="15" font-weight="650" text-anchor="middle">FIFO order</text><text x="310" y="251" font-size="19" font-weight="450" text-anchor="middle">0     ·     2, 12     ·     4, 16     ·     5, 22     ·     7</text></svg>
+</div>
+<figcaption><b>1 · The queue after one pop.</b> Numbers identify pushes. Pop 8 just removed push 1. Push 0 is next. Green squares are named cells holding sealed chunks. The gray lines show tree structure only. Read the tree in order, left subtree first. The open ends are ordinary values in the thunk’s result.</figcaption></figure>
+<p>The complete queue is the open front, followed by the middle in order, followed by the reversed open rear. A push adds to the rear. At a push whose symbol reaches the chosen level, the thunk seals the rear in FIFO order and inserts a handle into the middle. An empty front takes the oldest sealed chunk. If the middle is empty too, it takes the rear directly. Only three empty parts mean underflow.</p>
+<p>One <b>command span</b> is the work of one memoized thunk. One <b>item chunk</b> is a piece of the queue. Their boundaries are independent. A span can seal several chunks, refill several times, or do neither. Both open ends survive into the next span. The driver passes the queue forward and retains each span’s pop answers separately.</p>
+<h3>Which name survives the edit?</h3>
+<p>We changed the payload of push 2 from 2 to 42. Command cell C2 keeps its name, derived from the first command in its span. S12 is named for the push that sealed it. Its new contents get a new revision under the same symbol, so a retained queue can still read the old version. S16 and S22 keep their original handles.</p>
+<figure class="queue"><div class="scrollq"><svg class="qfig" role="img" aria-label="T2 puts span 12, T9 reads it. Editing command cell C2 signals T2’s read. T2 writes a new revision that T9 reads." viewBox="0 0 620 510" xmlns="http://www.w3.org/2000/svg"><defs><marker id="q20act-get" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#0088aa"/></marker><marker id="q20act-force" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1.5 l10 5.5 -10 5.5 Z" fill="none" stroke="#0088aa" stroke-width="2" stroke-linejoin="round"/></marker><marker id="q20act-put" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#008877"/><path d="M10 2 l9 5 -9 5 Z" fill="#008877"/></marker><marker id="q20act-putForce" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#008877"/><path d="M10 1.5 l10 5.5 -10 5.5 Z" fill="none" stroke="#0088aa" stroke-width="2" stroke-linejoin="round"/></marker><marker id="q20act-get-sig" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#f06ecb"/></marker><marker id="q20act-force-sig" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1.5 l10 5.5 -10 5.5 Z" fill="none" stroke="#f06ecb" stroke-width="2" stroke-linejoin="round"/></marker><marker id="q20act-put-sig" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#f06ecb"/><path d="M10 2 l9 5 -9 5 Z" fill="#f06ecb"/></marker><marker id="q20act-putForce-sig" refX="0" refY="7" markerWidth="22" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 2 l9 5 -9 5 Z" fill="#f06ecb"/><path d="M10 1.5 l10 5.5 -10 5.5 Z" fill="none" stroke="#f06ecb" stroke-width="2" stroke-linejoin="round"/></marker></defs><text x="310" y="21" font-size="17" font-weight="650" text-anchor="middle">First run · selected actions</text><text x="154" y="52" font-size="15" font-weight="650" text-anchor="middle">Here</text><path d="M154.0 60.0 L 154.0 91.0" fill="none" stroke="#0088aa" stroke-width="6" marker-end="url(#q20act-putForce)"/><path d="M154.0 60.0 L 154.0 91.0" fill="none" stroke="#008877" stroke-width="3"/><text x="210" y="89" font-size="14" font-weight="450" text-anchor="middle">putForce</text><circle cx="154.0" cy="130.0" r="16" fill="#4488aa"/><circle cx="149.2" cy="125.2" r="5.6" fill="#fff" fill-opacity=".25"/><text x="154" y="166" font-size="16" font-weight="650" text-anchor="middle">T2</text><text x="466" y="52" font-size="15" font-weight="650" text-anchor="middle">Here</text><path d="M466.0 60.0 L 466.0 91.0" fill="none" stroke="#0088aa" stroke-width="6" marker-end="url(#q20act-putForce)"/><path d="M466.0 60.0 L 466.0 91.0" fill="none" stroke="#008877" stroke-width="3"/><text x="522" y="89" font-size="14" font-weight="450" text-anchor="middle">putForce</text><circle cx="466.0" cy="130.0" r="16" fill="#4488aa"/><circle cx="461.2" cy="125.2" r="5.6" fill="#fff" fill-opacity=".25"/><text x="466" y="166" font-size="16" font-weight="650" text-anchor="middle">T9</text><rect x="26.0" y="117.0" width="26" height="26" fill="#55aa44"/><rect x="568.0" y="117.0" width="26" height="26" fill="#55aa44"/><rect x="296.0" y="116.0" width="28" height="28" fill="#55aa44"/><path d="M137.0 130.0 L 62.0 130.0" fill="none" stroke="#0088aa" stroke-width="1.5" marker-end="url(#q20act-get)"/><path d="M483.0 130.0 L 558.0 130.0" fill="none" stroke="#0088aa" stroke-width="1.5" marker-end="url(#q20act-get)"/><path d="M171.0 130.0 L 276.0 130.0" fill="none" stroke="#008877" stroke-width="1.5" marker-end="url(#q20act-put)"/><path d="M449.0 130.0 L 334.0 130.0" fill="none" stroke="#0088aa" stroke-width="1.5" marker-end="url(#q20act-get)"/><text x="96" y="116" font-size="14" font-weight="450" text-anchor="middle">get</text><text x="231" y="116" font-size="14" font-weight="450" text-anchor="middle">put</text><text x="389" y="116" font-size="14" font-weight="450" text-anchor="middle">get</text><text x="526" y="116" font-size="14" font-weight="450" text-anchor="middle">get</text><text x="39" y="166" font-size="15" font-weight="650" text-anchor="middle">C2</text><text x="581" y="166" font-size="15" font-weight="650" text-anchor="middle">C9</text><text x="310" y="166" font-size="15" font-weight="650" text-anchor="middle">S12 · v0</text><text x="310" y="195" font-size="16" font-weight="450" text-anchor="middle">T2 seals [2, 12]. Later T9 reads that same cell.</text><path d="M20 215L600 215" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/><text x="310" y="243" font-size="17" font-weight="650" text-anchor="middle">Edit · meta-time 47</text><rect x="112.0" y="276.0" width="28" height="28" fill="#55aa44"/><rect x="108.0" y="272.0" width="36" height="36" fill="none" stroke="#f06ecb" stroke-width="2"/><circle cx="310.0" cy="290.0" r="16" fill="#4488aa"/><circle cx="305.2" cy="285.2" r="5.6" fill="#fff" fill-opacity=".25"/><path d="M293.0 290.0 L 155.0 290.0" fill="none" stroke="#f06ecb" stroke-width="1.5" marker-end="url(#q20act-get-sig)"/><text x="221" y="276" font-size="14" font-weight="450" text-anchor="middle">get · signaled</text><text x="126" y="328" font-size="15" font-weight="650" text-anchor="middle">C2 · 2 becomes 42</text><text x="310" y="328" font-size="15" font-weight="650" text-anchor="middle">T2</text><text x="488" y="285" font-size="15" font-weight="450" text-anchor="middle">Only the read</text><text x="488" y="306" font-size="15" font-weight="450" text-anchor="middle">is shown here.</text><path d="M20 353L600 353" stroke="currentColor" stroke-opacity=".55" stroke-width="2"/><text x="310" y="382" font-size="17" font-weight="650" text-anchor="middle">Repair 49–50 · put 52 · later read 74</text><circle cx="126.0" cy="427.0" r="16" fill="#4488aa"/><circle cx="121.2" cy="422.2" r="5.6" fill="#fff" fill-opacity=".25"/><circle cx="126.0" cy="427.0" r="20" fill="none" stroke="#e6b775" stroke-width="2.4"/><rect x="296.0" y="413.0" width="28" height="28" fill="#55aa44"/><circle cx="494.0" cy="427.0" r="16" fill="#4488aa"/><circle cx="489.2" cy="422.2" r="5.6" fill="#fff" fill-opacity=".25"/><path d="M150.0 427.0 L 276.0 427.0" fill="none" stroke="#008877" stroke-width="1.5" marker-end="url(#q20act-put)"/><path d="M477.0 427.0 L 334.0 427.0" fill="none" stroke="#0088aa" stroke-width="1.5" marker-end="url(#q20act-get)"/><text x="221" y="415" font-size="14" font-weight="450" text-anchor="middle">put</text><text x="404" y="415" font-size="14" font-weight="450" text-anchor="middle">get</text><text x="126" y="465" font-size="15" font-weight="650" text-anchor="middle">T2 · repairing</text><text x="310" y="465" font-size="15" font-weight="650" text-anchor="middle">S12 · v1</text><text x="494" y="465" font-size="15" font-weight="650" text-anchor="middle">T9</text><text x="310" y="495" font-size="16" font-weight="450" text-anchor="middle">Pop 10 now returns push 2 with value 42.</text></svg>
+</div>
+<figcaption><b>2 · Selected actions from the <a href="study/fifo/example.json">recorded DCG history</a>.</b> Blue circles are thunks and green squares are cells. Here names and demands a thunk (<code>putForce</code>). A double filled head names a cell (<code>put</code>). A single filled head reads one (<code>get</code>). Magenta marks a signaled edge. The outer square identifies the edit. The brown ring shows T2 during repair. The last panel combines three instants. <a href="https://github.com/Adapton/adapton-consensus/blob/main/standard/README.md#drawing-a-demanded-computation-graph">Drawing key</a></figcaption></figure>
+<p>T9 consumes the changed item. Its pop answers differ, yet it leaves the same queue for T14. That lets T14 reuse its old result. The history records a signaled read of C2 and a repair of T2. Intermediate spans also run when their incoming queue argument changes. Passing that argument creates no force edge between consecutive thunks. The history includes actions from Here. Performance mode omits those edges.</p>
+<h3>Two ways to hold the middle</h3>
+<p>The <a href="https://arxiv.org/abs/1608.06009">Random Access Zipper</a> of Headley and Hammer keeps one focus. Our adaptation exposes both outer paths of a level tree. The highest-priority push is the pivot. The left path exposes the next chunk to pop and the right path accepts the next sealed chunk. Off-path subtrees stay intact. A new maximum or removal of the pivot can rebuild a path. We make no worst-case constant-time claim.</p>
+<p><a href="https://www.cs.tufts.edu/~nr/cs257/archive/chris-okasaki/dissertation.pdf#page=36">Chris Okasaki’s banker’s queue</a> rotates when the rear becomes longer than the front. We compared eager rotation with a lazy front that memoizes deferred work. The lazy variant names suspensions in a separate table so equality checks need not force them. Its time includes that table. These suspensions are ordinary OCaml promises, distinct from the Adapton thunks in Figure 2.</p>
+<h3>How quickly do two runs agree again?</h3>
+<p>Fill the queue with 256 items. Repeat pop then push 8,192 times and drain it. Just after the first pair insert an extra push followed by a pop. This preserves the length but changes the contents until the extra item leaves. The named sequences then agree again. Two lists can still disagree about where the front ends and the rear begins.</p>
+</section>
+<figure class="queue" id="qbench">
+<div class="filters">
+<label>Edit <select id="qedit"><option value="pair">Insert push and pop</option><option value="payload">Change a payload</option><option value="shift">Insert only a push</option></select></label>
+<label>Command level <select id="qcmd"><option>5</option><option selected>7</option></select></label>
+<label>Item level <select id="qitem"><option value="-1">Unchunked</option><option>3</option><option selected>5</option><option>7</option></select></label></div>
+<div class="scrollq"><table id="qtable"><caption>FIFO replay · median measurements</caption><thead><tr><th>Middle</th><th>Commands<br>rerun</th><th>Span<br>hits</th><th>Initial<br>ms</th><th>Edit<br>ms</th><th>Undo<br>ms</th><th>Total<br>ms</th></tr></thead><tbody></tbody></table></div>
+<p id="qnote" aria-live="polite"></p>
+<figcaption>Higher levels give larger chunks on average. Command level 7 yields 112 original spans and level 5 yields 550. Total includes the initial run and eight distinct edits, each followed by undo. Each column has its own median. The first row counts all commands in a fresh replay. The fresh baseline uses OCaml’s mutable Queue on the same command partition. <a href="study/fifo/summary.csv">All measurements by setting</a></figcaption>
+</figure>
+<section>
+<p><b>What changed with chunking?</b> At command level 7 the unchunked two-list and banker’s queues reran all 16,898 commands for the paired edit. The two tree variants reran 1,289. With item level 5, all five reran 1,289 and reused 105 spans. Here a shared chunk boundary gave the list implementations a way to recover the same representation.</p>
+<p><b>Where did the time go?</b> The two-ended tree with level-5 chunks allocated about 190 KB per forward edit against 954 KB for fresh execution, but took 0.420 ms against 0.154 ms. It still visits every command span, compares inputs and maintains the graph. Tightening the command level to 5 reduced replay to 573 commands and increased edit time to 0.629 ms. The benchmark is small enough for garbage collection to affect individual timings. Treat small differences cautiously.</p>
+<p><b>Where does reuse fail?</b> Insert just a push. Every subsequent pop is shifted and one item remains at the end. At levels 7 and 5 every variant reran all 16,897 commands. Stable names help when the states meet again. They cannot make unequal queues interchangeable.</p>
+<p class="meta">OCaml 5.3.0 · Separate Performance and Timing runs. Five timed repetitions per setting. Inputs are already partitioned. Replay includes naming command cells and collecting chunked answers. Reference checks and final draining are outside the timer. Interned versions and lazy promises are retained until reset. <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/020/study/fifo">Code and reproduction steps</a> · <a href="study/fifo/results.csv.gz">Raw samples</a> · <a href="#appendix">Annotated listings</a></p>
+<h3>Back to BFS</h3>
+<p>A recorded stream fixes tomorrow’s pushes in advance. A live search discovers them as it pops. The next test should run the neighbor expansion inside the span, name a discovery by its search and destination, and carry the visited set across spans. Two equal frontiers can have different visited sets. A cached expansion must account for the cells it read, including rejected moves. Compare the first direction as well as distance against Hazel before timing the result.</p>
+</section>
+<section><h2 id="demo">Try a smaller example</h2>
 <p>A gate isolates one decision. Open a shortcut while the old route is still legal, or change a rule without changing its answer.</p></section>
 <figure aria-label="Live route comparison">
 <div class="choices" role="group" aria-label="Choose one edit"></div>
@@ -93,7 +142,165 @@ preview = firstMove(route)</pre>
 </ol>
 <p><b>The next question.</b> When the guard changes but its answer stays the same, can recomputation stop at the gate? When the answer flips and the first move changes, does maintaining the graph still pay for itself?</p>
 </section>
-<footer>Adapton implementation notes · 020 · <a href="../">All reports</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/020">Source</a></footer>
+<section id="appendix"><h2>Appendix · Where the cache lives</h2><p>These extracts come from the measured OCaml programs. The first lists the original decision cache. The remaining listings move the unit of reuse inside the queue experiment. Each listing links to the complete file.</p><details open><summary>A · One thunk per recorded search</summary><p>The original pilot gives each board one name. The rule is read inside solve. A miss starts a fresh search.</p><pre><code><b>let</b> make_graph ids =
+ <b>let</b> rule=cell(Symbol.text <em>&quot;</em><em>protect</em><em>&quot;</em>)false <b>in</b>
+ <b>let</b> plan i=solve boards.(i)(<b>fun</b>()-&gt;get rule) <b>in</b>
+ <b>let</b> ts=Array.map(<b>fun</b> i-&gt;thunk(Symbol.nat i)plan i)ids <b>in</b>
+ <b>fun</b> k-&gt;<b>if</b> k&gt;0 <b>then</b> put rule(k mod 2=1); Array.map force ts
+</code></pre><a href="study/search.ml">search.ml · lines 68–72</a></details><details ><summary>B · One thunk per command span</summary><p>The first command names the span. Its commands live in a named cell. Memoization checks the incoming state and the cell handle. A pop answer retains both the request and the push it consumed.</p><pre><code><b>let</b> run (q,source) =
+ <b>let</b> commands=get source <b>in</b>
+ executed:= !executed+Array.length commands;
+ <b>let</b> q=ref q <b>and</b> out=ref [] <b>in</b>
+ Array.iter(<b>function</b> Push x-&gt;q:=add_item x !q | Pop request-&gt;
+   <b>let</b> v,q&#x27;=remove_item !q <b>in</b> q:=q&#x27;;out:=(request,v):: !out)commands;
+ !q,List.rev !out
+<b>type</b> block=Symbol.t*cmd <b>array</b>
+<b>let</b> blocks k stream =
+ <b>let</b> emit pending acc=<b>match</b> List.rev pending <b>with</b> []-&gt;acc | x::_ <b>as</b> xs-&gt;
+ (Symbol.tag (Symbol.nat (id x)) <em>&quot;</em><em>fifo</em><em>&quot;</em>,Array.of_list xs)::acc <b>in</b>
+ <b>let</b> <b>rec</b> loop pending acc=<b>function</b>
+ |[]-&gt;Array.of_list(List.rev(emit pending acc))
+ |x::xs <b>when</b> levels.(id x)&gt;=k*Symbol.level_unit -&gt;loop [x] (emit pending acc) xs
+ |x::xs-&gt;loop(x::pending)acc xs <b>in</b>
+ loop [] [] stream
+<b>let</b> replay kind level bs =
+ <b>let</b> q=ref(initial kind level) <b>in</b>
+ <b>let</b> results=Array.map(<b>fun</b> (name,cmds)-&gt;
+  <b>let</b> source=cell (Symbol.tag name <em>&quot;</em><em>commands</em><em>&quot;</em>) cmds <b>in</b>
+  <b>let</b> next,ys=memo name run (!q,source) <b>in</b> q:=next;ys)bs <b>in</b> !q,results
+</code></pre><a href="study/fifo/fifo.ml">fifo.ml · lines 130–150</a></details><details ><summary>C · The connected queue</summary><p>Open holds the item level, front, middle and reversed rear. The rear can feed the front directly when there is no sealed middle. Refill uses get, recording a read in the executing thunk.</p><pre><code><b>type</b> state = Single <b>of</b> q | Open <b>of</b> <b>int</b> * item <b>list</b> * q * item <b>list</b>
+<b>let</b> revisions=Hashtbl.create 1024
+<b>let</b> versions=Hashtbl.create 1024
+<b>let</b> handles : (<b>int</b>,item <b>list</b> cell) Hashtbl.t=Hashtbl.create 1024
+<b>let</b> seals=ref 0 <b>and</b> refills=ref 0 <b>and</b> turns=ref 0
+<b>let</b> seal ((last,_) <b>as</b> x) rear =
+ incr seals;
+ <b>let</b> xs=x::rear <b>in</b>
+ <b>let</b> version=<b>match</b> Hashtbl.find_opt versions xs <b>with</b>
+ |Some v-&gt;v
+ |None-&gt;
+    <b>let</b> v=Hashtbl.length versions <b>in</b>
+    <b>let</b> revision=Option.value ~default:0 (Hashtbl.find_opt revisions last) <b>in</b>
+    Hashtbl.replace revisions last (revision+1);
+    <b>let</b> name=Symbol.call (Symbol.tag (Symbol.nat last) <em>&quot;</em><em>span</em><em>&quot;</em>) (Symbol.nat revision) <b>in</b>
+    <b>let</b> c=cell name (List.rev xs) <b>in</b>
+    Hashtbl.add versions xs v;Hashtbl.add handles v c;v <b>in</b>
+ last,version
+<b>let</b> initial kind k=<b>if</b> k&lt;0 <b>then</b> Single(empty kind) <b>else</b> Open(k,[],empty kind,[])
+<b>let</b> add_item x=<b>function</b>
+ | Single q-&gt;Single(push x q)
+ | Open(k,f,q,r)-&gt;<b>if</b> levels.(fst x)&gt;=k*Symbol.level_unit
+   <b>then</b> Open(k,f,push (seal x r) q,[]) <b>else</b> Open(k,f,q,x::r)
+<b>let</b> remove_item=<b>function</b>
+ | Single q-&gt;<b>let</b> v,q&#x27;=pop q <b>in</b> v,Single q&#x27;
+ | Open(k,x::xs,q,r)-&gt;Some x,Open(k,xs,q,r)
+ | Open(k,[],q,r)-&gt;
+   <b>match</b> pop q <b>with</b>
+   |Some(_,v),q&#x27;-&gt;incr refills;
+     (<b>match</b> get (Hashtbl.find handles v) <b>with</b>
+      |x::xs-&gt;Some x,Open(k,xs,q&#x27;,r)|_-&gt;<b>assert</b> false)
+   |None,_-&gt;
+     (<b>match</b> List.rev r <b>with</b>
+      |[]-&gt;None,Open(k,[],q,[])
+      |x::xs-&gt;incr turns;Some x,Open(k,xs,q,[]))
+</code></pre><a href="study/fifo/fifo.ml">fifo.ml · lines 90–124</a></details><details ><summary>D · Expose both paths of a level tree</summary><p>The two lists of frames keep the outermost items accessible. The pivot joins them. Every frame carries the subtree on the opposite side. With item chunking, each item here is a handle to an entire sealed chunk.</p><pre><code><b>open</b> Engine
+<b>type</b> item = <b>int</b> * <b>int</b>  <i>(*</i><i> push symbol, payload </i><i>*)</i>
+<b>type</b> cmd = Push <b>of</b> item | Pop <b>of</b> item <i>(*</i><i> pop symbol, request payload </i><i>*)</i>
+<b>let</b> id = <b>function</b> Push (i,_) | Pop (i,_) -&gt; i
+<b>type</b> tree = E | N <b>of</b> tree * item * tree
+<b>type</b> path = (item * tree) <b>list</b>
+<b>type</b> ends = Empty | Ends <b>of</b> path * item * path
+<b>let</b> levels=Array.init 200000 (<b>fun</b> i -&gt; Symbol.level(Symbol.nat i))
+<b>let</b> above (i,_) (j,_) = levels.(i)&gt;levels.(j) || (levels.(i)=levels.(j) &amp;&amp; i&gt;j)
+<b>let</b> <b>rec</b> append x = <b>function</b>
+ | E-&gt;N(E,x,E)
+ | N(l,y,r) <b>as</b> t -&gt; <b>if</b> above x y <b>then</b> N(t,x,E) <b>else</b> N(l,y,append x r)
+<b>let</b> <b>rec</b> take = <b>function</b>
+ | E-&gt;None,E
+ | N(E,y,r)-&gt;Some y,r
+ | N(l,y,r)-&gt;<b>let</b> z,l&#x27;=take l <b>in</b> z,N(l&#x27;,y,r)
+<i>(*</i><i> Paths list the exposed end first. Left frames store a right sibling,
+   right frames a left sibling. Only the pivot belongs to neither path. </i><i>*)</i>
+<b>let</b> <b>rec</b> left p=<b>function</b> E-&gt;p | N(l,y,r)-&gt;left ((y,r)::p) l
+<b>let</b> <b>rec</b> right p=<b>function</b> E-&gt;p | N(l,y,r)-&gt;right ((y,l)::p) r
+<b>let</b> close_right p=List.fold_left(<b>fun</b> t (x,l)-&gt;N(l,x,t)) E p
+<b>let</b> expose=<b>function</b> E-&gt;Empty | N(l,y,r)-&gt;Ends(left [] l,y,right [] r)
+<b>let</b> snoc x=<b>function</b>
+ | Empty-&gt;Ends([],x,[])
+ | Ends(l,y,r) <b>when</b> above x y-&gt;Ends(l @ [y,close_right r],x,[])
+ | Ends(l,y,r)-&gt;
+   <b>let</b> <b>rec</b> gather t=<b>function</b>
+    | (z,a)::rest <b>when</b> above x z-&gt;gather (N(a,z,t)) rest
+    | rest-&gt;(x,t)::rest <b>in</b>
+   Ends(l,y,gather E r)
+<b>let</b> uncons=<b>function</b>
+ | Empty-&gt;None,Empty
+ | Ends([],y,r)-&gt;Some y,expose(close_right r)
+ | Ends((z,t)::l,y,r)-&gt;Some z,Ends(left l t,y,r)
+</code></pre><a href="study/fifo/fifo.ml">fifo.ml · lines 1–34</a></details><details ><summary>E · Eager and lazy banker’s queues</summary><p>Delay identifies a rotation and an offset. Only head forces it. No mutable DCG input is read inside a delayed body. The two variants rotate at the same length threshold.</p><pre><code><i>(*</i><i> Suspensions are referenced by stable exact descriptors, never compared
+   by forcing them. Each rotation is interned by its input front and rear.
+   No dependency on a mutable Adapton input is hidden inside a suspension. </i><i>*)</i>
+<b>type</b> front = Ready <b>of</b> item <b>list</b> | Delay <b>of</b> <b>int</b> * <b>int</b>
+<b>type</b> q = Batched <b>of</b> item <b>list</b> * item <b>list</b> | Tree <b>of</b> tree | Fingers <b>of</b> ends
+       | Bank <b>of</b> <b>bool</b> * <b>int</b> * front * <b>int</b> * item <b>list</b>
+<b>let</b> empty=<b>function</b>
+ | <em>&quot;</em><em>lists</em><em>&quot;</em>-&gt;Batched([],[]) | <em>&quot;</em><em>tree</em><em>&quot;</em>-&gt;Tree E | <em>&quot;</em><em>ends</em><em>&quot;</em>-&gt;Fingers Empty
+ | <em>&quot;</em><em>eager</em><em>&quot;</em>-&gt;Bank(false,0,Ready [],0,[]) | <em>&quot;</em><em>lazy</em><em>&quot;</em>-&gt;Bank(true,0,Ready [],0,[])
+ | _-&gt;<b>assert</b> false
+<b>let</b> rotations=Hashtbl.create 32
+<b>let</b> suspended : (<b>int</b>*<b>int</b>,(item * front) Lazy.t) Hashtbl.t=Hashtbl.create 32
+<b>let</b> forced=ref 0 <b>and</b> reversed=ref 0 <b>and</b> peak=ref 0 <b>and</b> executed=ref 0
+<b>let</b> reset_counts ()=forced:=0;reversed:=0;peak:=0;executed:=0
+<b>let</b> clear ()=Hashtbl.reset rotations;Hashtbl.reset suspended;reset_counts()
+<b>let</b> rev xs=<b>let</b> n=List.length xs <b>in</b> reversed:= !reversed+n;peak:=max !peak n;List.rev xs
+<b>let</b> head=<b>function</b>
+ | Ready(x::xs)-&gt;x,Ready xs
+ | Delay(i,k)-&gt;Lazy.force(Hashtbl.find suspended (i,k))
+ | Ready []-&gt;<b>assert</b> false
+<b>let</b> <b>rec</b> delay i k f r =
+ <b>if</b> not(Hashtbl.mem suspended (i,k)) <b>then</b>
+   Hashtbl.add suspended (i,k) (<b>lazy</b>(
+     incr forced;
+     <b>match</b> f <b>with</b>
+      | Ready []-&gt;head(Ready(rev r))
+      | _-&gt;<b>let</b> v,f&#x27;=head f <b>in</b> v,delay i (k+1) f&#x27; r));
+ Delay(i,k)
+<b>let</b> rotate f r =
+ <b>let</b> i=<b>match</b> Hashtbl.find_opt rotations (f,r) <b>with</b>
+ |Some i-&gt;i |None-&gt;<b>let</b> i=Hashtbl.length rotations <b>in</b> Hashtbl.add rotations (f,r) i;i <b>in</b>
+ delay i 0 f r
+<b>let</b> bank lazy_ n f m r =
+ <b>if</b> m&lt;=n <b>then</b> Bank(lazy_,n,f,m,r) <b>else</b>
+ <b>let</b> f&#x27;=<b>if</b> lazy_ <b>then</b> rotate f r <b>else</b> <b>match</b> f <b>with</b>
+ |Ready l-&gt;Ready(l @ rev r) |_-&gt;<b>assert</b> false <b>in</b>
+ Bank(lazy_,n+m,f&#x27;,0,[])
+<b>let</b> push x=<b>function</b>
+ |Batched(l,r)-&gt;Batched(l,x::r)
+ |Tree t-&gt;Tree(append x t)
+ |Fingers t-&gt;Fingers(snoc x t)
+ |Bank(b,n,f,m,r)-&gt;bank b n f (m+1) (x::r)
+<b>let</b> pop=<b>function</b>
+ |Batched([],[]) <b>as</b> q-&gt;None,q
+ |Batched([],r)-&gt;(<b>match</b> rev r <b>with</b> x::xs-&gt;Some x,Batched(xs,[])|_-&gt;<b>assert</b> false)
+ |Batched(x::xs,r)-&gt;Some x,Batched(xs,r)
+ |Tree t-&gt;<b>let</b> v,t&#x27;=take t <b>in</b> v,Tree t&#x27;
+ |Fingers t-&gt;<b>let</b> v,t&#x27;=uncons t <b>in</b> v,Fingers t&#x27;
+ |Bank(_,0,_,_,_) <b>as</b> q-&gt;None,q
+ |Bank(b,n,f,m,r)-&gt;<b>let</b> x,f&#x27;=head f <b>in</b> Some x,bank b (n-1) f&#x27; m r
+</code></pre><a href="study/fifo/fifo.ml">fifo.ml · lines 36–85</a></details><details ><summary>F · Reproduce the illustrated edit and undo</summary><p>Explicit command cuts keep the picture small. The item boundary uses level 2. Check the exact sequence of push identities, the payload substitution and the final empty pop.</p><pre><code><b>let</b> example ()=
+ set_mode History;clear();
+ <b>let</b> pass value =
+  <b>let</b> p i=Push(i,<b>if</b> i=2 <b>then</b> value <b>else</b> i) <b>and</b> d i=Pop(i,i) <b>in</b>
+  <b>let</b> groups=[[p 1;p 0];[p 2;p 12];[p 4;p 16];[p 5;p 22];[p 7;d 8];
+              [d 9;d 10;d 11;d 13];[d 14;d 15;d 18;d 19;d 20]] <b>in</b>
+  <b>let</b> bs=Array.of_list(List.map(<b>fun</b> xs-&gt;
+    Symbol.tag(Symbol.nat(id(List.hd xs))) <em>&quot;</em><em>fifo</em><em>&quot;</em>,Array.of_list xs)groups) <b>in</b>
+  <b>let</b> q,answers=replay <em>&quot;</em><em>ends</em><em>&quot;</em> 2 bs <b>in</b>
+  check bs (q,answers);
+  <b>assert</b>(List.map snd (Array.to_list answers |&gt; List.concat)=
+    List.map (<b>fun</b> i-&gt;Some(i,<b>if</b> i=2 <b>then</b> value <b>else</b> i))[1;0;2;12;4;16;5;22;7] @ [None])
+ <b>in</b> pass 2;pass 42;pass 2; History.to_json(history())
+</code></pre><a href="study/fifo/fifo.ml">fifo.ml · lines 212–224</a></details></section><footer>Adapton implementation notes · 020 · <a href="../">All reports</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/020">Source</a></footer>
 <script>
 const $=id=>document.getElementById(id), gate=45, start=44, goal=49, far=12;
 const walls=new Set([19,32,45,58,71,far]);
@@ -120,7 +327,7 @@ function search(open){
 const before=search(-1),x=i=>i%13*40+20,y=i=>Math.floor(i/13)*40+20;
 function render(n){
  const [name,title,rule,tile,allow,note]=edits[n],after=search(allow?tile:-1);
- document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ document.querySelectorAll('.choices button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
  let s='';
  for(let i=0;i<91;i++){
  let wall=walls.has(i)&&!(i===tile&&allow);
@@ -135,4 +342,18 @@ function render(n){
  $('map').setAttribute('aria-label','Gnome to gem. '+note+' '+$('stats').innerText);
 }
 edits.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>render(i);document.querySelector('.choices').append(b)});render(0);
+</script><script>
+(()=>{
+const data=[["pair","5","-1","fresh","159.98","180.48","925.54","8671.28","16898","0","0","0","981704","0"],["pair","5","-1","lists","1420.02","1928.45","1579.05","30951.26","16678","5","0","256","2707632","0"],["pair","5","-1","eager","1337.05","1776.58","1554.49","28137.45","16678","5","0","128","3642016","0"],["pair","5","-1","lazy","4102.94","2764.34","2476.57","49264.43","16678","5","256","128","3191872","0"],["pair","5","-1","tree","2271.89","520.47","194.55","8338.69","573","525","0","0","441240","0"],["pair","5","-1","ends","2169.85","524.52","182.99","8530.14","573","525","0","0","375040","0"],["pair","7","-1","fresh","149.97","153.9","425.94","5749.22","16898","0","0","0","953672","0"],["pair","7","-1","lists","1019.0","1088.86","822.42","16968.97","16898","0","0","256","2331624","0"],["pair","7","-1","eager","820.16","1255.99","934.0","17468.21","16898","0","0","128","3277328","0"],["pair","7","-1","lazy","3424.88","1690.15","1853.47","33609.39","16898","0","256","128","2816564","0"],["pair","7","-1","tree","1316.79","283.48","83.92","4829.88","1289","105","0","0","469664","0"],["pair","7","-1","ends","1390.93","298.98","74.86","5132.2","1289","105","0","0","334624","0"],["pair","5","3","lists","2856.97","685.45","246.88","11522.53","1040","513","0","39","388104","1063"],["pair","5","3","eager","2860.07","604.51","220.06","10444.88","573","525","0","16","323944","1063"],["pair","5","3","lazy","2885.1","634.07","251.06","11629.58","961","514","53","23","393552","1063"],["pair","5","3","tree","3139.02","615.6","313.64","11725.66","573","525","0","0","328984","1063"],["pair","5","3","ends","3106.83","643.01","271.92","11361.13","573","525","0","0","327840","1063"],["pair","7","3","lists","2249.0","357.03","88.93","6621.84","1289","105","0","39","206944","1063"],["pair","7","3","eager","2223.97","339.03","88.93","6790.4","1289","105","0","23","216608","1063"],["pair","7","3","lazy","2696.99","393.99","98.94","7808.45","1289","105","53","23","225616","1063"],["pair","7","3","tree","2797.13","379.56","92.98","7362.84","1289","105","0","0","228144","1063"],["pair","7","3","ends","2697.95","389.46","90.12","8288.15","1289","105","0","0","224880","1063"],["pair","5","5","lists","2286.2","581.15","182.51","9655.48","573","525","0","8","310556","279"],["pair","5","5","eager","1857.04","690.46","182.99","10104.9","573","525","0","4","311364","279"],["pair","5","5","lazy","2007.01","643.97","244.38","10386.23","961","514","15","5","365284","279"],["pair","5","5","tree","2658.84","754.48","211.6","11198.76","573","525","0","0","311260","279"],["pair","5","5","ends","2005.1","628.59","183.94","9139.77","573","525","0","0","312036","279"],["pair","7","5","lists","1936.91","329.97","64.49","5299.09","1289","105","0","9","186576","279"],["pair","7","5","eager","1661.06","327.47","67.47","5167.48","1289","105","0","5","188544","279"],["pair","7","5","lazy","1708.03","359.54","67.95","5755.43","1289","105","15","5","191856","279"],["pair","7","5","tree","1720.9","358.94","67.59","5548.0","1289","105","0","0","188464","279"],["pair","7","5","ends","2000.09","419.97","67.47","7090.57","1289","105","0","0","190272","279"],["pair","5","7","lists","1479.15","543.59","173.57","7978.2","573","525","0","1","317128","69"],["pair","5","7","eager","1920.94","591.52","175.95","8746.38","573","525","0","1","317232","69"],["pair","5","7","lazy","1787.9","615.48","199.44","9049.66","573","525","1","1","317808","69"],["pair","5","7","tree","1551.87","571.61","180.01","8235.22","573","525","0","0","317136","69"],["pair","5","7","ends","2099.04","728.61","210.05","10517.36","573","525","0","0","317136","69"],["pair","7","7","lists","1234.06","323.53","61.99","5003.69","1289","105","0","1","196736","69"],["pair","7","7","eager","1418.11","315.55","62.94","4840.61","1289","105","0","1","196840","69"],["pair","7","7","lazy","1276.02","311.97","63.54","4747.15","1289","105","1","1","197200","69"],["pair","7","7","tree","1322.03","300.17","60.08","4614.59","1289","105","0","0","196760","69"],["pair","7","7","ends","1317.98","311.49","60.08","4511.83","1289","105","0","0","196760","69"],["payload","5","-1","fresh","160.93","180.01","1019.0","10451.32","16896","0","0","0","981592","0"],["payload","5","-1","lists","1386.88","595.45","172.5","8133.17","449","535","0","256","291576","0"],["payload","5","-1","eager","1231.91","568.99","177.03","8058.79","449","535","0","128","317144","0"],["payload","5","-1","lazy","4137.04","710.49","260.59","13380.05","682","523","256","128","410440","0"],["payload","5","-1","tree","2298.83","676.51","198.13","10394.81","449","535","0","0","376136","0"],["payload","5","-1","ends","3742.93","689.51","330.57","13185.02","449","535","0","0","336048","0"],["payload","7","-1","fresh","159.03","176.55","532.98","7491.35","16896","0","0","0","953560","0"],["payload","7","-1","lists","1065.97","292.54","49.95","4462.24","573","108","0","256","110736","0"],["payload","7","-1","eager","864.98","312.57","51.5","4706.38","573","108","0","128","143016","0"],["payload","7","-1","lazy","3647.09","438.57","124.93","8843.18","1287","105","256","128","304592","0"],["payload","7","-1","tree","1872.06","324.01","66.04","5723.0","573","108","0","0","211808","0"],["payload","7","-1","ends","1238.82","339.99","65.92","5392.31","573","108","0","0","169488","0"],["payload","5","3","lists","3644.94","687.84","265.12","12077.33","449","535","0","34","291736","1063"],["payload","5","3","eager","2723.93","647.43","218.99","10953.9","449","535","0","16","294888","1063"],["payload","5","3","lazy","3154.04","653.98","222.56","11279.58","449","535","16","16","297272","1063"],["payload","5","3","tree","2632.14","682.59","271.68","11070.97","449","535","0","0","298240","1063"],["payload","5","3","ends","2882.0","667.57","254.63","11184.45","449","535","0","0","297360","1063"],["payload","7","3","lists","2394.91","347.5","68.55","6250.14","573","108","0","34","111696","1063"],["payload","7","3","eager","2261.88","321.51","67.0","6316.9","573","108","0","16","115816","1063"],["payload","7","3","lazy","2820.01","330.45","71.05","6898.88","573","108","16","16","118072","1063"],["payload","7","3","tree","2400.88","334.98","68.9","7616.04","573","108","0","0","119488","1063"],["payload","7","3","ends","2723.93","336.41","71.53","7388.35","573","108","0","0","119392","1063"],["payload","5","5","lists","1839.88","589.01","175.95","9110.45","449","535","0","5","285804","279"],["payload","5","5","eager","1883.98","590.44","181.56","8553.5","449","535","0","3","286332","279"],["payload","5","5","lazy","2142.91","619.05","185.37","9602.78","449","535","5","3","287516","279"],["payload","5","5","tree","2309.8","629.42","190.62","9777.55","449","535","0","0","286180","279"],["payload","5","5","ends","2242.09","629.54","183.1","9161.23","449","535","0","0","287036","279"],["payload","7","5","lists","1698.02","305.53","54.96","5029.68","573","108","0","5","104320","279"],["payload","7","5","eager","1574.04","303.51","55.08","4940.03","573","108","0","3","105072","279"],["payload","7","5","lazy","1569.99","290.51","55.08","5081.18","573","108","5","3","106256","279"],["payload","7","5","tree","1549.96","301.0","54.6","4674.67","573","108","0","0","104696","279"],["payload","7","5","ends","1508.95","283.48","53.88","4708.53","573","108","0","0","105680","279"],["payload","5","7","lists","1484.16","554.32","199.56","8215.91","449","535","0","0","288264","61"],["payload","5","7","eager","1742.84","573.4","177.86","8892.53","449","535","0","0","288264","61"],["payload","5","7","lazy","1601.93","532.98","180.01","7690.91","449","535","0","0","288264","61"],["payload","5","7","tree","1744.99","674.96","216.96","9835.24","449","535","0","0","288280","61"],["payload","5","7","ends","1502.99","566.01","188.59","8868.93","449","535","0","0","288280","61"],["payload","7","7","lists","1252.17","307.56","51.98","4623.89","573","108","0","0","106968","61"],["payload","7","7","eager","1183.99","315.55","51.02","4373.31","573","108","0","0","106968","61"],["payload","7","7","lazy","1279.83","318.53","51.02","4585.75","573","108","0","0","106968","61"],["payload","7","7","tree","1375.91","310.54","51.02","4653.22","573","108","0","0","106984","61"],["payload","7","7","ends","1181.13","293.49","50.07","4351.86","573","108","0","0","106984","61"],["shift","5","-1","fresh","187.16","174.05","996.11","9043.22","16897","0","0","0","981616","0"],["shift","5","-1","lists","1558.07","1634.0","1222.97","27453.18","16677","5","0","257","2707456","0"],["shift","5","-1","eager","1580.95","1892.57","1605.51","31575.2","16677","5","0","129","3641784","0"],["shift","5","-1","lazy","4374.98","3057.0","2658.49","52768.23","16677","5","258","129","3192088","0"],["shift","5","-1","tree","2317.19","2713.08","2182.48","42693.14","16677","5","0","0","6423952","0"],["shift","5","-1","ends","2188.92","2546.55","2044.44","48653.84","16677","5","0","0","4314688","0"],["shift","7","-1","fresh","149.01","157.95","426.53","5143.64","16897","0","0","0","953584","0"],["shift","7","-1","lists","961.07","968.93","768.42","15661.0","16897","0","0","257","2331448","0"],["shift","7","-1","eager","826.12","1281.14","1044.99","18507.0","16897","0","0","129","3277096","0"],["shift","7","-1","lazy","3547.91","1667.98","1804.95","34181.36","16897","0","258","129","2816780","0"],["shift","7","-1","tree","1391.89","2011.54","1778.48","33515.69","16897","0","0","0","6078184","0"],["shift","7","-1","ends","1528.98","1900.43","1660.94","30618.67","16897","0","0","0","3964760","0"],["shift","5","3","lists","2955.91","2880.93","2427.1","50661.57","16677","5","0","39","2651944","1063"],["shift","5","3","eager","2894.16","3804.92","3193.97","59899.81","16677","5","0","23","2767352","1063"],["shift","5","3","lazy","3146.17","3936.05","3417.61","68881.99","16677","5","53","23","2723000","1063"],["shift","5","3","tree","2871.04","3326.42","2694.49","50914.29","16677","5","0","0","2923568","1063"],["shift","5","3","ends","3249.17","2942.09","2450.11","48466.44","16677","5","0","0","2856120","1063"],["shift","7","3","lists","2484.08","1487.02","1284.12","25199.89","16897","0","0","39","2254176","1063"],["shift","7","3","eager","2550.12","1657.01","1300.93","27224.54","16897","0","0","23","2371776","1063"],["shift","7","3","lazy","2707.96","2085.09","1587.03","34596.44","16897","0","53","23","2326416","1063"],["shift","7","3","tree","2141.0","1564.98","1231.55","26861.67","16897","0","0","0","2528488","1063"],["shift","7","3","ends","2051.11","1447.08","1180.53","24006.37","16897","0","0","0","2461856","1063"],["shift","5","5","lists","1528.03","1541.02","1185.06","24415.49","16677","5","0","15","2403096","279"],["shift","5","5","eager","1666.07","1703.5","1281.38","28524.16","16677","5","0","8","2432664","279"],["shift","5","5","lazy","1653.91","1755.48","1265.05","27123.69","16677","5","15","5","2428944","279"],["shift","5","5","tree","1831.06","1665.59","1386.28","28070.21","16677","5","0","0","2440656","279"],["shift","5","5","ends","2108.81","2455.95","2034.43","41307.45","16677","5","0","0","2453200","279"],["shift","7","5","lists","2205.13","1541.02","1328.59","27460.57","16897","0","0","15","2016384","279"],["shift","7","5","eager","1656.06","1232.03","955.34","19279.24","16897","0","0","8","2046176","279"],["shift","7","5","lazy","1708.98","1203.06","972.51","19732.48","16897","0","15","5","2039984","279"],["shift","7","5","tree","1621.96","1162.05","894.07","18368.24","16897","0","0","0","2054072","279"],["shift","7","5","ends","1394.99","1116.39","877.62","17464.88","16897","0","0","0","2066816","279"],["shift","5","7","lists","1864.91","1874.45","1371.5","29587.27","16677","5","0","4","2391480","77"],["shift","5","7","eager","1683.0","1995.56","1695.04","32859.09","16677","5","0","3","2397920","77"],["shift","5","7","lazy","1708.98","2017.5","1530.89","32243.25","16677","5","1","1","2399672","77"],["shift","5","7","tree","1677.99","1955.03","1554.61","31897.31","16677","5","0","0","2393504","77"],["shift","5","7","ends","1482.01","1979.59","1579.05","35011.05","16677","5","0","0","2396360","77"],["shift","7","7","lists","1322.98","1277.92","1000.05","19976.85","16897","0","0","4","2009372","77"],["shift","7","7","eager","1193.05","1170.99","917.08","18779.76","16897","0","0","3","2015812","77"],["shift","7","7","lazy","1271.01","1188.52","939.97","18165.59","16897","0","1","1","2016996","77"],["shift","7","7","tree","1194.0","1191.5","940.44","19216.78","16897","0","0","0","2011396","77"],["shift","7","7","ends","1188.04","1127.12","871.54","16963.24","16897","0","0","0","2014252","77"]].map(a=>Object.fromEntries(["edit", "command", "item", "queue", "initial_us", "edit_us", "undo_us", "total_us", "commands", "hits", "bodies", "max_reverse", "alloc_bytes", "versions"].map((k,i)=>[k,a[i]])));
+const get=id=>document.getElementById(id);
+const names={fresh:'Fresh FIFO',lists:'Two lists',eager:'Banker · eager',lazy:'Banker · lazy',tree:'Level tree',ends:'Two exposed ends'};
+const ms=x=>(Number(x)/1000).toFixed(3);
+function update(){
+ const rows=data.filter(r=>r.edit===get('qedit').value && r.command===get('qcmd').value && (r.item===get('qitem').value||r.queue==='fresh'));
+ get('qtable').querySelector('tbody').innerHTML=rows.map(r=>'<tr>'+[names[r.queue],Number(r.commands).toLocaleString('en-US'),r.queue==='fresh'?'—':r.hits,...[r.initial_us,r.edit_us,r.undo_us,r.total_us].map(ms)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+ const l=rows.find(r=>r.queue==='lazy'),e=rows.find(r=>r.queue==='ends');
+ get('qnote').textContent='On a forward edit the two-ended tree executed '+Number(e.commands).toLocaleString('en-US')+' commands. The lazy banker’s queue evaluated '+l.bodies+' deferred bodies and its largest reversal handled '+l.max_reverse+' '+(l.item==='-1'?'individual items.':'sealed chunks.');
+}
+['qedit','qcmd','qitem'].forEach(id=>get(id).addEventListener('change',update));update();
+})();
 </script></body></html>
