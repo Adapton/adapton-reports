@@ -22,3 +22,7 @@ The published page embeds per-layout median timing curves and work counts. cross
 After build.sh, run `bash levels.sh` then `python3 summarize_levels.py`. This separate experiment uses level.ml on the 112 × 128 fork. Its last two arguments are the search and page whole-level thresholds. For example, run `./level 12345 8 fork 64 3 6 6`. AC batches writes to the trie. AD shallow-copies a directory of distance pages. Both copy individual pages on their first write in each span. The 32-flag map blocks are independent of the search and distance boundaries.
 
 The script runs three layouts concurrently, varying search levels 3–11 and page levels 3–7. Input generation, symbol and page tables, resets and validation are outside the timed region. In levels.csv, times are cumulative CPU microseconds. Initial overhead divides the incremental time by fresh time, while final speedup divides fresh time by incremental time. Pops count valid settlements. First and sustained leads compare the aggregate curves with the fresh measurements at the same thresholds. No lead leaves an empty field.
+
+## BFS with symbol-level cuts
+
+Run `bash blevels.sh` and `python3 summarize_blevels.py` after build.sh. The fork and level grid match the A* pilot. BC keeps queue item K3, uses a popped tile to end a search span, and batches variable-length visited pages of Boolean flags into a trie. Run `python3 sweep_curves.py` after both sweeps for the embedded curves and median per-layout initial mean span lengths. The two sweeps have independent fresh measurements.
