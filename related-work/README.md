@@ -27,6 +27,10 @@ From 2014 onward, each page lists papers that cite Adapton, grouped by publicati
 
 ## Reading the entries
 
+Expand **BibTeX** below a title for the citation. Dates and locations follow the available records. A year alone means no finer publication date was verified. Event dates, defenses and repository dates are labeled separately. The original year groupings remain intact, including a 2015 entry published in 2016 and a 2026 entry assigned to a February 2027 issue.
+
+Short excerpts link to the page of the PDF consulted, which may be an author version. Excerpts can be sentence fragments. Line wrapping, split words and ligatures are normalized. Bracketed numbers belong to the authors’ own bibliographies. An entry without an excerpt retains its original evidence.
+
 For entries from 2014 onward, the title links to the work or its catalog record. Beneath it, each Adapton paper has an evidence link. **Crossref** points to a matching title or DOI in the deposited references. **OpenAlex** and **Semantic Scholar** indicate an indexed citation that may still need checking against the text. A **PDF** link points to the relevant page. A citation alone tells us little about whether the authors implemented, extended or measured Adapton.
 
 ## Search coverage
