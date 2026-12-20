@@ -21,17 +21,54 @@ canvas,#labels{position:absolute;inset:0;width:100%;height:100%;touch-action:non
 .dot{display:inline-block;width:11px;height:11px;background:#4488aa;border-radius:100%;margin-right:5px}.box{background:#55aa44;border-radius:1px}.point{background:#ffce75}
 pre{padding:1.1em;background:#10232e;color:#d1f8f1;border-radius:10px;overflow:auto;font:14px/1.6 monospace}table{border-collapse:collapse;font-size:.93rem}td,th{padding:.65em;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
 @media(max-width:820px){.layout{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid #344a54;max-height:none}aside label{display:inline-flex;margin-right:.5rem}#view{height:460px}.bar,.bottom,aside{padding:10px}button{padding:6px 8px}.lab{font-size:13px}body{padding:1rem 3vw}.hud{font-size:10px}}
+
+#outbar{display:flex;gap:6px;flex-wrap:wrap}#outbar button[aria-pressed=true]{color:#10232e;background:#8be3d1;border-color:#8be3d1;font-weight:700}
+#outbar button{font-size:14px;padding:6px 10px}.lab:not(.output) .onlyOut,.output .onlyGraph,.output [data-frame="194"],.output [data-frame="205"]{display:none!important}
+.output aside{display:flex;flex-direction:column;gap:12px}
+#pivotInfo{border-top:1px solid #415361;padding-top:12px}
+#pivotInfo h3{font-size:23px;color:#ffd697;margin:0 0 6px}#pivotInfo p{margin:5px 0 12px}
+#pivotInfo b{color:#99e6d5}.key{font-size:11px;color:#b4cdd4;letter-spacing:.1em;font-weight:650;text-transform:uppercase}
+#treePath,#chunkText{overflow-wrap:anywhere;color:#fff;line-height:1.8}#chunkText{font:15px/1.8 ui-monospace,monospace}
+mark{background:#ffcf86;border-radius:4px;padding:2px 3px;color:#152430}
+.output .tag{font:600 12px/1.4 system-ui,sans-serif;transform:translate(-50%,-50%);white-space:nowrap;padding:1px 3px}
+.output .slot{font:600 13px/1.3 ui-monospace,monospace;color:#e6f4ff;background:transparent;padding:0}
+.output .slot.chosen{color:#182530;font-weight:800}.output .treeName{color:#b4ebbc;transform:translate(-50%,-165%);font-size:11px}
+.output .chosenName{color:#ffdd9a}.output .domainID{color:#fdd49a;font-size:11px}
+.output .caption{font-size:10px;letter-spacing:.09em;color:#abc2ce;background:none}
+#reserveSeek{flex:1;min-width:80px}#reservePlay{background:#8be3d1;color:#10232e;font-weight:650;min-width:85px}
+#outExplain{color:#bad0db;margin-top:6px}#jump{background:#1b4b53}
+@media(max-width:820px){.output aside{max-height:none}.output .slot{font-size:clamp(7px,2.2vw,13px)}.output .treeName,.output .domainID{font-size:9px}.output .caption{display:none}.output #view{height:340px}.output .hud{font-size:10px}}
+#siteEdges{max-height:100px;overflow:auto;font-size:12px;overflow-wrap:anywhere;color:#a5ddf0;margin-top:5px}
+.output #pivotInfo{border:none;padding-top:5px}.output #pivotInfo p{margin:2px 0}.output aside h3{margin:6px 0}
+.output .slot{color:white;text-shadow:0 1px 3px black;font-weight:bold}
+.output .treeName{transform:translate(-50%,-135%)}.output .chosenName{color:#ffdb8b}
+.output aside{gap:5px}.output aside label{margin:3px 0}
+#outputMode[aria-pressed=true],#graphMode[aria-pressed=true]{border-color:#a6feeb}
 </style></head><body>
 <header><a href="../">Adapton implementation notes</a> <span>Report 023 · 20 December 2026 · Work in progress</span></header>
 <h1>A replay from the demand root</h1>
-<p class="lead">Where does one point on a circle live in a demanded computation graph? Orbit the completed QuickHull run, then remove point 6 and follow the signal from its input chunk to the root.</p>
-<div class="lab" id="prototype">
-<div class="bar row"><strong>QuickHull · 24 points · K2</strong><div class="row"><button data-frame="185">Initial answer</button><button data-frame="194">Signal</button><button data-frame="205">Repair</button><button data-frame="292">Removed</button><button data-frame="399">Restored</button></div></div>
+<p class="lead">Where does one point on a circle live in a demanded computation graph? Follow the pivot from its geometric split to a slot in the output list, then to the level tree built by demanding that list.</p>
+<div class="lab output" id="prototype">
+<div class="bar row"><div id="outbar"><button id="outputMode" aria-pressed="true">Recursive DCG</button><button id="graphMode" aria-pressed="false">K2 event replay</button></div><div class="row"><button data-frame="185">Initial answer</button><button data-frame="194">Signal</button><button data-frame="205">Repair</button><button data-frame="292">Removed</button><button data-frame="399">Restored</button></div></div>
 <div class="layout"><div id="view"><canvas id="world" aria-label="Orbit the QuickHull DCG. The points form a ring on the central plane."></canvas><div id="labels"></div><div class="hud"><b id="phase">Loading graph…</b> &nbsp; <span id="scope"></span><br>Drag to orbit · Scroll to zoom · Select a node</div></div>
 <aside>
+<div class="onlyOut">
+<div class="key">Divide and conquer · 24 points</div>
+<div id="pivotInfo"></div>
+<div class="row"><button id="jump">Find allocation</button><button id="unselect">Clear</button></div>
+<div id="siteEdges"></div>
+<h3>Scene layers</h3>
+<label><input id="show-index" type="checkbox" checked> Output demand tree</label>
+<label><input id="show-list" type="checkbox" checked> Cons cells and tails</label>
+<label><input id="show-solve" type="checkbox" checked> Recursive putForce tree</label>
+<label><input id="show-domain" type="checkbox" checked> Point plane</label>
+<label><input id="show-input" type="checkbox" checked> Input level tree</label>
+<div class="row"><label><input type="checkbox" id="membership" checked>Membership</label><label><input type="checkbox" checked id="actions">Actions</label></div>
+<label><input id="layerNames" type="checkbox">More labels</label>
+</div><div>
 <h3>Camera</h3><div class="row"><button id="top">Top</button><button id="reset">Orbit view</button><button id="farther" aria-label="Zoom out">−</button><button id="closer" aria-label="Zoom in">+</button></div>
 <label for="spread">Layer spacing</label><input id="spread" type="range" min="28" max="125" value="80">
-<h3>Layers</h3>
+</div><div class="onlyGraph"><h3>Layers</h3>
 <label><input type="checkbox" id="domain" checked> <span><i class="dot point"></i>Point set</span></label>
 <label><input type="checkbox" id="input" checked> <span><i class="dot box"></i>Membership cells</span></label>
 <label><input type="checkbox" id="stream" checked> <span><i class="dot"></i>Pivot stream</span></label>
@@ -40,12 +77,24 @@ pre{padding:1.1em;background:#10232e;color:#d1f8f1;border-radius:10px;overflow:a
 <div class="row"><label><input type="checkbox" id="get" checked>Get</label><label><input type="checkbox" id="force" checked>Force</label><label><input type="checkbox" id="put" checked>Put</label></div>
 <div class="row"><label><input type="checkbox" id="guides">Anchors</label><label><input type="checkbox" id="names">Names</label></div>
 <h3 id="selection">Follow point 6</h3><div id="explainer"></div><div id="detail"></div><button id="clear">Clear selection</button>
-</aside></div>
-<div class="bottom"><div class="row"><button id="play">Play</button><button id="prev" aria-label="Previous event">‹</button><input id="seek" aria-label="History event" type="range" min="0" max="399" value="185"><button id="next" aria-label="Next event">›</button><span id="counter"></span></div><div id="state">The interactive view requires WebGL 2. The event sequence and data are available below.</div></div>
+</div></aside></div>
+<div class="bottom onlyOut">
+<div class="row"><button id="reservePlay">Play pivots</button><button id="backPivot" aria-label="Previous reservation">‹</button><input id="reserveSeek" type="range" min="1" max="22" value="1" aria-label="Pivot reservation order"><button id="nextPivot" aria-label="Next reservation">›</button><strong id="reserveCount"></strong></div>
+<div id="outExplain">Loading the completed output…</div></div>
+<div class="bottom onlyGraph"><div class="row"><button id="play">Play</button><button id="prev" aria-label="Previous event">‹</button><input id="seek" aria-label="History event" type="range" min="0" max="399" value="185"><button id="next" aria-label="Next event">›</button><span id="counter"></span></div><div id="state">The interactive view requires WebGL 2. The event sequence and data are available below.</div></div>
 </div>
 <nav><a href="#reading">Read the scene</a><a href="#reflection">Reflection</a><a href="#objects">Derived objects</a><a href="#layouts">Layouts</a><a href="#adoption">Adoption</a></nav>
 <article>
-<h2 id="reading">What to look for</h2>
+<h2 id="reading">Two runs of the same hull</h2>
+<p><b>Recursive DCG</b> shows a separate <a href="expanded.ml">OCaml implementation</a> that names input branches and list cells and memoizes both recursive calls at each split. The initial demand reaches 148 sites and 286 action edges in its <a href="expanded.json">recorded history</a>. <b>K2 event replay</b> shows the chunked implementation from Report 21. It keeps those recursive steps inside producers. Its history cannot tell us about individual allocations there. Use the recursive view to study destination passing and the K2 view to study repair at chunk granularity. The recursive run has no associated timing claims.</p>
+<p>Read from the bottom up. Green cubes are cells and blue spheres are thunks. The lowest cell, <code>gap-3</code>, branches into a binary input tree with six leaves. Points 0 and 23 define the initial line. The other 22 points belong to chunks in input order. The crossing lines show why nearby points on the circle can live far apart in the tree. Each leaf has a companion cell recording an omission.</p>
+<p>Above the plane, 46 <b>putForce</b> arrows connect the recursive calls. Each combines a put and a force. Select a blue sphere to see both IDs. Smaller terminal calls fill destinations. Faint lines show other actions. Green branches and pale list links follow stored pointers. The gold triangle, membership lines, brackets and highlighted path are reading guides. Turn off <b>Actions</b> to isolate the primary tree and selected actions.</p>
+<h3>Why does the first pivot appear seventh?</h3>
+<p>Choose <b>Find allocation</b> at the initial answer. Edge #1039 records <code>solve-0-23</code> allocating <code>cons-4</code> before descending left. That cell already refers to <code>tail-4</code>. Later, <code>solve-4-3</code> fills the tail with a link to point 3 (#1088). Five pivots precede 4 on the left, so the single list begins <code>0 15 9 12 8 11 4</code>. The small cubes above it are tails. The last slot closes the hull.</p>
+<p>Follow 4 up to the chunk <code>12 8 11 4</code>. Its producer <code>12-more</code> reads the tail (#1215). The seven output leaves index consecutive chunks. Follow the highlighted branches to the root at gap 3 and the demand thunk above it.</p>
+<p><b>Play pivots</b> walks the surviving cons puts in edge order on a completed graph. Compare <b>Removed</b> and <b>Restored</b>. Point 6 disappears, then returns as the last allocation (#1346), back between 20 and 21. Earlier highlights include reused cells.</p>
+<p>After each demand returns, an <a href="output.ml">outer reader</a> inspects the cached chunks and tree. We checked every chunk, leaf, branch symbol and level against the <a href="capture-output.sh">instrumented K2 run</a> at all three checkpoints. Instrumentation preserves the K2 history byte for byte. The <a href="layers.py">adapter</a> also checks the recursive list against those <a href="output.json">chunk contents</a>.</p>
+<h3>Reading the DCG replay</h3>
 <p>The gold ring shows the current input in its actual x and y coordinates. It connects active points in angular order as a guide for this circle. During repair the input can already have changed while the output is still stale. The green boxes below the plane are cells. Blue spheres above it are thunks. The highest visible sphere is the output-demand root.</p>
 <p>Try <b>Top</b> with the graph layers off, then turn on the pivot stream and return to <b>Orbit view</b>. A chunk sits above or below the point whose symbol starts it. Membership uses shuffled input order, while the producer follows hull order. A point can have two different anchors. Gold guides show spatial alignment and carry no dependency. The closing occurrence of point 0 is offset so it remains visible.</p>
 <p>The initial answer ends at event 186, meta-time 104. The offline root traversal reaches 40 named sites and 74 edges at this checkpoint. Nine more edges belong to the outer caller. Equal source, target and action share an arrow. Select a node for the separate edge IDs. A thin filled arrow reads a cell, a hollow arrow forces a thunk and two filled heads indicate a put. Magenta highlights signals. Gold rings mark repair. The white ring follows the event or selection.</p>
@@ -95,4 +144,4 @@ scene  = derive(record, frame, layoutVersion)
 </ol>
 <p>This prototype uses a <a href="derive.py">small offline adapter</a>, the <a href="points.csv">actual input coordinates</a>, <a href="objects.json">derived scene data</a> and a <a href="viewer.js">Three.js viewer</a>. Its compact data format is illustrative. The next test is to regenerate the initial scene through a native root inspector and compare it with the history-derived checkpoint. <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/023">Sources and reproduction</a>.</p>
 </article>
-<script type="module">import('./viewer.js').catch(e=>{document.getElementById('phase').textContent='Viewer unavailable';document.getElementById('state').textContent='Could not start the 3D viewer. Enable WebGL 2 or use the linked history below.';console.error(e)})</script></body></html>
+<script type="module">import('./viewer.js').catch(e=>{document.getElementById('phase').textContent='Viewer unavailable';document.getElementById('outExplain').textContent='This preview requires WebGL 2.';document.getElementById('state').textContent='Could not start the 3D viewer. Enable WebGL 2 or use the linked history below.';console.error(e)})</script></body></html>
