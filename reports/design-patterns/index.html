@@ -7,8 +7,34 @@
 </style><main>
 <nav><a href="../">Adapton implementation notes</a> / Field guide</nav>
 <h1>Design patterns</h1>
+<p style="font-size:1.22em" id="scope"><strong>First ask whether the thunk stack is empty.</strong> This is a question about the running computation. The same helper can run in either context.</p>
+<div style="overflow:auto"><table><thead><tr><th>Thunk stack</th><th>Where we are</th><th>How to structure work</th></tr></thead><tbody>
+<tr><td>Empty</td><td><a href="#driver">Outer driver</a></td><td>Use ordinary loops freely. Generate inputs, apply edits, demand answers and inspect completed runs.</td></tr>
+<tr><td>Non-empty</td><td><a href="#inner">Inner algorithm</a>, informally the DCG monad</td><td>The active thunk records dependencies. Use named recursive calls between subproblems and ordinary loops within chunks.</td></tr></tbody></table></div>
+<p>Count running Adapton thunks, not ordinary function calls. A loop in a helper called by a thunk still runs inside that thunk. A driver can hold thousands of cached thunks while the stack is empty. In history mode an outer action may appear under <code>Here</code> even though no thunk is running.</p>
+<nav><a href="#driver">Driver patterns</a> · <a href="#inner">Inner patterns</a> · <a href="#merge">mergeSort walkthrough</a> · <a href="#pitfalls">Pitfalls</a></nav>
+<h2 id="driver">Outer driver · run the experiment</h2>
+<p>For mergeSort, keep one editable input tree and one output demand root for the run. The driver repeats the experiment’s steps. The inner algorithm decides which work each demand must redo.</p>
+<pre><code><b>let</b> input = buildChunkTree(generate(seed));
+<b>let</b> root = makeSortRoot(input, k);
+recordInitial(<b>force</b>(root));
+<b>for</b> (point <b>in</b> editSchedule(seed)) {
+  <b>let</b> saved = remove(input, point);
+  recordRemoval(<b>force</b>(root));
+  restore(input, saved);
+  recordInsertion(<b>force</b>(root))
+};</code></pre>
+<p>This Fumola sketch shows control flow. The loop starts with an empty thunk stack. If a force executes the root body, the stack becomes non-empty. Child evaluations push additional frames. Returning from a child leaves the parent active. Once the outer force returns, the stack is empty again. A clean hit can return without running a body at all.</p>
+<ol>
+<li><b>Prepare once.</b> Use ordinary loops to generate values, stable symbols and a reproducible edit schedule. State whether setup and conversion are included in the first timing. Retain handles for localized edits.</li>
+<li><b>Drive the same workload.</b> Replay the same edits and demands for the plain and incremental implementations. Record edit zero and each removal and reinsertion separately. Account for edit time, including signaling, as well as demand time.</li>
+<li><b>Separate measurement from inspection.</b> Replay in performance mode for timings, performance with counts for repair work, and history mode for individual actions. Use a separate correctness run to traverse answers and compare with fresh execution. Inspect the DCG only with an empty thunk stack.</li>
+</ol>
+<p>An outer loop can still dominate a measurement. For example, walking the entire output after every edit measures traversal as well as repair. For a full-demand benchmark, force the cached tree root and preserve the handle. Report any required materialization separately.</p>
+<h2 id="inner">Inner algorithm · organize reusable work</h2>
+<p>Inside the DCG, a plain loop gives its iterations no independent memoized identity. If that thunk reruns, its loop runs again. Use <a href="#divide">putForce for independent recursive children</a> and <a href="#loop">named continuations for sequential chunks</a>. Keep the inexpensive work inside each chunk local.</p>
 <p style="font-size:1.22em"><strong>Choose a stable local symbol. Cut when its whole level reaches K.</strong> Keep the name of each surviving boundary across edits. Start here whenever an Adapton program groups work into chunks.</p>
-<aside id="scope"><b>Scope of these patterns.</b> The inner algorithm runs under demand and records dependencies in the DCG. The experimental driver can use ordinary loops wherever helpful, including generating inputs, applying edits, forcing the root repeatedly and checking results. Timing a driver loop does not make it part of the DCG. To review a loop, ask which thunk, if any, records its reads.</aside>
+
 <p>When someone asks for a chunk-size sweep, vary K and measure the lengths that result. Under the usual geometric level distribution, K6 gives about 64 events per chunk on average. A run can be much longer. An implementation that cuts every 64 events answers a different experimental question.</p>
 <figure>
 <small>Before insertion · K2</small><div><span>A B</span><span><b>C</b> D E</span><span><b>F</b> G H</span></div>
@@ -262,6 +288,9 @@
 <h2 id="pitfalls">Common pitfalls</h2>
 <p>Start with what changed or what stayed unexpectedly expensive. Each group gives a failure mode, a correction and a way to check it.</p>
 <p><a href="#missing-branches">Missing recursive calls</a> · <a href="#cuts">Chunk boundaries</a> · <a href="#producers">Output construction</a> · <a href="#consumers">Repeated demand</a> · <a href="#identity">Names and state</a> · <a href="#evidence">Measurements</a></p>
+<h3 id="contexts">Reviewing a loop · which stack is active?</h3>
+<p><b>Pitfall.</b> Reviewing a loop by its syntax or source file can lead us to memoize a driver’s edit schedule or overlook a whole-tree scan in a helper called by a thunk.</p>
+<p><b>Check.</b> Trace the caller. In the <a href="#driver">driver example</a>, the schedule loop runs outside. Inside <a href="#merge">mergeSort</a>, advancing two cursors to the next output cut runs inside a thunk. If a helper is shared, review each call site independently. A timer or history recorder changes neither classification.</p>
 <h3 id="missing-branches">Missing recursive calls · one producer owns both sides</h3>
 <p><b>One inner loop spans multiple computation chunks.</b> A loop, tail recursion or explicit stack can visit many chunks under one thunk. Even a producer that stops at every output cut can traverse a large candidate tree before emitting anything. In Report 021’s K2 QuickHull, the stack schedules both child solves inside the producer. A named output tail and a balanced demand tree leave those solves without separate reuse points.</p>
 <p><b>Fix.</b> Inside the DCG, keep plain loops within one computation chunk. The outer driver can loop freely. For independent branches use <a href="#divide">recursive putForce calls</a>. For sequential work name the continuation at each local symbol cut. An iterator may still manage emission.</p>
@@ -287,7 +316,7 @@
 <h3 id="evidence">Measurements · the counter improves but the conclusion is unclear</h3>
 <p><b>Inferring reconvergence from a cache hit.</b> A hit can precede the edit or recover a previously visited board. Use a <a href="../020/#unique">self-avoiding walk</a>. Look for changed work before the hit and distinguish a short cached stretch from reuse of the remaining suffix.</p>
 <p><b>Counting fewer pops as a speedup.</b> Cached traversal, trie maintenance and initial construction still cost time. Check answers against fresh execution. Measure cumulative CPU time including setup with counters off. Replay for direct counts without history. Use a separate history run to inspect individual edges.</p>
-<h2>Review an implementation</h2>
+<h2>Review an implementation</h2><p>Mark the outer force, the body it may execute and the return to the driver. Apply the inner design patterns only while the thunk stack is non-empty.</p>
 <ol>
 <li><b>Find the cut predicate.</b> Ask which occurrence supplies its symbol. A modulus on a running count, a span ordinal in a name or a silent length cap changes the experiment. Label fixed-count controls explicitly.</li>
 <li><b>Trace the output independently.</b> Run the <a href="#producers">cross-child example</a>. Report input and output lengths, cells published and thunks evaluated.</li>
