@@ -1,15 +1,16 @@
-const rows=await fetch('points/construction.json').then(r=>r.json());
+const rows=(await Promise.all(['construction','scale'].map(name=>fetch('points/'+name+'.json').then(r=>r.json())))).flat();
 const host=document.querySelector('#rebuild'),q=id=>host.querySelector('#build-'+id);
 const fmt=x=>x.toLocaleString('en-US'),ms=x=>(x/1000).toFixed(2),ratio=x=>x.toFixed(2)+'×';
 const chip=(x,c)=>'<span class="cross '+c+'">'+x+'</span>';
 const crossing=x=>x==null?'—':chip(x,x<=1?'c1':x<=5?'c5':x<=10?'c10':x<=20?'c20':x>50?'slow':'');
 const speed=x=>chip(ratio(x),x<.5?'slow':x<1?'c20':x<2?'':x<5?'c10':x<=10?'c5':'c1');
 const names=['Signals','Reader visits','Checks','Reevaluations','Misses','Puts','Forces'];
-const row=()=>rows.find(r=>r.n===+q('size').value&&r.k===+q('k').value);
+const selected=r=>String(r.n)+(r.distribution==='clustered'?'-clustered':'')===q('size').value;
+const row=()=>rows.find(r=>selected(r)&&r.k===+q('k').value);
 function options(){
  const k=+q('k').value||9;
- q('k').innerHTML=rows.filter(r=>r.n===+q('size').value).map(r=>'<option value="'+r.k+'">K'+r.k+'</option>').join('');
- q('k').value=Math.max(k,+q('k').options[0].value);
+ q('k').innerHTML=rows.filter(selected).map(r=>'<option value="'+r.k+'">K'+r.k+'</option>').join('');
+ q('k').value=Math.min(+q('k').options[q('k').length-1].value,Math.max(k,+q('k').options[0].value));
  render()
 }
 function inspect(){
@@ -45,12 +46,16 @@ function render(){
  q('scope').disabled=!r.stress;
  if(!r.stress)q('scope').value='random';
  const counts=q('scope').value==='marked'?r.stress:r,m=counts.worst.map((w,j)=>w[j+3]);
- q('body').innerHTML=rows.filter(t=>t.n===r.n).map(t=>{
+ q('body').innerHTML=rows.filter(selected).map(t=>{
  const a=t.worst;
  return '<tr '+(r===t?'class="chosen"':'')+'><th><button aria-pressed="'+(r===t)+'" data-k="'+t.k+'">K'+t.k+'</button><small>≈ '+fmt(2**t.k)+'</small>'+glyph(t.k)+'</th><td>'+ratio(t.startup)+'</td><td>'+crossing(t.cross[0])+'</td><td>'+crossing(t.cross[1])+'</td><td>'+t.seed.map(s=>crossing(s[1])).join(' ')+'</td>'+t.ratios.map(x=>'<td>'+speed(x)+'</td>').join('')+'<td>'+a[0][3]+'</td><td>'+a[1][4]+'</td><td>'+a[4][7]+'</td></tr>'
  }).join('');
- q('initial').textContent='K'+r.k+' · first answer in '+ms(r.plain[0])+' ms fresh and '+ms(r.fused[0])+' ms fused. At edit 128, '+ms(r.plain[128])+' ms fresh and '+ms(r.fused[128])+' ms fused.';
- q('length').textContent='Input · '+fmt(r.layout[0][0])+' leaves, mean '+(r.n/r.layout[0][0]).toFixed(1)+', largest '+fmt(r.layout[0][1])+'. Occupied output buckets · '+r.layout.map(z=>fmt(z[2])).join(' / ')+' by seed, largest bucket '+fmt(Math.max(...r.layout.map(z=>z[3])))+' points.';
+ q('initial').textContent=q('size').selectedOptions[0].text+' · K'+r.k+' · first answer in '+ms(r.plain[0])+' ms fresh and '+ms(r.fused[0])+' ms fused. At edit 128, '+ms(r.plain[128])+' ms fresh and '+ms(r.fused[128])+' ms fused.';
+ if(r.trials){
+  const counts=[0,1,2].map(n=>r.trials.filter(t=>t===n).length);
+  q('initial').textContent+=' Sustained leads in 12 individual trials · '+counts[0]+' at startup, '+counts[1]+' at edit 1, '+counts[2]+' at edit 2, '+(12-counts.reduce((a,b)=>a+b))+' later or never.';
+ }
+ q('length').textContent='Input · '+fmt(r.layout[0][0])+' leaves, mean '+(r.n/r.layout[0][0]).toFixed(1)+', largest '+fmt(r.layout[0][1])+'. Occupied output buckets · '+r.layout.map(z=>fmt(z[2])).join(' / ')+' by seed, largest bucket '+fmt(Math.max(...r.layout.map(z=>z[3])))+' points.'+(r.depth?' Mean depth per point · '+r.depth.toFixed(2)+'.':'');
  q('counts').innerHTML=names.map((label,j)=>{
  const [seed,i,id]=counts.worst[j];
  return '<tr><th>'+label+'</th><td>'+counts.remove[j].join(' / ')+'</td><td>'+counts.restore[j].join(' / ')+'</td><td>'+m[j]+'</td><td>'+seed+' · '+i+' · '+fmt(id)+'</td></tr>'

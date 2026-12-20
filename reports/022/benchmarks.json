@@ -383,9 +383,9 @@
     "Deferred",
     "Well polished",
     "024#fused",
-    "Guard + fuse at K9, 10K / 50K / 100K uniform points. Startup 1.03× / 1.54× / 1.51×. Speedup at edit 128 reached 6.30× / 21.89× / 33.43×.",
-    "Paired omissions only. Check clustered inputs before extending this rating.",
-    "1 / 1 / 1 · sustained",
+    "Guard + fuse at K9 through 1M. At 1M uniform / clustered, startup was 1.15× / 0.88× and speedup reached 96.26× / 106.09× by edit 128.",
+    "One omission at a time. Test accumulating edits and more skewed cluster sizes.",
+    "1M uniform 1 · clustered 0 · sustained",
     "Whole benchmark",
     "One indexed omission or restoration. One force publishes the sparse point-region quadtree."
   ],
