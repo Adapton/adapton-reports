@@ -2,7 +2,8 @@ import {Vector3} from '../../023/vendor/three.module.min.js';
 import {settled} from '../../023/settled.js';
 const el=document.querySelector('#points'), $=q=>el.querySelector(q.replace(/^#/,'#pt-'));
 const groups=['Output cells','Publication thunks','Quadrant joins','Input reduction','Point plane','Input level tree','Membership','Other actions','Labels'];
-el.innerHTML=`<div class="toolbar"><select id="pt-pick" aria-label="Edit"><option value="13">13 · collapse a region</option><option value="23">23 · shorten a bucket</option></select>
+el.innerHTML=`<div class="toolbar"><select id="pt-pick" aria-label="Edit"><option value="13">13 · collapse a region</option><option value="23">23 · shorten a bucket</option><option value="1">1 · skip and restore J20</option></select>
+<select id="pt-guard" aria-label="Child allocation"><option value="no">All child calls</option><option value="yes">Skip empty inputs</option><option value="fusion">Guard + fuse</option></select><button id="pt-j22">Inspect J22</button>
 <button id="pt-initial">Initial</button><button id="pt-out">Remove</button><button id="pt-back">Restore</button>
 <button id="pt-orbit">Oblique</button><button id="pt-face">Top</button><button id="pt-partition">Partition</button><select id="pt-gap" aria-label="Partition joins"><option value="">All joins</option></select><button id="pt-output">Output</button><button id="pt-treeOnly">Trees</button><button id="pt-resetView">Reset</button></div>
 <div class="toolbar"><button id="pt-run">Play</button><button id="pt-replayPrev" aria-label="Previous action">‹</button><input type="range" min="0" value="0" aria-label="Event"><button id="pt-replayNext" aria-label="Next action">›</button><span id="pt-position"></span>
@@ -203,7 +204,8 @@ function draw(){
   const t=sites.get(k),v=pos.get(k),focus=f.focus.includes(k),color=f.diff?.get(k)==='changed'?'#ffb768':f.diff?.get(k)==='same'?'#64f1da':end?'#678293':t?'#5aafd8':'#83c85a';
   const ring=(r,c)=>'<circle r="'+r+'" stroke="'+c+'" stroke-width="2.5" fill="none"/>';
   shapes.push([z,'<g transform="translate('+x+' '+y+')" data-node="'+k+'"><title>'+k+'</title>'+ring(12,'transparent')+(selection===k?ring(11,'white'):'')+(focus?ring(15,'#83ffed'):'')+(f.repair.has(k)?ring(13,'#ffba68'):'')+(t?'<circle r="7" fill="'+color+'"/>':'<rect x="-7" y="-7" width="14" height="14" fill="'+color+'"/>')+'</g>']);
-  if(v.g===2&&$('#gap').value&&!visible.has(8))labels.push(text(x,y-12,'J'+regions.get(k).path));
+  if(v.g===2&&active&&regions.get(k).path===active.path&&!$('#gap').value&&!visible.has(8))labels.push(text(x+43,y+5,'Fork '+regions.get(k).gap,'#ffde97'));
+  else if(v.g===2&&$('#gap').value&&!visible.has(8))labels.push(text(x,y-12,'J'+regions.get(k).path));
   else if(visible.has(8)&&!v.label)labels.push(text(x,y-12,k));else if(v.label&&(visible.has(8)||v.label==='input'||v.label==='index'||v.g===0||v.label==='partition'))labels.push(text(x,v.label==='index'&&!topView?y+24:y-13,v.label))
  }
  svg.innerHTML=lines.join('')+shapes.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')+labels.join('');
@@ -211,7 +213,8 @@ function draw(){
  $('#caption').textContent=(end?'Settled · '+f.summary:idx?'Stack '+f.depth+' · '+ev.type+' · '+(edge?'#'+ev.edgeId+' '+edge.source[0]+' → '+edge.target[0]+' '+edge.action.type+(edge.action.projection||''):ev.nodeId?.[0]||''):'Before edit')+' · '+f.signals+(f.signals===1?' signal':' signals')+(end?' · stack empty':'');
  $('#legend').innerHTML=end?'<b style="color:#64f1da">Same value · cleaned edge</b><br><b style="color:#ffb768">Changed value · new edge</b><br>Slate · untouched':'Green square · cell<br>Blue sphere · thunk<br>Pink · signaled edge<br>Amber ring · repairing<br>Mint · current action';
  $('#answer').textContent=idx&&!end?'Repair pending':keys.filter(k=>output.get(k)?.ids).length+' buckets · '+keys.reduce((n,k)=>n+(output.get(k)?.ids?.length||0),0)+' points';
- $('#path').textContent='Point '+selectedPoint+' · '+(source||'absent')+' → '+(owner||'absent')+' · '+(output.get(chosen)?.ids?'bucket ['+output.get(chosen).ids.join(', ')+']':chosen);
+ const column=active?[...regions].filter(([name,r])=>r.path===active.path&&live.has(name)).sort(([a],[b])=>pos.get(b).p.y-pos.get(a).p.y):[];
+ $('#path').textContent=active?'J'+active.path+' · '+column.length+' live joins · input forks '+column.map(([,r])=>r.gap).join(', ')+(output.has(chosen)?' · output '+chosen:' · no output cell'):'Point '+selectedPoint+' · '+(source||'absent')+' → '+(owner||'absent')+' · '+(output.get(chosen)?.ids?'bucket ['+output.get(chosen).ids.join(', ')+']':chosen);
  ;
  const list=f.actions.filter(id=>edges.get(id).source[0]===selection||edges.get(id).target[0]===selection);
  $('#inspect').textContent=selection+' · '+(live.has(selection)?groups[pos.get(selection).g]:'outside demand')+'\n'+list.map(id=>{const r=edges.get(id);return '#'+id+' '+r.source[0]+' → '+r.target[0]+' '+r.action.type+(r.action.projection||'')+' '+(f.edgeDiff?.get(id)||'')}).join('\n');
@@ -247,13 +250,15 @@ svg.onpointerup=e=>{if(drag?.[4]&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1]
 svg.onpointercancel=()=>drag=null;
 svg.onwheel=e=>{e.preventDefault();zoom=Math.min(3,Math.max(.5,zoom*Math.exp(-e.deltaY*.001)));draw()};
 
-let commit;
+let commit,loadToken=0;
 async function load(){
  stop();
- const id=+$('#pick').value,prefix=id===13?'split-':'';
- const get=async name=>{const r=await fetch('points/'+prefix+name);if(!r.ok)throw Error(name);return r.text()};
+ const token=++loadToken,id=+$('#pick').value,variant=$('#guard').value;
+ const layoutPrefix=id===1?'guard-1-':id===13?'split-':'';
+ const prefix=variant==='no'?layoutPrefix:(variant==='yes'?'guard-':'fusion-')+id+'-';
+ const get=async name=>{const r=await fetch('points/'+(name==='layout.txt'?layoutPrefix:prefix)+name);if(!r.ok)throw Error(name);return r.text()};
  const [h,v,l]=await Promise.all(['history.json','values.txt','layout.txt'].map(get));
- if(+$('#pick').value!==id)return;
+ if(token!==loadToken)return;
  pick=id;trace=JSON.parse(h);root='index';
  values=v.trim().split('\n').map(s=>new Set(s.split(' ')));
  points=l.trim().split('\n').slice(-24).map(s=>s.split(' ').slice(0,3).map(Number));
@@ -266,11 +271,20 @@ async function load(){
   return state
  });
  treeRoot=states[0].keys().next().value;
- aim=id===13?'Q20':'Q3';
+ aim=id===23?'Q3':'Q20';
  limits=trace.events.flatMap((e,i)=>e.type==='addNode'&&e.nodeId[0].endsWith('-items')?[i]:[]).slice(-2).concat(trace.events.length);
  sites=new Map(trace.nodes.map(v=>[v.nodeId[0],v.node.type==='thunk']));
  edges=new Map(trace.edges.map(v=>[v.edgeId,v.edge]));
- layout();playPart(0)
+ const inspect=regions.get(selection);
+ layout();playPart(0);
+ el.dataset.capture=variant+'-'+id;
+ if(inspect&&variant==='no'&&sites.has('3-join(J'+inspect.path+')')){selection='3-join(J'+inspect.path+')';draw()}
 }
-$('#pick').onchange=load;
+$('#pick').onchange=()=>{if($('#pick').value==='1')$('#guard').value='yes';load()};
+$('#guard').onchange=()=>{if($('#pick').value==='1'&&$('#guard').value==='no')$('#pick').value='13';load()};
+$('#j22').onclick=async()=>{
+ $('#guard').value='no';$('#pick').value='13';const t=loadToken+1;
+ await load();if(t!==loadToken)return;
+ partitionView('');selection='3-join(J22)';az=-.38;tilt=.32;zoom=1.22;draw()
+};
 await load();

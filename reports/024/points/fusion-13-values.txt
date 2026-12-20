@@ -1,0 +1,2 @@
+12-items 16-join(J2) 17-join(J2) Q20 recLeft(16) recLeft(17) recRight(12) recRight(3)
+12-items 16-join(J2) 17-join(J2) Q20 recLeft(16) recLeft(17) recRight(12) recRight(3)

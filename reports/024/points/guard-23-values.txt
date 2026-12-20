@@ -1,0 +1,2 @@
+22-items 3-join(J3) Q3 partition recRight(17) recRight(22) recRight(3)
+22-items 3-join(J3) Q3 partition recRight(17) recRight(22) recRight(3)
