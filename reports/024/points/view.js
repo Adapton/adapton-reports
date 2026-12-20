@@ -15,7 +15,7 @@ let frames=[],idx=0,timer,selection,az,tilt,zoom,which,trace,edges,sites,limits,
 
 const box=new Map(),plane=new Map();
 let points,states,pick,treeRoot,aim,topView=false,outputOnly=false,selectedPoint;
-function reset(){outputOnly=false;az=.22;tilt=.36;zoom=.94;topView=false}
+function reset(){outputOnly=false;az=.24;tilt=.31;zoom=.86;topView=false}
 reset();
 function layout(){
  pos.clear();box.clear();plane.clear();
@@ -52,17 +52,13 @@ function layout(){
   put(k,2,(gaps.indexOf(+gap)-1.5)*211+offset,308-path.length*30,-5,'')
  }
  // The publication thunk and its output cell share x and y, separated along z.
- const tips=leaves('Q');
  function output(k,depth,x,y,size){
-  if(k==='-')return null;
-  const v=state.get(k),j=tips.indexOf(k);
+  if(k==='-')return;
   box.set(k,{x,y,size});
-  const children=(v.kids||[]).map((c,i)=>output(c,depth+1,x+i%2*size/2,y+Math.floor(i/2)*size/2,size/2)).filter(x=>x!==null);
-  const cx=v.ids?(j-3.5)*94:(children[0]+children.at(-1))/2;
-  const h=v.ids?338:444-depth*34;
-  put(k,0,cx,h,-76,k);
-  put(k==='Q'?'index':'emit-'+k,1,cx,h,76,k==='Q'?'index':'');
-  return cx
+  const center=world(x+size/2,y+size/2),h=563-depth*54;
+  put(k,0,center.x,h,center.z,k);
+  put(k==='Q'?'index':'emit-'+k,1,center.x-22,h-16,center.z-11,k==='Q'?'index':'');
+  (state.get(k).kids||[]).forEach((c,i)=>output(c,depth+1,x+i%2*size/2,y+Math.floor(i/2)*size/2,size/2));
  }
  output('Q',0,0,0,65536);
  for(const [id,x,y] of points)plane.set(id,world(x,y));
@@ -108,9 +104,9 @@ function playPart(part){
  slider.max=frames.length-1;seek(0)
 }
 function project(v){
- const p=v.clone();if(outputOnly)p.y-=391;
+ const p=v.clone();if(outputOnly)p.y-=474;
  p.applyAxisAngle(new Vector3(0,1,0),az).applyAxisAngle(new Vector3(1,0,0),tilt);
- return [500+p.x*zoom,(topView?445:460)-p.y*zoom,p.z]
+ return [500+p.x*zoom,(topView?445:outputOnly?460:492)-p.y*zoom,p.z]
 }
 
 function draw(){
@@ -126,7 +122,7 @@ function draw(){
 
  const keys=[...box.keys()],owner=keys.find(k=>output.get(k)?.ids?.includes(selectedPoint));
  const source=[...input.keys()].find(k=>k.endsWith('-items')&&input.get(k).ids.includes(selectedPoint));
- const chosen=selection.startsWith('emit-')?selection.slice(5):selection;
+ const chosen=selection==='index'?'Q':selection.startsWith('emit-')?selection.slice(5):selection;
  const shade=['#4a9587','#437ca4','#7864a0','#9b7945'];
  if(visible.has(4)){
   for(const [k,{x,y,size}]of box){
@@ -150,6 +146,10 @@ function draw(){
   if(v.g!==0&&v.g!==5)continue;
   const node=(v.g===0?output:input).get(k),a=coords.get(k);
   if(!node||!a)continue;
+  if(v.g===0&&visible.has(4)&&!topView&&(chosen===k||(!visible.has(2)&&!visible.has(3)))){
+   const {x,y,size}=box.get(k),foot=project(world(x+size/2,y+size/2));
+   lines.push(line(a,foot,'#e6fbff',1.4,k===chosen?.68:.23,'2 5'))
+  }
   for(const child of node.kids||[])if(coords.has(child))lines.push(line(a,coords.get(child),'#90db85',2.6,.88));
   if(visible.has(4)&&visible.has(6))for(const id of node.ids||[]){
    const hot=selectedPoint===id||k===chosen;
@@ -159,8 +159,8 @@ function draw(){
  if(visible.has(4))for(const [id,p] of plane){
   const [x,y]=project(p),gone=id===pick&&(idx?which===0:which===1);
   const hot=selectedPoint===id||output.get(chosen)?.ids?.includes(id)||input.get(chosen)?.ids?.includes(id);
-  shapes.push([999,'<circle data-point="'+id+'" cx="'+x+'" cy="'+y+'" r="'+(hot?8:5.6)+'" fill="'+(gone?'none':hot?'#fff4c5':'#ffc46c')+'" stroke="'+(hot?'#ff9f4a':'#473527')+'" stroke-width="2"><title>Point '+id+'</title></circle>']);
-  if(hot||visible.has(8)||topView)labels.push(text(x,y-12,id))
+  shapes.push([topView?-999:999,'<circle data-point="'+id+'" cx="'+x+'" cy="'+y+'" r="'+(hot?8:5.6)+'" fill="'+(gone?'none':hot?'#fff4c5':'#ffc46c')+'" stroke="'+(hot?'#ff9f4a':'#473527')+'" stroke-width="2"><title>Point '+id+'</title></circle>']);
+  if(hot||visible.has(8))labels.push(text(x,y-12,id))
  }
  const skip=new Set();
  for(const [j,id] of f.actions.entries()){
@@ -185,7 +185,7 @@ function draw(){
   const t=sites.get(k),v=pos.get(k),focus=f.focus.includes(k),color=f.diff?.get(k)==='changed'?'#ffb768':f.diff?.get(k)==='same'?'#64f1da':end?'#678293':t?'#5aafd8':'#83c85a';
   const ring=(r,c)=>'<circle r="'+r+'" stroke="'+c+'" stroke-width="2.5" fill="none"/>';
   shapes.push([z,'<g transform="translate('+x+' '+y+')" data-node="'+k+'"><title>'+k+'</title>'+ring(12,'transparent')+(selection===k?ring(11,'white'):'')+(focus?ring(15,'#83ffed'):'')+(f.repair.has(k)?ring(13,'#ffba68'):'')+(t?'<circle r="7" fill="'+color+'"/>':'<rect x="-7" y="-7" width="14" height="14" fill="'+color+'"/>')+'</g>']);
-  if(visible.has(8)&&!v.label)labels.push(text(x,y-12,k));else if(v.label&&(visible.has(8)||v.label==='input'||v.label==='index'||v.g===0||v.label==='partition'))labels.push(text(x,y-13,v.label))
+  if(visible.has(8)&&!v.label)labels.push(text(x,y-12,k));else if(v.label&&(visible.has(8)||v.label==='input'||v.label==='index'||v.g===0||v.label==='partition'))labels.push(text(x,v.label==='index'&&!topView?y+24:y-13,v.label))
  }
  svg.innerHTML=lines.join('')+shapes.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')+labels.join('');
  $('#position').textContent=idx+' / '+slider.max;
@@ -208,8 +208,8 @@ $('#change').onclick=()=>{stop();seek(commit)};$('#initial').onclick=()=>playPar
 $('#speed').onchange=()=>{if(timer){stop();run()}};
 
 function layers(test){el.querySelectorAll('input[type=checkbox]').forEach((c,i)=>c.checked=test(i))}
-$('#output').onclick=()=>{reset();outputOnly=true;az=-.33;tilt=.67;zoom=1.24;layers(i=>i<2);draw()};
-$('#face').onclick=()=>{reset();topView=true;az=0;tilt=Math.PI/2;zoom=1.46;layers(i=>i===4);draw()};
+$('#output').onclick=()=>{reset();outputOnly=true;az=-.12;tilt=1.44;zoom=1.66;layers(i=>i<2);draw()};
+$('#face').onclick=()=>{reset();topView=true;az=0;tilt=Math.PI/2;zoom=1.46;layers(i=>i===4||i<2);draw()};
 $('#orbit').onclick=$('#resetView').onclick=()=>{reset();layers(i=>i<7);draw()};
 $('#treeOnly').onclick=()=>{reset();layers(i=>[0,4,5,6].includes(i));draw()};
 $('#layers').onchange=draw;
