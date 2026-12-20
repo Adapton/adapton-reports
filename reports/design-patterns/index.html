@@ -16,7 +16,7 @@
 <figcaption>Only C and F reach level 2 in this example. Before the edit, groups of three were ABC, DEF and GH. All three groups change. With local cuts, C and F still start the same chunks. Their incoming state can still change.</figcaption>
 </figure>
 <p>Insert a high-level X and one chunk splits. Remove it and the neighbors join. Replace a value while retaining its symbol and the partition stays put. A changed search order can move many symbols. The useful test is whether the computation recognizes a shared suffix once it returns to it.</p>
-<p><a href="#frontier">BFS frontier naming</a> · <a href="#output">Output chunks</a> · <a href="#iterator">Iterator</a> · <a href="#demand">Full demand</a> · <a href="#pitfalls">Common pitfalls</a></p><h2>What crosses a boundary?</h2>
+<p><a href="#divide">Divide and conquer</a> · <a href="#frontier">BFS frontier naming</a> · <a href="#output">Output chunks</a> · <a href="#iterator">Iterator</a> · <a href="#demand">Full demand</a> · <a href="#pitfalls">Common pitfalls</a></p><h2>What crosses a boundary?</h2>
 <div style="overflow:auto"><table><thead><tr><th>Pattern</th><th>Local decision</th><th>State to keep</th></tr></thead><tbody>
 <tr><td><a href="#loop">Loop</a></td><td>Before a high step</td><td>Predecessor cell</td></tr>
 <tr><td><a href="#tree">Level tree</a></td><td>Split at a high gap</td><td>Child summaries</td></tr>
@@ -27,6 +27,7 @@
 <tr><td><a href="#astar">A*</a></td><td>After a high settled tile</td><td>Priority frontier and distances</td></tr>
 <tr><td><a href="#frontier">BFS</a></td><td>At a branch, then after high pops</td><td>Both ends, visited root and layer counts</td></tr>
 <tr><td><a href="#output">Sequence output</a></td><td>Before a high emitted occurrence</td><td>Destination and pending items per stream</td></tr>
+<tr><td><a href="#divide">Divide and conquer</a></td><td>Split above the chunk level</td><td>Stable name, child input and local destination for each side</td></tr>
 <tr><td><a href="#iterator">Recursive iterator</a></td><td>Suspend before a high emitted item</td><td>Task stack starting with that item</td></tr>
 <tr><td><a href="#demand">Full demand</a></td><td>Group demands by chunk levels</td><td>Stable root and child handles</td></tr></tbody></table></div>
 <p>The Fumola listings are excerpts and design sketches. They omit imports and domain helpers. <code>L</code> denotes <a href="https://github.com/Adapton/Fumola/blob/7ba76803ffa35271d4f5991e1689b738522ad015/fumola/collections/loop.fumola">Loop</a>. A backtick introduces a symbol. <code>:=</code> puts a named cell or thunk, <code>@</code> reads a cell and <code>force</code> demands a thunk. Scope each listing to one computation. Add the enclosing search, merge or index name when several coexist.</p>
@@ -214,9 +215,26 @@
 };</code></pre>
 <p>Keep the head handle and root name stable. In <a href="https://github.com/Adapton/adapton-ml/blob/e8ee5d4915668745a8e7253fe51c49997ae66a23/src/level_tree.ml#L331-L362">chunk_stream_tree</a>, the first emitted symbol of each chunk determines its gap level. Named subcomputations force the tails inside the graph. Return the tree handle. A client that only needs to ensure completion can instead retain a balanced tree of demand thunks without copying the values.</p>
 <p>With bounded direct dependencies, a clean root force costs O(1) in the number of output chunks. An edit can signal paths to the root. Repair can reuse clean sibling subtrees. The amount of work depends on the changed dependencies and the resulting tree shape. A request for a fresh array of every coordinate still has to visit every element.</p>
+<h2 id="divide">12 · Divide and conquer across chunks</h2>
+<p>When a problem splits into independent subproblems, preserve that split in the DCG. Above the chunk boundary, use <b>putForce</b> for each demanded recursive call. Name the two child thunks by the stable split symbol and side, scoped to the computation. Give each only its own inputs and destination. Inside a chunk, use ordinary loops or recursion. This keeps a local edit from dragging a clean sibling into repair when its arguments and dependencies stay stable.</p>
+<pre><code><b>func</b> sort(run, k) {
+  <b>if</b> (oneChunk(run)) sortChunk(run)
+  <b>else</b> {
+    <b>let</b> (a, gap, b) = balancedCut(run);
+    <b>let</b> l = <b>force</b>(<i>`CL</i>(gap) := <b>thunk</b> { sort(a, k) });
+    <b>let</b> r = <b>force</b>(<i>`CR</i>(gap) := <b>thunk</b> { sort(b, k) });
+    merge(l, r, fresh(gap), k)
+  }
+};</code></pre>
+<p>In adapton-ml, <a href="https://github.com/Adapton/adapton-ml/blob/e8ee5d4915668745a8e7253fe51c49997ae66a23/src/level_tree.ml#L304-L327">balanced_chunk_run</a> uses CL and CR at the selected gap. Each <a href="https://github.com/Adapton/adapton-ml/blob/e8ee5d4915668745a8e7253fe51c49997ae66a23/src/engine.ml#L974">memo</a> names a thunk and forces it. The <a href="#merge">merge</a> has its own boundary. It suspends before a high output symbol and lets the consumer force the tail later. Child calls isolate branches. Stream cuts isolate successive portions of the merge.</p>
+<p>For QuickHull, preserve both child solves around a pivot above the chunk level. Pass a destination to each side so a change in the left result need not become an argument to the right. Chunk the output independently. <a href="../023/">Report 023</a> shows the recursive structure at deliberately fine granularity. Its per-pivot cells are for inspection. A production implementation still needs to group local work and writes.</p>
 <h2 id="pitfalls">Common pitfalls</h2>
 <p>Start with what changed or what stayed unexpectedly expensive. Each group gives a failure mode, a correction and a way to check it.</p>
-<p><a href="#cuts">Chunk boundaries</a> · <a href="#producers">Output construction</a> · <a href="#consumers">Repeated demand</a> · <a href="#identity">Names and state</a> · <a href="#evidence">Measurements</a></p>
+<p><a href="#missing-branches">Missing recursive calls</a> · <a href="#cuts">Chunk boundaries</a> · <a href="#producers">Output construction</a> · <a href="#consumers">Repeated demand</a> · <a href="#identity">Names and state</a> · <a href="#evidence">Measurements</a></p>
+<h3 id="missing-branches">Missing recursive calls · one producer owns both sides</h3>
+<p><b>An ordinary loop crosses chunk boundaries.</b> A loop, tail recursion or explicit stack can visit many chunks under one thunk. Even a producer that stops at every output cut can traverse a large candidate tree before emitting anything. In Report 021’s K2 QuickHull, the stack schedules both child solves inside the producer. A named output tail and a balanced demand tree leave those solves without separate reuse points.</p>
+<p><b>Fix.</b> Keep plain loops within one computation chunk. For independent branches use <a href="#divide">recursive putForce calls</a>. For sequential work name the continuation at each local symbol cut. An iterator may still manage emission.</p>
+<p><b>Check.</b> Pick a split above the chunk level. Find the put and force for each child in the history. Edit only the left input without changing the split, then check whether the right body evaluated again. Inspect changed arguments and reads if it did. Repeat with a pivot-changing edit to distinguish a genuine repartition from lost isolation.</p>
 <h3 id="cuts">Chunk boundaries · a small splice invalidates a long suffix</h3>
 <p><b>Counting to 64.</b> A running count shifts every later cut after an insertion. Use the whole level of a stable occurrence symbol. Keep physical page layout and word packing separate from execution boundaries.</p>
 <p><b>Check.</b> Insert one low occurrence before a high one. The high occurrence should still name its chunk. Insert a high occurrence and look for a local split. Undo and compare the names and incoming state. Label fixed-count controls explicitly.</p>
@@ -243,6 +261,7 @@
 <li><b>Find the cut predicate.</b> Ask which occurrence supplies its symbol. A modulus on a running count, a span ordinal in a name or a silent length cap changes the experiment. Label fixed-count controls explicitly.</li>
 <li><b>Trace the output independently.</b> Run the <a href="#producers">cross-child example</a>. Report input and output lengths, cells published and thunks evaluated.</li>
 <li><b>Find the demand root.</b> Run the <a href="#consumers">clean and edited demand checks</a>. Describe the returned representation and where the client pays for traversal.</li>
+<li><b>Trace a split.</b> Identify both named child calls, the local loops and the separate output cuts. Verify sibling reuse under a one-sided edit.</li>
 <li><b>Trace a splice.</b> Insert a low symbol, then a high symbol, then undo. Compare boundary names, incoming values and the actual thunks re-executed. Equal names alone do not prove reuse.</li>
 <li><b>Check semantics.</b> Compare with fresh execution after each edit. Include empty input, consecutive high symbols, a long low run, repeated values, ties and edits on both sides of a cut.</li>
 <li><b>Sweep independent thresholds.</b> Record K, realized lengths, number of chunks, work redone, initial cost and cumulative crossover. Keep physical packing, trie depth and board dimensions separate. A 56-bit word can hold 56 flags without dictating when a thunk ends.</li>
