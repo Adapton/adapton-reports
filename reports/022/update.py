@@ -29,13 +29,26 @@ def block(k):
          +face(x,z,'3 -1.5 0 3.5 0 0','#77d9ba')
          +face(x,y,'3 -1.5 -3 -1.5 0 0','#c4f5df')+'</g>')
 
+def chip(label,style):
+ return f'<span class="cross {style}">{escape(str(label))}</span>'
+
+def crossing(value):
+ if value=='—':return chip(value,'neutral')
+ n=int(value)
+ for limit in (1,5,10,20):
+  if n<=limit:return chip(value,f'c{limit}')
+ return chip(value,'slow' if n>50 else 'neutral')
+
+def speedup(value):
+ n=float(value.removesuffix('×'))
+ for stop,style in [(0.5,'slow'),(1,'c20'),(2,'neutral'),(5,'c10')]:
+  if n<stop:return chip(value,style)
+ return chip(value,'c5' if n<=10 else 'c1')
+
 def cell(h,v):
- if h=='Crossing' and isinstance(v,int):
-  if v>50:
-   return f'<span class="cross slow">{v}</span>'
-  for limit in (1,5,10,20):
-   if v<=limit:
-    return f'<span class="cross c{limit}">{v}</span>'
+ if h=='Crossing':return crossing(v)
+ if h=='By seed':return ' / '.join(crossing(x) for x in v.split(' / '))
+ if h.endswith(' edits'):return speedup(v)
  if h!='K':return escape(str(v))
  return (f'<b>K{v}</b> · <span class="approx">≈ {2**v:,}</span>'
          f'<svg width="74" height="64" viewBox="-38 -33 76 66" aria-hidden="true"><use href="#block-{v}"/></svg>')
