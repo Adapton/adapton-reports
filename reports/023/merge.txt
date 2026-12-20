@@ -1,0 +1,146 @@
+@
+list head AB A0
+list A0 CDE C9
+list C9 FGH F13
+list F13 IJK I5
+list I5 LMN L1
+list L1 OP O13
+list O13 QRS Q9
+list Q9 TUVW T11
+list T11 -
+stream sort DB L1-merge(F13)
+stream L1-merge(F13) FG L1-merge(C9)
+stream L1-merge(C9) CHEA L1-merge(L1)
+stream L1-merge(L1) LR L1-merge(O13)
+stream L1-merge(O13) OK L1-merge(T11)
+stream L1-merge(T11) T L1-merge(Q9)
+stream L1-merge(Q9) Q L1-merge(I5)
+stream L1-merge(I5) IVNSWUJMP end
+input L1-binary - F13-binary Q9-binary
+stream L1-CL DB F13-merge(F13)
+stream F13-merge(F13) FG F13-merge(C9)
+stream F13-merge(C9) CHEAK F13-merge(I5)
+stream F13-merge(I5) IJ end
+input F13-binary - C9-binary I5-binary
+stream F13-CL DB C9-merge(C9)
+stream C9-merge(C9) CEA end
+input C9-binary - A0-element C9-element
+stream C9-CL BA end
+input A0-element AB
+stream C9-CR DCE end
+input C9-element CDE
+stream F13-CR FGHK I5-merge(I5)
+stream I5-merge(I5) IJ end
+input I5-binary - F13-element I5-element
+stream I5-CL FGH end
+input F13-element FGH
+stream I5-CR KIJ end
+input I5-element IJK
+stream L1-CR LR Q9-merge(O13)
+stream Q9-merge(O13) O Q9-merge(T11)
+stream Q9-merge(T11) T Q9-merge(Q9)
+stream Q9-merge(Q9) QVNSWUMP end
+input Q9-binary - O13-binary T11-binary
+stream Q9-CL L O13-merge(O13)
+stream O13-merge(O13) ONMP end
+input O13-binary - L1-element O13-element
+stream O13-CL LNM end
+input L1-element LMN
+stream O13-CR OP end
+input O13-element OP
+stream Q9-CR R T11-merge(T11)
+stream T11-merge(T11) T T11-merge(Q9)
+stream T11-merge(Q9) QVSWU end
+input T11-binary - Q9-element T11-element
+stream T11-CL RQS end
+input Q9-element QRS
+stream T11-CR TVWU end
+input T11-element TUVW
+output L1-obinary - F13-obinary Q9-obinary
+output F13-obinary - D0-oelement C9-obinary
+output D0-oelement DB
+output C9-obinary - F13-oelement C9-oelement
+output F13-oelement FG
+output C9-oelement CHEA
+output Q9-obinary - O13-obinary I5-obinary
+output O13-obinary - L1-oelement T11-obinary
+output L1-oelement LR
+output T11-obinary - O13-oelement T11-oelement
+output O13-oelement OK
+output T11-oelement T
+output I5-obinary - Q9-oelement I5-oelement
+output Q9-oelement Q
+output I5-oelement IVNSWUJMP
+@
+list head AB A0
+list A0 CDE C9
+list C9 FGH F13
+list F13 IJK I5
+list I5 LMN L1
+list L1 OP O13
+list O13 QRS Q9
+list Q9 TUVW T11
+list T11 -
+stream sort D L1-merge(F13)
+stream L1-merge(F13) FG L1-merge(C9)
+stream L1-merge(C9) CBHEA L1-merge(L1)
+stream L1-merge(L1) LR L1-merge(O13)
+stream L1-merge(O13) OK L1-merge(T11)
+stream L1-merge(T11) T L1-merge(Q9)
+stream L1-merge(Q9) Q L1-merge(I5)
+stream L1-merge(I5) IVNSWUJMP end
+input L1-binary - F13-binary Q9-binary
+stream L1-CL D F13-merge(F13)
+stream F13-merge(F13) FG F13-merge(C9)
+stream F13-merge(C9) CBHEAK F13-merge(I5)
+stream F13-merge(I5) IJ end
+input F13-binary - C9-binary I5-binary
+stream F13-CL D C9-merge(C9)
+stream C9-merge(C9) CBEA end
+input C9-binary - A0-element C9-element
+stream C9-CL BA end
+input A0-element AB
+stream C9-CR DCE end
+input C9-element CDE
+stream F13-CR FGHK I5-merge(I5)
+stream I5-merge(I5) IJ end
+input I5-binary - F13-element I5-element
+stream I5-CL FGH end
+input F13-element FGH
+stream I5-CR KIJ end
+input I5-element IJK
+stream L1-CR LR Q9-merge(O13)
+stream Q9-merge(O13) O Q9-merge(T11)
+stream Q9-merge(T11) T Q9-merge(Q9)
+stream Q9-merge(Q9) QVNSWUMP end
+input Q9-binary - O13-binary T11-binary
+stream Q9-CL L O13-merge(O13)
+stream O13-merge(O13) ONMP end
+input O13-binary - L1-element O13-element
+stream O13-CL LNM end
+input L1-element LMN
+stream O13-CR OP end
+input O13-element OP
+stream Q9-CR R T11-merge(T11)
+stream T11-merge(T11) T T11-merge(Q9)
+stream T11-merge(Q9) QVSWU end
+input T11-binary - Q9-element T11-element
+stream T11-CL RQS end
+input Q9-element QRS
+stream T11-CR TVWU end
+input T11-element TUVW
+output L1-obinary - F13-obinary Q9-obinary
+output F13-obinary - D0-oelement C9-obinary
+output D0-oelement D
+output C9-obinary - F13-oelement C9-oelement
+output F13-oelement FG
+output C9-oelement CBHEA
+output Q9-obinary - O13-obinary I5-obinary
+output O13-obinary - L1-oelement T11-obinary
+output L1-oelement LR
+output T11-obinary - O13-oelement T11-oelement
+output O13-oelement OK
+output T11-oelement T
+output I5-obinary - Q9-oelement I5-oelement
+output Q9-oelement Q
+output I5-oelement IVNSWUJMP

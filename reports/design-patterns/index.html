@@ -96,6 +96,7 @@ recordInitial(<b>force</b>(root));
 };</code></pre>
 <p>The maximum tells us when every remaining gap is low. Fold that subtree in sequence order as one unit. At K0 every gap survives. Keep a noncommutative fold in the tests to catch accidental reordering.</p>
 <h2 id="merge">3 · mergeSort from tree to tree</h2>
+<p><a href="../023/#merge">Explore mergeSort in 3D in Report 023</a>. The 23-item example extends the eight keys below. Follow B through the input tree, the sorted streams and the output tree, then compare the same sites after editing B.</p>
 <p><strong>Start with a chunked level tree in input order. Return a chunked level tree in sorted order.</strong> Between them, every recursive sort produces a sorted stream of chunks. These three representations serve different operations. The input tree locates edits, the streams let merges make progress incrementally, and the output tree lets a client demand the whole answer again through one root.</p>
 <h3>Input · follow the existing branches</h3>
 <p>If the source is a list or array, build the <a href="#tree">input tree</a> in a separate step. Keep it across edits. Each leaf holds a chunk of consecutive occurrences. Each internal node already identifies a split and its two children. A sort can read that node and recurse immediately.</p>

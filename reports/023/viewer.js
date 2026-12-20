@@ -150,7 +150,7 @@ $('closer').onclick=()=>magnify(1.2);$('farther').onclick=()=>magnify(1/1.2);
 $('top').onclick=()=>{yaw=0;pitch=1.565;zoom=1.15;project()};
 $('reset').onclick=()=>{yaw=detailed?-.10:-.42;pitch=detailed?.28:.49;zoom=1;selected='';$('spread').value=80;rebuild()};
 $('clear').onclick=()=>{selected='';rebuild()};
-for(const el of document.querySelectorAll('input[type=checkbox],#spread'))el.oninput=rebuild;
+for(const el of document.querySelectorAll('#prototype input[type=checkbox],#spread'))el.oninput=rebuild;
 function pause(){clearInterval(playing);playing=0;$('play').textContent='Play'}
 function go(i){pause();stopSequence();selected='';
  if(detailed){frame=i;choice=graphs[frame].reservations[0][1];rebuild();return}index=Math.max(0,Math.min(399,i));replay()}

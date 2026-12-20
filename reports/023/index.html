@@ -44,10 +44,18 @@ mark{background:#ffcf86;border-radius:4px;padding:2px 3px;color:#152430}
 .output .treeName{transform:translate(-50%,-135%)}.output .chosenName{color:#ffdb8b}
 .output aside{gap:5px}.output aside label{margin:3px 0}
 #outputMode[aria-pressed=true],#graphMode[aria-pressed=true]{border-color:#a6feeb}
+#msPlot{position:relative;min-width:0;height:clamp(490px,63vh,660px);background:radial-gradient(ellipse at center,#1c3b48,#091922)}
+#msScene{width:100%;height:100%;touch-action:none;user-select:none;cursor:grab;position:static}
+#msScene [data-site]{cursor:pointer}#msScene [data-site]:hover circle,#msScene [data-site]:focus circle{stroke:white}
+#ms button[aria-pressed=true]{color:#10232e;background:#78e4d1}#msLetters button{padding:3px 6px}#msLetters{gap:3px}
+#msName{overflow-wrap:anywhere;color:#ffcd7c}#msEdges{max-height:122px;overflow:auto;margin-top:8px}
+#msEdges button{font:12px monospace;background:none;border:0;text-align:left;display:block;padding:3px;color:#8ae7df}
+#msEdges button:hover{text-decoration:underline}#msDepth{width:100%}#msAnswer{margin-top:10px;font:15px monospace;color:#b5efe7}
+@media(max-width:820px){#msPlot{height:420px}#msLayers{display:flex;flex-wrap:wrap;gap:8px}}
 </style></head><body>
 <header><a href="../">Adapton implementation notes</a> <span>Report 023 · 20 December 2026 · Work in progress</span></header>
 <h1>A replay from the demand root</h1>
-<p class="lead">Where does one point on a circle live in a demanded computation graph? Follow the pivot from its geometric split to a slot in the output list, then to the level tree built by demanding that list.</p>
+<p class="lead">Where does one point on a circle live in a demanded computation graph? <a href="#merge">Jump to 3D mergeSort</a> or follow the pivot from its geometric split to a slot in the output list, then to the level tree built by demanding that list.</p>
 <div class="lab output" id="prototype">
 <div class="bar row"><div id="outbar"><button id="outputMode" aria-pressed="true">Recursive DCG</button><button id="graphMode" aria-pressed="false">K2 event replay</button></div><div class="row"><button data-frame="185">Initial answer</button><button data-frame="194">Signal</button><button data-frame="205">Repair</button><button data-frame="292">Removed</button><button data-frame="399">Restored</button></div></div>
 <div class="layout"><div id="view"><canvas id="world" aria-label="Orbit the QuickHull DCG. The points form a ring on the central plane."></canvas><div id="labels"></div><div class="hud"><b id="phase">Loading graph…</b> &nbsp; <span id="scope"></span><br>Drag to orbit · Scroll to zoom · Select a node</div></div>
@@ -83,7 +91,7 @@ mark{background:#ffcf86;border-radius:4px;padding:2px 3px;color:#152430}
 <div id="outExplain">Loading the completed output…</div></div>
 <div class="bottom onlyGraph"><div class="row"><button id="play">Play</button><button id="prev" aria-label="Previous event">‹</button><input id="seek" aria-label="History event" type="range" min="0" max="399" value="185"><button id="next" aria-label="Next event">›</button><span id="counter"></span></div><div id="state">The interactive view requires WebGL 2. The event sequence and data are available below.</div></div>
 </div>
-<nav><a href="#reading">Read the scene</a><a href="#reflection">Reflection</a><a href="#objects">Derived objects</a><a href="#layouts">Layouts</a><a href="#adoption">Adoption</a></nav>
+<nav><a href="#reading">Read the scene</a><a href="#merge">3D mergeSort</a><a href="#reflection">Reflection</a><a href="#objects">Derived objects</a><a href="#layouts">Layouts</a><a href="#adoption">Adoption</a></nav>
 <article>
 <h2 id="reading">Two runs of the same hull</h2>
 <p><b>Recursive DCG</b> shows a separate <a href="expanded.ml">OCaml implementation</a> that names input branches and list cells and memoizes both recursive calls at each split. The initial demand reaches 148 sites and 286 action edges in its <a href="expanded.json">recorded history</a>. <b>K2 event replay</b> shows the chunked implementation from Report 21. It keeps those recursive steps inside producers. Its history cannot tell us about individual allocations there. Use the recursive view to study destination passing and the K2 view to study repair at chunk granularity. The recursive run has no associated timing claims.</p>
@@ -100,6 +108,32 @@ mark{background:#ffcf86;border-radius:4px;padding:2px 3px;color:#152430}
 <p>The initial answer ends at event 186, meta-time 104. The offline root traversal reaches 40 named sites and 74 edges at this checkpoint. Nine more edges belong to the outer caller. Equal source, target and action share an arrow. Select a node for the separate edge IDs. A thin filled arrow reads a cell, a hollow arrow forces a thunk and two filled heads indicate a put. Magenta highlights signals. Gold rings mark repair. The white ring follows the event or selection.</p>
 <p>Choose <b>Signal</b>. Point 6 has disappeared. The cell named <code>3-omit</code> records the exclusion. A comparison from <code>17-more</code> changes, then signals pass through <code>16-orec1</code>, <code>3-orec1</code> and <code>12-orec2</code> to <code>demand</code>. Turn on the caller to see the last edge to <code>Here</code>. Dependency arrows run from readers to the things they read. Signals travel back toward the readers. Choose <b>Repair</b> to see the demand travel down again.</p>
 <p>This is a real <a href="history.json">400-event OCaml history</a> from the <a href="../021/#pivot-stream">single-list implementation</a>. The small fixture uses seed 12345, input and output level 2 and one removal and reinsertion pair. The performance sweep uses level 7. The viewer shows allocations and events at stable named sites, with the outer caller hidden initially. It groups versions for display. The three completed answers use a traversal from the demand root. Intermediate frames show events in the wider graph. The adapter does not decode arbitrary stored values. Playback speed is independent of CPU time.</p>
+</article>
+<section id="merge">
+<article><h2>mergeSort · from front to back</h2>
+<p>Look through the input list toward the tree it builds. Behind that tree, each fork has two named child sorts. Their blue spheres return sorted chunks. Follow the tails deeper into the scene to find the rest of each stream and the tree that demands the final answer.</p></article>
+<div class="lab" id="ms">
+<div class="row bar"><div class="row"><button id="ms0" aria-pressed="true">Initial · B = 2</button><button id="ms1" aria-pressed="false">Edit · B = 6</button></div><div class="row"><button id="msOrbit">Oblique</button><button id="msFront">Front</button><button id="msSide">Side</button><button id="msReset">Reset</button></div></div>
+<div class="layout"><div id="msPlot"><svg id="msScene" role="group" aria-label="Orbit the mergeSort graph and select a site"></svg><div class="hud" id="msStatus">Loading mergeSort history…</div></div>
+<aside><div class="key">Follow an occurrence</div><div id="msLetters" class="row"></div>
+<h3 id="msName"></h3><div id="msResult"></div><div class="note" id="msState"></div><div id="msEdges"></div>
+<h3>Front → back</h3><div id="msLayers"></div>
+<label><input type="checkbox" id="msLinks" checked> Other actions</label>
+<label><input type="checkbox" id="msText" checked> Chunk labels</label>
+<label for="msDepth">Depth spacing</label><input id="msDepth" type="range" min="55" max="200" value="135">
+</aside></div>
+<div class="bottom"><div class="row"><b>Isolate</b><button data-plane="2">Input tree</button><button data-plane="3">Merge network</button><button data-plane="4">Output tree</button><button data-plane="all">All layers</button></div>
+<div class="row" style="margin:8px 0"><b>Inspect</b><button data-ms="sort">Root merge</button><button data-ms="L1-CR">Right sort</button><button data-ms="L1-merge(F13)">Chunk F G</button><button data-ms="demand">Demand</button></div>
+<div id="msAnswer"></div><div class="note">Drag to orbit · Scroll to zoom · Select a site for its actions · Gold rings track the letter · White selects a site</div></div>
+</div>
+</section>
+<article>
+<h3>What did the edit spare?</h3>
+<p>Choose <b>All layers</b>, then <b>Edit</b> and compare <b>Right sort</b> with <b>Chunk F G</b>. The right sort keeps its first chunk L R from time 192. The F G chunk belongs to the parent merge. Its producer gets a new version and finishes at time 394, replacing the result at 212. Equal output alone cannot establish reuse. Blue spheres represent thunks and green boxes represent cells. Green links follow tree and list pointers. Dashed blue lines follow stream tails. Select a node to inspect recorded actions separately.</p>
+<p>The letters identify stable occurrences. The 23 keys in A–W order are 8, 2, 5, 1, 7, 3, 4, 6, 15, 21, 12, 9, 22, 17, 11, 23, 14, 10, 18, 13, 20, 16 and 19. We chose symbols so that at K2 the input has eight leaves with gaps at C, F, I, L, O, Q and T. L is the highest gap. Increasing B to 6 moves it into the third output chunk. B precedes H on the tie because the left side wins. The gold rings show where the selected occurrence belongs, including intermediate results.</p>
+<h3>Why depth?</h3>
+<p>In <a href="https://github.com/Adapton/fumola/blob/133a8e40dde2b47efa91badf9e583951f0449f77/fumola/examples/mergeSort/mergeSort.fumola#L82-L152">Fumola’s layout</a>, the input tree occupies the plane at z = 0. The input list is in front, with the conversion thunks halfway back to the tree. Sorting follows its branches behind the tree. Successive merge thunks extend farther back. This scene adds the output demand tree behind those streams. Turn to <b>Side</b> to separate the stages or choose <b>Front</b> and isolate one layer to read its shape.</p>
+<p>This <a href="merge.ml">OCaml example</a> uses the chunked input tree directly. The conversion is a separate thunk. It differs from the list-based balanced-cut driver. The <a href="merge.json">recorded history</a> supplies both completed states. An outer <a href="merge.txt">snapshot</a> provides the full chunks and links after each demand returns. The <a href="merge.js">Three.js projection</a> uses a fixed layout for this fixture and draws the projected graph as SVG. The outer caller and diagnostic counters are outside the demand traversal. See the <a href="../design-patterns/#merge">tree-to-tree listing and worked edit</a>.</p>
 <h2>Proposal for the standard</h2>
 <p>Two implementations can return the same hull while doing very different work. One emits pivots into a list and demands a tree over the list. Another merges arrays of partial hulls. A movie should make that difference apparent before we spend time benchmarking the wrong algorithm.</p>
 <p>Define <code>objects</code> as a derived view of a recorded history under a named benchmark layout. Each Core implementation should be able to generate the view in its own language. A shared player can display every port. The current <a href="https://github.com/Adapton/adapton-consensus/tree/main/standard">drawing guide</a> remains optional today. This report proposes a path for v8 discussion.</p>
@@ -126,7 +160,7 @@ scene  = derive(record, frame, layoutVersion)
 <p>The <a href="https://github.com/Adapton/fumola/blob/133a8e40dde2b47efa91badf9e583951f0449f77/fumola/system/adapton.fumola#L1089-L1113">Fumola scene types</a> distinguish boxes, orbs, actions and pointers. Its <a href="https://github.com/Adapton/fumola/blob/133a8e40dde2b47efa91badf9e583951f0449f77/fumola/system/adapton.fumola#L1167-L1210">JSON export</a> already combines a scene with history. For agreement, add explicit references from objects to node versions and edge IDs. A data pointer and a get edge have different meanings. A combined putForce arrow must still resolve to both actions.</p>
 <p>Replay in event order, including events at the same meta-time. Index versions by their complete IDs, follow the recorded trace order and retain removed edges only in the frames in which they exist. Use a stable location for a logical site across versions. Layout rules must specify ordering, coordinate units, tie breaks and the fallback for missing anchors. Compare canonical positions before camera transforms. Keep lighting, easing, text collision avoidance and camera paths outside agreement.</p>
 <h2 id="layouts">One coordinate system, several layers</h2>
-<p>Put the domain at z = 0. Use its own units for x and y. A map cell, a quadtree region or a chosen pivot should stay vertically aligned with the same location throughout an edit. Give recurring operations different heights. Scale spacing in the camera without changing the authoritative coordinates. Keep time on the scrubber so the third axis stays available for structure.</p>
+<p>Choose the axis that separates roles without obscuring the problem. For a spatial workload put the domain at z = 0. Use its own units for x and y. A map cell, a quadtree region or a chosen pivot should stay vertically aligned with the same location throughout an edit. Give recurring operations different heights. Scale spacing in the camera without changing the authoritative coordinates. Keep time on the scrubber so the third axis stays available for structure.</p>
 <table><thead><tr><th>Workload</th><th>Anchor and layout rule to implement</th></tr></thead><tbody>
 <tr><td>List/tree and merge sort</td><td>Keep sequence order along x. Center each parent over its span. Separate input, conversion, merge and demanded output by depth. Show the two input chunks and the output chunk of a merge.</td></tr>
 <tr><td>Typecheck, rename and scope</td><td>Use source order and lexical nesting. Place stable binder slots over declarations. Let a use’s edge change target on shadowing without moving the use.</td></tr>
@@ -144,4 +178,4 @@ scene  = derive(record, frame, layoutVersion)
 </ol>
 <p>This prototype uses a <a href="derive.py">small offline adapter</a>, the <a href="points.csv">actual input coordinates</a>, <a href="objects.json">derived scene data</a> and a <a href="viewer.js">Three.js viewer</a>. Its compact data format is illustrative. The next test is to regenerate the initial scene through a native root inspector and compare it with the history-derived checkpoint. <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/023">Sources and reproduction</a>.</p>
 </article>
-<script type="module">import('./viewer.js').catch(e=>{document.getElementById('phase').textContent='Viewer unavailable';document.getElementById('outExplain').textContent='This preview requires WebGL 2.';document.getElementById('state').textContent='Could not start the 3D viewer. Enable WebGL 2 or use the linked history below.';console.error(e)})</script></body></html>
+<script type="module" src="merge.js"></script><script type="module">import('./viewer.js').catch(e=>{document.getElementById('phase').textContent='Viewer unavailable';document.getElementById('outExplain').textContent='This preview requires WebGL 2.';document.getElementById('state').textContent='Could not start the 3D viewer. Enable WebGL 2 or use the linked history below.';console.error(e)})</script></body></html>

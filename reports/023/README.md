@@ -18,3 +18,13 @@ The fixture uses K2 on both ends, seed 12345. The history records a complete ini
 derive.py uses the fixture’s name conventions and stable first occurrence of each site. Coordinates are whole units with z an integer multiple of 10¹². The viewer uses an orthographic projection and rotates the camera. It draws the domain outline by sorting this circle by angle. No computed hull is inferred from the guide. Node versions share their site. The action map retains IDs even when several arrows are grouped. Full values and intermediate events stay in history.json. The default scope hides Here. The three completed frames use a root traversal. Between checkpoints the player displays sites observed up to the cursor and is not a graph liveness or reachability oracle.
 
 The default recursive view uses a separate teaching implementation in expanded.ml. It exposes the input tree, recursive calls and cons destinations at finer granularity. expanded.sh checks the post-demand chunks and output tree against the K2 snapshots. layers.py follows each current node trace from demand at completed events 657, 816 and 981. The shared frame keys refer to the corresponding K2 checkpoints. Pivot playback orders active cons puts by edge ID. Pointer links, membership and geometry guides are separate from actions.
+
+## mergeSort
+
+Run `bash merge.sh "$d"` with the same absolute OCaml build directory as above. The
+23 occurrence symbols are chosen by whole level for a small deterministic layout.
+The program checks both complete stable output orders, writes history to merge.json
+and exports links and occurrence labels to merge.txt via outer peeks. Each stream
+line names a producer, its chunk and its next thunk. The viewer associates the two
+snapshots with completed demands on either side of the write to head. It projects
+3D positions with Three.js and uses SVG for the glyphs and picking.
