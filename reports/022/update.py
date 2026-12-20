@@ -31,6 +31,8 @@ def block(k):
 
 def cell(h,v):
  if h=='Crossing' and isinstance(v,int):
+  if v>50:
+   return f'<span class="cross slow">{v}</span>'
   for limit in (1,5,10,20):
    if v<=limit:
     return f'<span class="cross c{limit}">{v}</span>'
