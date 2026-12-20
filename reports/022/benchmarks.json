@@ -59,7 +59,7 @@
     "Evidence",
     "022#sweep",
     "Balanced + sticky K9 at 10K / 50K / 100K. Startup 2.15× / 3.03× / 3.80×. At edit 128, 1.88× / 5.06× / 6.22×. Worst cut repairs emitted 16,389 / 33,286 / 43,086 items.",
-    "At 100K compare K8 and K9 on repeated edits to one leaf. Check marker retention and patch growth before promotion.",
+    "Bound repeated patch replay without losing O(1) submission. A persistent map saved 20–34% in the same-leaf diagnostic, with logarithmic updates.",
     "3 / 3 / 3 · sustained",
     "Whole benchmark",
     "A direct handle updates one named leaf. One force demands the full output tree. Study variant adds balanced forks and sticky sorted cuts."
