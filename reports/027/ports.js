@@ -27,7 +27,7 @@ await Promise.all(tests.map(async ([id,name])=>{
 }))
 const getData=key=>fetch('ports/'+key+'.json').then(r=>r.json())
 const both=await getData('combined')
-const variants={original:'Original',fork:'Fork calls',share:'Share output',both:'Both'}
+const variants={original:'Original',fork:'Memoize forks',share:'Share chunks',both:'Forks + sharing'}
 const grid=both.flatMap(r=>Object.entries(variants).map(([key,variant])=>({
  ...r[key],n:r.n,k:r.k,variant,language:'Rust',a:r[key].curve,b:r.fresh.curve,fresh:r.fresh.median,repair:r[key].median
 })))
