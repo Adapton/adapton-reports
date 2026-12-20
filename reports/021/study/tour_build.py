@@ -26,7 +26,7 @@ q=replace(q,'let winner=ref (-1,0) in','''let len=Array.length chunk in
  let winner=ref (-1,0) in''')
 q=replace(q,'winner:=i,cross a b (point i)','(exact:=i:: !exact;probe.(1)<-probe.(1)+1;winner:=i,cross a b (point i))')
 q=replace(q,'let j= !gap in','probe.(2)<-probe.(2)+1;let j= !gap in')
-q=replace(q,'let start=Sys.time() in','Array.fill probe 0 3 0;Array.fill build 0 6 0;let start=Sys.time() in')
+q=replace(q,'let start=Sys.time() in','exact:=[];Array.fill probe 0 3 0;Array.fill build 0 6 0;let start=Sys.time() in')
 q=replace(q,'let snapshot=Array.copy probe in','''build.(3)<-probe.(1); build.(4)<-probe.(2);
   let initial_build=Array.copy build in
   let snapshot=Array.copy probe in''')

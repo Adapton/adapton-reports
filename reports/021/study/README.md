@@ -56,3 +56,15 @@ The four headerless CSV files use these columns. In the filenames below, .log al
 The count log covers the first three arc edits for seed 12345. Nodes and edges cover the initial graph. Gets through newJoins are totals over the 128 edits including publication. Visits count candidate iterations in executed champion scans, excluding gap searches. Leader reads count exact height reads when a candidate takes the lead. A losing read is one of those reads for a point other than the final segment winner. Its unit is a point within a particular segment, so a point can contribute repeatedly. Joins count extra internal matches executed inside the original leaves. BuildLeaves counts executed terminal scans across all initial segments. The maximum and realized mean leaf sizes refer to those scans.
 
 Run `python3 tour_summary.py` to verify count and timing consistency and regenerate tour.json, embedded as tournamentData in the report. The baseline counts are checked against repair-summary.csv. Each plotted point uses the median of the eight runs per seed and then the median across seeds. For even samples the median averages the two central values. Counts use the median across seeds. Build, edits and total are aggregated independently.
+## Peek and verify
+
+Run `ML=/absolute/path/to/adapton-ml bash peek.sh`. This uses the checkout above, quick.ml, iterator.ml and tournament.ml. The driver first exercises ties and undo. Then it runs a counted replay with gift wrapping after every demand, followed by 10 rotated timings per method and seed. Neither executable collects history. Use `python3 peek_summary.py` for the table and cross-checks against tour-count.csv. Recompute each cumulative point by taking the median over repetitions then over seeds.
+
+    peek-count.csv and peek-timed.csv
+    workload,seed,method,rep,build_us,edits_us,nodes,edges,gets,forces,signals,checks,reevaluations,misses,aligned,puts,readers_scanned,build_peeks,build_tests,build_exact,build_losing_exact,build_expansions,edit_peeks,edit_tests,edit_exact,reserved,reserved
+    peek-timed.log
+    workload,seed,method,rep,cumulative_us_1,...,cumulative_us_128
+    peek-count.log
+    method,point,gets,forces,signals,checks,reevaluations,misses,aligned,puts,readers_scanned,peeks,tests,exact,reserved,reserved
+
+Use only times from timed rows and counters from count rows. Nodes and edges are measured at build. Engine counters span the 128 edits. Probe counts concern farthest-point selection only. The first-edit log is the arc, seed 12345. The scan and t5 controls use running leaders. Leaf and leaf5 verify local winners at levels 7 and 5. Segment verifies one winner across all surviving chunks. The tournament driver now clears its temporary list of exact reads between variants. We replayed the 72 count rows and retained the original Timing series.
