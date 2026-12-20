@@ -43,13 +43,37 @@ def thumbnail(number):
         return ('<img src="023/recursive-dcg.webp" width="924" height="648" '
                 'style="display:block;width:100%;height:auto" alt="">')
     elif number==22:
-        for i,(name,color,vals) in enumerate([('Build',violet,[28,39,57,81]),('Edit',teal,[68,49,32,21]),('Repair',gold,[21,33,31,30])]):
-            y=17+i*55
-            card(14,y,85,43,color,name)
-            path(f'M114 {y+35}H280',line,1.3)
-            for j,v in enumerate(vals):
-                x=121+41*j
-                rect(x,y+35-v*.4,26,v*.4,color,2)
+        # Sustained crossings at 50K. The last two rows use eight names.
+        rect(0,0,300,190,'#0c202d',9)
+        mint='#85f1cf'
+        text(69,20,'50K · CROSSING',12,mint,750)
+        text(69,37,'edits to pull ahead',11,'#c0d7e1')
+        for j,(w,h) in enumerate([(10,6),(10,10),(16,10)]):
+            x=161+j*54
+            add(f'<g transform="translate({x} 13)" stroke="#102b38" stroke-width=".65">'
+                f'<path d="M0 -7L{w} -1 0 5 {-w} -1Z" fill="#ccf6ec"/>'
+                f'<path d="M{-w} -1L0 5v{h}l{-w} -6Z" fill="#62d2bb"/>'
+                f'<path d="M{w} -1L0 5v{h}l{w} -6Z" fill="#329499"/></g>')
+            text(x,41,'K'+str(8+j),12,'#d5f2f5',700)
+        icons=['M9 10H24Q29 10 29 15V18Q29 23 24 23H11M16 18L11 23L16 28',
+               'M9 10L19 18L29 10M19 18V27M15 23L19 27L23 23',
+               'M10 9H28V27H10ZM10 18H28M19 9V27M10 13H19M14 9V18',
+               'M10 25V11H28V25M10 18H28M19 11V25',
+               'M10 25L27 10M18 10H27V19']
+        for i,(title,values) in enumerate([('Reverse',[8,2,2]),('mergeSort',[3,3,3]),
+                                           ('Quadtree',[2,1,1]),('General',[4,2,1]),('Bespoke',[2,2,1])]):
+            y=47+i*28
+            add(f'<g transform="translate(0 {y-6})">')
+            path(icons[i],['#fed481','#bfacff',mint,'#7acbfa','#ffa899'][i],2)
+            add('</g>')
+            add(f'<text x="39" y="{y+16}" fill="#e6f3fa" font-size="14" font-weight="550">{title}</text>')
+            for j,v in enumerate(values):
+                x=161+j*54
+                c={1:mint,2:'#63bad8',3:'#aaa4ec',4:'#dda1cf',8:'#ffbe72'}[v]
+                rect(x-23,y,46,23,c,6,.19)
+                for k in range(v):
+                    dot(x-15+4*(k%4),y+11.5+(0 if v<5 else -3+6*(k//4)),1.7,c)
+                text(x+10,y+17,v,15,c,750)
     elif number==21:
         path('M22 125L139 25L276 125Z',teal,2)
         path('M22 125L54 63L139 25L226 54L276 125',gold,3)

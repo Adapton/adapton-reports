@@ -222,6 +222,6 @@
     "subtitle": "Typechecking over a plane of source text",
     "date": "2026-12-20",
     "kind": "Visual study",
-    "blurb": "Remove a shadowing definition and watch two uses change binders without changing type. Explore how local chunk sizes affect scope repair through 100,000 slots."
+    "blurb": "Remove a shadowing definition and watch two uses change binders without changing type. Compare General and Bespoke across chunk levels with one or eight names and up to 100,000 slots."
   }
 ]

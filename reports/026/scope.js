@@ -1,6 +1,6 @@
 import {settled} from '../023/settled.js';
 const $=id=>document.getElementById(id);
-const [general,bespoke,rows]=await Promise.all(['general','bespoke','results'].map(s=>fetch(s+'.json').then(r=>r.json())));
+const [general,bespoke,original,paired]=await Promise.all(['general','bespoke','results','multi'].map(s=>fetch(s+'.json').then(r=>r.json())));
 let frames,events,edges,history,names,sites,depth;
 function load(trace){
  ({frames,events,edges}=trace);
@@ -140,15 +140,26 @@ function switchClient(){
 $('client').onchange=switchClient;
 function plot(){
  $('method').value=client;
+ const width=+$('names').value;
+ const rows=width?paired.filter(r=>r.w===width):original;
  const data=rows.filter(r=>r.client===client&&r.n===+$('size').value),r=data.find(r=>r.k===+$('level').value);
  const other=rows.find(o=>o.client!==client&&o.n===r.n&&o.k===r.k);
- const max=Math.max(...r.f,...r.a,...other.a),ratio=x=>x.toFixed(2)+'×';
+ const horizon=+$('horizon').value;
+ $('plot').setAttribute('aria-label','Cumulative CPU milliseconds through '+horizon+' edits for fresh, '+client+' and '+other.client);
+ const max=Math.max(r.f[horizon],r.a[horizon],other.a[horizon]),ratio=x=>x.toFixed(2)+'×';
  let s='';
- for(let i=0;i<=4;i++)s+=line([75,205-i*46],[655,205-i*46],'#36505c')+text(4,210-i*46,(max*i/4000).toFixed(1),'#bed2db',13)+text(73+i*144,229,i*32,'#bed2db',13);
- for(const [curve,c]of [[r.f,'#ffcf84'],[r.a,'#8bead7'],[other.a,'#dcadff']])s+='<polyline '+(curve===other.a?'stroke-dasharray="6 5" ':'')+'stroke="'+c+'" stroke-width="3" fill="none" points="'+curve.map((v,i)=>[75+i*4.5,205-184*v/max].join(',')).join(' ')+'"/>';
+ for(let i=0;i<=4;i++)s+=line([75,205-i*46],[655,205-i*46],'#36505c')+text(4,210-i*46,(max*i/4000).toFixed(1),'#bed2db',13)+text(73+i*144,229,i*horizon/4,'#bed2db',13);
+ for(const [curve,c]of [[r.f,'#ffcf84'],[r.a,'#8bead7'],[other.a,'#dcadff']])s+='<polyline '+(curve===other.a?'stroke-dasharray="6 5" ':'')+'stroke="'+c+'" stroke-width="3" fill="none" points="'+curve.slice(0,horizon+1).map((v,i)=>[75+i*576/horizon,205-184*v/max].join(',')).join(' ')+'"/>';
  $('plot').innerHTML=s;
  $('readout').textContent='CPU ms vs edits · first answer '+(r.f[0]/1000).toFixed(3)+' ms fresh / '+(r.a[0]/1000).toFixed(3)+' ms '+client+' · '+(r.cross==null?'no lead through 128':'sustained lead at edit '+r.cross);
- document.querySelector('tbody').innerHTML=data.map(d=>'<tr class="'+(d===r?'pick':'')+'">'+[d.k,ratio(d.a[0]/d.f[0]),d.cross??'—',ratio(d.f.at(-1)/d.a.at(-1)),...d.worst.slice(0,3)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+ const badge=(v,c)=>'<span class="badge" style="background:'+c+'">'+v+'</span>';
+ const crossing=x=>badge(x,x<=1?'#76f4ae':x<=5?'#73d9b1':x<=10?'#82cbff':x<=20?'#ffd98a':x>50?'#ff918a':'#ffb07a');
+ const speed=x=>badge(ratio(x),x>10?'#76f4ae':x>=5?'#73d9b1':x>=2?'#82cbff':x<.5?'#ff918a':x<.95?'#ffd98a':'#bdcdd4');
+ $('pairRows').innerHTML=paired.filter(d=>d.n===r.n&&d.client===client).map(d=>{
+  const peaks=d.byEdit[$('direction').value]||d.worst;
+  return '<tr>'+['K'+d.k,d.w,ratio(d.a[0]/d.f[0]),crossing(d.cross),...[8,32,128].map(i=>speed(d.f[i]/d.a[i])),...peaks].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ }).join('');
+ $('original').innerHTML=original.filter(d=>d.n===r.n&&d.client===client).map(d=>'<tr class="'+(d===r?'pick':'')+'">'+[d.k,ratio(d.a[0]/d.f[0]),d.cross??'—',ratio(d.f.at(-1)/d.a.at(-1)),...d.worst.slice(0,3)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
 }
 $('method').onchange=()=>{$('client').value=$('method').value;switchClient()};
-$('size').onchange=$('level').onchange=plot;switchClient();
+$('horizon').onchange=$('names').onchange=$('direction').onchange=$('size').onchange=$('level').onchange=plot;switchClient();
