@@ -27,6 +27,13 @@ if os.path.exists(out):
 shutil.copytree(os.path.join(root, "reports"), out)
 os.remove(os.path.join(out, "series.json"))
 
+# Keep standalone historical sources intact. The quadtree has its own spatial legend.
+from pathlib import Path
+for name in ("017/index.html","023/index.html","024/astar-archive.html","025/index.html"):
+    page = Path(out) / name
+    markup = page.read_text()
+    page.write_text(markup.replace("</body>", '<script type="module" src="../visual-legend.js"></script></body>'))
+
 cards = []
 for r in sorted(series, key=lambda r: -r["n"]):
     nnn = "%03d" % r["n"]

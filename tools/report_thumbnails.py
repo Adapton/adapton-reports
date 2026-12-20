@@ -30,7 +30,9 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==25:
+    if number==26:
+        return '<img src="026/thumbnail.svg" width="1060" height="590" style="display:block;width:100%;height:auto" alt="">'
+    elif number==25:
         return ('<img src="025/thumbnail.svg" width="877" height="605" '
                 'style="display:block;width:100%;height:auto" alt="">')
     elif number==24:
