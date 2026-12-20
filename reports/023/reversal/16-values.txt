@@ -1,0 +1,2 @@
+12 12-obinary 17-obinary 17-orec1 append(17)(17) append(3)(17) input(16-element) recLeft(17) recRight(16)
+12 12-obinary 17-obinary 17-orec1 append(17)(17) append(3)(17) input(16-element) recLeft(17) recRight(16)

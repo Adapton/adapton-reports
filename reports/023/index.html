@@ -65,10 +65,10 @@ mark{background:#ffcf86;border-radius:4px;padding:2px 3px;color:#152430}
 #hSpeed{background:#183542;color:white;border-radius:6px}#hEvent{font:13px monospace;color:#a2f4df;overflow-wrap:anywhere}
 .movie #pivotInfo strong{color:#ffda89}.movie #siteEdges{max-height:108px}
 .diffKey,.settled .eventKey{display:none}.settled .diffKey{display:inline}
-</style></head><body>
+</style><link rel="stylesheet" href="reversal/player.css"></head><body>
 <header><a href="../">Adapton implementation notes</a> <span>Report 023 · 20 December 2026 · Work in progress</span></header>
 <h1>A replay from the demand root</h1>
-<p class="lead">Where does one point on a circle live in a demanded computation graph? <a href="#merge">Jump to 3D mergeSort</a> or follow the pivot from its geometric split to a slot in the output list, then to the level tree built by demanding that list.</p>
+<p class="lead">Where does one point on a circle live in a demanded computation graph? <a href="#merge">Jump to 3D mergeSort</a>, <a href="#reversal">replay list reversal</a> or follow the pivot from its geometric split to a slot in the output list, then to the level tree built by demanding that list.</p>
 <div class="lab output" id="prototype">
 <div class="bar row"><div id="outbar"><button id="outputMode" aria-pressed="true">Recursive DCG</button><button id="movieMode" aria-pressed="false">Recursive edit movie</button><button id="graphMode" aria-pressed="false">K2 event replay</button></div><div class="row"><button data-frame="185">Initial answer</button><button data-frame="194">Signal</button><button data-frame="205">Repair</button><button data-frame="292">Removed</button><button data-frame="399">Restored</button></div></div>
 <div id="hMovie">
@@ -219,4 +219,13 @@ scene  = derive(record, frame, layoutVersion)
 </ol>
 <p>This prototype uses a <a href="derive.py">small offline adapter</a>, the <a href="points.csv">actual input coordinates</a>, <a href="objects.json">derived scene data</a> and a <a href="viewer.js">Three.js viewer</a>. Its compact data format is illustrative. The next test is to regenerate the initial scene through a native root inspector and compare it with the history-derived checkpoint. <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/023">Sources and reproduction</a>.</p>
 </article>
+<section id="reversal"><article><h2>Reversal · what happens when a chunk disappears?</h2>
+<p>Start with 24 occurrences numbered 0 through 23. Look through the source list toward the conversion, the level tree, the recursive calls, the append tails and the final demand tree. Each fork takes its right stream first. Each leaf reverses its own array. Dashed green links show the tree pointers read after each completed demand. Solid lines show recorded actions. The labels on tree leaves identify the original chunk heads, even after reversal.</p>
+<p>Choose <b>Remove</b> and then <b>Settled</b>. Try <b>Restore</b> next. Both buttons start from the recorded state immediately before that edit. Select a node to see incoming and outgoing actions. A paired put and force retains both IDs in the inspector.</p></article>
+<div id="replay" data-mode="reverse"></div>
+<article><h3>Two ways to remove one occurrence</h3>
+<p>At K2 the six chunks begin at 0, 3, 12, 16, 17 and 22. Removing 6 shortens the second chunk. Its linked-list cell is named 0 after its predecessor. The edit and restoration each signal 21 edges and begin 11 repairs.</p>
+<p>Removing 16 empties its chunk. The indexed input descriptor stays in place, while the output loses a leaf. Removal signals 22 edges and starts 12 repairs. Restoration signals 19 and starts 13. A symmetric edit pair can do asymmetric work. Compare the two settled demand trees.</p>
+<p>The <a href="reversal/capture.sh">fixture</a> runs <a href="../022/study/reverse.ml">the reversal driver</a> in history mode with a fixed occurrence and checks the complete output after each demand. The <a href="observe.ml">outer observer</a> compares stored values with the stack empty. History includes outer actions. The <a href="../022/#reverse">K10 performance counts</a> use a separate mode and workload. Next, follow a <a href="../024/">boulder move in A*</a>.</p></article></section>
+<script type="module" src="reversal/player.js"></script>
 <script type="module" src="merge.js?edit=2"></script><script type="module">import('./viewer.js?movie=1').catch(e=>{document.getElementById('phase').textContent='Viewer unavailable';document.getElementById('outExplain').textContent='This preview requires WebGL 2.';document.getElementById('state').textContent='Could not start the 3D viewer. Enable WebGL 2 or use the linked history below.';console.error(e)})</script></body></html>

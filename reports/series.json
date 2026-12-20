@@ -196,5 +196,14 @@
     "date": "2026-12-20",
     "kind": "Design proposal",
     "blurb": "Orbit a QuickHull history in Three.js. Follow a point from the input plane to the demand root and explore how each Core library could derive the same scene independently."
+  },
+  {
+    "n": 24,
+    "wip": true,
+    "title": "Where does a boulder move reach?",
+    "subtitle": "Spatial DCG explorers for search",
+    "date": "2026-12-20",
+    "kind": "Visual study",
+    "blurb": "Move a boulder beside the gem and follow two projected reads back to the A* demand root. Replay the return trip and inspect the changed first step."
   }
 ]

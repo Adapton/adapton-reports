@@ -1,0 +1,32 @@
+@
+input(3-binary) input(0-element) input(17-binary)
+input(17-binary) input(16-binary) input(22-binary)
+input(22-binary) input(17-element) input(22-element)
+input(16-binary) input(12-binary) input(16-element)
+input(12-binary) input(3-element) input(12-element)
+3-obinary 17-obinary 0-obinary
+0-obinary 3-oelement 0-oelement
+17-obinary 22-oelement 16-obinary
+16-obinary 17-oelement 12-obinary
+12-obinary 16-oelement 12-oelement
+@
+input(3-binary) input(0-element) input(17-binary)
+input(17-binary) input(16-binary) input(22-binary)
+input(22-binary) input(17-element) input(22-element)
+input(16-binary) input(12-binary) input(16-element)
+input(12-binary) input(3-element) input(12-element)
+3-obinary 17-obinary 0-obinary
+0-obinary 3-oelement 0-oelement
+17-obinary 22-oelement 12-obinary
+12-obinary 17-oelement 12-oelement
+@
+input(3-binary) input(0-element) input(17-binary)
+input(17-binary) input(16-binary) input(22-binary)
+input(22-binary) input(17-element) input(22-element)
+input(16-binary) input(12-binary) input(16-element)
+input(12-binary) input(3-element) input(12-element)
+3-obinary 17-obinary 0-obinary
+0-obinary 3-oelement 0-oelement
+17-obinary 22-oelement 16-obinary
+16-obinary 17-oelement 12-obinary
+12-obinary 16-oelement 12-oelement

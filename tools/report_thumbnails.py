@@ -30,7 +30,18 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==23:
+    if number==24:
+        for y,row in enumerate(["....",".#..",".#..","..#.","..#.",".##.","..#."]):
+            for x,t in enumerate(row):
+                rect(36+23*x,10+23*y,21,21,gold if (x,y)==(2,6) else teal if t=='.' else line,3,.75)
+        path("M47 21 H116 V159",ink,2)
+        for i in range(5):
+            x=172+30*i
+            path(f"M232 24 L{x} 91 V147",teal)
+            rect(x-6,141,12,12,teal,2)
+            add(f'<circle cx="{x}" cy="91" r="7" fill="{violet}"/>')
+        add(f'<circle cx="232" cy="24" r="8" fill="{violet}"/>')
+    elif number==23:
         # Initial answer, pivot 4. Keep all five layers and the membership lines.
         return ('<img src="023/recursive-dcg.webp" width="924" height="648" '
                 'style="display:block;width:100%;height:auto" alt="">')
