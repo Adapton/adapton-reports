@@ -1,0 +1,163 @@
+// Runs only at completed checkpoints. All sites and action IDs come from
+// the expanded history. Pointer links and membership have distinct styles.
+export function layers({T,V,$,d,mesh,mat,rod,ball,cube,cone,ring:ringForLayer,label,pickable,outputs,graphs}){
+ const axis=V(0,1,0);
+ function tag(s,p,cls=''){const el=label(s,p);el.classList.add(...cls.split(' ').filter(Boolean))}
+ function link(a,b,w,c,opacity=1){rod(a,b,w,c,opacity)}
+ function action(a,b,kind,alpha){
+  const dir=b.clone().sub(a).normalize(),pf=kind==='putForce',force=kind==='force'||pf;
+  const tip=b.clone().addScaledVector(dir,-.52);
+  const blue=0x20c3e1,green=0x08bc99;
+  if(pf){const side=V(0,0,1).cross(dir).normalize();for(const w of [-.11,.11])link(a.clone().addScaledVector(side,w),tip.clone().addScaledVector(side,w),.049,blue,alpha)}
+  link(a,tip,pf?.083:force?.052:.035,pf?green:kind==="get"||force?blue:green,alpha);
+  if(force){
+   const side=V(0,0,1).cross(dir).normalize();
+   const q=tip.clone().addScaledVector(dir,-.59);
+   const l=q.clone().addScaledVector(side,.31),r=q.clone().addScaledVector(side,-.31);
+   for(const [x,y]of [[l,tip],[r,tip],[l,r]])link(x,y,.055,blue,alpha)
+  }
+  if(!force||pf)for(let i=0;i<(kind==='put'?2:1);i++){
+   const p=tip.clone().addScaledVector(dir,pf?-.86:-.21-i*.4);
+   const h=mesh(cone,mat(kind==='get'?blue:green,alpha),p,1);h.scale.set(.22,.42,.22);h.quaternion.setFromUnitVectors(axis,dir)
+  }
+ }
+ return function draw(frame,choice,selected){
+  const out=outputs[frame],g=graphs[frame],order=g.order;
+  const p=new Map(),family=new Map(),pointers=[],names=new Map(),segments=[],loc=new Map(),path=new Map();
+  const gap=+$('spread').value/80;
+  function set(k,x,y,z,layer){p.set(k,V(x,y*gap,z));family.set(k,layer)}
+  const xOf=i=>(i-(order.length-1)/2)*2.22;
+  const offset=v=>d.points[v][2]/1e12*.23;
+  const after=choice==='close'?'close':String(choice),id=choice==='close'?0:+choice;
+  const pivot='cons-'+after,slot=order.indexOf(pivot);
+  const reservation=g.reservations.findIndex(x=>x[1]===id);
+  const call=Object.keys(g.pivots).find(v=>g.pivots[v]===id);
+  const highlighted=new Set([call,pivot,'tail-'+after,'point '+id]);
+  for(const [i,x,y]of d.points)if(frame!==292||i!==6)set('point '+i,x/1e12,0,-y/1e12,'domain');
+  const leaves=Object.keys(g.members).sort((a,b)=>+a.slice(6)- +b.slice(6));
+  for(const [j,k]of leaves.entries()){
+   const x=(j-2.5)*8,omit=k.slice(6)+'-omit';
+   set(k,x,-4,0,'input');set(omit,x,-2,-2,'input');
+   names.set(k,k.slice(6)+' · '+g.members[k].length);
+   if(g.members[k].includes(id)){highlighted.add(k);highlighted.add(omit)}
+  }
+  function input(k){
+   if(p.has(k))return p.get(k);
+   const [l,r]=g.children[k],a=input(l),b=input(r);
+   set(k,(a.x+b.x)/2,Math.min(a.y,b.y)/gap-2.55,0,'input');
+   pointers.push([k,l],[k,r]);return p.get(k)
+  }
+  const bottom=Object.keys(g.children).find(v=>!Object.values(g.children).flat().includes(v));input(bottom);
+  const positions=new Map();
+  order.forEach((k,i)=>{
+   const x=xOf(i),s=k.slice(5);positions.set(+s,x);
+   set(k,x,18,0,'list');set('tail-'+s,x+.55,19.65,0,'list');
+   names.set(k,s==='close'?'0′':s);
+   pointers.push([k,'tail-'+s]);if(i+1<order.length)pointers.push(['tail-'+s,order[i+1]])
+  });
+  function solve(k,depth){
+   const kids=g.calls[k];let x,z;
+   if(!kids.length){
+    const [,a,b]=k.split('-').map(Number);
+    x=(positions.get(a)+(b===0?xOf(order.length-1):positions.get(b)))/2;
+    z=(offset(a)+offset(b))/2;
+   }else{
+    const [l,r]=kids.map(v=>solve(v,depth+1));
+    x=k==='solve'?0:positions.get(g.pivots[k]);z=k==='solve'?0:offset(g.pivots[k]);
+    if(k!=='solve')names.set(k,'P'+g.pivots[k]);
+   }
+   set(k,x,15.6-depth*2.12,z,'solve');return p.get(k)
+  }
+  solve('solve',0);
+  let start=0,chunk='',index=0;
+  for(const [key,xs]of out.chunks){
+   let x=(xOf(start)+xOf(start+xs.length-1))/2;
+   const producer=key==='0'?'head':key+'-more',leaf=key+'-oelement';
+   set(producer,x,21.55,1,'index');set(leaf,x,24,0,'index');
+   if(key!=='0'){set(key+'-orec1',x-1,23,-4,'index');set(key+'-orec2',x+1,25,-5,'index')}
+   names.set(leaf,key==='0-close'?'close':'C'+key);
+   if(start<=slot&&slot<start+xs.length){
+    chunk=key;index=slot-start;highlighted.add(producer);highlighted.add(leaf)
+   }
+   segments.push([xOf(start)-.78,xOf(start+xs.length-1)+.78,key]);start+=xs.length
+  }
+  set('end',xOf(order.length-1)+2,21.55,1,'index');
+  function tree(t){
+   if(typeof t==='string')return t+'-oelement';
+   const [key,level,left,right]=t,k=key+'-obinary',l=tree(left),r=tree(right);
+   const a=p.get(l),b=p.get(r);
+   set(k,(a.x+b.x)/2,Math.max(a.y,b.y)/gap+2.4,0,'index');
+   pointers.push([k,l],[k,r]);path.set(l,k);path.set(r,k);
+   names.set(k,key==='0-close'?'close':key);return k
+  }
+  const top=tree(out.tree);set('demand',p.get(top).x,36,0,'index');names.set('demand','demand');
+  const route=[];for(let k=chunk+'-oelement';k;k=path.get(k)){route.push(k);highlighted.add(k)}
+  if(Object.keys(g.sites).some(k=>!p.has(k)))throw Error('Unplaced site');
+  const visible=k=>p.has(k)&&$('show-'+family.get(k)).checked;
+  const bundles=new Map(),details=[];
+  for(const [a,b,t,i] of g.actions){
+   if(selected&&(a===selected||b===selected))details.push('#'+i+' '+a+' → '+b+' · '+t);
+   const key=a+'|'+b;let rec=bundles.get(key)||{a,b,types:new Set()};rec.types.add(t);bundles.set(key,rec)
+  }
+  const bright=0xffc361;
+  if($('show-domain').checked){
+   for(let x=-10;x<=10;x+=5){
+    link(V(-11,0,x),V(11,0,x),.024,0x96c4cf,.3);link(V(x,0,-11),V(x,0,11),.024,0x96c4cf,.3)
+   }
+   const coords=order.map(k=>p.get('point '+(k==='cons-close'?0:k.slice(5))));
+   coords.slice(1).forEach((v,j)=>link(coords[j],v,.064,0xffcc78,.72));
+   if(call){
+    const [,a,b]=call.split('-');const tri=[a,id,b,a].map(i=>p.get('point '+i));
+    tri.slice(1).forEach((q,i)=>link(q,tri[i],.09,bright))
+   }
+   if($('membership').checked)for(const [k,ids]of Object.entries(g.members))if(visible(k))for(const i of ids){
+    const q=p.get('point '+i);if(q)link(p.get(k),q,i===id?.105:.04,i===id?bright:0xadc4eb,i===id?1:.63)
+   }
+  }
+  if($('show-list').checked)for(const [a,b,k]of segments){
+   const y=16.93*gap,c=k===chunk?bright:0x7bc8ed;
+   link(V(a,y,0),V(b,y,0),.078,c);
+   for(const x of [a,b])link(V(x,y,0),V(x,y+.38,0),.065,c)
+  }
+  for(const [a,b] of pointers)if(visible(a)&&visible(b)){
+   const hot=highlighted.has(a)&&highlighted.has(b);
+   link(p.get(a),p.get(b),hot?.136:.081,hot?bright:family.get(a)==='list'?0xb1cfeb:0x84dc93,.95)
+  }
+  for(const {a,b,types}of bundles.values()){
+   if(!visible(a)||!visible(b))continue;
+   const pf=types.has('put')&&types.has('force'),primary=pf&&family.get(a)==='solve';
+   const hot=selected?(a===selected||b===selected):(a===call&&b===pivot);
+   if(!primary&&!hot&&!$('actions').checked)continue;
+   const type=pf?'putForce':[...types][0];
+   if(pf&&primary)action(p.get(a),p.get(b),type,hot?1:.98);
+   else if(hot)action(p.get(a),p.get(b),type,1);
+   else link(p.get(a),p.get(b),.024,type==='put'?0x1ecda1:0x58bdff,.22)
+  }
+  if(visible('point '+id)&&call&&visible(call))link(p.get('point '+id),p.get(call),.065,bright,.88);
+  if(slot>=0&&visible(pivot)&&visible(chunk+'-oelement'))link(p.get(pivot),p.get(chunk+'-oelement'),.052,bright,.8);
+  for(const [k,v] of p){
+   if(!visible(k))continue;
+   const domain=family.get(k)==='domain',thunk=!domain&&g.sites[k][0]==='thunk',hot=highlighted.has(k)||k===selected;
+   const tail=k.startsWith('tail-'),branch=k.startsWith('solve-')&&!g.calls[k].length;
+   const c=domain?bright:thunk?0x4488aa:0x55aa44,r=domain?.34:tail?.29:branch?.39:k.startsWith('cons-')?.65:.55;
+   const obj=mesh(thunk||domain?ball:cube,mat(c,1,true),v,r);pickable(obj,k);
+   if(hot){const halo=mesh(ringForLayer,mat(k===selected?0xffffff:bright),v,r*1.5);halo.userData.face=true}
+   if(names.has(k)&&(k.startsWith('cons-')||hot||$('layerNames').checked||k==='demand')){
+    const cons=k.startsWith('cons-');
+    tag(names.get(k),v,(cons?'slot':'treeName')+(hot?' chosenName':''))
+   }else if(domain&&(hot||$('layerNames').checked))tag(k.slice(6),v.clone().add(V(0,.82,0)),'domainID');
+  }
+  $('scope').textContent=Object.keys(g.sites).length+' DCG sites · '+g.actions.length+' action edges';
+  $('phase').textContent=frame===185?'Initial answer':frame===292?'Removed 6':'Restored 6';
+  $('reserveSeek').max=g.reservations.length;$('reserveSeek').value=Math.max(1,reservation+1);
+  $('reserveCount').textContent=(reservation<0?'—':reservation+1)+' / '+g.reservations.length;
+  const chunkValues=out.chunks.find(([k])=>k===chunk)?.[1]||[];
+  const desc=call?'Segment '+call.slice(6).replace('-',' → '):'Endpoint';
+  $('pivotInfo').innerHTML='<h3>'+(call?'Pivot ':'Point ')+(choice==='close'?'0 · close':id)+'</h3>'+desc+' · slot '+(slot+1)+' of '+order.length+
+    '<p>Chunk <b>'+chunk+'</b> · offset '+index+'</p><div id="chunkText">'+chunkValues.map((v,i)=>i===index?'<mark>'+v+'</mark>':v).join('  ')+'</div><div class="note" id="treePath">Leaf → root · '+route.map(v=>v.split('-o')[0]).join(' → ')+'</div>';
+  $('outExplain').textContent=(reservation<0?'No new pivot reservation for this slot.':'Reservation '+(reservation+1)+' · '+call+' allocates '+pivot+'.')+'  '+(selected?'Selected '+selected:'Click any site to inspect its recorded edges.');
+  $('siteEdges').replaceChildren();
+  if(selected)for(const row of details){const li=document.createElement('div');li.textContent=row;$('siteEdges').append(li)}
+  return {call,pivot,chunk,choice,selected}
+ }
+}

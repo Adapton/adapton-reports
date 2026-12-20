@@ -1,0 +1,105 @@
+answer
+reserve 0 4 23
+reserve 0 12 4
+reserve 0 9 12
+reserve 0 15 9
+reserve -1 0 -1
+reserve 12 8 4
+reserve 8 11 4
+reserve 4 14 23
+reserve 4 3 14
+reserve -1 12 -1
+reserve 14 16 23
+reserve 14 1 16
+reserve -1 3 -1
+reserve 16 10 23
+reserve 23 20 0
+reserve 23 17 20
+reserve 23 2 17
+reserve 23 13 2
+reserve -1 16 -1
+reserve 17 5 20
+reserve 17 19 5
+reserve 20 21 0
+reserve 20 6 21
+reserve 21 7 0
+reserve 21 22 7
+reserve -1 17 -1
+reserve 7 18 0
+reserve -1 22 -1
+reserve -1 0 -1
+chunk 0 0 15 9
+chunk 12 12 8 11 4
+chunk 3 3 14 1
+chunk 16 16 10 23 13 2
+chunk 17 17 19 5 20 6 21
+chunk 22 22 7 18
+chunk 0-close 0
+fork 3 1581569
+fork 12 524352
+leaf 0 0 15 9
+leaf 12 12 8 11 4
+fork 0-close 815168
+fork 17 786819
+fork 16 786434
+leaf 3 3 14 1
+leaf 16 16 10 23 13 2
+fork 22 524291
+leaf 17 17 19 5 20 6 21
+leaf 22 22 7 18
+leaf 0-close 0
+answer
+reserve 17 5 20
+reserve 17 19 5
+reserve 20 21 0
+reserve 21 7 0
+reserve 21 22 7
+reserve -1 17 -1
+chunk 0 0 15 9
+chunk 12 12 8 11 4
+chunk 3 3 14 1
+chunk 16 16 10 23 13 2
+chunk 17 17 19 5 20 21
+chunk 22 22 7 18
+chunk 0-close 0
+fork 3 1581569
+fork 12 524352
+leaf 0 0 15 9
+leaf 12 12 8 11 4
+fork 0-close 815168
+fork 17 786819
+fork 16 786434
+leaf 3 3 14 1
+leaf 16 16 10 23 13 2
+fork 22 524291
+leaf 17 17 19 5 20 21
+leaf 22 22 7 18
+leaf 0-close 0
+answer
+reserve 17 5 20
+reserve 17 19 5
+reserve 20 21 0
+reserve 20 6 21
+reserve 21 7 0
+reserve 21 22 7
+reserve -1 17 -1
+chunk 0 0 15 9
+chunk 12 12 8 11 4
+chunk 3 3 14 1
+chunk 16 16 10 23 13 2
+chunk 17 17 19 5 20 6 21
+chunk 22 22 7 18
+chunk 0-close 0
+fork 3 1581569
+fork 12 524352
+leaf 0 0 15 9
+leaf 12 12 8 11 4
+fork 0-close 815168
+fork 17 786819
+fork 16 786434
+leaf 3 3 14 1
+leaf 16 16 10 23 13 2
+fork 22 524291
+leaf 17 17 19 5 20 6 21
+leaf 22 22 7 18
+leaf 0-close 0
