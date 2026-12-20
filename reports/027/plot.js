@@ -5,7 +5,7 @@ function cube(k){
 }
 export function plotTable(el,name,rows,links,initial=6){
  el.insertAdjacentHTML('beforeend',`<nav><strong></strong><label>Through edit <select><option>8</option><option>32</option><option selected>128</option></select></label> ${links}</nav>
- <p class="typical"></p><figure><figcaption><span class="fresh">━ Fresh <span class="lang"></span></span>　<span class="inc">━ Adapton <span class="lang"></span></span>　Cumulative ms</figcaption><svg tabindex="0" role="img" aria-label="${name} cumulative time"></svg><output></output></figure>
+ <div class="amount"></div><div class="typical"></div><figure><figcaption><span class="fresh">━ Fresh <span class="lang"></span></span>　<span class="inc">━ Adapton <span class="lang"></span></span>　Cumulative ms</figcaption><svg tabindex="0" role="img" aria-label="${name} cumulative time"></svg><output></output></figure>
  <div class="scroll" tabindex="0"><table><thead><tr>${['Size','K',...(rows[0].variant?['Client']:[]),'Startup','Crossing','By seed','Per edit','Cum. 8','Cum. 32','Cum. 128',...(rows[0].initial?['Initial items by seed']:[]),'Signals','Reruns','Misses','Gets','Puts','Work'].map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r.n/1000}K</td><td><button title="About ${2**r.k} items">K${r.k}${cube(r.k)}</button></td>${r.variant?'<td>'+r.variant+'</td>':''}<td>${(r.a[0]/r.b[0]).toFixed(2)}×</td><td>${chip(r.cross)}</td><td>${r.seeds.map(x=>chip(x)).join('')}</td><td title="Median fresh ${(r.fresh/1000).toFixed(2)} µs / repair ${(r.repair/1000).toFixed(2)} µs">${chip(r.fresh/r.repair,true)}</td>${[8,32,128].map(i=>'<td>'+chip(r.b[i]/r.a[i],true)+'</td>').join('')}${r.initial?'<td>'+r.initial.join(' / ')+'</td>':''}${r.peaks.map(x=>'<td>'+x.toLocaleString('en-US')+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`)
  const $=s=>el.querySelector(s),svg=$('svg'),trs=[...el.querySelectorAll('tbody tr')]
  let row=Math.min(initial,rows.length-1),pos=128
@@ -15,8 +15,14 @@ export function plotTable(el,name,rows,links,initial=6){
   trs.forEach((tr,i)=>tr.setAttribute('aria-current',i===row))
   const r=rows[row]
   el.querySelectorAll('.lang').forEach((n,i)=>n.textContent=(i?r.variant:null)||r.language||'Rust')
-  $('.typical').textContent='Median per edit · '+(r.fresh/1000).toFixed(2)+' µs fresh ÷ '+(r.repair/1000).toFixed(2)+' µs repair = '+(r.fresh/r.repair).toFixed(2)+'×'
-  if(r.lengths)$('.typical').textContent+=' · '+r.lengths.join('–')+' output items across answers'
+  $('.typical').textContent='Time per edit (median) · '+(r.fresh/1000).toFixed(2)+' µs fresh ÷ '+(r.repair/1000).toFixed(2)+' µs repair = '+(r.fresh/r.repair).toFixed(2)+'×'
+  if(r.lengths){
+   const fmt=x=>x.toLocaleString('en-US'),[lo,hi]=r.lengths
+   const size=lo===hi?fmt(lo):fmt(lo)+'–'+fmt(hi)
+   $('.amount').textContent=r.d===100 && lo===n && hi===n
+    ? 'Full output · All '+fmt(n)+' items on every demand'
+    : (r.d===0?'First chunk':r.d+'% stopping rule')+' · Observed output '+size+' of '+fmt(n)+' items'
+  }
   $('strong').textContent=(r.variant?r.variant+' · ':'')+n/1000+'K · K'+k+' · '+(c==null?'No sustained lead':'Crossing at edit '+c)
   const x=i=>55+(w-74)*i/m,y=t=>h-30-(h-45)*t/max
   let html=''
