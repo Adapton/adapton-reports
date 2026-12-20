@@ -75,3 +75,21 @@ Run `ML=/absolute/path/to/adapton-ml bash levels.sh`. This reuses the peek drive
     build_us,edits_us,total_us,mean_leaf,max_leaf,edges,build_exact,build_losing,gets,signals,checks,reruns,misses,peeks,tests,exact,total_us_12345,total_us_12346,total_us_12347
 
 Leaf sizes use the matching tournament traversal, checked against the initial peek and exact counts. The first 16 fields are independent medians across seeds.
+
+## Larger clouds and independent checks
+
+Use the same ML checkout. Start with timing only. Each executable invocation uses its own graph and process. Sizes are counts of points, including endpoints. Inputs already have increasing x. This pilot uses seed 12345, uniform random integer heights in −10,000 through 10,000, level 7 input, level 6 Peek and Tree output at level 2.
+
+    bash large.sh 10000 50000 100000 1000000
+    CASE=small bash large.sh 10000 50000 100000 1000000
+
+MODES can select time (Adapton), fresh (plain QuickHull) or chain (plain monotone chain). Run a separate counted check only after timing. No event history is collected in either phase.
+
+    MODES=count bash large.sh 10000 50000 100000 1000000
+    CASE=small MODES=count bash large.sh 10000 50000 100000 1000000
+
+large.csv and nudge.csv supply the timing rows. Ignore the preliminary count rows in large.csv, which checked against monotone chain. verify.csv and nudge-check.csv are direct counted replays with linear verification. For a standalone history regression run bash large_history.sh. It compares all serialized events, node versions and edge records against large-example.json (32 points and two replacements). That fixture records this version’s behavior. It tests reproducibility, not independent semantic correctness or cross-language agreement.
+
+    points,seed,case,edits,mode,leaves,longest_leaf,closed_length,initial_nodes,initial_edges,build_us,edits_us,peak_KiB,gets,forces,signals,checks,reevaluations,misses
+
+Use clock and peak fields only from timing rows. Use graph and counter fields only from the direct count rows. Process high-water RSS includes input preprocessing. Construction includes the input tree and full first demand but excludes static names, data generation, diagnostic leaf statistics and initial coordinate export. Adapton demands the entire output tree after each edit. The two plain clients construct a closed list. No explicit export traversal is charged to Adapton.
