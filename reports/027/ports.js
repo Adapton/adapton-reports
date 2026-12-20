@@ -33,10 +33,16 @@ const grid=both.flatMap(r=>Object.entries(variants).map(([key,variant])=>({
 })))
 plotTable(document.getElementById('combinedPlot'),'Rust · full demand',grid,'<a href="ports/combined.json">Data</a>',27)
 const cases=await getData('demands')
+const ranks=await getData('ranks')
 for(const d of [0,10,25,50,100]){
  const el=document.getElementById('d'+d)
- const rows=cases.filter(r=>r.d===d).map(r=>({...r,variant:r.lang==='ml'?'OCaml':'Rust',language:r.lang==='ml'?'OCaml':'Rust'}))
- plotTable(el,el.querySelector('h2').textContent,rows,'<a href="ports/demands.json">Data</a>',4)
+ const paired=d>0&&d<100
+ const rows=(paired?ranks:cases).filter(r=>paired?r.d%100===d:r.d===d).map(r=>{
+  const language=r.lang==='ml'?'OCaml':'Rust'
+  const rule=r.d>100?'rank':'level'
+  return {...r,language,variant:language+(paired?' · '+rule:''),rule:paired?rule:null,d}
+ })
+ plotTable(el,el.querySelector('h2').textContent,rows,'<a href="ports/'+(paired?'ranks':'demands')+'.json">Data</a>',paired?9:4)
 }
 const quick=await (await fetch('quick/trial.json')).json()
 plotTable(document.getElementById('quickPlot'),'Full demand · native sorts',quick.map(r=>{

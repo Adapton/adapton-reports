@@ -92,15 +92,15 @@
     "Study",
     "Evidence",
     "027#d10",
-    "K8 at 10K / 50K. OCaml crosses at 2 / 1. Rust crosses at 9 / 7. The result is a level tree over a symbol-delimited prefix.",
+    "K8 at 10K / 50K. OCaml crosses at 2 / 1. Rust crosses at 6 / 4. The final whole chunk contains the requested rank.",
     "Measure a specialized fresh prefix baseline. Current comparison charges fresh for a full sort.",
     "2 / 1 · K8",
     "Whole benchmark",
-    "One direct replacement, one output root. The target fraction applies to input chunks and sets a stable level cutoff.",
+    "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
     {
       "status": "Evidence",
       "study": "d10",
-      "cross": "9 / 7"
+      "cross": "6 / 4"
     }
   ],
   [
@@ -110,15 +110,15 @@
     "Study",
     "Evidence",
     "027#d25",
-    "K8 at 10K / 50K. OCaml crosses at 2 / 2. Rust crosses at 9 / 10. The result is a level tree over a symbol-delimited prefix.",
+    "K8 at 10K / 50K. OCaml crosses at 2 / 1. Rust crosses at 11 / 6. The final whole chunk contains the requested rank.",
     "Measure a specialized fresh prefix baseline. Current comparison charges fresh for a full sort.",
-    "2 / 2 · K8",
+    "2 / 1 · K8",
     "Whole benchmark",
-    "One direct replacement, one output root. The target fraction applies to input chunks and sets a stable level cutoff.",
+    "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
     {
       "status": "Evidence",
       "study": "d25",
-      "cross": "9 / 10"
+      "cross": "11 / 6"
     }
   ],
   [
@@ -128,15 +128,15 @@
     "Study",
     "Evidence",
     "027#d50",
-    "K8 at 10K / 50K. OCaml crosses at 2 / 2. Rust crosses at 9 / 12. The result is a level tree over a symbol-delimited prefix.",
+    "K8 at 10K / 50K. OCaml crosses at 2 / 2. Rust crosses at 44 / 9. The final whole chunk contains the requested rank.",
     "Measure a specialized fresh prefix baseline. Current comparison charges fresh for a full sort.",
     "2 / 2 · K8",
     "Whole benchmark",
-    "One direct replacement, one output root. The target fraction applies to input chunks and sets a stable level cutoff.",
+    "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
     {
       "status": "Evidence",
       "study": "d50",
-      "cross": "9 / 12"
+      "cross": "44 / 9"
     }
   ],
   [

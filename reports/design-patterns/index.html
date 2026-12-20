@@ -136,6 +136,20 @@ recordInitial(<b>force</b>(root));
 };
 <b>let</b> answer = <b>force</b>(root);</code></pre>
 <p>Force the same root after editing. A clean force with bounded direct dependencies costs O(1). Repair work depends on the edit. Flattening the tree to check every value is a separate traversal.</p>
+<h3 id="rank">Partial demand · stop after the chunk containing the rank</h3>
+<p>Give the producer and consumer separate decisions. The producer cuts the sorted stream at local symbol levels. The consumer asks for a one-based rank <i>r</i> and builds the same output tree through the first whole chunk that reaches it. A request for rank 6 with chunk lengths 3, 5 and 4 returns 8 items. A request for rank 3 returns just the first chunk.</p>
+<pre><code><b>func</b> demandThrough(name, head, rank) {
+  force(<i>`prefix</i>(name) := <b>thunk</b> {
+    treeThrough(force(head), rank)
+  })
+};
+<b>func</b> accept(chunk, need) {
+  <b>let</b> leaf = publishLive(chunk);
+  <b>let</b> n = liveLength(leaf);
+  <b>if</b> need &lt;= n { done(leaf) }
+  <b>else</b> { more(leaf, chunk.next, need - n) }
+};</code></pre>
+<p>Inside <code>treeThrough</code>, the named recursive builder calls <code>accept</code> at each leaf. A completed branch returns its outstanding need to its caller. On <code>done</code>, finish the open tree branches without forcing another stream tail. Exclude sticky separators from live lengths. Use the same symbol-based names and gap levels as full demand. Keep one cached root across edits. See the <a href="../027/#demands">matched trials</a> and the builders in <a href="../027/ports/rank.ml">OCaml</a> and <a href="../027/ports/rank.rs">Rust</a>.</p>
 <h3>Trace one edit through the three representations</h3>
 <p>Use the K2 symbols from the overview. Give A through H the keys 8, 2, 5, 1, 7, 3, 4 and 6. Suppose F has a higher level than C. The input root splits before F. Now change B’s key from 2 to 6, preserving its symbol. Brackets below mark chunks.</p>
 <div style="overflow:auto"><table><thead><tr><th>Structure</th><th>Before</th><th>After</th></tr></thead><tbody>
@@ -304,7 +318,7 @@ recordInitial(<b>force</b>(root));
 <p><a href="../024/#fusion">Check startup and repair independently.</a> In the 24-point example, guarding reduced the initial graph from 80 to 57 reachable sites. Fusion reduced it to 52. At 10K points and K5, fusion removed another 794 median initial misses yet increased median startup time from 15.73 to 16.65 ms. Smaller graphs justify a timing experiment. They do not guarantee a speedup.</p>
 <h2 id="pitfalls">Common pitfalls</h2>
 <p>Start with what changed or what stayed unexpectedly expensive. Each group gives a failure mode, a correction and a way to check it.</p>
-<p><a href="#missing-branches">Missing recursive calls</a> · <a href="#empty-calls">Redundant child calls</a> · <a href="#cuts">Chunk boundaries</a> · <a href="#producers">Output construction</a> · <a href="#consumers">Repeated demand</a> · <a href="#identity">Names and state</a> · <a href="#evidence">Measurements</a></p>
+<p><a href="#missing-branches">Missing recursive calls</a> · <a href="#empty-calls">Redundant child calls</a> · <a href="#cuts">Chunk boundaries</a> · <a href="#producers">Output construction</a> · <a href="#rank-pitfall">Partial demand</a> · <a href="#consumers">Repeated demand</a> · <a href="#identity">Names and state</a> · <a href="#evidence">Measurements</a></p>
 <h3 id="contexts">Reviewing a loop · which stack is active?</h3>
 <p><b>Pitfall.</b> Reviewing a loop by its syntax or source file can lead us to memoize a driver’s edit schedule or overlook a whole-tree scan in a helper called by a thunk.</p>
 <p><b>Check.</b> Trace the caller. In the <a href="#driver">driver example</a>, the schedule loop runs outside. Inside <a href="#merge">mergeSort</a>, advancing two cursors to the next output cut runs inside a thunk. If a helper is shared, review each call site independently. A timer or history recorder changes neither classification.</p>
@@ -323,6 +337,10 @@ recordInitial(<b>force</b>(root));
 <p><b>Sealing at every return.</b> A sparse filter can turn large input chunks into singleton outputs. Carry pending items across input refills and recursive returns. Cut each packed stream on its own emitted symbols. A cut on the left must leave the right builder open.</p>
 <p><b>Consuming a boundary twice or skipping it.</b> Save the triggering item on the suspended stack. The empty-output guard lets the resumed chunk consume its first item. Give a repeated closing point its own occurrence symbol.</p>
 <p><b>Check.</b> Emit low L from the left child, low P at the pivot, then low R and high H from the right. Expect [L, P, R] and [H]. Try consecutive high items, empty children and a split where one side rejects every point. Count actual output chunks as well as input leaves.</p>
+<h3 id="rank-pitfall">Partial demand · a sorted prefix can still be too short</h3>
+<p><b>Confusing a level threshold with a rank.</b> Two different thresholds can stop at the same high symbol. A check against the first <i>m</i> sorted values passes even if the algorithm chooses an inadequate <i>m</i>. An exact cut inside a chunk also creates a moving boundary. Use <a href="#rank">whole chunks through the rank</a> when the client needs the item at that position.</p>
+<p><b>Check outside timing.</b> After every edit compare values and chunk boundaries against full demand. If <i>b</i> is the number of live items before the final chunk and <i>m</i> the returned length, require <b>b &lt; r ≤ m</b>. Include a rank exactly on a boundary and one immediately after. To check excess forcing separately, inspect the history for a force of the final chunk’s tail by the consumer. Correct lengths alone cannot detect that extra work.</p>
+<p><b>Check reuse separately.</b> A remaining count is a changing argument. Keep it out of names and producer cuts. Even with stable names, an edit that moves one key across the prefix can change the argument to many downstream calls. Inspect misses and puts as well as merge work before adopting the implementation. In <a href="../027/#rank-repair">Report 27, edit 43</a>, only the remaining count changed on 166 of 189 OCaml misses. A candidate for further study is to cache complete subtrees with live sizes and carry the rank only along the final partial path.</p>
 <h3 id="consumers">Repeated demand · no values changed, yet demand scales with output size</h3>
 <p id="linear-redemand"><b>Rewalking a cached stream.</b> A caller that follows every next pointer pays for every chunk, even when every force hits. With C chunks, the walk still takes O(C). Keep a <a href="#demand">cached full-demand root</a> over the chunk stream and re-force that root.</p>
 <p><b>Hiding the walk inside one large thunk.</b> A single force can still examine C outgoing edges. In adapton-ml a clean-trace check scans the thunk’s direct dependencies. A changed result can also rerun the entire drain. Distribute the demands among bounded-degree thunks using the chunk levels. Check the fan-out and repair work as well as the number of calls made by the client.</p>

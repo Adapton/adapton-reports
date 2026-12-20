@@ -21,7 +21,8 @@ export function plotTable(el,name,rows,links,initial=6){
    const size=lo===hi?fmt(lo):fmt(lo)+'–'+fmt(hi)
    $('.amount').textContent=r.d===100 && lo===n && hi===n
     ? 'Full output · All '+fmt(n)+' items on every demand'
-    : (r.d===0?'First chunk':r.d+'% stopping rule')+' · Observed output '+size+' of '+fmt(n)+' items'
+    : (r.d===0?'First chunk':r.rule==='rank'?'Through rank '+fmt(Math.ceil(n*r.d/100)):r.d+'% level cutoff')+' · Observed output '+size+' of '+fmt(n)+' items'
+   if(r.rule)$('.amount').textContent+=' · '+r.short+' of 387 answers short of rank '+fmt(Math.ceil(n*r.d/100))
   }
   $('strong').textContent=(r.variant?r.variant+' · ':'')+n/1000+'K · K'+k+' · '+(c==null?'No sustained lead':'Crossing at edit '+c)
   const x=i=>55+(w-74)*i/m,y=t=>h-30-(h-45)*t/max
