@@ -178,8 +178,10 @@ function draw(){
  if(visible.has(4))for(const [id,p] of plane){
   const [x,y]=project(p),gone=id===pick&&(idx?which===0:which===1);
   const hot=selectedPoint===id||output.get(chosen)?.ids?.includes(id)||input.get(chosen)?.ids?.includes(id);
+  const marked=points[id][3]&&!gone;
+  if(marked)shapes.push([topView?-999:999,'<path data-mark="'+id+'" transform="translate('+x+' '+y+')" d="M0 -14L14 0 0 14 -14 0Z" stroke="#f8faff" stroke-width="2" fill="none" pointer-events="none"/>']);
   shapes.push([topView?-999:999,'<circle data-point="'+id+'" cx="'+x+'" cy="'+y+'" r="'+(hot?8:5.6)+'" fill="'+(gone?'none':hot?'#fff4c5':'#ffc46c')+'" stroke="'+(hot?'#ff9f4a':'#473527')+'" stroke-width="2"><title>Point '+id+'</title></circle>']);
-  if(hot||visible.has(8))labels.push(text(x,y-12,id))
+  if(hot||visible.has(8)||marked)labels.push(text(x,y-(marked?19:12),id))
  }
  const skip=new Set();
  for(const [j,id] of f.actions.entries()){
@@ -212,6 +214,7 @@ function draw(){
  $('#position').textContent=idx+' / '+slider.max;
  $('#caption').textContent=(end?'Settled · '+f.summary:idx?'Stack '+f.depth+' · '+ev.type+' · '+(edge?'#'+ev.edgeId+' '+edge.source[0]+' → '+edge.target[0]+' '+edge.action.type+(edge.action.projection||''):ev.nodeId?.[0]||''):'Before edit')+' · '+f.signals+(f.signals===1?' signal':' signals')+(end?' · stack empty':'');
  $('#legend').innerHTML=end?'<b style="color:#64f1da">Same value · cleaned edge</b><br><b style="color:#ffb768">Changed value · new edge</b><br>Slate · untouched':'Green square · cell<br>Blue sphere · thunk<br>Pink · signaled edge<br>Amber ring · repairing<br>Mint · current action';
+ if(visible.has(4))$('#legend').innerHTML+='<br>◇ Spatial mark · two split a region';
  $('#answer').textContent=idx&&!end?'Repair pending':keys.filter(k=>output.get(k)?.ids).length+' buckets · '+keys.reduce((n,k)=>n+(output.get(k)?.ids?.length||0),0)+' points';
  const column=active?[...regions].filter(([name,r])=>r.path===active.path&&live.has(name)).sort(([a],[b])=>pos.get(b).p.y-pos.get(a).p.y):[];
  $('#path').textContent=active?'J'+active.path+' · '+column.length+' live joins · input forks '+column.map(([,r])=>r.gap).join(', ')+(output.has(chosen)?' · output '+chosen:' · no output cell'):'Point '+selectedPoint+' · '+(source||'absent')+' → '+(owner||'absent')+' · '+(output.get(chosen)?.ids?'bucket ['+output.get(chosen).ids.join(', ')+']':chosen);
@@ -261,7 +264,7 @@ async function load(){
  if(token!==loadToken)return;
  pick=id;trace=JSON.parse(h);root='index';
  values=v.trim().split('\n').map(s=>new Set(s.split(' ')));
- points=l.trim().split('\n').slice(-24).map(s=>s.split(' ').slice(0,3).map(Number));
+ points=l.trim().split('\n').slice(-24).map(s=>{const [id,x,y,mark]=s.split(' ');return [+id,+x,+y,mark==='true']});
  states=l.trim().split('\n').slice(0,-24).join('\n').split('@\n').slice(1).map(chunk=>{
   const state=new Map();
   for(const row of chunk.trim().split('\n')){
