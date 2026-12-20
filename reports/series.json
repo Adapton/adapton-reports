@@ -205,5 +205,14 @@
     "date": "2026-12-20",
     "kind": "Visual study",
     "blurb": "Watch a point removal collapse a branch of the quadtree. Compare absolute and parent-relative coordinates when an editor opens a strip of empty space between regions."
+  },
+  {
+    "n": 25,
+    "wip": true,
+    "title": "When do merge streams rejoin?",
+    "subtitle": "Balancing the input tree and keeping sorted cuts stable",
+    "date": "2026-12-20",
+    "kind": "Visual study",
+    "blurb": "Replay a mergeSort edit, then trace a single replacement through 100,000 values. Compare the time to overtake fresh sorting with the work saved by keeping a separator where a key used to be."
   }
 ]

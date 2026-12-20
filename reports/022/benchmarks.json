@@ -59,7 +59,7 @@
     "Evidence",
     "022#merge",
     "K9 at 10K / 50K / 100K. Startup 2.09× / 2.89× / 3.25×. At 128 replacements the speedups were 2.05× / 4.87× / 7.27×.",
-    "Trace the 100K K9 cut movement at edit 142. It emitted 242,759 items across merges.",
+    "Balance plus sticky stream cuts reduced the worst input-cut repair to 43,086 emissions. Repeat across K, sizes and repeated moves before promotion.",
     "3 / 3 / 3 · sustained",
     "Whole benchmark",
     "One indexed leaf update and one full output-tree force. The direct driver extends the merged v7 tree sort."
