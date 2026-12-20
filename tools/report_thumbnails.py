@@ -31,13 +31,8 @@ def thumbnail(number):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
     if number==25:
-        for y,label,widths in [(35,'Direct · 99,861 emitted',[.069,99.861,.07]),(113,'Balanced + sticky · 5,054 emitted',[3.153,87.707,1.901,7.239])]:
-            text(150,y,label,15)
-            x=18
-            for i,w in enumerate(widths):
-                rect(x,y+12,w*2.64,20,gold if i%2==int(y==35) else teal,0)
-                x+=w*2.64
-        text(150,174,'87,707 reused in the middle',13,teal)
+        return ('<img src="025/thumbnail.svg" width="877" height="605" '
+                'style="display:block;width:100%;height:auto" alt="">')
     elif number==24:
         return ('<img src="024/points/thumbnail.svg" width="1000" height="890" '
                 'style="display:block;width:100%;height:auto" alt="">')

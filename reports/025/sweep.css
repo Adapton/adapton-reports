@@ -1,0 +1,18 @@
+#sweep{--a:var(--link,#006b5c);--bg:var(--paper,#fbfbf7);max-width:1140px;margin:2rem auto;scroll-margin-top:1em}
+#sweep .controls{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin:1rem 0}
+#sweep select,#sweep button{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--a);padding:.35rem .55rem;border-radius:6px;cursor:pointer}
+#sweep button[aria-pressed=true]{background:var(--a);color:var(--bg)}
+#sweep .ks-wrap{max-width:100%;overflow:auto}
+#sweep table{width:100%;font-size:.87rem;font-variant-numeric:tabular-nums;min-width:0;border-collapse:collapse;table-layout:auto}
+#sweep th,#sweep td{width:auto;text-align:right;padding:.5rem .35rem;vertical-align:middle;white-space:nowrap;border-bottom:1px solid var(--rule,var(--line))}
+#sweep :is(td,th):first-child{text-align:left}
+#sweep td svg{display:block;margin:auto}#sweep small{display:block}
+#sweep .selected{background:color-mix(in srgb,var(--a) 10%,transparent)}
+#ks-plot,#ks-step{width:100%;max-width:940px;margin:auto;display:block;fill:var(--ink);accent-color:var(--a)}
+#ks-info{display:block;text-align:center;font-variant-numeric:tabular-nums;margin:.8em auto}
+#sweep #ks-body td:first-child{text-align:center}
+@media(prefers-color-scheme:dark){#sweep{--a:#68e3c1;--bg:#132026}}
+@media(max-width:720px){#sweep table,#sweep tbody,#sweep td,#sweep tr{display:block}#sweep thead{display:none}#sweep tr{padding:.55rem;border:1px solid var(--rule,var(--line));margin-bottom:.7em}#sweep td{white-space:normal;text-align:left;padding:.3rem;border:0}#sweep td:before{content:attr(data-label) " · ";font-weight:bold}#sweep #ks-body td:first-child:before{content:none}#ks-plot{font-size:20px}}
+#sweep .cross{display:inline-block;text-align:center;min-width:2.45em;padding:.15em .65em;border-radius:99px;font-weight:700;line-height:1.5}
+#sweep .slow{background:#b42335;color:#fff}#sweep .c1{background:#087552;color:white}#sweep .c5{background:#a4ecd7;color:#094a3a}#sweep .c10{background:#bcdbff;color:#133d70}#sweep .c20{background:#ffda93;color:#653a00}
+@media(prefers-color-scheme:dark){#sweep .slow{background:#ff9296;color:#501017}#sweep .c1{background:#67f5ac;color:#063e2a}#sweep .c5{background:#18594e;color:#b6f6e3}#sweep .c10{background:#214a72;color:#c9e4ff}#sweep .c20{background:#624421;color:#ffdf9c}}

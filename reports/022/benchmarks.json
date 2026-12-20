@@ -57,12 +57,12 @@
     "Study",
     "Merged",
     "Evidence",
-    "022#merge",
-    "K9 at 10K / 50K / 100K. Startup 2.09× / 2.89× / 3.25×. At 128 replacements the speedups were 2.05× / 4.87× / 7.27×.",
-    "Balance plus sticky stream cuts reduced the worst input-cut repair to 43,086 emissions. Repeat across K, sizes and repeated moves before promotion.",
+    "022#sweep",
+    "Balanced + sticky K9 at 10K / 50K / 100K. Startup 2.15× / 3.03× / 3.80×. At edit 128, 1.88× / 5.06× / 6.22×. Worst cut repairs emitted 16,389 / 33,286 / 43,086 items.",
+    "At 100K compare K8 and K9 on repeated edits to one leaf. Check marker retention and patch growth before promotion.",
     "3 / 3 / 3 · sustained",
     "Whole benchmark",
-    "One indexed leaf update and one full output-tree force. The direct driver extends the merged v7 tree sort."
+    "A direct handle updates one named leaf. One force demands the full output tree. Study variant adds balanced forks and sticky sorted cuts."
   ],
   [
     "Sorting",
