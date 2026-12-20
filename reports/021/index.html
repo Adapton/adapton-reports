@@ -12,12 +12,12 @@ select,input{font:inherit;color:inherit;accent-color:var(--test)}select{padding:
 <header><div class="meta"><a href="../">Adapton implementation notes</a> / 021 · 19 December 2026 · <strong class="status">Work in progress</strong></div>
 <h1>QuickHull without append</h1>
 <div>Level trees in, a linked hull out</div>
-<nav><a href="#abstract">Abstract</a><a href="#intro">Introduction</a><a href="#setup">Setup</a><a href="#results">Results</a><a href="#explorer">Explorer</a><a href="#demand">Full demand</a><a href="#repair">Repair histories</a><a href="#tournament">Tournament</a><a href="#peek">Peek</a><a href="#discussion">Discussion</a><a href="#related">Related work</a><a href="#conclusion">Conclusion</a><a href="#appendix">Listings</a></nav></header>
+<nav><a href="#abstract">Abstract</a><a href="#intro">Introduction</a><a href="#setup">Setup</a><a href="#results">Results</a><a href="#explorer">Explorer</a><a href="#demand">Full demand</a><a href="#repair">Repair histories</a><a href="#tournament">Tournament</a><a href="#peek">Peek</a><a href="#levels">Leaf sweep</a><a href="#discussion">Discussion</a><a href="#related">Related work</a><a href="#conclusion">Conclusion</a><a href="#appendix">Listings</a></nav></header>
 <section id="abstract"><h2>Abstract</h2>
 <p>How can the left half of a convex hull finish before the right half knows its first point? In CEAL’s QuickHull, the left call knows where the next pointer will live. The right call fills that location. We bring this idea to adapton-ml, replacing CEAL’s input lists with level trees and retaining its linked output.</p>
 <p>With 4,096 points and 128 one-unit moves at level 7, the comparison version took <b>7.92 ms</b> including the first answer. Fresh QuickHull took 19.48 ms and exact reads took 31.59 ms. Random height replacements reversed the result. Recording the outcome of a geometric test helps most when a point moves without changing the answer to that test.</p></section>
 <section><p>In a <a href="#demand">second experiment</a>, we suspend an explicit iterator at output boundaries. A level tree over the resulting stream lets the client demand the whole hull again through a bounded root. The difference is clearest when many chunks survive unchanged. <a href="#repair">Repair histories</a> show where the saved traversal goes. A tree can keep the old root while spending more work checking its children.</p></section>
-<section><p>A <a href="#tournament">farthest-point tournament</a> uses the same input symbols to cache smaller matches inside large leaves. On the 256-point arc it reduced cumulative time from 13.19 to 10.96 ms at level 5. Splitting down to single points increased it to 20.78 ms.</p><p>Can we avoid depending on temporary leaders altogether? <a href="#peek">Peeking and verifying the final winner</a> cut total CPU time by 39% on the arc and 16% on small nudges in a matched rerun. On replacement edits the same strategy more than doubled the cost. Keeping the verification local to each input leaf avoided that penalty.</p></section>
+<section><p>A <a href="#tournament">farthest-point tournament</a> uses the same input symbols to cache smaller matches inside large leaves. On the 256-point arc it reduced cumulative time from 13.19 to 10.96 ms at level 5. Splitting down to single points increased it to 20.78 ms.</p><p>Can we avoid depending on temporary leaders altogether? <a href="#peek">Peeking and verifying the final winner</a> cut total CPU time by 39% on the arc and 16% on small nudges in a matched rerun. On replacement edits the same strategy more than doubled the cost. Keeping the verification local to each input leaf avoided that penalty. In a <a href="#levels">matched level sweep</a>, Peek favored unsplit leaves on the arc and level 6 on both clouds.</p></section>
 <section id="intro"><h2>Introduction</h2>
 <p>Imagine stretching a rubber band around a set of pins. QuickHull finds the pins where the band turns. Pick the leftmost and rightmost points, A and B. On the upper side choose P farthest from their line. The two shorter lines expose two smaller problems. A point inside the triangle can disappear from both.</p>
 <figure><div class="graphic"><svg viewBox="0 0 720 230" role="img" aria-label="A and B span the baseline. Pivot P is highest. L is above AP and R above PB. Three points inside APB drop out.">
@@ -330,6 +330,82 @@ function draw(){
 }
 for(const id of ['pw','pm','px'])el(id).oninput=draw;
 draw();
+})();
+</script>
+<h2 id="levels">Does peeking change the best tournament level?</h2>
+<p>On the arc, peeking moved the lowest median total from level 5 to the original leaves. On the cloud, level 6 gave the lowest Peek total for both edit types. Replacement edits still favored the running scan at level 6.</p>
+<div class="scroll"><table><thead><tr><th>Workload</th><th>Best Scan</th><th>Best Peek</th><th>Mean points, Scan → Peek</th></tr></thead><tbody>
+<tr><td>Arc</td><td>5 · 15.920 ms</td><td>7 · 11.413 ms</td><td>6.29 → 7.03</td></tr>
+<tr><td>Unit nudges</td><td>5 · 9.375 ms</td><td>6 · 8.639 ms</td><td>19.86 → 30.96</td></tr>
+<tr><td>Replacements</td><td>6 · 53.379 ms</td><td>6 · 54.759 ms</td><td>30.96 → 30.96</td></tr></tbody></table></div>
+<h3>How large is a leaf?</h3>
+<p>We kept the input and filter at level 7 and the output Tree at level 2. Level 7 here means the original leaf with no extra matches. At levels 6 through 0 we split at surviving symbol gaps that reach the threshold, just as in <a href="#tourListing">Listing G</a>. Level 0 makes every candidate a singleton. The mean below divides candidate occurrences by terminal scans over the first hull. Filtering and short recursive segments can keep that mean small even when a single leaf is long.</p>
+<p>Both methods keep the same tournament joins. <b>Scan</b> reads every new running leader exactly. <b>Peek</b> searches each terminal leaf without recording height edges, then reads its winner exactly and compares each rival against that winner. At a join, a local winner may still lose. The <a href="#peek">segment-wide method</a> removes those joins and is outside this sweep.</p>
+</section><section class="wide">
+<h3>What each line measures</h3>
+<p>The horizontal axis runs from singleton leaves to the original input leaves. At each level the purple circles show Scan and the green squares show Peek. Total charges the first full demand plus all 128 edits. Switch to build or edits to isolate the two costs, or choose a counter to see the work behind them. Lower is better.</p>
+<div class="panel"><div class="controls">
+<label>Workload<select id="lvCase"><option value="arc">Arc · 256</option><option value="small">Unit nudges · 4,096</option><option value="jump">Replacement heights · 4,096</option></select></label>
+<label>Measure<select id="lvMetric"><option value="2">Total CPU · ms</option><option value="0">Build CPU · ms</option><option value="1">Edit CPU · ms</option><option value="9">Signals</option><option value="10">Repair checks</option><option value="11">Reevaluations</option><option value="15">Exact leader reads</option></select></label></div>
+<div class="legend"><a class="exact" href="#levels">Scan</a><a class="test" href="#levels">Peek</a></div>
+<div class="graphic"><svg id="lvPlot" viewBox="0 0 820 300" role="img" aria-label="Scan and Peek by tournament level"></svg></div>
+<p id="lvMin" aria-live="polite"></p>
+<label><span id="lvRead"></span><input type="range" id="lvK" min="0" max="7" value="7"></label></div>
+<h3>Time and observed chunk sizes</h3>
+<p>Each method’s lowest total is bold. Mean and longest count points per terminal leaf on the first demand. Times are milliseconds. We aggregate columns independently, so build and edit medians need not sum to the median total.</p>
+<div id="lvTimes"></div>
+<details open><summary>Direct counts across 128 edits</summary>
+<p>Gets, signals, checks, reevaluations and misses cover the graph. The remaining columns count only farthest-point selection. Untracked peeks are separate from gets. Tests and exact reads already contribute to gets.</p>
+<div id="lvCounts"></div></details>
+<details><summary>Initial edges, leader reads and individual seed totals</summary><p>Lost counts exact reads of points that eventually lost their geometric segment. The last three columns show total CPU milliseconds by seed.</p><div id="lvBuild"></div></details>
+</section><section>
+<h3>How much confidence should we put in the minima?</h3>
+<p><b>Arc.</b> With Peek, widening from 5 to 7 cut exact leader reads during repair from 432 to 398 and checks from 2,868 to 2,767. Level 5 still built fastest. Level 7 repaired fastest and won total time on two seeds, with only a 1.6% median lead over 5. The larger gain comes from changing the reads.</p>
+<p><b>Unit nudges.</b> Peek 6 won total time on all three seeds. At 6 and 7 the median repair made the same 110 peeks and five exact leader reads. The earlier Scan sweep favored 7. Here the three seeds favored 4, 5 and 6 respectively. Treat the paired shift from 5 to 6 as a measurement on these runs.</p>
+<p><b>Replacements.</b> At level 6, Peek reduced exact reads from 1,092 to 216 and signals from 2,599 to 2,437. It also made 14,644 untracked peeks alongside 14,395 tests. At 7 the peeks rose to 27,830. The extra traversal can outweigh avoided repairs. Both methods built and repaired fastest at 6 by median CPU time.</p>
+<p class="meta">OCaml 5.3.0 on AMD EPYC 9V74. We rotated all 16 variants through all 16 timing positions per seed. The plotted values use the median of 16 runs per seed and then the median across seeds 12345–12347. Timing runs omit probes, counts, history and coordinate export. Separate counted replays checked 18,576 closed hulls against gift wrapping. All 72 Scan configurations reproduced the earlier tournament engine counts, and both methods reproduced the previous level-5 and level-7 controls. Use this paired run for comparisons across methods.</p>
+<p><a href="study/levels-count.csv">Counts</a> · <a href="study/levels-timed.csv">Timings</a> · <a href="study/levels_summary.py">Aggregation</a> · <a href="study/README.md">Reproduction</a></p>
+<script type="application/json" id="lvData">{"arc":{"scan":[[6958.0,25886.5,34470.5,1.0,1,16608,1785,1531,11493,12232,11456,3289,3339,0,2366,2366,26390.0,38228.5,34470.5],[6182.0,18234.0,24825.0,1.58,6,13648,1453,1199,12036,9462,9007,2473,2261,0,2869,2406,20166.5,26411.5,24825.0],[3548.5,15097.0,20160.0,2.74,17,11494,1207,953,14082,7514,7059,1850,1517,0,4218,3414,14705.0,20160.0,20292.5],[3309.0,12899.0,16073.5,3.9,25,10623,1108,854,17310,6650,5970,1539,1249,0,6170,4801,14424.0,17615.0,16073.5],[2973.0,13175.5,16734.5,5.6,83,10010,1051,797,31547,5601,4996,1384,1081,0,12742,9586,12961.0,16734.5,16924.5],[2634.0,12964.5,15919.5,6.29,83,9848,1029,775,34521,5385,4768,1350,1047,0,15297,11070,13696.5,16112.5,15919.5],[2890.5,13518.0,16765.5,6.59,89,9789,1022,768,38097,5270,4644,1342,1037,0,18103,11920,15161.0,19039.0,16765.5],[3230.0,15118.0,18466.0,7.03,254,9715,1016,762,58683,4856,4295,1322,1015,0,32478,16645,15345.0,20992.5,18466.0]],"peek":[[7838.5,21098.5,30021.0,1.0,1,14823,1785,1531,9127,12232,11456,3289,3339,2366,0,2366,26723.0,34857.0,30021.0],[5869.0,14753.0,20566.0,1.58,6,12195,1128,874,9129,7980,7490,2312,2261,2368,860,1508,20250.5,26174.5,20566.0],[3297.0,11908.5,15541.0,2.74,17,10287,651,397,9147,5184,4729,1566,1517,2386,1501,885,14228.5,19073.5,15541.0],[3197.5,9259.5,12724.5,3.9,25,9515,458,204,9173,4038,3583,1230,1249,2412,1789,623,12090.5,17000.5,12724.5],[3119.5,8555.0,11669.5,5.6,83,8959,319,65,9357,3406,2951,1037,1081,2596,2132,464,9869.5,13952.0,11669.5],[2798.5,8790.0,11596.0,6.29,83,8819,284,30,9361,3323,2868,1002,1047,2600,2168,432,9826.5,12615.0,11596.0],[3030.0,9532.5,13727.5,6.59,89,8767,271,17,9427,3300,2845,993,1037,2666,2246,420,10616.0,14589.5,13727.5],[2945.5,8280.0,11413.0,7.03,254,8699,254,0,9237,3222,2767,965,1015,2476,2078,398,9652.0,13642.0,11413.0]]},"small":{"scan":[[44286.5,4874.5,51327.0,1.0,1,52240,5823,5799,417,3314,3311,549,4,0,195,195,59651.0,51327.0,46903.0],[17230.5,2807.0,20268.0,1.92,12,39400,4135,4111,597,2003,2003,293,4,0,337,233,25915.0,20268.0,19770.0],[13523.0,1505.5,14897.0,3.65,24,32425,2856,2832,653,1300,1300,174,4,0,436,206,17264.0,14897.0,13083.5],[10439.0,1463.5,11705.0,6.82,40,28475,1894,1870,794,746,746,109,4,0,574,193,14058.0,10986.5,11705.0],[8501.0,545.5,10667.0,12.16,72,26321,1280,1256,1001,505,502,70,4,0,794,180,10667.0,8870.5,10816.5],[8797.0,379.0,9375.0,19.86,133,25281,929,906,970,298,298,44,4,0,847,112,11385.0,8771.5,9375.0],[9242.0,692.5,10057.0,30.96,210,24544,618,594,1143,174,174,31,4,0,1012,86,11672.5,10057.0,7991.5],[9182.0,798.5,10345.0,39.58,400,24241,442,418,795,107,107,25,4,0,721,63,12365.0,10345.0,8011.5]],"peek":[[33183.0,5389.5,37643.5,1.0,1,46417,5823,5799,222,3314,3311,549,4,195,0,195,41932.0,35740.0,37643.5],[18204.0,2344.0,21146.5,1.92,12,35265,3035,3011,189,1490,1490,260,4,178,88,90,24603.0,21146.5,18855.5],[12383.5,987.0,13544.0,3.65,24,29569,1611,1587,191,730,730,135,4,180,131,49,16369.0,13544.0,12544.5],[10167.0,1471.5,11536.0,6.82,40,26581,864,840,229,350,350,79,4,202,169,33,12615.0,10802.0,11536.0],[9233.5,289.0,9539.5,12.16,72,25081,479,455,107,165,163,41,4,80,70,15,11037.0,9308.0,9539.5],[8718.0,229.5,9010.5,19.86,133,24373,301,278,146,72,72,23,4,119,111,8,11819.5,9010.5,7404.5],[7995.5,183.5,8639.0,30.96,210,23973,190,167,121,38,38,16,4,110,105,5,10209.5,8639.0,6959.5],[8711.5,214.5,8901.0,39.58,400,23817,140,119,121,34,31,16,4,110,105,5,10532.5,8901.0,7397.0]]},"jump":{"scan":[[32800.0,68552.5,95422.5,1.0,1,52240,5823,5799,99981,5218,3694,879,2356,0,336,336,94320.0,95422.5,120625.5],[20354.5,49735.0,65692.0,1.92,12,39400,4135,4111,100454,4223,3274,767,1983,0,949,547,65588.0,65692.0,89922.5],[12243.0,53309.0,64490.0,3.65,24,32425,2856,2832,101362,3620,3016,685,1696,0,1712,655,64490.0,55008.0,79249.5],[9162.0,50449.5,58736.5,6.82,40,28475,1894,1870,102829,3085,2619,623,1416,0,3135,737,58736.5,47879.0,68809.0],[9787.5,49773.5,56730.5,12.16,72,26321,1280,1256,105631,2889,2535,607,1164,0,5734,905,56730.5,50161.5,73690.5],[7430.5,49123.5,55639.0,19.86,133,25281,929,906,109015,2745,2466,593,900,0,9475,1023,55639.0,42524.5,61657.0],[7202.0,46398.0,53379.0,30.96,210,24544,618,594,115093,2599,2379,580,652,0,15506,1092,53379.0,43211.0,69511.5],[7396.0,54401.0,60180.5,39.58,400,24241,442,418,127955,2458,2258,564,430,0,28339,1121,60180.5,50667.5,64664.5]],"peek":[[29356.5,60174.5,84939.5,1.0,1,46417,5823,5799,99238,5103,3692,879,2356,336,0,336,84939.5,83183.0,96000.5],[18025.0,54247.0,69591.5,1.92,12,35265,3035,3011,99642,3840,3137,759,1983,881,574,307,69591.5,61823.5,84144.5],[12326.5,50628.5,61034.0,3.65,24,29569,1611,1587,100436,3183,2773,670,1696,1642,1373,269,61034.0,57619.0,69424.5],[9729.0,47996.0,57063.5,6.82,40,26581,864,840,101814,2679,2444,610,1416,2975,2735,240,57063.5,47906.0,69995.5],[9548.5,50154.0,58201.5,12.16,72,25081,479,455,104229,2540,2348,591,1164,5292,5064,228,58201.5,45409.5,67615.0],[7910.0,50714.5,58372.5,19.86,133,24373,301,278,107311,2485,2313,579,900,8816,8555,218,58372.5,46174.0,66006.0],[6958.0,47263.5,54758.5,30.96,210,23973,190,167,113139,2437,2265,569,652,14644,14395,216,54297.0,54758.5,61994.0],[7449.0,50626.0,56342.5,39.58,400,23817,140,119,126325,2397,2229,560,430,27830,27592,214,56342.5,47899.0,65345.5]]}}</script>
+<script>
+(()=>{
+const el=id=>document.getElementById('lv'+id),data=JSON.parse(el('Data').textContent);
+function render(){
+ const d=data[el('Case').value],j=+el('Metric').value,k=+el('K').value;
+ const keys=['scan','peek'],labels=['Scan','Peek'],fmt=(v,i)=>i<3||i>=16?(v/1000).toFixed(3):i===3?v.toFixed(2):v.toLocaleString('en-US');
+ const vals=keys.map(m=>d[m].map(r=>r[j])),top=Math.max(...vals.flat())*1.05,X=i=>95+98*i,Y=v=>250-225*v/top;
+ let svg='<g fill="var(--ink)" font-size="15">';
+ for(let i=0;i<=4;i++){
+ const v=top*i/4;
+ svg+='<path stroke="var(--line)" d="M95 '+Y(v)+'H781"/><text x="85" text-anchor="end" y="'+(Y(v)+5)+'">'+(j<3?(v/1000).toFixed(2):Math.round(v))+'</text>';
+ }
+ for(let i=0;i<8;i++)svg+='<text x="'+X(i)+'" y="272" text-anchor="middle">'+i+'</text>';
+ svg+='<text x="430" y="296" text-anchor="middle">Tournament level</text><path stroke="var(--muted)" stroke-dasharray="4 3" d="M'+X(k)+' 15V250"/>';
+ vals.forEach((a,h)=>{
+ const color=h?'var(--test)':'var(--exact)';
+ svg+='<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+a.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>';
+ a.forEach((v,i)=>{svg+='<g fill="'+color+'"><title>'+labels[h]+' · level '+i+' · '+fmt(v,j)+'</title>'+(h?'<rect x="'+(X(i)-4)+'" y="'+(Y(v)-4)+'" width="8" height="8"/>':'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="6"/>')+'</g>'});
+ });
+ el('Plot').innerHTML=svg+'</g>';
+ el('Min').textContent='Minimum · '+vals.map((a,h)=>labels[h]+' '+fmt(Math.min(...a),j)+' at level '+a.map((v,i)=>v===Math.min(...a)?i:null).filter(x=>x!==null).join(', ')).join(' · ');
+ el('Read').textContent='Level '+k+' · '+vals.map((a,h)=>labels[h]+' '+fmt(a[k],j)).join(' · ');
+ function table(id,heads,indices,pair){
+ let html='<div class="scroll"><table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';
+ for(let i=0;i<8;i++)for(const h of pair?[0,1]:[0]){
+ html+='<tr><td>'+i+'</td>'+(pair?'<td>'+labels[h]+'</td>':'');
+ for(const col of indices){
+ const m=pair?keys[h]:col[0],ix=pair?col:col[1],v=d[m][i][ix],f=fmt(v,ix);
+ html+='<td>'+(ix===2&&v===Math.min(...d[m].map(r=>r[2]))?'<b>'+f+'</b>':f)+'</td>';
+ }
+ html+='</tr>';
+ }
+ el(id).innerHTML=html+'</tbody></table></div>';
+ }
+ table('Times',['Level','Mean','Longest','Scan build','Edits','Total','Peek build','Edits','Total'],[...([3,4,0,1,2].map(i=>['scan',i])),...[0,1,2].map(i=>['peek',i])],false);
+ table('Counts',['Level','Method','Gets','Signals','Checks','Reruns','Misses','Peeks','Tests','Exact'],[8,9,10,11,12,13,14,15],true);
+ table('Build',['Level','Method','Edges','Exact','Lost','12345','12346','12347'],[5,6,7,16,17,18],true);
+}
+for(const id of ['Case','Metric','K'])el(id).oninput=render;
+render();
 })();
 </script>
 <h2 id="discussion">Discussion</h2>

@@ -68,3 +68,10 @@ Run `ML=/absolute/path/to/adapton-ml bash peek.sh`. This uses the checkout above
     method,point,gets,forces,signals,checks,reevaluations,misses,aligned,puts,readers_scanned,peeks,tests,exact,reserved,reserved
 
 Use only times from timed rows and counters from count rows. Nodes and edges are measured at build. Engine counters span the 128 edits. Probe counts concern farthest-point selection only. The first-edit log is the arc, seed 12345. The scan and t5 controls use running leaders. Leaf and leaf5 verify local winners at levels 7 and 5. Segment verifies one winner across all surviving chunks. The tournament driver now clears its temporary list of exact reads between variants. We replayed the 72 count rows and retained the original Timing series.
+## Matched tournament sweep
+
+Run `ML=/absolute/path/to/adapton-ml bash levels.sh`. This reuses the peek driver, so keep peek_build.py, peek_run.ml and the same dependencies alongside levels.py. Methods scan0 through scan7 and peek0 through peek7 use the indicated local symbol threshold, with 7 retaining the original leaf. The 16 methods rotate over 16 timing positions. levels-count.csv, levels-count.log and levels-timed.csv have the corresponding peek schemas. Only endpoint timings are used. Run `python3 levels_summary.py` to check the controls against tour-count.csv and peek-count.csv and produce levels.json for lvData. Rows are indexed by workload, method and level.
+
+    build_us,edits_us,total_us,mean_leaf,max_leaf,edges,build_exact,build_losing,gets,signals,checks,reruns,misses,peeks,tests,exact,total_us_12345,total_us_12346,total_us_12347
+
+Leaf sizes use the matching tournament traversal, checked against the initial peek and exact counts. The first 16 fields are independent medians across seeds.
