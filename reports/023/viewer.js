@@ -1,4 +1,5 @@
-import {layers} from './layers.js';
+import {hullMovie} from './hull-movie.js';
+import {layers} from './layers.js?movie=1';
 import * as T from './vendor/three.module.min.js';
 const $=id=>document.getElementById(id), view=$('view'), canvas=$('world'), status=$('state');
 const scene=new T.Scene(), V=(...a)=>new T.Vector3(...a), camera=new T.OrthographicCamera(-20,20,20,-20,.1,250);
@@ -72,7 +73,50 @@ function replay(){
  rebuild()
 }
 const showLayers=layers({T,V,$,d,mesh,mat,rod,ball,cube,cone,ring,label,pickable:(obj,key)=>{obj.userData.key=key;targets.push(obj)},outputs,graphs});
+const hullScenes=await hullMovie(await fetch('expanded.json').then(r=>r.json()),graphs);
+const middle=graphs[292].event-graphs[185].event+1,last=hullScenes.length-1;
+let step=0,hTimer=null,moving=false;
+function stopHull(){
+ clearTimeout(hTimer);hTimer=null;
+ $('hPlay').textContent=step===last?'↻ Replay edits':step?'▶︎ Resume':'▶︎ Play edits'
+}
+function hullSeek(i,manual=true){
+ step=Math.max(0,Math.min(last,i));
+ if(manual)stopHull();
+ const s=hullScenes[step];
+ $('hSeek').value=step;$('hCount').textContent=s.diff?'Diff':(step>middle?step-1:step)+' / '+(last-2);
+ $('hNext').disabled=step===last;$('hBack').disabled=!step;
+ $('hStage').textContent=!step?'Before removal':step<middle?'Remove 6':step===middle?'Removed 6':step<last?'Reinsert 6':'Restored 6';
+ $('hMovie').classList.toggle('settled',!!s.diff);
+ $('hEvent').textContent=s.diff?s.caption+(s.point?' · 20 → 6 → 21':' · 20 → 21'):s.caption;
+ $('hTotals').textContent=s.diff?s.summary:s.signals+' signals · '+s.checks+' checks · '+s.aligned+' aligned this edit';
+ rebuild()
+}
+function advanceHull(){
+ hullSeek(step+1,false);
+ if(step===last||step===middle&&$('hStop').checked||[10,169].includes(step)&&$('hHold').checked)return stopHull();
+ const t=hullScenes[step].e.type;
+ const delay=step===middle?2400:[1,10,20,40,60,120,161,169,188,201,226,286].includes(step)?900:t==='edgeSignaled'?320:t.startsWith('repair')?230:48;
+ hTimer=setTimeout(advanceHull,delay/+$('hSpeed').value)
+}
+$('hPlay').onclick=()=>{
+ if(hTimer!==null)return stopHull();
+ if(step===last)hullSeek(0);
+ $('hPlay').textContent='Ⅱ Pause';advanceHull()
+};
+$('hSeek').oninput=e=>hullSeek(+e.target.value);
+$('hBack').onclick=()=>hullSeek(step-1);$('hNext').onclick=()=>hullSeek(step+1);
+for(const el of document.querySelectorAll('[data-h]'))el.onclick=()=>hullSeek(+el.dataset.h);
+for(const [id,left,right]of [['hSignal',10,168],['hPath',20,187],['hTail',40,200],['hChunk',60,225]])
+ $(id).onclick=()=>hullSeek(step>=middle?right+1:left);
+$('movieMode').onclick=()=>{
+ pause();stopSequence();stopHull();selected='';detailed=true;moving=true;
+ $('prototype').classList.add('output','movie');
+ for(const id of ['graphMode','outputMode','movieMode'])$(id).setAttribute('aria-pressed',id==='movieMode');
+ hullSeek(frame===292?middle:frame===399?last:0)
+};
 function rebuild(){
+ if(moving){group.clear();$('labels').replaceChildren();targets=[];labels=[];traceInfo=showLayers(185,6,selected,hullScenes[step]);project();return}
  group.clear();$('labels').replaceChildren();targets=[];labels=[];
  if(detailed){traceInfo=showLayers(frame,choice,selected);project();return}
  const pos=new Map(),scale=+$('spread').value/100,point=(x,y,z=0)=>V(x/1e12,z/1e12*scale,-y/1e12);
@@ -141,6 +185,7 @@ canvas.onpointermove=e=>{
  yaw=drag[2]-(e.clientX-drag[0])*.009;pitch=Math.max(-1.55,Math.min(1.565,drag[3]+(e.clientY-drag[1])*.009));project()
 };
 canvas.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){const k=pick(e);selected=k===selected?'':k;
+ if(moving){stopHull();rebuild();drag=null;return}
  if(detailed){stopSequence();const g=graphs[frame];if(k.startsWith('cons-')||k.startsWith('tail-'))choice=k.endsWith('close')?'close':+k.split('-')[1];else if(k.startsWith('point '))choice=+k.slice(6);else if(k in g.pivots)choice=g.pivots[k];else if(k.endsWith('-oelement')||k.endsWith('-more'))choice=k.startsWith('0-close')?'close':+k.split('-')[0]}
  rebuild()}drag=null};
 canvas.onpointercancel=()=>drag=null;
@@ -153,6 +198,7 @@ $('clear').onclick=()=>{selected='';rebuild()};
 for(const el of document.querySelectorAll('#prototype input[type=checkbox],#spread'))el.oninput=rebuild;
 function pause(){clearInterval(playing);playing=0;$('play').textContent='Play'}
 function go(i){pause();stopSequence();selected='';
+ if(moving)return hullSeek(i===185?0:i===292?middle:last);
  if(detailed){frame=i;choice=graphs[frame].reservations[0][1];rebuild();return}index=Math.max(0,Math.min(399,i));replay()}
 $('seek').oninput=e=>go(+e.target.value);
 $('prev').onclick=()=>go(index-1);$('next').onclick=()=>go(index+1);
@@ -164,6 +210,8 @@ function choose(j){
  choice=steps[(j+steps.length)%steps.length][1];selected='';rebuild()
 }
 function switchView(v){
+ if(moving){stopHull();moving=false;frame=step===last?399:step>=middle?292:185}
+ $('prototype').classList.remove('movie');$('movieMode').setAttribute('aria-pressed','false');
  pause();stopSequence();selected="";detailed=v;
  $('prototype').classList.toggle('output',v);
  $('graphMode').setAttribute('aria-pressed',String(!v));$('outputMode').setAttribute('aria-pressed',String(v));
@@ -182,3 +230,5 @@ $('reservePlay').onclick=()=>{
  sequence=setInterval(()=>{const j=+$('reserveSeek').value;if(j===graphs[frame].reservations.length)return stopSequence();choose(j)},1100)
 };
 new ResizeObserver(project).observe(view);project();replay();
+function openMovie(){if(location.hash==="#quickhull-play"){$("movieMode").click();$("prototype").scrollIntoView()}}
+window.addEventListener('hashchange',openMovie);openMovie();

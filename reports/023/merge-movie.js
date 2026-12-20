@@ -1,5 +1,6 @@
+import {settled,comparisons} from './settled.js';
 // Fold events in array order. At equal meta-time the intermediate frames differ.
-export function movie(history,frames){
+export async function movie(history,frames){
  const start=history.events.findIndex(e=>e.type==='addNode'&&e.nodeId[0]==='head'&&e.metaTime>frames[0].sites.get('demand').time);
  const events=history.events.slice(start);
  const edges=new Map(history.edges.map(({edgeId,edge})=>[edgeId,edge]));
@@ -44,5 +45,7 @@ export function movie(history,frames){
  if(ids(final)!==ids(frames[1])||final.repair.size||final.actions.some(x=>x.signal)||
     [...final.sites].some(([k,v])=>v.time!==frames[1].sites.get(k).time||v.version!==frames[1].sites.get(k).version))throw Error('Replay diverged from final demand');
  final.answer=frames[1].answer;
+ const versions=f=>new Map([...f.sites].map(([k,v])=>[k,v.version]));
+ scenes.push(settled(history,start,history.events.length,final,versions(frames[0]),versions(frames[1]),(await comparisons('merge'))[0]));
  return scenes
 }

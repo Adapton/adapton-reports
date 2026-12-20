@@ -1,15 +1,15 @@
-// Runs only at completed checkpoints. All sites and action IDs come from
+// Uses fixed checkpoint coordinates during event playback. All sites and action IDs come from
 // the expanded history. Pointer links and membership have distinct styles.
 export function layers({T,V,$,d,mesh,mat,rod,ball,cube,cone,ring:ringForLayer,label,pickable,outputs,graphs}){
  const axis=V(0,1,0);
  function tag(s,p,cls=''){const el=label(s,p);el.classList.add(...cls.split(' ').filter(Boolean))}
  function link(a,b,w,c,opacity=1){rod(a,b,w,c,opacity)}
- function action(a,b,kind,alpha){
+ function action(a,b,kind,alpha,tint){
   const dir=b.clone().sub(a).normalize(),pf=kind==='putForce',force=kind==='force'||pf;
   const tip=b.clone().addScaledVector(dir,-.52);
-  const blue=0x20c3e1,green=0x08bc99;
+  const blue=tint||0x20c3e1,green=tint||0x08bc99;
   if(pf){const side=V(0,0,1).cross(dir).normalize();for(const w of [-.11,.11])link(a.clone().addScaledVector(side,w),tip.clone().addScaledVector(side,w),.049,blue,alpha)}
-  link(a,tip,pf?.083:force?.052:.035,pf?green:kind==="get"||force?blue:green,alpha);
+  if(tint!==0x5edaff)link(a,tip,pf?.083:force?.09:.058,pf?green:kind==="get"||force?blue:green,alpha);
   if(force){
    const side=V(0,0,1).cross(dir).normalize();
    const q=tip.clone().addScaledVector(dir,-.59);
@@ -21,7 +21,7 @@ export function layers({T,V,$,d,mesh,mat,rod,ball,cube,cone,ring:ringForLayer,la
    const h=mesh(cone,mat(kind==='get'?blue:green,alpha),p,1);h.scale.set(.22,.42,.22);h.quaternion.setFromUnitVectors(axis,dir)
   }
  }
- return function draw(frame,choice,selected){
+ return function draw(frame,choice,selected,movie){
   const out=outputs[frame],g=graphs[frame],order=g.order;
   const p=new Map(),family=new Map(),pointers=[],names=new Map(),segments=[],loc=new Map(),path=new Map();
   const gap=+$('spread').value/80;
@@ -94,24 +94,40 @@ export function layers({T,V,$,d,mesh,mat,rod,ball,cube,cone,ring:ringForLayer,la
   const route=[];for(let k=chunk+'-oelement';k;k=path.get(k)){route.push(k);highlighted.add(k)}
   if(Object.keys(g.sites).some(k=>!p.has(k)))throw Error('Unplaced site');
   const visible=k=>p.has(k)&&$('show-'+family.get(k)).checked;
+  const connected=k=>!movie||movie.reached.has(k);
+  const focus=k=>movie?.focus.includes(k);
+  const absent=movie&&!movie.point;
+  if(movie){
+   highlighted.clear();
+   if(movie.point)highlighted.add('point 6');
+   if(movie.link)highlighted.add('cons-6');
+   if(movie.chunk)highlighted.add('17-oelement');
+   if(!movie.link){
+    names.delete('solve-20-21');
+    const j=pointers.findIndex(([a,b])=>a==='tail-20'&&b==='cons-6');
+    if(j>=0)pointers[j][1]='cons-21';
+   }
+  }
   const bundles=new Map(),details=[];
-  for(const [a,b,t,i] of g.actions){
-   if(selected&&(a===selected||b===selected))details.push('#'+i+' '+a+' → '+b+' · '+t);
-   const key=a+'|'+b;let rec=bundles.get(key)||{a,b,types:new Set()};rec.types.add(t);bundles.set(key,rec)
+  for(const [a,b,t,i] of movie?.actions||g.actions){
+   const signaled=movie?.dirty.has(i);
+   const now=movie?.e.edgeId===i,change=movie?.edgeDiff?.get(i);
+   if(selected&&(a===selected||b===selected))details.push('#'+i+' '+a+' → '+b+' · '+t+(signaled?' · signaled':change?' · '+change:''));
+   const key=a+'|'+b+(signaled?'!':'')+(change||'');let rec=bundles.get(key)||{a,b,types:new Set(),signaled,change};rec.now||=now;rec.types.add(t);bundles.set(key,rec)
   }
   const bright=0xffc361;
   if($('show-domain').checked){
    for(let x=-10;x<=10;x+=5){
     link(V(-11,0,x),V(11,0,x),.024,0x96c4cf,.3);link(V(x,0,-11),V(x,0,11),.024,0x96c4cf,.3)
    }
-   const coords=order.map(k=>p.get('point '+(k==='cons-close'?0:k.slice(5))));
+   const coords=order.filter(k=>!absent||k!=='cons-6').map(k=>p.get('point '+(k==='cons-close'?0:k.slice(5))));
    coords.slice(1).forEach((v,j)=>link(coords[j],v,.064,0xffcc78,.72));
-   if(call){
+   if(call&&!movie){
     const [,a,b]=call.split('-');const tri=[a,id,b,a].map(i=>p.get('point '+i));
     tri.slice(1).forEach((q,i)=>link(q,tri[i],.09,bright))
    }
    if($('membership').checked)for(const [k,ids]of Object.entries(g.members))if(visible(k))for(const i of ids){
-    const q=p.get('point '+i);if(q)link(p.get(k),q,i===id?.105:.04,i===id?bright:0xadc4eb,i===id?1:.63)
+    if(i===6&&absent)continue;const q=p.get('point '+i);if(q)link(p.get(k),q,i===id?.105:.04,i===id?bright:0xadc4eb,i===id?1:.63)
    }
   }
   if($('show-list').checked)for(const [a,b,k]of segments){
@@ -119,36 +135,80 @@ export function layers({T,V,$,d,mesh,mat,rod,ball,cube,cone,ring:ringForLayer,la
    link(V(a,y,0),V(b,y,0),.078,c);
    for(const x of [a,b])link(V(x,y,0),V(x,y+.38,0),.065,c)
   }
-  for(const [a,b] of pointers)if(visible(a)&&visible(b)){
+  for(const [a,b] of pointers)if(visible(a)&&visible(b)&&connected(a)&&connected(b)){
    const hot=highlighted.has(a)&&highlighted.has(b);
    link(p.get(a),p.get(b),hot?.136:.081,hot?bright:family.get(a)==='list'?0xb1cfeb:0x84dc93,.95)
   }
-  for(const {a,b,types}of bundles.values()){
+  for(const {a,b,types,signaled,now,change}of bundles.values()){
    if(!visible(a)||!visible(b))continue;
    const pf=types.has('put')&&types.has('force'),primary=pf&&family.get(a)==='solve';
-   const hot=selected?(a===selected||b===selected):(a===call&&b===pivot);
+   const hot=selected?(a===selected||b===selected):(!movie&&a===call&&b===pivot);
+   if(movie?.diff){
+    const x=p.get(a),y=p.get(b),kind=pf?'putForce':[...types][0];
+    if(change){
+     const color=change==='cleaned'?0x5edaff:0x8be78e;
+     action(x,y,kind,1,color);
+     if(!pf){
+      const d=x.distanceTo(y),stop=Math.max(0,d-1.4);
+      if(change==='cleaned'){
+       for(let l=0;l<stop;l+=.94)link(x.clone().lerp(y,l/d),x.clone().lerp(y,Math.min(l+.55,stop)/d),.14,color)
+      }else link(x,x.clone().lerp(y,stop/d),.091,color)
+     }
+    }else if(primary||hot||$('actions').checked)link(x,y,primary?.07:.03,0x79a0b3,hot?.95:primary?.61:.14);
+    continue
+   }
+   if(signaled||now){
+    const color=signaled?0xf06ecb:0x8affec;
+    const kind=pf?'putForce':[...types][0];
+    action(p.get(a),p.get(b),kind,1,color);
+    if(!pf)link(p.get(a),p.get(b).clone().lerp(p.get(a),Math.min(.8,1.3/p.get(a).distanceTo(p.get(b)))),kind==='force'?.145:.093,color);
+    continue
+   }
    if(!primary&&!hot&&!$('actions').checked)continue;
    const type=pf?'putForce':[...types][0];
    if(pf&&primary)action(p.get(a),p.get(b),type,hot?1:.98);
    else if(hot)action(p.get(a),p.get(b),type,1);
    else link(p.get(a),p.get(b),.024,type==='put'?0x1ecda1:0x58bdff,.22)
   }
-  if(visible('point '+id)&&call&&visible(call))link(p.get('point '+id),p.get(call),.065,bright,.88);
-  if(slot>=0&&visible(pivot)&&visible(chunk+'-oelement'))link(p.get(pivot),p.get(chunk+'-oelement'),.052,bright,.8);
+  if(!movie&&visible('point '+id)&&call&&visible(call))link(p.get('point '+id),p.get(call),.065,bright,.88);
+  if(!movie&&slot>=0&&visible(pivot)&&visible(chunk+'-oelement'))link(p.get(pivot),p.get(chunk+'-oelement'),.052,bright,.8);
   for(const [k,v] of p){
    if(!visible(k))continue;
    const domain=family.get(k)==='domain',thunk=!domain&&g.sites[k][0]==='thunk',hot=highlighted.has(k)||k===selected;
    const tail=k.startsWith('tail-'),branch=k.startsWith('solve-')&&!g.calls[k].length;
    const c=domain?bright:thunk?0x4488aa:0x55aa44,r=domain?.34:tail?.29:branch?.39:k.startsWith('cons-')?.65:.55;
-   const obj=mesh(thunk||domain?ball:cube,mat(c,1,true),v,r);pickable(obj,k);
-   if(hot){const halo=mesh(ringForLayer,mat(k===selected?0xffffff:bright),v,r*1.5);halo.userData.face=true}
-   if(names.has(k)&&(k.startsWith('cons-')||hot||$('layerNames').checked||k==='demand')){
+   const faded=movie&&(domain?absent&&k==='point 6':!connected(k));
+   const obj=mesh(thunk||domain?ball:cube,mat(c,faded?.13:1,true),v,r);
+   if(movie){
+    const halo=(color,size)=>{const o=mesh(ringForLayer,mat(color),v,size);o.userData.face=true};
+    if(movie.repair.has(k))halo(0xe6b775,1.09);
+    if(focus(k))halo(0x8affec,1.38);
+    if(movie.diff?.has(k))halo(movie.diff.get(k)==='changed'?0xff9865:0xcf9aff,1.08);
+    if(movie.reach?.has(k))tag(movie.reach.get(k)==='detached'?'−':'+',v.clone().add(V(.86,.7,0)),'treeName');
+    if(k==='3-omit'&&absent&&!movie.diff)halo(0xf06ecb,.86)
+   }pickable(obj,k);
+   if(hot&&(!movie?.diff||k===selected)){const halo=mesh(ringForLayer,mat(k===selected?0xffffff:bright),v,r*1.5);halo.userData.face=true}
+   if(movie?.diff?.has(k)&&k==='cons-6')tag('6',v,'slot');
+   else if(movie&&focus(k)&&!k.startsWith('cons-'))tag(k,v,'treeName chosenName');
+   else if(faded&&!hot)continue;
+   else if(names.has(k)&&(k.startsWith('cons-')||hot||$('layerNames').checked||k==='demand')){
     const cons=k.startsWith('cons-');
     tag(names.get(k),v,(cons?'slot':'treeName')+(hot?' chosenName':''))
    }else if(domain&&(hot||$('layerNames').checked))tag(k.slice(6),v.clone().add(V(0,.82,0)),'domainID');
   }
   $('scope').textContent=Object.keys(g.sites).length+' DCG sites · '+g.actions.length+' action edges';
   $('phase').textContent=frame===185?'Initial answer':frame===292?'Removed 6':'Restored 6';
+  if(movie){
+   $('phase').textContent=movie.point?'Point 6 present':'Point 6 omitted';
+   $('scope').textContent=movie.reached.size+' reachable sites · '+movie.actions.length+' actions';
+   const items=outputs[movie.chunk?185:292].chunks.find(([key])=>key==='17')[1];
+   $('pivotInfo').innerHTML='<h3>Point 6</h3>Input · '+(movie.point?'present':'omitted')+
+    '<p>List · <strong>'+(movie.link?'20 → 6 → 21':'20 → 21')+'</strong></p><p>Chunk 17 · '+items.join(' ')+'</p>'+
+    '<div class="note">'+(selected?selected+(movie.diff&&movie.versions.has(selected)?' · '+(movie.diff.get(selected)||'untouched')+(movie.reach.has(selected)?' · '+movie.reach.get(selected):''):'')+(movie.versions.has(selected)?' · v'+movie.versions.get(selected):''):'Select a site to pause and inspect')+'</div>';
+   $('siteEdges').replaceChildren();
+   for(const row of details){const li=document.createElement('div');li.textContent=row;$('siteEdges').append(li)}
+   return {call,pivot,chunk,choice,selected}
+  }
   $('reserveSeek').max=g.reservations.length;$('reserveSeek').value=Math.max(1,reservation+1);
   $('reserveCount').textContent=(reservation<0?'—':reservation+1)+' / '+g.reservations.length;
   const chunkValues=out.chunks.find(([k])=>k===chunk)?.[1]||[];

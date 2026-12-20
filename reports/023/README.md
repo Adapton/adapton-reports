@@ -36,3 +36,13 @@ It uses the two outer snapshots for values only once the corresponding version
 is published. It checks the reconstructed final edge IDs, versions and result
 times against the independently extracted final frame. Playback delays are for
 inspection and have no performance interpretation.
+
+Run `bash values.sh "$d"` after both fixture scripts. It recompiles each fixture
+with observe.ml and checks that the JSON histories remain byte-identical. The
+two *-values.txt files contain names whose stored values changed, one row per
+edit. The comparisons include diagnostic counters, which are outside the
+rendered graph. The fixture uses immutable values and distinct space-free names.
+The observer is specific to these fixtures and uses internal engine access.
+The two viewers share settled.js. Each edit ends with a derived display frame
+after matched force and repair ends. QuickHull preserves detached traces so a
+subsequent edit can reach a previously detached thunk.
