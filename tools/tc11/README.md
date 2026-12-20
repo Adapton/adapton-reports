@@ -1,5 +1,7 @@
 # Report 011
 
+> **Before reuse for polish** — Match fan-out, body shape and demand. Check whether the plotted line is a model and record actual edit prefixes before scoring polish. See the [workload guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md).
+
 From the reports repository root, run `python3 tools/tc11/report.py` and
 `python3 tools/make_report_site.py _site`. The generator validates and reads
 the archived [nine-port sweeps](../tc2/README.md), [two-port grid](../tc10/README.md)

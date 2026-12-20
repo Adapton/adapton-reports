@@ -1,5 +1,7 @@
 # Report 020 · Moving a single boulder
 
+> **Before reuse for polish** — Use the symbol-level sections for new runs. Keep the fixed-count control historical. Check uniqueness on distinct-board trials, match the fresh search and archive every cumulative prefix. See the [workload guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md).
+
 Use native 64-bit OCaml 5.3.0, Bash and Python 3. Reuse the engine from [the integrated BFS experiment](../bfs/README.md), including hash_trie.cmx, and the unpacked snapshots in the parent directory. From this directory run
 
 ```sh

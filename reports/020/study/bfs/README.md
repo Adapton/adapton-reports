@@ -1,5 +1,7 @@
 # Report 020 · BFS with a chunked FIFO and batched visited set
 
+> **Before reuse for polish** — Use this for the FIFO and visited-set design. Verify local-level boundaries in both data structures and the search loop. Replay and distinct-board trials answer different questions. See the [workload guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md).
+
 Use OCaml 5.3.0 on a 64-bit system, Python 3 and Bash. Follow the [search pilot](../README.md) through building the engine and unpacking snapshots.txt. Use adapton-ml revision 2c62f8f766c1a0fae20022a06c857676d2e9dc0f. From this directory run
 
 ```sh

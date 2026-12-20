@@ -1,5 +1,7 @@
 # Repairing Dijkstra by priority and destination
 
+> **Before reuse for polish** — Record time at every deletion and restoration. Sample edges across the grid. Report 022 uses a short ordered prefix for diagnosis only. Include auxiliary index work. See the [workload guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md).
+
 Use OCaml 5.3.0, Python 3 and [adapton-ml e8ee5d4](https://github.com/Adapton/adapton-ml/commit/e8ee5d4915668745a8e7253fe51c49997ae66a23). Export ML as the absolute path to that checkout. From this directory run
 
     bash run.sh 100 400 1000 > raw.csv

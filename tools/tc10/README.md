@@ -1,5 +1,7 @@
 # Report 010 · OCaml and Rust typing experiments
 
+> **Before reuse for polish** — Use pooled timings for historical reproduction. Record actual cumulative prefixes for each matching demand before reporting sustained crossover. See the [workload guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md).
+
 Rebuild the page with Python 3.12 from the checked-in CSVs.
 
 ```

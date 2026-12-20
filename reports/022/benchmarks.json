@@ -6,9 +6,9 @@
     "Merged",
     "Audit",
     "001",
-    "Named list edits demand the output tree. The manifest checks 24 repairs.",
-    "Measure the cost of finding the edit position and refreshing the root separately.",
-    "—"
+    "10K K7. A fresh array copy produces the same values. It omits the structured tree output, so this is a lower-cost reference only.",
+    "Add a matched plain tree builder before rating the conversion.",
+    "None by 128 · copy"
   ],
   [
     "Sorting",
@@ -17,31 +17,31 @@
     "Merged",
     "Audit",
     "001",
-    "The tree editor and list editor have separate histories.",
-    "Check the edit handle and the worst rebalance at each input level.",
-    "—"
+    "10K K7. A fresh array copy produces the same values. It omits the structured tree output, so this is a lower-cost reference only.",
+    "Add a matched plain tree builder before rating the conversion.",
+    "None by 128 · copy"
   ],
   [
     "Sorting",
     "mergesort-list",
     "v7",
     "Merged",
-    "Audit",
+    "Evidence",
     "012",
-    "The standard checks full output across 24 changes. Rust’s separate prefix experiments estimate repeated costs.",
-    "Time a realized sequence and keep export outside re-demand.",
-    "—"
+    "10K K7, 128 replacements vs fresh native stable sort. Initial 8.18× and cumulative speedup 2.25×.",
+    "Sweep local levels and isolate first-answer setup. Check the worst changed suffix.",
+    "15 · sustained"
   ],
   [
     "Sorting",
     "mergesort-tree",
     "v7",
     "Merged",
-    "Audit",
+    "Evidence",
     "012",
-    "Tree input avoids the list preparation path. A changed merge can still scan a long suffix.",
-    "Collect per-edit merge work and compare full and prefix demands separately.",
-    "—"
+    "10K K7, 128 replacements vs fresh native stable sort. Initial 9.08× and cumulative speedup 2.41×.",
+    "Sweep local levels and isolate first-answer setup. Check the worst changed suffix.",
+    "12 · sustained"
   ],
   [
     "Sorting",
@@ -50,9 +50,9 @@
     "Different driver",
     "Evidence",
     "013#verification",
-    "The OCaml merge optimization won 48 paired trials at edit 16. All 60 paired histories agreed. These compare implementations.",
-    "Measure against fresh sorting with symbol-level cuts. The current blocks hold 256 values.",
-    "—"
+    "Report 012, 32,768 values, all output. Ahead at 1, 2, 4, 8 and 16 vs fresh. Report 013 compares optimizations.",
+    "Retest the optimized version with local levels and every edit recorded.",
+    "1 · sampled"
   ],
   [
     "Sorting",
@@ -61,9 +61,9 @@
     "Merged",
     "Evidence",
     "012#removals",
-    "The Report 92 drivers cover removal and partial demand. Rust’s Report 94 extends to 1M. A typical repair model cannot show a tail.",
-    "Run kept removals as well as undo. Check retained sharing in ML #10.",
-    "—"
+    "10K K7, sort-list with 128 kept removals. Fresh compacts survivors and sorts. Final speedup 2.56×.",
+    "Compare prefix demand with a matched fresh prefix client separately.",
+    "13 · full removal"
   ],
   [
     "Sorting",
@@ -74,18 +74,18 @@
     "https://github.com/Adapton/adapton-rs/tree/main/tools/report95",
     "A Rust-only comparison with Salsa, retained as historical evidence.",
     "No OCaml port planned for this comparator. Use the matched Adapton sorting drivers.",
-    "—"
+    "Rust only"
   ],
   [
     "Type checking",
     "typecheck",
     "v7",
     "Merged",
-    "Evidence",
+    "Constraint",
     "002",
-    "A replacement can keep or change the inferred type. Trials reached 5,000 definitions.",
-    "Report the slowest dependency cascade and cumulative totals by body size.",
-    "—"
+    "5K large-body definitions, K4. Default trie costs 45.18× initially and wins 1.81× through 72 edits.",
+    "Profile initial trie construction and compare with direct reads.",
+    "41 · sustained"
   ],
   [
     "Type checking",
@@ -94,9 +94,9 @@
     "Merged",
     "Constraint",
     "002#rename",
-    "One logical rename rewrites a binder and its uses. Update cost depends on the number of uses.",
+    "One logical rename rewrites a binder and its uses. Update cost depends on the number of uses. Includes the spelling rewrite on both sides. Tiny agreement fixture only.",
     "Separate constant-time submission from rewriting and report the number of uses touched.",
-    "—"
+    "None by 5"
   ],
   [
     "Type checking",
@@ -105,9 +105,9 @@
     "Merged",
     "Constraint",
     "002#rename",
-    "The second seed is a separate agreement case with the same variable-size edit.",
+    "The second seed is a separate agreement case with the same variable-size edit. Includes the spelling rewrite on both sides. Tiny agreement fixture only.",
     "Keep seed 17 visible and compare tail work by fan-out.",
-    "—"
+    "None by 5"
   ],
   [
     "Type checking",
@@ -116,9 +116,9 @@
     "Merged",
     "Audit",
     "011",
-    "Shadowing can redirect a use while preserving its type. The oracle includes binding identity.",
-    "Measure edit-specific costs for shadow, move, retype, delete and restore.",
-    "—"
+    "Six slots, ten transitions vs a fresh binding and diagnostic scan. The fixture is close to clock resolution.",
+    "Scale scope changes and retain binder identity in the oracle.",
+    "None by 10"
   ],
   [
     "Type checking",
@@ -127,9 +127,9 @@
     "Merged",
     "Evidence",
     "011",
-    "The bounded v7 grid checks K, leaf size, depth and fan-out. Shallow and deep contexts favor different workloads.",
-    "Keep overhead and worst readers separate for large, shadow and scope.",
-    "—"
+    "5K large-body definitions at K4, trie depth reduced by three. Initial 26.07× and final 1.71× vs fresh.",
+    "Sweep widths independently of depth and K.",
+    "24 · shallow"
   ],
   [
     "Type checking",
@@ -138,9 +138,9 @@
     "Study",
     "Evidence",
     "003",
-    "At 5K large definitions the median first win moved from edit 67 to 12 in OCaml and 45 to 16 in Rust.",
-    "Check scope changes that invalidate the fixed-binding assumption.",
-    "12 · first"
+    "5K large-body definitions at K4. Initial 3.43×, final 19.48× over 72 edits vs fresh. Report 003 used a different protocol.",
+    "Check worst fan-out and re-run with shuffled edit sites.",
+    "3 · sustained"
   ],
   [
     "Type checking",
@@ -149,9 +149,9 @@
     "Deferred",
     "Evidence",
     "017",
-    "The Hazel integration compares two dev builds and DefStatics. A modeled crossover and a measured one support different claims.",
+    "Report 017 large-1000, 12 edits vs Fresh + fix. General K4B5 leads from zero, Bespoke from one. Against DefStatics only General finishes ahead.",
     "Replay the same real edits, charge input preparation and record count tails.",
-    "—"
+    "0 / 1 · sustained"
   ],
   [
     "Type checking",
@@ -162,7 +162,7 @@
     "004",
     "A rename can rewrite many uses and shadowing can redirect them.",
     "Replay renames and scope changes separately. Track work per affected use.",
-    "—"
+    "External Hazel"
   ],
   [
     "Type checking",
@@ -173,7 +173,7 @@
     "007",
     "Repeated insertion can exhaust a gap and require a larger rebuild.",
     "Report the worst packed-gap insertion separately from the median.",
-    "—"
+    "External Hazel"
   ],
   [
     "Type checking",
@@ -184,7 +184,7 @@
     "009",
     "The browser and statics experiments use external Hazel drivers.",
     "Identify a bounded demand and isolate engine costs from elaboration and rendering.",
-    "—"
+    "External Hazel"
   ],
   [
     "Engine",
@@ -195,7 +195,7 @@
     "015#readers",
     "Repeated one-leaf edits stress stale readers. Both ports have open regression work.",
     "Check maximum readers scanned and retained space after 10K edits. Keep this diagnostic separate from speedup.",
-    "—"
+    "Diagnostic"
   ],
   [
     "Engine",
@@ -206,7 +206,7 @@
     "019",
     "ML #17 proposes a balanced reduction. ML #15 shares immutable paths. These are building blocks.",
     "Isolate the reduction and path optimization using matched Geo19 inputs.",
-    "—"
+    "Diagnostic"
   ],
   [
     "Engine",
@@ -217,7 +217,7 @@
     "020#costs",
     "ML #18 and consensus #45 propose direct counters. ML #19 adds comparisons and split filtering.",
     "Keep Timing, direct counts and History distinct. Measure the cost of counting separately.",
-    "—"
+    "Diagnostic"
   ],
   [
     "Search",
@@ -226,9 +226,9 @@
     "Deferred",
     "Evidence",
     "020#qbench",
-    "Payload edits can disappear after the item leaves the queue. This is a queue client with a bounded output demand.",
+    "K7 commands, K5 items. Against fresh, payload wins 1.60× and paired insertion 1.04× after eight edits plus undo. Push alone loses. Only totals survive.",
     "Test unrepeated edits, count both end refills and measure the worst suffix.",
-    "—"
+    "Ahead at 16"
   ],
   [
     "Search",
@@ -237,9 +237,9 @@
     "Deferred",
     "Constraint",
     "020#bfs",
-    "Fresh wins on the recorded policy changes. A short search can end before a full incremental field pays back setup.",
+    "112 × 128 fork, fixed-count control. Fresh BFS wins. The original game replay also ends behind.",
     "Use the 877 decisions and expose the cost of each setup and edit, including undo.",
-    "None on replay"
+    "None by 64 · fork"
   ],
   [
     "Search",
@@ -259,9 +259,9 @@
     "Deferred",
     "Evidence",
     "020#levels",
-    "At 112 × 128 the matched fresh A* crossover was edit 12. Incremental A* still lost to fresh BFS.",
+    "112 × 128 fork, fixed-count control vs fresh A*. Lead holds through 64 edits, ending 2.41× ahead. Fresh BFS remains cheaper.",
     "Test distinct locations and report counts for the worst affected priority frontier.",
-    "12 · first"
+    "12 · sustained"
   ],
   [
     "Search",
@@ -270,9 +270,9 @@
     "Deferred",
     "Constraint",
     "020#comparisons",
-    "Tile signals fell from 1,054 to 886. Both versions still had 766 reevaluations.",
+    "112 × 128 K5 comparison reads vs fresh A*. Directed costs win 1.35× at the endpoint. Tile costs lose. Intermediate times unavailable.",
     "Separate exact winners from losing relaxations and measure misses after a change.",
-    "—"
+    "Mixed at 128"
   ],
   [
     "Search",
@@ -281,9 +281,9 @@
     "Deferred",
     "Evidence",
     "020#dijkstra",
-    "1K weighted grid. Build 4.62 vs 1.79 ms. Mean update 130 vs 1,789 µs. OCaml indexes do work outside the engine.",
-    "Measure cumulative prefixes and tails across both indexes and engine. Retain positive weights as an explicit assumption.",
-    "—"
+    "1K weighted grid, 64 edges deleted and restored in generator order. Initial 2.87×, final 43.81× vs fresh Dijkstra. This prefix favors one corner.",
+    "Randomize across the grid and measure the worst update before rating.",
+    "2 · pilot"
   ],
   [
     "Search",
@@ -305,7 +305,7 @@
     "020#two-gnomes",
     "A small Floyd–Warshall check exists. A full shared planner and per-frame benchmark remain open.",
     "Compare shared reverse search with all pairs. Account for quadratic storage and define a fixed-size query.",
-    "—"
+    "Planned"
   ],
   [
     "Spatial",
@@ -314,9 +314,9 @@
     "Deferred",
     "Constraint",
     "018",
-    "Objects crossing seams can crowd one bucket. Side trees reduce the amount revisited.",
+    "4,096 objects, far edits. Side trees beat scan at checkpoints 64 through 1,024 for point, rectangle and object queries. Against plain side trees the first winning sample is 1,024.",
     "Separate a first witness from returning all hits. Record how many results changed.",
-    "—"
+    "64 · sampled"
   ],
   [
     "Spatial",
@@ -325,9 +325,9 @@
     "Deferred",
     "Evidence",
     "018",
-    "Disk workloads reach 1M with demands of 1, 8, 32 and 128 neighbors.",
+    "1M, first and long demands. Set-only wins vs scan from checkpoint 256. It still trails plain set maintenance at 1,024.",
     "Check a constant-size demand handle, including the worst bucket update and ties.",
-    "—"
+    "256 · sampled"
   ],
   [
     "Spatial",
@@ -336,9 +336,9 @@
     "Deferred",
     "Evidence",
     "019",
-    "At 1M the trace recovers setup within three edits against rebuild. A dedicated updater wins overall.",
+    "1M, demand 8. Reusing edits and query beats rebuilding from edit 1 through 32 on insert and remove. Explicit maintenance wins throughout the final comparison.",
     "Replace fixed 64-entry blocks with level cuts and exercise actual splits and joins.",
-    "≤3 · rebuild"
+    "1 · rebuild"
   ],
   [
     "Spatial",
@@ -347,9 +347,9 @@
     "Deferred",
     "Audit",
     "019",
-    "Named-block edits assume an upstream delta. The measured refresh excludes deriving it from a file.",
+    "1M, demand 8. Reusing edits and query beats rebuilding from edit 1 through 32 on replacement, swap and moving onto the probe. Explicit maintenance wins throughout the final comparison.",
     "Distinguish local changes from moving across the probe and track the slowest repair by edit.",
-    "—"
+    "1 · rebuild"
   ],
   [
     "Geometry",
@@ -358,20 +358,20 @@
     "Deferred",
     "Constraint",
     "021#clouds",
-    "At 10K the iterator lost on all three shuffled distributions. Removal copies one variable-sized chunk.",
+    "10K. Global QuickHull loses to fresh on all three distributions under paired removals and reinsertions.",
     "Keep the destination and iterator examples. Use an exclusion cell for paired edits.",
     "None by 128"
   ],
   [
     "Geometry",
-    "QuickHull height pages",
+    "QuickHull · chunked y-coordinates",
     "Study",
     "Deferred",
     "Constraint",
     "021#heights",
     "At 1M, K7 cut nodes to 257,782 but retained 5,655,807 edges. Page copying and broad reader scans remain.",
-    "Index subscriptions by slot and measure edits that replace a winner.",
-    "—"
+    "Coordinate changes do not test membership. Use the paired global and local rows for polish.",
+    "Historical only"
   ],
   [
     "Geometry",
@@ -380,9 +380,9 @@
     "Deferred",
     "Well polished",
     "021#local",
-    "10K K7. Build 0.87×. Cumulative 6.8× → 31.1×. Median / max reruns 1 / 6. Max signals 11. All three seeds led by edit 1 through edit 128 against plain local.",
+    "10K K7 paired rerun vs ordinary fresh QuickHull. Final 15.94× at edit 128. Against plain local the lead starts at 1. Original sweep vs plain local at 10K K7. Build 0.87×. Cumulative 6.8× → 31.1×. Median / max reruns 1 / 6. Max signals 11. All three seeds led by edit 1 through edit 128 against plain local.",
     "Paired removals only. Challenge this result at 50K and with more than one outstanding edit.",
-    "0–1 · sustained"
+    "2 · sustained"
   ],
   [
     "Geometry",
@@ -391,9 +391,9 @@
     "Deferred",
     "Well polished",
     "021#local",
-    "10K K7. Build 1.22×. Cumulative 5.5× → 26.4×. Median / max reruns 1 / 8. Max signals 11. All three seeds led by edit 1 through edit 128 against plain local.",
+    "10K K7 paired rerun vs ordinary fresh QuickHull. Final 25.57× at edit 128. Against plain local the lead starts at 0. Original sweep vs plain local at 10K K7. Build 1.22×. Cumulative 5.5× → 26.4×. Median / max reruns 1 / 8. Max signals 11. All three seeds led by edit 1 through edit 128 against plain local.",
     "Only 2 of 192 random removals changed the hull. Add a separate boundary-biased trial.",
-    "0–1 · sustained"
+    "1 · sustained"
   ],
   [
     "Geometry",
@@ -402,8 +402,8 @@
     "Deferred",
     "Constraint",
     "021#local",
-    "10K K7. Build 1.00×. Cumulative 4.2× → 6.2×. Reruns 8 / 11, but one repair scanned 27,125 merge entries. All three seeds led by edit 1 through edit 128 against plain local.",
+    "10K K7 paired rerun vs ordinary fresh QuickHull. Final 8.24× at edit 128. Against plain local the lead starts at 1. Original sweep vs plain local at 10K K7. Build 1.00×. Cumulative 4.2× → 6.2×. Reruns 8 / 11, but one repair scanned 27,125 merge entries. All three seeds led by edit 1 through edit 128 against plain local.",
     "Keep chain fragments shared across joins. Measure retained bytes as output size grows.",
-    "0–1 · sustained"
+    "0 · sustained"
   ]
 ]

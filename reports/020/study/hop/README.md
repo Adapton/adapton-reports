@@ -1,5 +1,7 @@
 # Split distance and first move
 
+> **Before reuse for polish** — Keep synthetic start changes separate from recorded game timelines. Include the next-hop demand, matching fresh baseline and every edit. See the [workload guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md).
+
 Use OCaml 5.3.0 and export ML as the absolute path to [adapton-ml e8ee5d4](https://github.com/Adapton/adapton-ml/commit/e8ee5d4915668745a8e7253fe51c49997ae66a23). Run the parent unpack.py from its own directory. In this directory run
 
     bash run.sh 6 actual >actual.csv 2>actual.log

@@ -1,5 +1,7 @@
 # Report 012 · Merge-sort crossover explorer
 
+> **Before reuse for polish** — Separate full and prefix demand, count the first answer and keep actual removals distinct from undo. Sampled totals only locate checkpoint wins. See the [workload guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md).
+
 Rebuild from the repository root with Python 3.12.
 
 ```sh

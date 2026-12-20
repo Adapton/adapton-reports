@@ -1,5 +1,7 @@
 # Report 013 · Before and after merge-sort experiments
 
+> **Before reuse for polish** — An optimization beating the prior implementation does not establish a crossover against fresh sorting. Keep history verification separate. See the [workload guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md).
+
 Build the standalone report and series page with Python 3.12 from the repository root.
 
 ```sh

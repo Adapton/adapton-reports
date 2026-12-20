@@ -1,5 +1,7 @@
 # Report 020 · Dig replay
 
+> **Before reuse for polish** — A game trajectory may change several cells and the start together. Label it as replay. Use the scale study for isolated moves. See the [workload guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md).
+
 The input is 877 calls of the gem branch of Dig.robot on the original level-zero trajectories for seeds 12345 through 12360. Stop at level change, game over or 1800 ticks. Each line after unpacking gives seed, zero-based tick, start cell, Hazel spread result (-1 for failure), and a 14 × 16 board in row-major order. A dot means allowed, # means risky, s means an otherwise allowed dig below a resting rock. Lowercase g marks a goal and uppercase G a goal on such a support. Coordinates are zero-based. The player can leave a risky start.
 
 Use OCaml 5.3.0, Python 3 and the unmodified [adapton-ml engine](https://github.com/Adapton/adapton-ml/tree/2c62f8f766c1a0fae20022a06c857676d2e9dc0f/src). From a writable copy of this directory run in Bash, with a checkout at ML.
