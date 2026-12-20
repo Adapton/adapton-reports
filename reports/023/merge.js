@@ -1,3 +1,4 @@
+import {movie} from './merge-movie.js';
 // Camera-space SVG keeps action heads and hit targets legible at any zoom.
 import {Vector3,OrthographicCamera} from './vendor/three.module.min.js';
 const $=id=>document.getElementById('ms'+id), svg=$('Scene');
@@ -67,32 +68,68 @@ const enabled=groups.map((label,i)=>{
  box.type='checkbox';box.checked=true;box.oninput=draw;
  l.append(box,' '+label);$('Layers').append(l);return box
 });
+const scenes=movie(history,frames),last=scenes.length-1;
+let step=0,timer=null;
+$('Seek').max=last;
+function pause(){
+ clearTimeout(timer);timer=null;
+ $('Play').textContent=step===last?'↻ Replay edit':step?'▶︎ Resume':'▶︎ Play edit'
+}
+function seek(i,manual=true){
+ step=Math.min(last,Math.max(0,i));frame=step===last?1:0;
+ if(manual)pause();
+ const s=scenes[step];
+ $('Seek').value=step;
+ $('Count').textContent=step+' / '+last;
+ $('Back').disabled=!step;$('Next').disabled=step===last;
+ $('Phase').textContent=step===0?'Initial answer':step===last?'Answer ready':step<=7?'Edit B · 2 → 6':step<=27?'Repair conversion':step<=35?'Signal left branch':step<=152?'Repair sorted streams':step<=260?'Rebuild demand': 'Check alignment';
+ $('Event').textContent=step?'t'+s.event.metaTime+' · '+s.caption:'t318 · Select Play edit to follow the recorded events';
+ $('Totals').textContent=(s.signals||0)+' signals · '+(s.checks||0)+' repairs begun · '+(s.aligned||0)+' aligned repairs';
+ update()
+}
+function advance(){
+ if(step===last)return pause();
+ seek(step+1,false);
+ if(step===last||step===7&&$('Hold').checked)return pause();
+ const t=scenes[step].event.type;
+ const delay=[1,7,35,55,145,280].includes(step)?960:t==='edgeSignaled'?315:t.startsWith('repair')?245:50;
+ timer=setTimeout(advance,delay/+$('Speed').value)
+}
+$('Play').onclick=()=>{
+ if(timer!==null)return pause();
+ if(step===last)seek(0);
+ $('Play').textContent='Ⅱ Pause';advance()
+};
+$('Seek').oninput=()=>seek(+$('Seek').value);
+$('Back').onclick=()=>seek(step-1);$('Next').onclick=()=>seek(step+1);
+for(const el of document.querySelectorAll('[data-step]'))el.onclick=()=>seek(+el.dataset.step);
 function pick(k){
- selected=k;enabled[frames[frame].sites.get(k).layer].checked=true;update()
+ pause();
+ selected=k;enabled[scenes[step].sites.get(k).layer].checked=true;update()
 }
 for(const ch of letters){
  const el=document.createElement('button');el.textContent=ch;
- el.onclick=()=>{letter=ch;pick([...frames[frame].sites].find(([,v])=>v.group==='output'&&v.items.includes(ch))[0])};
+ el.onclick=()=>{letter=ch;pick([...frames[frame].sites].find(([,v])=>v.group==='output'&&v.items.includes(ch))?.[0]||selected)};
  $('Letters').append(el)
 }
 function update(){
- const {sites,actions,answer}=frames[frame],v=sites.get(selected),old=frames[0].sites.get(selected);
+ const {sites,actions,answer}=scenes[step],v=sites.get(selected),old=frames[0].sites.get(selected);
  for(const b of $('Letters').children)b.setAttribute('aria-pressed',b.textContent===letter);
- for(const i of [0,1])$(i).setAttribute('aria-pressed',frame===i);
+ for(const i of [0,1])$(i).setAttribute('aria-pressed',step===i*last);
  $('Name').textContent=selected;
  $('Result').textContent=groups[v.layer]+' · '+(v.items?v.items.split('').join(' '):v.thunk?'thunk':'cell');
- $('State').textContent='Version '+v.version+(v.time?' · result t'+v.time:'')+(frame?(v.thunk?(v.time===old.time?' · cached result retained':' · new result'):(old.version===v.version?' · same version':' · new version')):'');
+ $('State').textContent='Version '+v.version+(v.time?' · result t'+v.time:'')+(scenes[step].repair?.has(selected)?' · under repair':v.time===null?' · awaiting result':step&&step<last&&v.time===old.time&&v.thunk?' · prior result':step?(v.thunk?(v.time===old.time?' · cached result retained':' · new result'):(old.version===v.version?' · same version':' · new version')):'');
  $('Edges').replaceChildren();
- for(const {a,b,t,ids}of actions)if(a===selected||b===selected){
+ for(const {a,b,t,ids,signal}of actions)if(a===selected||b===selected){
   const item=document.createElement('button'),to=a===selected?b:a;
   item.textContent=(a===selected?'→ ':'← ')+to+' · '+t+' #'+ids.join(' + #');
-  item.onclick=()=>pick(to);$('Edges').append(item)
+  if(signal){item.style.color='#f06ecb';item.textContent+=' · signaled'}item.onclick=()=>pick(to);$('Edges').append(item)
  }
- $('Answer').textContent='Output   '+answer.map(t=>'['+t.split('').join(' ')+']').join('  ');
+ $('Answer').textContent=!answer?'Demand pending · B = 6':'Output   '+answer.map(t=>'['+t.split('').join(' ')+']').join('  ');
  draw()
 }
 function draw(){
- const {sites,actions}=frames[frame],w=svg.clientWidth,h=svg.clientHeight;
+ const {sites,actions}=scenes[step],w=svg.clientWidth,h=svg.clientHeight;
  if(!w||!h)return;
  const gap=+$('Depth').value/100;
  cam.position.set(Math.sin(yaw)*Math.cos(pitch)*100,Math.sin(pitch)*100,Math.cos(yaw)*Math.cos(pitch)*100);
@@ -112,11 +149,11 @@ function draw(){
   const len=Math.max(0,d-rad-1),pf=kind==='putForce';
   out+='<g transform="translate('+u+' '+v+') rotate('+Math.atan2(n-v,m-u)*180/Math.PI+')" opacity="'+opacity+'">';
   const shaft=(color,size)=>'<path d="M0 0H'+len+'" stroke="'+color+'" stroke-width="'+size+'" stroke-dasharray="'+dash+'"/>';
-  out+=shaft(c,width);if(pf)out+=shaft('#16b995',width*.51);
+  out+=shaft(c,width);if(pf&&c!=='#f06ecb')out+=shaft('#16b995',width*.51);
   if(kind&&len>9){
    const head=(at,col,hollow)=>'<path d="M'+at+' 0l-5 -2.8v5.6z" stroke="'+col+'" fill="'+(hollow?'#10232e':col)+'"/>';
    out+=head(len,c,pf||kind==='force');
-   if((pf||kind==='put')&&len>15)out+=head(len-6,'#16b995',false);
+   if((pf||kind==='put')&&len>15)out+=head(len-6,c==='#f06ecb'?c:'#16b995',false);
   }
   out+='</g>'
  }
@@ -125,10 +162,14 @@ function draw(){
   line(k,b,lazy?'#8ac7ff':'#91de9e',lazy?1.5:2,b==='end'?.18:.82,lazy?'4 3':'')
  }
  const primary=e=>e.t==='putForce'&&sites.get(e.b).group==='stream';
- for(const e of actions){
-  const hot=e.a===selected||e.b===selected;
-  if(!hot&&!primary(e)&&!$('Links').checked)continue;
-  line(e.a,e.b,e.t==='put'?'#16b995':'#32c8ef',e.t==='putForce'?3.6:e.t==='force'?2:1.2,hot?1:primary(e)?.88:.16,'',e.t)
+ const scene=scenes[step],focus=scene.focus||[];
+ const rank=e=>e.signal?3:e.ids.includes(scene.event?.edgeId)?2:e.a===selected||e.b===selected?1:0;
+ for(const e of [...actions].sort((a,b)=>rank(a)-rank(b))){
+  const priority=rank(e);
+  if(!priority&&!primary(e)&&!$('Links').checked)continue;
+  const color=e.signal?'#f06ecb':priority===2?'#8affec':e.t==='put'?'#16b995':'#32c8ef';
+  const width=e.t==='putForce'?3.6:e.t==='force'?2:1.2;
+  line(e.a,e.b,color,width*(priority>1?1.7:1),priority?1:primary(e)?.82:.14,'',e.t)
  }
  const labels=[];
  active.sort(([a],[b])=>positions.get(a)[2]-positions.get(b)[2]);
@@ -137,10 +178,12 @@ function draw(){
   const circle=(size,fill,stroke='none')=>'<circle r="'+size+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>';
   out+='<g data-site="'+k+'" transform="translate('+u+' '+vv+')"><title>'+k+' '+v.items+'</title>'+circle(r+3,'transparent');
   if(hit)out+=circle(r+3,'none','#ffbf55');if(hot)out+=circle(r+6,'none','white');
+  if(scene.repair?.has(k))out+=circle(r+9,'none','#e6b775');
+  if(focus.includes(k))out+=circle(r+12,'none','#8affec');
   out+=v.thunk?circle(r,'url(#msOrb)'):'<rect x="-'+r+'" y="-'+r+'" width="'+2*r+'" height="'+2*r+'" fill="#63b653" stroke="#a8de8f"/>';
   out+='</g>';
-  const label=hot?k:v.items||(['convert','demand','sort'].includes(k)?k:'');
-  if(label&&(hot||hit||$('Text').checked))labels.push([u,vv,label,hot?2:hit?1:0,spans[v.layer]]);
+  const label=focus.includes(k)||hot?k:v.items||(['convert','demand','sort'].includes(k)?k:'');
+  if(label&&(focus.includes(k)||hot||hit||$('Text').checked))labels.push([u,vv,label,focus.includes(k)?3:hot?2:hit?1:0,spans[v.layer]]);
  }
  const boxes=[];
  for(const [u,v,label,p,c]of labels.sort((a,b)=>b[3]-a[3])){
@@ -149,13 +192,13 @@ function draw(){
    const t=v+shift;
    if(boxes.some(([a,b,size])=>Math.abs(u-a)<size+half&&Math.abs(t-b)<14))continue;
    boxes.push([u,t,half]);
-   out+='<text x="'+u+'" y="'+(t+4)+'" text-anchor="middle" pointer-events="none" font-family="monospace" font-size="12" fill="'+(p===2?'white':p?'#ffd179':c)+'" stroke="#0c1d26" stroke-width="3" paint-order="stroke">'+label+'</text>';break
+   out+='<text x="'+u+'" y="'+(t+4)+'" text-anchor="middle" pointer-events="none" font-family="monospace" font-size="12" fill="'+(p===3?'#8affec':p===2?'white':p?'#ffd179':c)+'" stroke="#0c1d26" stroke-width="3" paint-order="stroke">'+label+'</text>';break
   }
  }
  svg.innerHTML=out;
- $('Status').textContent=active.length+' / '+sites.size+' sites · '+actions.reduce((n,e)=>n+e.ids.length,0)+' recorded actions · '+(enabled.some(el=>!el.checked)?'filtered':'full graph')
+ $('Status').textContent=active.length+' / '+sites.size+' sites · '+actions.reduce((n,e)=>n+e.ids.length,0)+' current actions · '+(enabled.some(el=>!el.checked)?'filtered':'all layers')
 }
-for(const i of [0,1])$(i).onclick=()=>{frame=i;update()};
+for(const i of [0,1])$(i).onclick=()=>seek(i*last);
 for(const el of document.querySelectorAll('[data-ms]'))el.onclick=()=>pick(el.dataset.ms);
 for(const el of document.querySelectorAll('[data-plane]'))el.onclick=()=>{
  const plane=el.dataset.plane;
@@ -170,10 +213,10 @@ for(const el of document.querySelectorAll('[data-plane]'))el.onclick=()=>{
 for(const k of ['Depth','Links','Text'])$(k).oninput=draw;
 function angle(a,b){yaw=a;pitch=b;zoom=1;draw()}
 $('Orbit').onclick=()=>angle(.87,.48);$('Front').onclick=()=>angle(0,0);$('Side').onclick=()=>angle(1.46,.09);
-$('Reset').onclick=()=>{enabled.forEach(el=>el.checked=true);$('Depth').value=135;$('Text').checked=$('Links').checked=true;letter='B';selected='sort';frame=0;angle(.87,.48);update()};
+$('Reset').onclick=()=>{enabled.forEach(el=>el.checked=true);$('Depth').value=135;$('Text').checked=$('Links').checked=true;letter='B';selected='sort';angle(.87,.48);seek(0)};
 svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch,e.target.closest('[data-site]')?.dataset.site];svg.setPointerCapture(e.pointerId)};
 svg.onpointermove=e=>{if(!drag)return;yaw=drag[2]-(e.clientX-drag[0])*.008;pitch=Math.max(-1.5,Math.min(1.5,drag[3]+(e.clientY-drag[1])*.008));draw()};
 svg.onpointerup=e=>{if(drag?.[4]&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5)pick(drag[4]);drag=null};
 svg.onpointercancel=()=>drag=null;
 svg.onwheel=e=>{e.preventDefault();zoom=Math.max(.55,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));draw()};
-new ResizeObserver(draw).observe(svg);update()
+new ResizeObserver(draw).observe(svg);seek(0)

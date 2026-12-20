@@ -28,3 +28,11 @@ and exports links and occurrence labels to merge.txt via outer peeks. Each strea
 line names a producer, its chunk and its next thunk. The viewer associates the two
 snapshots with completed demands on either side of the write to head. It projects
 3D positions with Three.js and uses SVG for the glyphs and picking.
+
+The mergeSort movie folds the edit suffix of merge.json in event order.
+Each step retains the layout of the initial answer. The display tracks current
+site versions, installed actions, signal state and nested repair intervals.
+It uses the two outer snapshots for values only once the corresponding version
+is published. It checks the reconstructed final edge IDs, versions and result
+times against the independently extracted final frame. Playback delays are for
+inspection and have no performance interpretation.

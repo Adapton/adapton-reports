@@ -52,6 +52,11 @@ mark{background:#ffcf86;border-radius:4px;padding:2px 3px;color:#152430}
 #msEdges button{font:12px monospace;background:none;border:0;text-align:left;display:block;padding:3px;color:#8ae7df}
 #msEdges button:hover{text-decoration:underline}#msDepth{width:100%}#msAnswer{margin-top:10px;font:15px monospace;color:#b5efe7}
 @media(max-width:820px){#msPlot{height:420px}#msLayers{display:flex;flex-wrap:wrap;gap:8px}}
+#msMovie{padding:10px 18px;background:#122c37;border-bottom:1px solid #395060}
+#msMovie .row{margin:4px 0;gap:7px}#msMovie button,#msSpeed{font:inherit;padding:4px 8px}
+#msMovie button:disabled{opacity:.4}#msMovie #msPlay{background:#74e0cb;color:#10232e;min-width:105px;font-weight:bold}
+#msSeek{min-width:90px;flex:1}#msCount{font-variant-numeric:tabular-nums;min-width:68px}#msEvent{font:13px monospace;color:#a2f4df;overflow-wrap:anywhere}
+#msPhase{color:#fff}#msSpeed{background:#183542;color:white;border-radius:6px}
 </style></head><body>
 <header><a href="../">Adapton implementation notes</a> <span>Report 023 · 20 December 2026 · Work in progress</span></header>
 <h1>A replay from the demand root</h1>
@@ -113,7 +118,13 @@ mark{background:#ffcf86;border-radius:4px;padding:2px 3px;color:#152430}
 <article><h2>mergeSort · from front to back</h2>
 <p>Look through the input list toward the tree it builds. Behind that tree, each fork has two named child sorts. Their blue spheres return sorted chunks. Follow the tails deeper into the scene to find the rest of each stream and the tree that demands the final answer.</p></article>
 <div class="lab" id="ms">
-<div class="row bar"><div class="row"><button id="ms0" aria-pressed="true">Initial · B = 2</button><button id="ms1" aria-pressed="false">Edit · B = 6</button></div><div class="row"><button id="msOrbit">Oblique</button><button id="msFront">Front</button><button id="msSide">Side</button><button id="msReset">Reset</button></div></div>
+<div class="row bar"><div class="row"><button id="ms0" aria-pressed="true">Initial · B = 2</button><button id="ms1" aria-pressed="false">After edit · B = 6</button></div><div class="row"><button id="msOrbit">Oblique</button><button id="msFront">Front</button><button id="msSide">Side</button><button id="msReset">Reset</button></div></div>
+<div id="msMovie">
+<div class="row"><button id="msPlay">▶ Play edit</button><button id="msBack" aria-label="Previous event">‹</button><input type="range" min="0" max="283" value="0" id="msSeek" aria-label="Events since initial demand"><button id="msNext" aria-label="Next event">›</button><span id="msCount"></span><select id="msSpeed" aria-label="Playback speed"><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option><option value="5">5×</option></select></div>
+<div class="row"><button data-step="7">First signal</button><button data-step="35">Leaf signal</button><button data-step="55">Repair path</button><button data-step="145">Merge</button><button data-step="280">Alignment</button><label><input id="msHold" type="checkbox"> Pause before repair</label></div>
+<div class="row"><b id="msPhase"></b><span id="msEvent"></span></div>
+<div class="note"><b style="color:#f06ecb">Magenta · signaled edge</b> &nbsp; <b style="color:#e6b775">Amber ring · repairing</b> &nbsp; <b style="color:#8affec">Mint · current event</b> &nbsp; <span id="msTotals"></span></div>
+</div>
 <div class="layout"><div id="msPlot"><svg id="msScene" role="group" aria-label="Orbit the mergeSort graph and select a site"></svg><div class="hud" id="msStatus">Loading mergeSort history…</div></div>
 <aside><div class="key">Follow an occurrence</div><div id="msLetters" class="row"></div>
 <h3 id="msName"></h3><div id="msResult"></div><div class="note" id="msState"></div><div id="msEdges"></div>
@@ -128,8 +139,13 @@ mark{background:#ffcf86;border-radius:4px;padding:2px 3px;color:#152430}
 </div>
 </section>
 <article>
+<h3>Watch the edit propagate</h3>
+<p>Choose <b>Play edit</b>. The slider advances through 283 recorded events after the initial demand. Playback slows down for signaling and repair. The clock shows history time, not elapsed CPU time. Several events share a time. Step with the arrow buttons to separate them.</p>
+<p>Try <b>Pause before repair</b>. At time 319, changing B’s key signals the read from <code>convert</code> to <code>head</code>, the demand’s force of <code>convert</code>, then the caller’s force of the demand. The arrows still point toward what was read. The caller <code>Here</code> and obsolete versions appear in the event line only.</p>
+<p>Resume. At time 325 conversion writes the leaf containing A and B. Watch the second signal climb through the left sorts. <b>Repair path</b> pauses with nested repair checks open. A ring lasts from repairBegin to repairEnd. When a check requires re-evaluation, the new body can finish later. At time 427 the last two checks align without re-evaluating their bodies.</p>
+<p>The camera holds each site in place through version changes. Unfinished producers lose their chunk labels until their results return. The output line stays pending until the outer force completes. Signal and repair totals count history events, including the caller and earlier versions. The diagram shows the current versions at the original demand sites.</p>
 <h3>What did the edit spare?</h3>
-<p>Choose <b>All layers</b>, then <b>Edit</b> and compare <b>Right sort</b> with <b>Chunk F G</b>. The right sort keeps its first chunk L R from time 192. The F G chunk belongs to the parent merge. Its producer gets a new version and finishes at time 394, replacing the result at 212. Equal output alone cannot establish reuse. Blue spheres represent thunks and green boxes represent cells. Green links follow tree and list pointers. Dashed blue lines follow stream tails. Select a node to inspect recorded actions separately.</p>
+<p>Choose <b>All layers</b>, then <b>After edit</b> and compare <b>Right sort</b> with <b>Chunk F G</b>. The right sort keeps its first chunk L R from time 192. The F G chunk belongs to the parent merge. Its producer gets a new version and finishes at time 394, replacing the result at 212. Equal output alone cannot establish reuse. Blue spheres represent thunks and green boxes represent cells. Green links follow tree and list pointers. Dashed blue lines follow stream tails. Select a node to inspect recorded actions separately.</p>
 <p>The letters identify stable occurrences. The 23 keys in A–W order are 8, 2, 5, 1, 7, 3, 4, 6, 15, 21, 12, 9, 22, 17, 11, 23, 14, 10, 18, 13, 20, 16 and 19. We chose symbols so that at K2 the input has eight leaves with gaps at C, F, I, L, O, Q and T. L is the highest gap. Increasing B to 6 moves it into the third output chunk. B precedes H on the tie because the left side wins. The gold rings show where the selected occurrence belongs, including intermediate results.</p>
 <h3>Why depth?</h3>
 <p>In <a href="https://github.com/Adapton/fumola/blob/133a8e40dde2b47efa91badf9e583951f0449f77/fumola/examples/mergeSort/mergeSort.fumola#L82-L152">Fumola’s layout</a>, the input tree occupies the plane at z = 0. The input list is in front, with the conversion thunks halfway back to the tree. Sorting follows its branches behind the tree. Successive merge thunks extend farther back. This scene adds the output demand tree behind those streams. Turn to <b>Side</b> to separate the stages or choose <b>Front</b> and isolate one layer to read its shape.</p>
@@ -178,4 +194,4 @@ scene  = derive(record, frame, layoutVersion)
 </ol>
 <p>This prototype uses a <a href="derive.py">small offline adapter</a>, the <a href="points.csv">actual input coordinates</a>, <a href="objects.json">derived scene data</a> and a <a href="viewer.js">Three.js viewer</a>. Its compact data format is illustrative. The next test is to regenerate the initial scene through a native root inspector and compare it with the history-derived checkpoint. <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/023">Sources and reproduction</a>.</p>
 </article>
-<script type="module" src="merge.js"></script><script type="module">import('./viewer.js').catch(e=>{document.getElementById('phase').textContent='Viewer unavailable';document.getElementById('outExplain').textContent='This preview requires WebGL 2.';document.getElementById('state').textContent='Could not start the 3D viewer. Enable WebGL 2 or use the linked history below.';console.error(e)})</script></body></html>
+<script type="module" src="merge.js?edit=1"></script><script type="module">import('./viewer.js').catch(e=>{document.getElementById('phase').textContent='Viewer unavailable';document.getElementById('outExplain').textContent='This preview requires WebGL 2.';document.getElementById('state').textContent='Could not start the 3D viewer. Enable WebGL 2 or use the linked history below.';console.error(e)})</script></body></html>
