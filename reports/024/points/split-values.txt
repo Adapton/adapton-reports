@@ -1,0 +1,2 @@
+12-items 12-join(J2) 16-join(J2) 17-join(J2) 3-join(J2) 3-join(J20) Q20 partition recLeft(16) recLeft(17) recRight(12) recRight(3)
+12-items 12-join(J2) 16-join(J2) 17-join(J2) 3-join(J2) 3-join(J20) Q20 partition recLeft(16) recLeft(17) recRight(12) recRight(3)

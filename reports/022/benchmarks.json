@@ -378,6 +378,19 @@
   ],
   [
     "Spatial",
+    "Quadtree construction",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "024#experiment",
+    "10K uniform square, K9. Startup 1.07×. Cumulative 6.34× after 128 edits. At most seven signals and 20 misses.",
+    "Check larger sizes and targeted splits. Keep both coordinate variants open.",
+    "1 · sustained",
+    "Whole benchmark",
+    "One indexed omission or restoration. One force publishes the sparse point-region quadtree."
+  ],
+  [
+    "Spatial",
     "Quadtree hits and intersections",
     "Study",
     "Deferred",

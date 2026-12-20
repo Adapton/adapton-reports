@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archived boulder replay · Adapton 024</title>
+<link rel="stylesheet" href="../023/reversal/player.css">
+<style>
+:root{color-scheme:light dark;--ink:#193238;--bg:#faf9f5;--link:#006e68}
+@media(prefers-color-scheme:dark){:root{--bg:#112027;--ink:#edf5f2;--link:#70e2ca}}
+*{box-sizing:border-box}body{margin:auto;max-width:1480px;padding:2rem 4vw 6rem;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}a{color:var(--link);text-underline-offset:3px}article,header{max-width:80ch;margin:1.8rem auto}header{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;font-size:.9rem}h1,h2{line-height:1.08;letter-spacing:-.03em}h1{font-size:clamp(2.2rem,4.5vw,4.3rem);margin:.6em 0}h2{margin-top:1.7em}strong{color:var(--link)}
+</style></head><body>
+<header><a href="../">Adapton implementation notes</a>Archived fixture · 20 December 2026 <strong>Earlier draft</strong></header>
+<article id="astar"><h2>Where does a boulder move reach?</h2>
+<p>Two routes to the gem take nine steps. One begins to the right, the other goes down. A boulder beside the gem determines which first step the gnome must take. What does A* have to revisit to change its answer?</p>
+<p>This separate explorer follows one small run of <a href="../020/">Report 20’s A*</a>. Choose <b>First signal</b> to see which read notices the move. Step forward to follow the signal back to demand, then choose <b>Repair</b> and <b>Settled</b>. Select <b>Restore</b> to move the rock back.</p></article>
+<div id="replay" data-mode="astar"></div>
+<article><h2>Read the scene</h2>
+<p>The board shows the active four columns and seven rows of a 14 × 16 board. G starts on tile 7. The diamond is the gem on 94. Orange marks the boulder. Tile numbers increase to the right and advance by 14 per row. The scene retains the coordinates of the board as you orbit. Use <b>Top</b> and hide graph layers to inspect the map.</p>
+<p>Above the board, the demand root calls five named search spans. Each blue sphere represents a thunk. The first starts the search and the others take their names from the last tile popped before a cut. Below the board, green squares represent map and distance-trie cells. Select a span to inspect its edges. Dashed gold lines connect the selected span’s projected map reads to tiles. They are guides. The solid edges are recorded DCG actions. A double arrow joins adjacent put and force actions, whose separate IDs appear in the inspector.</p>
+<h2>Two reads in one cell</h2>
+<p>Tile 93 starts blocked. Moving the boulder to 80 opens 93 and closes 80. Both positions belong to map cell <code>2-map</code>, at offsets 29 and 16. A single write changes both answers. The span named <code>77-after</code> reads both positions. Inspect its two projections and the later span <code>92-after</code>, which depends on distance pages that the earlier span published.</p>
+<p>Each direction records eight edge signals and two repair starts, including outer history in the event stream. The answer changes from (9, 8) to (9, 21) and back. New edge IDs record allocations. Even when endpoints match an earlier edge, the settled frame distinguishes a new ID from an older edge that was cleaned.</p>
+<h2>What this fixture establishes</h2>
+<p>The <a href="capture.sh">capture script</a> uses the <a href="../020/study/scale/level.ml">level-based A* driver</a> with seed 12345, scale 1 and its controlled fork. It cuts search spans at popped symbols of whole level 2 or higher and distance pages at level 4. The original board storage still uses fixed 32-tile pages. Each span batches its writes into a hash trie. The outer search loop demands each span in turn. This produces siblings under the demand root, unlike the recursive branches in <a href="../023/#merge">mergeSort</a>.</p>
+<p>Fresh A* and BFS check the distance, and a reverse distance map validates the first step. The driver checks the incremental answer against fresh A* after each force. The replay reads the <a href="astar.json">recorded history</a>, <a href="boards.txt">board states</a> and <a href="values.txt">stored-value changes</a>. It uses <a href="../023/">Report 23’s</a> settled-frame convention. Only the completed demand states claim a final answer.</p>
+<p>Before tuning, compare this late switch with an early obstruction and an edit outside the search. Then replay BFS on the same boards. Check which reads signal, which distances stay equal, and whether the two searches rejoin a cached suffix. This fixture alone gives no crossover or polish rating.</p></article>
+<script type="module" src="../023/reversal/player.js"></script></body></html>

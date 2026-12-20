@@ -200,10 +200,10 @@
   {
     "n": 24,
     "wip": true,
-    "title": "Where does a boulder move reach?",
-    "subtitle": "Spatial DCG explorers for search",
+    "title": "From points to a quadtree",
+    "subtitle": "Building a sparse spatial index with Adapton",
     "date": "2026-12-20",
     "kind": "Visual study",
-    "blurb": "Move a boulder beside the gem and follow two projected reads back to the A* demand root. Replay the return trip and inspect the changed first step."
+    "blurb": "Watch a point removal collapse a branch of the quadtree. Compare absolute and parent-relative coordinates when an editor opens a strip of empty space between regions."
   }
 ]
