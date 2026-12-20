@@ -54,15 +54,15 @@
   [
     "Sorting",
     "mergesort-tree",
-    "v7",
+    "Study",
     "Merged",
     "Evidence",
-    "012",
-    "10K K7, 128 replacements vs fresh native stable sort. Initial 9.08× and cumulative speedup 2.41×.",
-    "Use direct leaf handles and measure chunk copying separately from signaling.",
-    "12 · sustained",
+    "022#merge",
+    "K9 at 10K / 50K / 100K. Startup 2.09× / 2.89× / 3.25×. At 128 replacements the speedups were 2.05× / 4.87× / 7.27×.",
+    "Trace the 100K K9 cut movement at edit 142. It emitted 242,759 items across merges.",
+    "3 / 3 / 3 · sustained",
     "Whole benchmark",
-    "One leaf changes and one OutTree force returns the complete sorted tree. Finding the leaf descends the tree."
+    "One indexed leaf update and one full output-tree force. The direct driver extends the merged v7 tree sort."
   ],
   [
     "Sorting",
