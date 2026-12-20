@@ -69,7 +69,79 @@
   ],
   [
     "Sorting",
-    "mergesort-tree",
+    "mergeSort-tree · First chunk",
+    "Study",
+    "Study",
+    "Evidence",
+    "027#d0",
+    "K8 at 10K / 50K. OCaml crosses at 1 / 1. Rust crosses at 4 / 3. The result is a level tree over a symbol-delimited prefix.",
+    "Measure a specialized fresh prefix baseline. Current comparison charges fresh for a full sort.",
+    "1 / 1 · K8",
+    "Whole benchmark",
+    "One direct replacement, one output root. Stop after the first chunk.",
+    {
+      "status": "Evidence",
+      "study": "d0",
+      "cross": "4 / 3"
+    }
+  ],
+  [
+    "Sorting",
+    "mergeSort-tree · 10%",
+    "Study",
+    "Study",
+    "Evidence",
+    "027#d10",
+    "K8 at 10K / 50K. OCaml crosses at 2 / 1. Rust crosses at 9 / 7. The result is a level tree over a symbol-delimited prefix.",
+    "Measure a specialized fresh prefix baseline. Current comparison charges fresh for a full sort.",
+    "2 / 1 · K8",
+    "Whole benchmark",
+    "One direct replacement, one output root. The target fraction applies to input chunks and sets a stable level cutoff.",
+    {
+      "status": "Evidence",
+      "study": "d10",
+      "cross": "9 / 7"
+    }
+  ],
+  [
+    "Sorting",
+    "mergeSort-tree · 25%",
+    "Study",
+    "Study",
+    "Evidence",
+    "027#d25",
+    "K8 at 10K / 50K. OCaml crosses at 2 / 2. Rust crosses at 9 / 10. The result is a level tree over a symbol-delimited prefix.",
+    "Measure a specialized fresh prefix baseline. Current comparison charges fresh for a full sort.",
+    "2 / 2 · K8",
+    "Whole benchmark",
+    "One direct replacement, one output root. The target fraction applies to input chunks and sets a stable level cutoff.",
+    {
+      "status": "Evidence",
+      "study": "d25",
+      "cross": "9 / 10"
+    }
+  ],
+  [
+    "Sorting",
+    "mergeSort-tree · 50%",
+    "Study",
+    "Study",
+    "Evidence",
+    "027#d50",
+    "K8 at 10K / 50K. OCaml crosses at 2 / 2. Rust crosses at 9 / 12. The result is a level tree over a symbol-delimited prefix.",
+    "Measure a specialized fresh prefix baseline. Current comparison charges fresh for a full sort.",
+    "2 / 2 · K8",
+    "Whole benchmark",
+    "One direct replacement, one output root. The target fraction applies to input chunks and sets a stable level cutoff.",
+    {
+      "status": "Evidence",
+      "study": "d50",
+      "cross": "9 / 12"
+    }
+  ],
+  [
+    "Sorting",
+    "mergeSort-tree · Full demand (100%)",
     "Study",
     "Study",
     "Polished",
@@ -81,7 +153,8 @@
     "A direct handle updates one named leaf. One force demands the full output tree. Study variant adds balanced forks and sticky sorted cuts.",
     {
       "status": "Evidence",
-      "study": "sort"
+      "study": "combined",
+      "cross": "— / 13"
     }
   ],
   [
