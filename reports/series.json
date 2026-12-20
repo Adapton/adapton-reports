@@ -177,7 +177,7 @@
     "subtitle": "Level trees in, a linked hull out",
     "date": "2026-12-19",
     "kind": "Pilot study",
-    "blurb": "How can the left half of a hull finish before the right half knows its first point? Revisit CEAL’s destination-passing QuickHull with named cells and level trees. Explore when a point can move without disturbing the computation."
+    "blurb": "One pivot, one position in a chunked output list. Compare paired point edits through one million points and see how removing an early pivot affects repair."
   },
   {
     "n": 22,
@@ -187,5 +187,14 @@
     "date": "2026-12-20",
     "kind": "Benchmark dashboard",
     "blurb": "Track setup cost, cumulative speedup and worst repairs across the OCaml examples. Compare the evidence for search and spatial queries, see where Rust stands, and find the next experiment for each workload."
+  },
+  {
+    "n": 23,
+    "wip": true,
+    "title": "A replay from the demand root",
+    "subtitle": "Derived 3D scenes for the Adapton standard",
+    "date": "2026-12-20",
+    "kind": "Design proposal",
+    "blurb": "Orbit a QuickHull history in Three.js. Follow a point from the input plane to the demand root and explore how each Core library could derive the same scene independently."
   }
 ]

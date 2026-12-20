@@ -353,13 +353,13 @@
   ],
   [
     "Geometry",
-    "QuickHull iterator and tournament",
+    "QuickHull · earlier global iterator",
     "Study",
     "Deferred",
     "Constraint",
     "021#clouds",
     "10K. Global QuickHull loses to fresh on all three distributions under paired removals and reinsertions.",
-    "Keep the destination and iterator examples. Use an exclusion cell for paired edits.",
+    "Historical K2 output. The new K7 single-list trial uses membership comparisons.",
     "None by 128"
   ],
   [
@@ -375,35 +375,35 @@
   ],
   [
     "Geometry",
-    "Local hull · Gaussian",
+    "QuickHull · Gaussian",
     "Study",
     "Deferred",
-    "Well polished",
-    "021#local",
-    "10K K7 paired rerun vs ordinary fresh QuickHull. Final 15.94× at edit 128. Against plain local the lead starts at 1. Original sweep vs plain local at 10K K7. Build 0.87×. Cumulative 6.8× → 31.1×. Median / max reruns 1 / 6. Max signals 11. All three seeds led by edit 1 through edit 128 against plain local.",
-    "Paired removals only. Challenge this result at 50K and with more than one outstanding edit.",
-    "2 · sustained"
+    "Evidence",
+    "021#pivot-stream",
+    "K7 pivot list and demanded tree. Worst signals 0 / 0 / 0. Worst reruns 0 / 0 / 0.",
+    "No sampled removal signaled. Test boundary edits, including earlier pivots.",
+    "0 / 0 / 0 · fresh"
   ],
   [
     "Geometry",
-    "Local hull · uniform disk",
+    "QuickHull · uniform disk",
     "Study",
     "Deferred",
-    "Well polished",
-    "021#local",
-    "10K K7 paired rerun vs ordinary fresh QuickHull. Final 25.57× at edit 128. Against plain local the lead starts at 0. Original sweep vs plain local at 10K K7. Build 1.22×. Cumulative 5.5× → 26.4×. Median / max reruns 1 / 8. Max signals 11. All three seeds led by edit 1 through edit 128 against plain local.",
-    "Only 2 of 192 random removals changed the hull. Add a separate boundary-biased trial.",
-    "1 · sustained"
+    "Evidence",
+    "021#pivot-stream",
+    "K7 pivot list and demanded tree. Worst signals 0 / 2 / 0. Worst reruns 0 / 2 / 0.",
+    "One 100K pair signaled. Compare early and late boundary pivots at 1M.",
+    "0 / 0 / 0 · fresh"
   ],
   [
     "Geometry",
-    "Local hull · circle",
+    "QuickHull · circle",
     "Study",
     "Deferred",
     "Constraint",
-    "021#local",
-    "10K K7 paired rerun vs ordinary fresh QuickHull. Final 8.24× at edit 128. Against plain local the lead starts at 1. Original sweep vs plain local at 10K K7. Build 1.00×. Cumulative 4.2× → 6.2×. Reruns 8 / 11, but one repair scanned 27,125 merge entries. All three seeds led by edit 1 through edit 128 against plain local.",
-    "Keep chain fragments shared across joins. Measure retained bytes as output size grows.",
-    "0 · sustained"
+    "021#pivot-stream",
+    "K7 pivot list and demanded tree. Worst signals 44 / 67 / 91. Worst reruns 31 / 42 / 22.",
+    "First upper pivot at 1M sent 7,033 signals and caused 2,810 misses. Separate changed partitions from allocation cost.",
+    "2 / 2 / 1 · fresh"
   ]
 ]

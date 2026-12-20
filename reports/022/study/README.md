@@ -12,7 +12,7 @@ Read the [experiment guide](https://github.com/Adapton/adapton-consensus/blob/ma
 |015 and engine counts|Reader retention and signaling diagnostics|Use separate timing, counter and history runs. These checks have no standalone fresh crossover.|
 |018–019 spatial|Point, object, nearest and probe-changing queries|Record each edit. Keep scan, fresh rebuild and maintained index distinct. Include any upstream snapshot-to-delta cost.|
 |020 FIFO and search|Stable queue ends, batched trie writes, unique-board traces and proposals|Use local levels. Keep fixed counts, repeated forks, distinct boards and trajectories separate. Queue totals and weighted totals do not identify an exact crossover.|
-|021 QuickHull|Cloud generator, local hull summaries and owner handles|Use paired.sh. Earlier coordinate-change and height scripts are diagnostics only. One missing ID cannot express accumulated deletions. Check chain work as well as graph counts.|
+|021 QuickHull|Cloud generator, local hull summaries and owner handles|For the current single pivot list use [the scale driver](../../021/study/scaling/README.md). paired.sh includes the historical local-array comparison only. Earlier coordinate-change and height scripts are diagnostics only. One missing ID cannot express accumulated deletions. Check chain work as well as graph counts.|
 
 ## Workload cards for the new runs
 

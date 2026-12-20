@@ -1,0 +1,15 @@
+# Replay prototype
+
+Serve the reports directory over HTTP and open /023/ with WebGL 2 enabled. The viewer loads local assets, including Three.js r170 from the npm three package under the [MIT license](vendor/LICENSE.txt). It does not invoke Fumola.
+
+For the 24-point fixture, follow [Report 021’s build instructions](../021/study/scaling/README.md) through single.sh. With d set to that absolute build directory and the current directory here, run
+
+```bash
+bash ../021/study/scaling/fixture.sh "$d" >history.json
+bash coordinates.sh "$d" >points.csv
+python3 derive.py
+```
+
+The fixture uses K2 on both ends, seed 12345. The history records a complete initial demand, removal of point 6 and restoration with a demand after each. The outer input generator exports x and y separately. No reflected code runs inside a thunk. The prototype replays events from an archived history. It does not implement a runtime snapshot API.
+
+derive.py uses the fixture’s name conventions and stable first occurrence of each site. Coordinates are whole units with z an integer multiple of 10¹². The viewer uses an orthographic projection and rotates the camera. It draws the domain outline by sorting this circle by angle. No computed hull is inferred from the guide. Node versions share their site. The action map retains IDs even when several arrows are grouped. Full values and intermediate events stay in history.json. The default scope hides Here. The three completed frames use a root traversal. Between checkpoints the player displays sites observed up to the cursor and is not a graph liveness or reachability oracle.
