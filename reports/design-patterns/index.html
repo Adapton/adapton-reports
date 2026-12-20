@@ -136,6 +136,9 @@ recordInitial(<b>force</b>(root));
 };
 <b>let</b> answer = <b>force</b>(root);</code></pre>
 <p>Force the same root after editing. A clean force with bounded direct dependencies costs O(1). Repair work depends on the edit. Flattening the tree to check every value is a separate traversal.</p>
+<h3 id="sticky">Keep input ancestors and sorted separators distinct</h3>
+<p><b>Input order.</b> When removing an item that defines a high-level gap, consider keeping the gap and its ancestor structure so adjacent subtrees retain their names. Check removal and reinsertion explicitly. A replacement through a direct leaf handle preserves all the ancestors automatically. That workload alone cannot test a deletion policy.</p>
+<p><b>Sorted order.</b> A replacement can move a boundary item far from its old neighbors. In <a href="../025/#pin">Report 25</a> and both <a href="../027/#rank">native mergeSort ports</a>, keep the original separator at its old key and give the moving occurrence a derived symbol below K. Restore its identity at publication. The separator carries structure through merges and contributes zero to output length.</p>
 <h3 id="rank">Partial demand · stop after the chunk containing the rank</h3>
 <p>Give the producer and consumer separate decisions. The producer cuts the sorted stream at local symbol levels. The consumer asks for a one-based rank <i>r</i> and builds the same output tree through the first whole chunk that reaches it. A request for rank 6 with chunk lengths 3, 5 and 4 returns 8 items. A request for rank 3 returns just the first chunk.</p>
 <pre><code><b>func</b> demandThrough(name, head, rank) {
