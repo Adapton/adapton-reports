@@ -4,7 +4,7 @@ const el=document.querySelector('#points'), $=q=>el.querySelector(q.replace(/^#/
 const groups=['Output cells','Publication thunks','Quadrant joins','Input reduction','Point plane','Input level tree','Membership','Other actions','Labels'];
 el.innerHTML=`<div class="toolbar"><select id="pt-pick" aria-label="Edit"><option value="13">13 · collapse a region</option><option value="23">23 · shorten a bucket</option></select>
 <button id="pt-initial">Initial</button><button id="pt-out">Remove</button><button id="pt-back">Restore</button>
-<button id="pt-orbit">Oblique</button><button id="pt-face">Top</button><button id="pt-treeOnly">Trees</button><button id="pt-resetView">Reset</button></div>
+<button id="pt-orbit">Oblique</button><button id="pt-face">Top</button><button id="pt-output">Output</button><button id="pt-treeOnly">Trees</button><button id="pt-resetView">Reset</button></div>
 <div class="toolbar"><button id="pt-run">Play</button><button id="pt-replayPrev" aria-label="Previous action">‹</button><input type="range" min="0" value="0" aria-label="Event"><button id="pt-replayNext" aria-label="Next action">›</button><span id="pt-position"></span>
 <button id="pt-sig">First signal</button><button id="pt-repair">Repair</button><button id="pt-change">Bucket write</button><button id="pt-end">Settled</button><select id="pt-speed" aria-label="Speed"><option>1×</option><option>3×</option><option>0.5×</option></select></div>
 <div id="pt-caption">Loading history…</div><div class="stage"><svg viewBox="0 0 1000 890" aria-label="Drag to orbit the dependency graph"></svg><aside><strong id="pt-answer"></strong><p id="pt-legend"></p><div id="pt-layers"></div><p id="pt-path"></p><p>Drag to orbit · scroll to zoom · select a site to inspect actions</p><div id="pt-inspect"></div></aside></div>`;
@@ -14,8 +14,8 @@ const pos=new Map(),put=(k,g,x,y,z,label)=>pos.set(k,{g,p:new Vector3(x,y,z),lab
 let frames=[],idx=0,timer,selection,az,tilt,zoom,which,trace,edges,sites,limits,values,root;
 
 const box=new Map(),plane=new Map();
-let points,states,pick,treeRoot,aim,topView=false,selectedPoint;
-function reset(){az=-.13;tilt=.35;zoom=1;topView=false}
+let points,states,pick,treeRoot,aim,topView=false,outputOnly=false,selectedPoint;
+function reset(){outputOnly=false;az=.22;tilt=.36;zoom=.94;topView=false}
 reset();
 function layout(){
  pos.clear();box.clear();plane.clear();
@@ -51,17 +51,17 @@ function layout(){
    path.length===2?(+path[1]-1.5)*27+10:(+path[2]-1.5)*21-49;
   put(k,2,(gaps.indexOf(+gap)-1.5)*211+offset,308-path.length*30,-5,'')
  }
- // The two upper trees share leaf order, with the demand thunk at the left root.
+ // The publication thunk and its output cell share x and y, separated along z.
  const tips=leaves('Q');
  function output(k,depth,x,y,size){
   if(k==='-')return null;
   const v=state.get(k),j=tips.indexOf(k);
   box.set(k,{x,y,size});
   const children=(v.kids||[]).map((c,i)=>output(c,depth+1,x+i%2*size/2,y+Math.floor(i/2)*size/2,size/2)).filter(x=>x!==null);
-  const cx=v.ids?(j-3.5)*55:(children[0]+children.at(-1))/2;
-  const h=v.ids?320:444-depth*39;
-  put(k,0,cx+243,h,0,k);
-  put(k==='Q'?'index':'emit-'+k,1,cx-228,h,0,k==='Q'?'index':'');
+  const cx=v.ids?(j-3.5)*94:(children[0]+children.at(-1))/2;
+  const h=v.ids?338:444-depth*34;
+  put(k,0,cx,h,-76,k);
+  put(k==='Q'?'index':'emit-'+k,1,cx,h,76,k==='Q'?'index':'');
   return cx
  }
  output('Q',0,0,0,65536);
@@ -108,7 +108,8 @@ function playPart(part){
  slider.max=frames.length-1;seek(0)
 }
 function project(v){
- const p=v.clone().applyAxisAngle(new Vector3(0,1,0),az).applyAxisAngle(new Vector3(1,0,0),tilt);
+ const p=v.clone();if(outputOnly)p.y-=391;
+ p.applyAxisAngle(new Vector3(0,1,0),az).applyAxisAngle(new Vector3(1,0,0),tilt);
  return [500+p.x*zoom,(topView?445:460)-p.y*zoom,p.z]
 }
 
@@ -168,16 +169,17 @@ function draw(){
   const nid=f.actions[j+1],n=edges.get(nid),pair=r.action.type==='put'&&n?.source[0]===a&&n.target[0]===b&&n.action.type==='force'&&f.dirty.has(id)===f.dirty.has(nid)&&f.edgeDiff?.get(id)===f.edgeDiff?.get(nid);
   if(pair)skip.add(nid);
   const hot=id===ev.edgeId||pair&&ev.edgeId===nid,status=f.edgeDiff?.get(id),bold=hot||status||f.dirty.has(id)||selection===a||selection===b;
-  if(!pair&&!bold&&!visible.has(7))continue;
+  const publication=r.action.type==='put'&&pos.get(a)?.g===1&&pos.get(b)?.g===0;
+  if(!pair&&!bold&&!visible.has(7)&&!publication)continue;
   const joinLink=b.includes('-join')&&!a.includes('-join');
   if(joinLink&&!bold&&!visible.has(7)){lines.push(line(p,q,'#65d7ee',1,.18));continue}
   const c=hot?'#95ffec':f.dirty.has(id)?'#ff65c4':status==='new'?'#ffba67':status==='cleaned'?'#62f6de':pair?'#4bd3dd':({put:'#78c776',force:'#54bed1',get:'#c9d4eb'}[r.action.type]||'#a7bbcf');
   const dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)||1;
   const arrow=(offset,open)=>'<path transform="translate('+q[0]+' '+q[1]+') rotate('+Math.atan2(dy,dx)*180/Math.PI+')" d="M-'+offset+' 0 l-7 -3.5 v7 Z" fill="'+(open?'#142938':c)+'" stroke="'+c+'"/>';
-  const opacity=bold?1:pair?.82:.2;
+  const opacity=bold?1:pair?.82:publication?.68:.2;
   lines.push(line(p,q,c,pair?4:bold?2.3:1.35,opacity));
   if(pair&&!status&&!hot&&!f.dirty.has(id))lines.push(line(p,q,'#84cf77',1.5,opacity));
-  if(len>25&&(bold||pair))lines.push(arrow(9,pair||r.action.type==='put')+(pair?arrow(18,false):''))
+  if(len>25&&(bold||pair||publication))lines.push(arrow(9,pair||r.action.type==='put')+(pair?arrow(18,false):''))
  }
  for(const [k,[x,y,z]]of coords){
   const t=sites.get(k),v=pos.get(k),focus=f.focus.includes(k),color=f.diff?.get(k)==='changed'?'#ffb768':f.diff?.get(k)==='same'?'#64f1da':end?'#678293':t?'#5aafd8':'#83c85a';
@@ -206,7 +208,8 @@ $('#change').onclick=()=>{stop();seek(commit)};$('#initial').onclick=()=>playPar
 $('#speed').onchange=()=>{if(timer){stop();run()}};
 
 function layers(test){el.querySelectorAll('input[type=checkbox]').forEach((c,i)=>c.checked=test(i))}
-$('#face').onclick=()=>{topView=true;az=0;tilt=Math.PI/2;zoom=1.46;layers(i=>i===4);draw()};
+$('#output').onclick=()=>{reset();outputOnly=true;az=-.33;tilt=.67;zoom=1.24;layers(i=>i<2);draw()};
+$('#face').onclick=()=>{reset();topView=true;az=0;tilt=Math.PI/2;zoom=1.46;layers(i=>i===4);draw()};
 $('#orbit').onclick=$('#resetView').onclick=()=>{reset();layers(i=>i<7);draw()};
 $('#treeOnly').onclick=()=>{reset();layers(i=>[0,4,5,6].includes(i));draw()};
 $('#layers').onchange=draw;
