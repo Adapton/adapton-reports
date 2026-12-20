@@ -39,3 +39,19 @@ python3 audit.py
 Run only the last command to reproduce curves.json from archived data. The dashboard is an editorial snapshot. Refresh benchmarks.json and run ../update.py after reviewing new results.
 
 For the new runs take pointwise median cumulative times across observations, first within a seed for the paired hulls. The script also reads the published OCaml blocks in 012, large-1000 in 017, far and scale queries in 018, 1M demand 8 in 019 and the fork, weighted comparison and FIFO controls in 020. The historical studies retain their original aggregation, including independently measured checkpoints. Arrays in curves.json use milliseconds. First and sustained refer only to available samples. Inspect edits for gaps. With only endpoints, a final win is just a bound. A null sustained value means tied or behind at the end.
+
+## Reverse a chunked list
+
+Use the PORT revision above. Run `bash reverse.sh`, then `bash reverse.sh neighbors` for K8 and K10. Each command runs native Timing first and checks the full output separately. Run `python3 reverse.py` to regenerate reverse.json from both archives, then `python3 ../update.py`. Columns are size, K, seed, repetition, incremental flag, initial chunk count, maximum length and cumulative CPU microseconds for edit zero through 128.
+
+The common starting material is an array of random integers from the port generator with positional occurrence symbols. Generation, symbol construction and the edit schedule are outside both timings. Both pay for partitioning at whole symbol level K, a position-to-block index and a linked input list. Each block stores an immutable item array and one omission offset. Only one position may be absent at a time. Removal and restoration change that offset via a direct handle without copying the input block. The two clients share the same local reversal kernel. It allocates a reversed array of occurrence references for each processed block.
+
+The plain client builds a new linked list of reversed chunks. The incremental client also builds a chunked intermediate tree, memoized appends and a cached output tree. Both produce the full reversed sequence. Compare construction against an additional plain output tree if that tree itself is required by a client. An explicit reverse-link index is a separate maintained algorithm. Array copy has been retired as a polish target.
+
+Seeds 12345–12347 select payloads and 64 positions without replacement. The input uses positional symbol levels, so chunk lengths at one size and K are shared across seeds. Take pointwise medians across three repetitions per seed, then across seeds. Compare full cumulative curves, never averaged crossing indices. Separate checks compare every item and identity after each demand, the intermediate leaf count, chunk names and lengths and the stream against the output tree. No direct repair counts or hardware counters were collected in this pilot.
+
+## Interface audit
+
+The role field is independent of implementation availability and prior evidence. Use the exact driver when revisiting a row. The OCaml tree/list clients are in drivers/ocaml/listtree.ml and the Loop clients in drivers/ocaml/typecheck.ml in the pinned consensus checkout. Check the actual edit and demand functions, including work performed outside thunks. Use the report links for variants. Never transfer a historical component’s result to its successor.
+
+For active components, name the client that needs them and what remains outside the measured boundary. A stale component survives for reproduction. Do not schedule tuning or a Rust port solely because it has a historical crossover. Whole benchmarks can still have interface costs that block a polished rating.
