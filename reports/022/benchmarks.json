@@ -10,7 +10,11 @@
     "Keep the structural checks. Use reversal for the fresh comparison.",
     "Retired · copy",
     "Component",
-    "One predecessor link changes. OutTree forces a forward copy through the conversion pipeline. Use it to isolate mergeSort preparation."
+    "One predecessor link changes. OutTree forces a forward copy through the conversion pipeline. Use it to isolate mergeSort preparation.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Sorting",
@@ -23,20 +27,28 @@
     "Keep the structural checks. Use reversal for the fresh comparison.",
     "Retired · copy",
     "Component",
-    "The editor descends to a leaf and rewrites its chunk. OutTree forces a forward copy through the conversion pipeline. Use it to isolate mergeSort preparation."
+    "The editor descends to a leaf and rewrites its chunk. OutTree forces a forward copy through the conversion pipeline. Use it to isolate mergeSort preparation.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Sorting",
     "Reverse chunked list",
     "Study",
-    "Deferred",
+    "Study",
     "Well polished",
     "022#reverse",
     "K10 · 10K / 50K. First answer 1.17× / 1.22×. Cumulative speedup 3.21× / 9.74× at edit 128 against fresh chunked reversal.",
     "K10 only. At most 18 / 87 signals and 7 / 18 reevaluations. Recheck for different partitions and larger sizes.",
     "1 / 2 · sustained",
     "Whole benchmark",
-    "One indexed omission or restoration changes one source block. One root demands the reversed chunk stream and output tree."
+    "One indexed omission or restoration changes one source block. One root demands the reversed chunk stream and output tree.",
+    {
+      "status": "Evidence",
+      "study": "reverse"
+    }
   ],
   [
     "Sorting",
@@ -49,20 +61,28 @@
     "Chunk the source list. Include the handle index at setup and rerun before promotion.",
     "15 · sustained",
     "Whole benchmark",
-    "One predecessor link changes. InTree feeds the sort and one OutTree demand completes it. The source list still allocates per item."
+    "One predecessor link changes. InTree feeds the sort and one OutTree demand completes it. The source list still allocates per item.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Sorting",
     "mergesort-tree",
     "Study",
-    "Merged",
-    "Evidence",
+    "Study",
+    "Polished",
     "022#sweep",
     "Balanced + sticky K9 at 10K / 50K / 100K. Startup 2.15× / 3.03× / 3.80×. At edit 128, 1.88× / 5.06× / 6.22×. Worst cut repairs emitted 16,389 / 33,286 / 43,086 items.",
     "Bound repeated patch replay without losing O(1) submission. A persistent map saved 20–34% in the same-leaf diagnostic, with logarithmic updates.",
     "3 / 3 / 3 · sustained",
     "Whole benchmark",
-    "A direct handle updates one named leaf. One force demands the full output tree. Study variant adds balanced forks and sticky sorted cuts."
+    "A direct handle updates one named leaf. One force demands the full output tree. Study variant adds balanced forks and sticky sorted cuts.",
+    {
+      "status": "Evidence",
+      "study": "sort"
+    }
   ],
   [
     "Sorting",
@@ -75,7 +95,11 @@
     "Preserve the historical comparison. Use the tree-input sort for new work.",
     "1 · sampled",
     "Retired benchmark",
-    "The 256-item block sorter is an older complete comparison. Its fixed blocks and bounded array merges are outside the current stream design."
+    "The 256-item block sorter is an older complete comparison. Its fixed blocks and bounded array merges are outside the current stream design.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Sorting",
@@ -88,7 +112,11 @@
     "Match survivor compaction and chunk the source. Keep prefix trials separate.",
     "13 · full removal",
     "Whole benchmark",
-    "The measured removal unlinks one item and forces the full sorted tree. Prefix experiments have a different demand."
+    "The measured removal unlinks one item and forces the full sorted tree. Prefix experiments have a different demand.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Sorting",
@@ -101,7 +129,11 @@
     "No OCaml port planned for this comparator. Use the matched Adapton sorting drivers.",
     "Rust only",
     "Reference",
-    "Rust-only comparison. No equivalent OCaml edit and root audited here."
+    "Rust-only comparison. No equivalent OCaml edit and root audited here.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Type checking",
@@ -114,7 +146,11 @@
     "Profile initial trie construction and compare with direct reads.",
     "41 · sustained",
     "Whole benchmark",
-    "One expression replacement updates one Loop chunk. One Loop.run forces the definition tree and returns its final state. Check the cost of rebuilding the input chunk."
+    "One expression replacement updates one Loop chunk. One Loop.run forces the definition tree and returns its final state. Check the cost of rebuilding the input chunk.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Type checking",
@@ -127,7 +163,11 @@
     "Preserve the agreement fixture. Test a single spelling cell keyed by binder identity separately.",
     "None by 5",
     "Component",
-    "The driver rewrites the binder and its uses, then submits multiple Loop replacements before one root demand. This tests rename fan-out."
+    "The driver rewrites the binder and its uses, then submits multiple Loop replacements before one root demand. This tests rename fan-out.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Type checking",
@@ -140,7 +180,79 @@
     "Preserve the agreement fixture. Test a single spelling cell keyed by binder identity separately.",
     "None by 5",
     "Component",
-    "The driver rewrites the binder and its uses, then submits multiple Loop replacements before one root demand. This tests rename fan-out."
+    "The driver rewrites the binder and its uses, then submits multiple Loop replacements before one root demand. This tests rename fan-out.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Type checking",
+    "Single-name scope · General",
+    "Study",
+    "Study",
+    "Polished",
+    "026#movie",
+    "K9 at 10K / 50K / 100K. A depth-one environment trie gives 31.01× cumulative speedup at 100K after 128 edits.",
+    "See the paired eight-name sweep. Vary shadow distance next.",
+    "3 / 1 / 1 · sustained",
+    "Whole benchmark",
+    "One omission offset and a single Loop root demand all chunks. ",
+    {
+      "status": "Evidence",
+      "study": "scope-general1"
+    }
+  ],
+  [
+    "Type checking",
+    "Single-name scope · Bespoke",
+    "Study",
+    "Study",
+    "Polished",
+    "026#movie",
+    "Same K9 workload with direct exports. At 100K the 128-edit speedup is 37.01×.",
+    "The eight-name sweep checks identity. Test sparse shadowing next.",
+    "1 / 1 / 1 · sustained",
+    "Whole benchmark",
+    "The same chunked Loop carries an export handle. ",
+    {
+      "status": "Evidence",
+      "study": "scope-bespoke1"
+    }
+  ],
+  [
+    "Type checking",
+    "Eight-name scope · General",
+    "Study",
+    "Study",
+    "Polished",
+    "026#paired",
+    "K9 at 10K / 50K / 100K. Startup 2.71× / 1.97× / 2.59×. At 128 edits 5.55× / 16.42× / 30.88×. Peak signals 13 / 22 / 21. At most three reruns.",
+    "Stress longer shadow distances and larger vocabularies.",
+    "2 / 2 / 2 · sustained",
+    "Whole benchmark",
+    "One slot edit, one Loop root and batched trie updates. ",
+    {
+      "status": "Evidence",
+      "study": "scope-general8"
+    }
+  ],
+  [
+    "Type checking",
+    "Eight-name scope · Bespoke",
+    "Study",
+    "Study",
+    "Polished",
+    "026#paired",
+    "K9 at 10K / 50K / 100K. Startup 2.33× / 2.07× / 1.79×. At 128 edits 5.63× / 19.81× / 28.79×. Peak signals 12 / 21 / 19. At most three reruns.",
+    "Measure the cost of forwarding handle vectors as vocabulary grows.",
+    "2 / 2 / 1 · sustained",
+    "Whole benchmark",
+    "One slot edit, one Loop root and direct export handles. ",
+    {
+      "status": "Evidence",
+      "study": "scope-bespoke8"
+    }
   ],
   [
     "Type checking",
@@ -153,7 +265,11 @@
     "Scale scope changes and retain binder identity in the oracle.",
     "None by 10",
     "Whole benchmark",
-    "Each transition replaces one slot, then Loop.run demands the scope result. Six slots at K0 are a correctness fixture."
+    "Each transition replaces one slot, then Loop.run demands the scope result. Six slots at K0 are a correctness fixture.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Type checking",
@@ -166,7 +282,11 @@
     "Sweep widths independently of depth and K.",
     "24 · shallow",
     "Whole benchmark",
-    "One expression replacement updates one Loop chunk. One Loop.run forces the definition tree and returns its final state. Check the cost of rebuilding the input chunk."
+    "One expression replacement updates one Loop chunk. One Loop.run forces the definition tree and returns its final state. Check the cost of rebuilding the input chunk.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Type checking",
@@ -179,7 +299,11 @@
     "Check worst fan-out and re-run with shuffled edit sites.",
     "3 · sustained",
     "Whole benchmark",
-    "One expression replacement updates one Loop chunk. One Loop.run forces the definition tree and returns its final state. Check the cost of rebuilding the input chunk."
+    "One expression replacement updates one Loop chunk. One Loop.run forces the definition tree and returns its final state. Check the cost of rebuilding the input chunk.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Type checking",
@@ -192,7 +316,11 @@
     "Replay the same real edits, charge input preparation and record count tails.",
     "0 / 1 · sustained",
     "Whole benchmark",
-    "The definition-edit clients replace a definition and demand the checker. Limit this rating to that interface. Audit external program preparation separately."
+    "The definition-edit clients replace a definition and demand the checker. Limit this rating to that interface. Audit external program preparation separately.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Type checking",
@@ -205,7 +333,11 @@
     "Replay renames and scope changes separately. Track work per affected use.",
     "External Hazel",
     "Reference",
-    "Program-wide rename and scope replay. No matched single-edit OCaml demand established for this external study."
+    "Program-wide rename and scope replay. No matched single-edit OCaml demand established for this external study.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Type checking",
@@ -218,7 +350,11 @@
     "Report the worst packed-gap insertion separately from the median.",
     "External Hazel",
     "Reference",
-    "Sparse gap maintenance. No matched single-edit OCaml demand established for this external study."
+    "Sparse gap maintenance. No matched single-edit OCaml demand established for this external study.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Type checking",
@@ -231,7 +367,11 @@
     "Identify a bounded demand and isolate engine costs from elaboration and rendering.",
     "External Hazel",
     "Reference",
-    "Browser and summary replay. No matched single-edit OCaml demand established for this external study."
+    "Browser and summary replay. No matched single-edit OCaml demand established for this external study.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Engine",
@@ -244,7 +384,11 @@
     "Check maximum readers scanned and retained space after 10K edits. Keep this diagnostic separate from speedup.",
     "Diagnostic",
     "Component",
-    "Reader retention is an engine regression used across clients. No independent end-to-end answer is claimed."
+    "Reader retention is an engine regression used across clients. No independent end-to-end answer is claimed.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Engine",
@@ -257,7 +401,11 @@
     "Isolate the reduction and path optimization using matched Geo19 inputs.",
     "Diagnostic",
     "Component",
-    "Reduction and path sharing support the spatial and type-checking clients. No independent end-to-end answer is claimed."
+    "Reduction and path sharing support the spatial and type-checking clients. No independent end-to-end answer is claimed.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Engine",
@@ -270,7 +418,11 @@
     "Keep Timing, direct counts and History distinct. Measure the cost of counting separately.",
     "Diagnostic",
     "Component",
-    "Counters and comparison reads diagnose work inside other benchmarks. No independent end-to-end answer is claimed."
+    "Counters and comparison reads diagnose work inside other benchmarks. No independent end-to-end answer is claimed.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Search",
@@ -283,7 +435,11 @@
     "Keep this FIFO test for BFS. To promote it, edit one command chunk and demand the complete result through a cached root.",
     "Ahead at 16",
     "Component",
-    "The driver maps over command blocks, memoizing each and collecting result arrays. There is no single replay demand root."
+    "The driver maps over command blocks, memoizing each and collecting result arrays. There is no single replay demand root.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Search",
@@ -296,7 +452,11 @@
     "Keep this control. Continue with level-based BFS on distinct boards.",
     "None by 64 · fork",
     "Retired benchmark",
-    "The plotted fork is a fixed-count control. Publishing the move can update two pages before one BFS force. The game replay changes additional inputs."
+    "The plotted fork is a fixed-count control. Publishing the move can update two pages before one BFS force. The game replay changes additional inputs.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Search",
@@ -309,7 +469,11 @@
     "Drive occupancy from one boulder-position cell and charge derived page repair inside the demand.",
     "None by 64",
     "Component",
-    "A single boulder move changes two occupancy locations. One BFS root answers the query. The current evidence does not establish a one-cell interface for every move."
+    "A single boulder move changes two occupancy locations. One BFS root answers the query. The current evidence does not establish a one-cell interface for every move.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Search",
@@ -322,7 +486,11 @@
     "Use local-level spans and one boulder-position cell for new trials.",
     "12 · sustained",
     "Retired benchmark",
-    "The plotted fork uses fixed-count spans and up to two page writes. Its crossover belongs to the historical control."
+    "The plotted fork uses fixed-count spans and up to two page writes. Its crossover belongs to the historical control.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Search",
@@ -335,7 +503,11 @@
     "Separate exact winners from losing relaxations and measure misses after a change.",
     "Mixed at 128",
     "Whole benchmark",
-    "One directed cost cell changes. A single search force returns the answer. The 128-edit total still hides the crossing."
+    "One directed cost cell changes. A single search force returns the answer. The 128-edit total still hides the crossing.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Search",
@@ -348,7 +520,11 @@
     "Retain the proposal test. Share one edge cell and demand the full distance structure through a single root.",
     "2 · pilot",
     "Component",
-    "One undirected deletion writes two adjacency cells. The driver drains a work queue and maintains an array of distances without one cached answer root."
+    "One undirected deletion writes two adjacency cells. The driver drains a work queue and maintains an array of distances without one cached answer root.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Search",
@@ -361,7 +537,11 @@
     "Test a single combined demand over the two inner memos. Separate one cost edit from a trajectory.",
     "None on timeline",
     "Component",
-    "The split variant asks distance and hop separately. A trajectory can also publish several pages and move the start."
+    "The split variant asks distance and hop separately. A trajectory can also publish several pages and move the start.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Search",
@@ -374,20 +554,28 @@
     "Compare shared reverse search with all pairs. Account for quadratic storage and define a fixed-size query.",
     "Planned",
     "Planned",
-    "Define a shared world edit and one root for both decisions before rating the proposed client."
+    "Define a shared world edit and one root for both decisions before rating the proposed client.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Spatial",
     "Quadtree construction",
     "Study",
-    "Deferred",
+    "Study",
     "Well polished",
     "024#fused",
     "Guard + fuse at K9 through 1M. At 1M uniform / clustered, startup was 1.15× / 0.88× and speedup reached 96.26× / 106.09× by edit 128.",
     "One omission at a time. Test accumulating edits and more skewed cluster sizes.",
     "1M uniform 1 · clustered 0 · sustained",
     "Whole benchmark",
-    "One indexed omission or restoration. One force publishes the sparse point-region quadtree."
+    "One indexed omission or restoration. One force publishes the sparse point-region quadtree.",
+    {
+      "status": "Evidence",
+      "study": "quad"
+    }
   ],
   [
     "Spatial",
@@ -400,7 +588,11 @@
     "Isolate one object cell and charge index maintenance under one query root. Separate first witness and all hits.",
     "64 · sampled",
     "Component",
-    "The overlap query has one thunk. The driver can also maintain old and new bucket membership around the edited object."
+    "The overlap query has one thunk. The driver can also maintain old and new bucket membership around the edited object.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Spatial",
@@ -413,7 +605,11 @@
     "Demand a chunked prefix tree once. Charge any flattening separately.",
     "256 · sampled",
     "Component",
-    "The client calls take and forces successive tails for a prefix. Demand work grows with the requested count."
+    "The client calls take and forces successive tails for a prefix. Demand work grows with the requested count.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Spatial",
@@ -426,7 +622,11 @@
     "Bring delta discovery and the query under one demand. Replace fixed input blocks with local cuts.",
     "1 · rebuild",
     "Component",
-    "One input block changes. The reuse driver observes and reconciles the snapshot outside the nearest-query root before forcing it."
+    "One input block changes. The reuse driver observes and reconciles the snapshot outside the nearest-query root before forcing it.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Spatial",
@@ -439,7 +639,11 @@
     "Separate swaps. Test one named update and one end-to-end demand.",
     "1 · rebuild",
     "Component",
-    "Replacements and probe moves touch one block, swaps touch two. The driver also reconciles snapshots before forcing nearest."
+    "Replacements and probe moves touch one block, swaps touch two. The driver also reconciles snapshots before forcing nearest.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Geometry",
@@ -452,7 +656,11 @@
     "Keep for reproduction. Use the single pivot stream for paired membership edits.",
     "None by 128",
     "Retired benchmark",
-    "The earlier global iterator is a superseded whole implementation. Its grouped-coordinate and iterator measurements do not rate the current membership client."
+    "The earlier global iterator is a superseded whole implementation. Its grouped-coordinate and iterator measurements do not rate the current membership client.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Geometry",
@@ -465,7 +673,11 @@
     "Do not tune height pages for removal. Retain for coordinate-change research only.",
     "Historical only",
     "Stale component",
-    "The height-page input belongs to the coordinate-edit QuickHull study. The current point membership driver uses one omission slot per input chunk."
+    "The height-page input belongs to the coordinate-edit QuickHull study. The current point membership driver uses one omission slot per input chunk.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Geometry",
@@ -478,7 +690,11 @@
     "No sampled removal signaled. Test boundary edits, including earlier pivots.",
     "0 / 0 / 0 · fresh",
     "Whole benchmark",
-    "One owner slot records a missing ID. One force demands the tree over the chunked pivot stream. This timed iterator still lacks independent recursive child calls."
+    "One owner slot records a missing ID. One force demands the tree over the chunked pivot stream. This timed iterator still lacks independent recursive child calls.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Geometry",
@@ -491,7 +707,11 @@
     "One 100K pair signaled. Compare early and late boundary pivots at 1M.",
     "0 / 0 / 0 · fresh",
     "Whole benchmark",
-    "One owner slot records a missing ID. One force demands the tree over the chunked pivot stream. This timed iterator still lacks independent recursive child calls."
+    "One owner slot records a missing ID. One force demands the tree over the chunked pivot stream. This timed iterator still lacks independent recursive child calls.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Geometry",
@@ -504,7 +724,11 @@
     "First upper pivot at 1M sent 7,033 signals and caused 2,810 misses. Separate changed partitions from allocation cost.",
     "2 / 2 / 1 · fresh",
     "Whole benchmark",
-    "One owner slot records a missing ID. One force demands the tree over the chunked pivot stream. This timed iterator still lacks independent recursive child calls."
+    "One owner slot records a missing ID. One force demands the tree over the chunked pivot stream. This timed iterator still lacks independent recursive child calls.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ],
   [
     "Geometry",
@@ -517,6 +741,10 @@
     "Run the same recursion with chunked output allocation on all three distributions before assigning a performance rating.",
     "Unmeasured",
     "Whole benchmark",
-    "One point edit and one demand root. Each pivot reserves a cons and tail, then two named calls fill the destinations. Packing happens downstream."
+    "One point edit and one demand root. Each pivot reserves a cons and tail, then two named calls fill the destinations. Packing happens downstream.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ]
 ]

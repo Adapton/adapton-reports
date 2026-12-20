@@ -163,3 +163,22 @@ function plot(){
 }
 $('method').onchange=()=>{$('client').value=$('method').value;switchClient()};
 $('horizon').onchange=$('names').onchange=$('direction').onchange=$('size').onchange=$('level').onchange=plot;switchClient();
+
+const spatialFrame=$('spatial').querySelector('iframe')
+function viewSpatial(on){
+ pause()
+ $('movie').hidden=on;$('spatial').hidden=!on
+ $('three').setAttribute('aria-pressed',String(on));$('two').setAttribute('aria-pressed',String(!on))
+ if(on)spatialFrame.src='../027/gallery.html?embed=1&scene='+$('client').value
+ else {
+  const key=spatialFrame.contentDocument?.querySelector('#tabs [aria-pressed=true]')?.dataset.mode
+  if(key&&key!==$('client').value){$('client').value=key;switchClient()}
+  spatialFrame.removeAttribute('src')
+ }
+}
+spatialFrame.onload=()=>{
+ const body=spatialFrame.contentDocument?.body
+ if(body&&spatialFrame.hasAttribute('src'))new ResizeObserver(()=>{spatialFrame.style.height=Math.ceil(body.getBoundingClientRect().height+4)+'px'}).observe(body)
+}
+$('two').onclick=()=>viewSpatial(false)
+$('three').onclick=()=>viewSpatial(true)

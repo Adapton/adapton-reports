@@ -223,5 +223,14 @@
     "date": "2026-12-20",
     "kind": "Visual study",
     "blurb": "Remove a shadowing definition and watch two uses change binders without changing type. Compare General and Bespoke across chunk levels with one or eight names and up to 100,000 slots."
+  },
+  {
+    "n": 27,
+    "wip": true,
+    "title": "When does Rust earn back the graph?",
+    "subtitle": "Eight crossover plots against fresh Rust",
+    "date": "2026-12-20",
+    "kind": "Implementation report",
+    "blurb": "Reversal crosses in two edits at 50K. Sorting needs at least 34. Explore startup, seed variation and worst repairs for four families of Rust ports, then watch a single edit in the companion OCaml gallery."
   }
 ]

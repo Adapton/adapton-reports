@@ -16,6 +16,14 @@ function contents(mode){
  }
  const section=(name,rows)=>group(name,rows.filter(Boolean));
  const signal=[arrow('#f06ecb'),'Signaled edge'];
+ if(mode.startsWith('gallery-')){
+  const quad=mode==='gallery-quad';
+  return section('Sites and structure',[[square('#83c85a'),'Cell'],[dot(7,'#5aafd8'),'Thunk'],[stroke('#90d889'),'Child link'],[stroke('#96abbb','3 3'),'Membership or guide'],
+    (quad||mode==='gallery-hull')&&[dot(5,'#ffc26a'),'Point'],quad&&[dot(4,'#ffc26a')+'<path d="M22 2l11 11-11 11-11-11Z" fill="none" stroke="white"/>','Spatial mark']])+
+   section('Recorded actions',[[arrow('#35c5e8'),'Get'],mode==='gallery-general'&&[arrow('#dcadff'),'Projected get'],[arrow('#22bc99','put'),'Put'],[arrow('#35c5e8','force'),'Force'],[arrow('#35c5e8','pair'),'putForce']])+
+   section('Replay',[signal,[ring('#ffbd67'),'Repairing'],[ring('#8affec'),'Current action'],[ring('white'),'Selected']])+
+   section('Settled',[[dot(6,'#587688'),'Untouched'],[ring('#cf9aff'),'Visited, same value'],[ring('#ff9865'),'Changed value'],['<text x="8" y="18" fill="#ffce75">+ / −</text>','Entered / left graph'],[stroke('#5edaff','4 3'),'Cleaned edge'],[stroke('#8be78e'),'New edge']])
+ }
  const nodes=section('Nodes',[
  [square('#83c85a'),'Cell · stored value'],[dot(7,'#5aafd8'),'Thunk · cached computation'],
  hull&&[dot(5,'#ffc46c'),'Input point'], mode==='sticky'&&[ring('#ff92cf'),'Sticky separator · *']

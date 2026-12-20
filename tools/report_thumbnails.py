@@ -30,7 +30,15 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==26:
+    if number==27:
+        for j,(name,k,end) in enumerate([('Reverse',2,17),('Sort',34,35),('Quad',4,20),('General',8,25)]):
+            x,y=14+j%2*142,8+j//2*90
+            rect(x,y,130,82,teal,6,.065)
+            text(x+64,y+16,name+' · '+str(k),13)
+            path(f'M{x+10} {y+73}l110 -49',violet,2)
+            path(f'M{x+10} {y+73-(49-end)*k/128}L{x+120} {y+73-end}',teal,3)
+            dot(x+10+110*k/128,y+73-49*k/128,4,gold)
+    elif number==26:
         return '<img src="026/thumbnail.svg" width="1060" height="590" style="display:block;width:100%;height:auto" alt="">'
     elif number==25:
         return ('<img src="025/thumbnail.svg" width="877" height="605" '
