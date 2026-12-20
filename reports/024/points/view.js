@@ -4,7 +4,7 @@ const el=document.querySelector('#points'), $=q=>el.querySelector(q.replace(/^#/
 const groups=['Output cells','Publication thunks','Quadrant joins','Input reduction','Point plane','Input level tree','Membership','Other actions','Labels'];
 el.innerHTML=`<div class="toolbar"><select id="pt-pick" aria-label="Edit"><option value="13">13 · collapse a region</option><option value="23">23 · shorten a bucket</option></select>
 <button id="pt-initial">Initial</button><button id="pt-out">Remove</button><button id="pt-back">Restore</button>
-<button id="pt-orbit">Oblique</button><button id="pt-face">Top</button><button id="pt-output">Output</button><button id="pt-treeOnly">Trees</button><button id="pt-resetView">Reset</button></div>
+<button id="pt-orbit">Oblique</button><button id="pt-face">Top</button><button id="pt-partition">Partition</button><select id="pt-gap" aria-label="Partition joins"><option value="">All joins</option></select><button id="pt-output">Output</button><button id="pt-treeOnly">Trees</button><button id="pt-resetView">Reset</button></div>
 <div class="toolbar"><button id="pt-run">Play</button><button id="pt-replayPrev" aria-label="Previous action">‹</button><input type="range" min="0" value="0" aria-label="Event"><button id="pt-replayNext" aria-label="Next action">›</button><span id="pt-position"></span>
 <button id="pt-sig">First signal</button><button id="pt-repair">Repair</button><button id="pt-change">Bucket write</button><button id="pt-end">Settled</button><select id="pt-speed" aria-label="Speed"><option>1×</option><option>3×</option><option>0.5×</option></select></div>
 <div id="pt-caption">Loading history…</div><div class="stage"><svg viewBox="0 0 1000 890" aria-label="Drag to orbit the dependency graph"></svg><aside><strong id="pt-answer"></strong><p id="pt-legend"></p><div id="pt-layers"></div><p id="pt-path"></p><p>Drag to orbit · scroll to zoom · select a site to inspect actions</p><div id="pt-inspect"></div></aside></div>`;
@@ -13,12 +13,12 @@ $('#layers').innerHTML=groups.map((g,i)=>'<label><input '+(i<7?"checked":"")+' t
 const pos=new Map(),put=(k,g,x,y,z,label)=>pos.set(k,{g,p:new Vector3(x,y,z),label});
 let frames=[],idx=0,timer,selection,az,tilt,zoom,which,trace,edges,sites,limits,values,root;
 
-const box=new Map(),plane=new Map();
+const regions=new Map(),box=new Map(),plane=new Map();
 let points,states,pick,treeRoot,aim,topView=false,outputOnly=false,selectedPoint;
-function reset(){outputOnly=false;az=.24;tilt=.31;zoom=.86;topView=false}
+function reset(){outputOnly=false;az=-.32;tilt=.24;zoom=.81;topView=false;$("#gap").value=""}
 reset();
 function layout(){
- pos.clear();box.clear();plane.clear();
+ regions.clear();pos.clear();box.clear();plane.clear();
  const state=states[0];
  const xByName=new Map();
  function leaves(k){
@@ -36,22 +36,33 @@ function layout(){
   return x
  }
  inputTree(treeRoot,0);
+ // Freeze the centroid of each reduction's initial input, even during removal.
+ const forks=[];
  function calls(k,call,depth){
   const v=state.get(k);
-  put(call,3,xByName.get(k)*.86,v.ids?112:204-depth*22,5,depth?'':'partition');
-  if(!v.ids)v.kids.forEach((c,i)=>calls(c,'rec'+(i?'Right':'Left')+'('+k.split('-')[0]+')',depth+1))
+  if(v.kids)forks.push(k.split('-')[0]);
+  const ids=v.ids||v.kids.flatMap((c,i)=>calls(c,'rec'+(i?'Right':'Left')+'('+k.split('-')[0]+')',depth+1));
+  const center=new Vector3();
+  for(const id of ids)center.add(world(points[id][1],points[id][2]));
+  center.divideScalar(ids.length);
+  put(call,3,center.x,v.ids?69:194-depth*27,center.z,depth?'':'partition');
+  return ids
  }
  calls(treeRoot,'partition',0);
- const gaps=[...new Set([...sites.keys()].filter(k=>k.includes('-join(')).map(k=>parseInt(k)))];
+ const gaps=forks.filter(g=>[...sites.keys()].some(k=>k.startsWith(g+'-join(')));
+ const old=$('#gap').value;
+ $('#gap').innerHTML='<option value="">All joins</option>'+gaps.map(g=>'<option value="'+g+'">Fork '+g+'</option>').join('');
+ if(gaps.includes(old))$('#gap').value=old;
  for(const k of sites.keys()){
   const match=k.match(/^(\d+)-join\(J(\d+)\)$/);
   if(!match)continue;
   const [,gap,path]=match;
-  const offset=path.length===1?(+path-1.5)*44:
-   path.length===2?(+path[1]-1.5)*27+10:(+path[2]-1.5)*21-49;
-  put(k,2,(gaps.indexOf(+gap)-1.5)*211+offset,308-path.length*30,-5,'')
+  let x=0,y=0,size=65536;
+  for(const d of path){size/=2;x+=d%2*size;y+=Math.floor(d/2)*size}
+  const center=world(x+size/2,y+size/2);
+  regions.set(k,{gap,path,x,y,size});
+  put(k,2,center.x,362-32*path.length-24*gaps.indexOf(gap),center.z,'')
  }
- // The publication thunk and its output cell share x and y, separated along z.
  function output(k,depth,x,y,size){
   if(k==='-')return;
   box.set(k,{x,y,size});
@@ -116,13 +127,13 @@ function draw(){
  const coords=new Map(),lines=[],shapes=[],labels=[],live=new Set([root]),adj=new Map();
  for(const id of f.actions){const e=edges.get(id),a=e.source[0];if(!adj.has(a))adj.set(a,[]);adj.get(a).push(e.target[0])}
  for(const a of live)for(const b of adj.get(a)||[])live.add(b);
- for(const [k,v]of pos)if(visible.has(v.g)&&(live.has(k)||f.focus.includes(k)||f.repair.has(k)||v.g===0&&output.has(k)||v.g===5))coords.set(k,project(v.p));
+ for(const [k,v]of pos)if((v.g!==2||!$("#gap").value||regions.get(k).gap===$("#gap").value)&&visible.has(v.g)&&(live.has(k)||f.focus.includes(k)||f.repair.has(k)||v.g===0&&output.has(k)||v.g===5))coords.set(k,project(v.p));
  const line=(p,q,c,w,o,dash='')=>'<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+o+'" stroke-dasharray="'+dash+'"/>';
  const text=(x,y,s,c='#d6f7fa')=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+c+'">'+s+'</text>';
 
  const keys=[...box.keys()],owner=keys.find(k=>output.get(k)?.ids?.includes(selectedPoint));
  const source=[...input.keys()].find(k=>k.endsWith('-items')&&input.get(k).ids.includes(selectedPoint));
- const chosen=selection==='index'?'Q':selection.startsWith('emit-')?selection.slice(5):selection;
+ const chosen=regions.has(selection)?'Q'+regions.get(selection).path:selection==='index'?'Q':selection.startsWith('emit-')?selection.slice(5):selection;
  const shade=['#4a9587','#437ca4','#7864a0','#9b7945'];
  if(visible.has(4)){
   for(const [k,{x,y,size}]of box){
@@ -141,6 +152,13 @@ function draw(){
    const hot=k===chosen||k===owner;
    lines.push('<polygon data-node="'+k+'" points="'+vs+'" fill="'+shade[+k[1]]+'" fill-opacity="'+(hot?.76:.37)+'" stroke="'+(hot?'#ffce80':'#afdddd')+'" stroke-width="'+(hot?2.5:1.2)+'"/>');
   }
+ }
+ const active=regions.get(selection);
+ if(active&&coords.has(selection)&&visible.has(4)){
+  const {x,y,size}=active;
+  const corners=[[0,0],[1,0],[1,1],[0,1]].map(([i,j])=>project(world(x+size*i,y+size*j)).slice(0,2).join(',')).join(' ');
+  lines.push('<polygon points="'+corners+'" fill="#ffbf50" fill-opacity=".14" stroke="#ffcf72" stroke-width="3" pointer-events="none"/>');
+  lines.push(line(coords.get(selection),project(world(x+size/2,y+size/2)),'#ffcf72',2,.95,'4 5'));
  }
  for(const [k,v] of pos){
   if(v.g!==0&&v.g!==5)continue;
@@ -185,7 +203,8 @@ function draw(){
   const t=sites.get(k),v=pos.get(k),focus=f.focus.includes(k),color=f.diff?.get(k)==='changed'?'#ffb768':f.diff?.get(k)==='same'?'#64f1da':end?'#678293':t?'#5aafd8':'#83c85a';
   const ring=(r,c)=>'<circle r="'+r+'" stroke="'+c+'" stroke-width="2.5" fill="none"/>';
   shapes.push([z,'<g transform="translate('+x+' '+y+')" data-node="'+k+'"><title>'+k+'</title>'+ring(12,'transparent')+(selection===k?ring(11,'white'):'')+(focus?ring(15,'#83ffed'):'')+(f.repair.has(k)?ring(13,'#ffba68'):'')+(t?'<circle r="7" fill="'+color+'"/>':'<rect x="-7" y="-7" width="14" height="14" fill="'+color+'"/>')+'</g>']);
-  if(visible.has(8)&&!v.label)labels.push(text(x,y-12,k));else if(v.label&&(visible.has(8)||v.label==='input'||v.label==='index'||v.g===0||v.label==='partition'))labels.push(text(x,v.label==='index'&&!topView?y+24:y-13,v.label))
+  if(v.g===2&&$('#gap').value&&!visible.has(8))labels.push(text(x,y-12,'J'+regions.get(k).path));
+  else if(visible.has(8)&&!v.label)labels.push(text(x,y-12,k));else if(v.label&&(visible.has(8)||v.label==='input'||v.label==='index'||v.g===0||v.label==='partition'))labels.push(text(x,v.label==='index'&&!topView?y+24:y-13,v.label))
  }
  svg.innerHTML=lines.join('')+shapes.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')+labels.join('');
  $('#position').textContent=idx+' / '+slider.max;
@@ -208,6 +227,14 @@ $('#change').onclick=()=>{stop();seek(commit)};$('#initial').onclick=()=>playPar
 $('#speed').onchange=()=>{if(timer){stop();run()}};
 
 function layers(test){el.querySelectorAll('input[type=checkbox]').forEach((c,i)=>c.checked=test(i))}
+function partitionView(gap){
+ reset();$('#gap').value=gap;az=gap?0:.24;tilt=gap?Math.PI/2:.47;zoom=gap?1.35:1.08;topView=!!gap;
+ layers(i=>i===2||(!gap&&i===3)||i===4);
+ selection=[...regions].find(([k,r])=>(!gap||r.gap===gap)&&r.path==='2')?.[0]||'partition';
+ draw()
+}
+$('#partition').onclick=()=>partitionView('');
+$('#gap').onchange=()=>partitionView($('#gap').value);
 $('#output').onclick=()=>{reset();outputOnly=true;az=-.12;tilt=1.44;zoom=1.66;layers(i=>i<2);draw()};
 $('#face').onclick=()=>{reset();topView=true;az=0;tilt=Math.PI/2;zoom=1.46;layers(i=>i===4||i<2);draw()};
 $('#orbit').onclick=$('#resetView').onclick=()=>{reset();layers(i=>i<7);draw()};
