@@ -30,6 +30,10 @@ def block(k):
          +face(x,y,'3 -1.5 -3 -1.5 0 0','#c4f5df')+'</g>')
 
 def cell(h,v):
+ if h=='Crossing' and isinstance(v,int):
+  for limit in (1,5,10,20):
+   if v<=limit:
+    return f'<span class="cross c{limit}">{v}</span>'
  if h!='K':return escape(str(v))
  return (f'<b>K{v}</b> · <span class="approx">≈ {2**v:,}</span>'
          f'<svg width="74" height="64" viewBox="-38 -33 76 66" aria-hidden="true"><use href="#block-{v}"/></svg>')
