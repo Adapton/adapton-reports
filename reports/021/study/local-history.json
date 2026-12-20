@@ -1,0 +1,343 @@
+{ "events": 
+[
+{ "metaTime":1, "type": "addNode", "nodeId": ["0-skip","Now","1"]},
+{ "metaTime":1, "type": "addEdge", "edgeId": "1001"},
+{ "metaTime":2, "type": "addNode", "nodeId": ["306-skip","Now","2"]},
+{ "metaTime":2, "type": "addEdge", "edgeId": "1002"},
+{ "metaTime":3, "type": "addNode", "nodeId": ["308-skip","Now","3"]},
+{ "metaTime":3, "type": "addEdge", "edgeId": "1003"},
+{ "metaTime":4, "type": "addNode", "nodeId": ["320-skip","Now","4"]},
+{ "metaTime":4, "type": "addEdge", "edgeId": "1004"},
+{ "metaTime":5, "type": "addNode", "nodeId": ["0-local","Now","5"]},
+{ "metaTime":5, "type": "addEdge", "edgeId": "1005"},
+{ "metaTime":6, "type": "addNode", "nodeId": ["306-local","Now","6"]},
+{ "metaTime":6, "type": "addEdge", "edgeId": "1006"},
+{ "metaTime":7, "type": "addNode", "nodeId": ["306-combine","Now","7"]},
+{ "metaTime":7, "type": "addEdge", "edgeId": "1007"},
+{ "metaTime":8, "type": "addNode", "nodeId": ["308-local","Now","8"]},
+{ "metaTime":8, "type": "addEdge", "edgeId": "1008"},
+{ "metaTime":9, "type": "addNode", "nodeId": ["308-combine","Now","9"]},
+{ "metaTime":9, "type": "addEdge", "edgeId": "1009"},
+{ "metaTime":10, "type": "addNode", "nodeId": ["320-local","Now","10"]},
+{ "metaTime":10, "type": "addEdge", "edgeId": "1010"},
+{ "metaTime":11, "type": "addNode", "nodeId": ["320-combine","Now","11"]},
+{ "metaTime":11, "type": "addEdge", "edgeId": "1011"},
+{ "metaTime":12, "type": "addEdge", "edgeId": "1012"},
+{ "metaTime":12, "type": "forceBegin", "edgeId": "1012", "cacheMiss": true},
+{ "metaTime":13, "type": "addEdge", "edgeId": "1013"},
+{ "metaTime":13, "type": "forceBegin", "edgeId": "1013", "cacheMiss": true},
+{ "metaTime":14, "type": "addEdge", "edgeId": "1014"},
+{ "metaTime":14, "type": "forceBegin", "edgeId": "1014", "cacheMiss": true},
+{ "metaTime":15, "type": "addEdge", "edgeId": "1015"},
+{ "metaTime":15, "type": "forceBegin", "edgeId": "1015", "cacheMiss": true},
+{ "metaTime":16, "type": "addEdge", "edgeId": "1016"},
+{ "metaTime":17, "type": "forceEnd", "edgeId": "1015"},
+{ "metaTime":17, "type": "updateEdge", "edgeId": "1015"},
+{ "metaTime":18, "type": "addEdge", "edgeId": "1017"},
+{ "metaTime":18, "type": "forceBegin", "edgeId": "1017", "cacheMiss": true},
+{ "metaTime":19, "type": "addEdge", "edgeId": "1018"},
+{ "metaTime":20, "type": "forceEnd", "edgeId": "1017"},
+{ "metaTime":20, "type": "updateEdge", "edgeId": "1017"},
+{ "metaTime":21, "type": "forceEnd", "edgeId": "1014"},
+{ "metaTime":21, "type": "updateEdge", "edgeId": "1014"},
+{ "metaTime":22, "type": "addEdge", "edgeId": "1019"},
+{ "metaTime":22, "type": "forceBegin", "edgeId": "1019", "cacheMiss": true},
+{ "metaTime":23, "type": "addEdge", "edgeId": "1020"},
+{ "metaTime":24, "type": "forceEnd", "edgeId": "1019"},
+{ "metaTime":24, "type": "updateEdge", "edgeId": "1019"},
+{ "metaTime":25, "type": "forceEnd", "edgeId": "1013"},
+{ "metaTime":25, "type": "updateEdge", "edgeId": "1013"},
+{ "metaTime":26, "type": "addEdge", "edgeId": "1021"},
+{ "metaTime":26, "type": "forceBegin", "edgeId": "1021", "cacheMiss": true},
+{ "metaTime":27, "type": "addEdge", "edgeId": "1022"},
+{ "metaTime":28, "type": "forceEnd", "edgeId": "1021"},
+{ "metaTime":28, "type": "updateEdge", "edgeId": "1021"},
+{ "metaTime":29, "type": "forceEnd", "edgeId": "1012"},
+{ "metaTime":29, "type": "updateEdge", "edgeId": "1012"},
+{ "metaTime":30, "type": "addNode", "nodeId": ["0-skip","Now","30"]},
+{ "metaTime":30, "type": "addEdge", "edgeId": "1023"},
+{ "metaTime":30, "type": "signalingBegin", "nodeId": ["0-skip","Now","30"]},
+{ "metaTime":30, "type": "edgeSignaled", "edgeId": "1016"},
+{ "metaTime":30, "type": "edgeSignaled", "edgeId": "1015"},
+{ "metaTime":30, "type": "edgeSignaled", "edgeId": "1014"},
+{ "metaTime":30, "type": "edgeSignaled", "edgeId": "1013"},
+{ "metaTime":30, "type": "edgeSignaled", "edgeId": "1012"},
+{ "metaTime":30, "type": "signalingEnd", "nodeId": ["0-skip","Now","30"]},
+{ "metaTime":31, "type": "forceBegin", "edgeId": "1024", "cacheHit": 29},
+{ "metaTime":31, "type": "repairBegin", "nodeId": ["320-combine","Now","11"]},
+{ "metaTime":32, "type": "forceBegin", "edgeId": "1013", "cacheHit": 25},
+{ "metaTime":32, "type": "repairBegin", "nodeId": ["308-combine","Now","9"]},
+{ "metaTime":33, "type": "forceBegin", "edgeId": "1014", "cacheHit": 21},
+{ "metaTime":33, "type": "repairBegin", "nodeId": ["306-combine","Now","7"]},
+{ "metaTime":34, "type": "forceBegin", "edgeId": "1015", "cacheHit": 17},
+{ "metaTime":34, "type": "repairBegin", "nodeId": ["0-local","Now","5"]},
+{ "metaTime":34, "type": "removeEdge", "edgeId": "1016"},
+{ "metaTime":35, "type": "addNode", "nodeId": ["0-local","Now","35"]},
+{ "metaTime":35, "type": "repairEnd", "nodeId": ["0-local","Now","5"], "outcome": "reevaluated"},
+{ "metaTime":36, "type": "addEdge", "edgeId": "1025"},
+{ "metaTime":37, "type": "forceEnd", "edgeId": "1015"},
+{ "metaTime":37, "type": "updateEdge", "edgeId": "1015"},
+{ "metaTime":37, "type": "removeEdge", "edgeId": "1015"},
+{ "metaTime":37, "type": "removeEdge", "edgeId": "1017"},
+{ "metaTime":38, "type": "addNode", "nodeId": ["306-combine","Now","38"]},
+{ "metaTime":38, "type": "repairEnd", "nodeId": ["306-combine","Now","7"], "outcome": "reevaluated"},
+{ "metaTime":39, "type": "forceBegin", "edgeId": "1026", "cacheHit": 37},
+{ "metaTime":39, "type": "forceEnd", "edgeId": "1026"},
+{ "metaTime":40, "type": "forceBegin", "edgeId": "1027", "cacheHit": 20},
+{ "metaTime":40, "type": "forceEnd", "edgeId": "1027"},
+{ "metaTime":41, "type": "forceEnd", "edgeId": "1014"},
+{ "metaTime":41, "type": "updateEdge", "edgeId": "1014"},
+{ "metaTime":41, "type": "removeEdge", "edgeId": "1014"},
+{ "metaTime":41, "type": "removeEdge", "edgeId": "1019"},
+{ "metaTime":42, "type": "addNode", "nodeId": ["308-combine","Now","42"]},
+{ "metaTime":42, "type": "repairEnd", "nodeId": ["308-combine","Now","9"], "outcome": "reevaluated"},
+{ "metaTime":43, "type": "forceBegin", "edgeId": "1028", "cacheHit": 41},
+{ "metaTime":43, "type": "forceEnd", "edgeId": "1028"},
+{ "metaTime":44, "type": "forceBegin", "edgeId": "1029", "cacheHit": 24},
+{ "metaTime":44, "type": "forceEnd", "edgeId": "1029"},
+{ "metaTime":45, "type": "forceEnd", "edgeId": "1013"},
+{ "metaTime":45, "type": "updateEdge", "edgeId": "1013"},
+{ "metaTime":45, "type": "removeEdge", "edgeId": "1013"},
+{ "metaTime":45, "type": "removeEdge", "edgeId": "1021"},
+{ "metaTime":46, "type": "addNode", "nodeId": ["320-combine","Now","46"]},
+{ "metaTime":46, "type": "repairEnd", "nodeId": ["320-combine","Now","11"], "outcome": "reevaluated"},
+{ "metaTime":47, "type": "forceBegin", "edgeId": "1030", "cacheHit": 45},
+{ "metaTime":47, "type": "forceEnd", "edgeId": "1030"},
+{ "metaTime":48, "type": "forceBegin", "edgeId": "1031", "cacheHit": 28},
+{ "metaTime":48, "type": "forceEnd", "edgeId": "1031"},
+{ "metaTime":49, "type": "forceEnd", "edgeId": "1024"},
+{ "metaTime":49, "type": "updateEdge", "edgeId": "1024"},
+{ "metaTime":50, "type": "addNode", "nodeId": ["0-skip","Now","50"]},
+{ "metaTime":50, "type": "addEdge", "edgeId": "1032"},
+{ "metaTime":50, "type": "signalingBegin", "nodeId": ["0-skip","Now","50"]},
+{ "metaTime":50, "type": "edgeSignaled", "edgeId": "1025"},
+{ "metaTime":50, "type": "edgeSignaled", "edgeId": "1026"},
+{ "metaTime":50, "type": "edgeSignaled", "edgeId": "1028"},
+{ "metaTime":50, "type": "edgeSignaled", "edgeId": "1030"},
+{ "metaTime":50, "type": "edgeSignaled", "edgeId": "1024"},
+{ "metaTime":50, "type": "signalingEnd", "nodeId": ["0-skip","Now","50"]},
+{ "metaTime":51, "type": "forceBegin", "edgeId": "1033", "cacheHit": 49},
+{ "metaTime":51, "type": "repairBegin", "nodeId": ["320-combine","Now","46"]},
+{ "metaTime":52, "type": "forceBegin", "edgeId": "1030", "cacheHit": 45},
+{ "metaTime":52, "type": "repairBegin", "nodeId": ["308-combine","Now","42"]},
+{ "metaTime":53, "type": "forceBegin", "edgeId": "1028", "cacheHit": 41},
+{ "metaTime":53, "type": "repairBegin", "nodeId": ["306-combine","Now","38"]},
+{ "metaTime":54, "type": "forceBegin", "edgeId": "1026", "cacheHit": 37},
+{ "metaTime":54, "type": "repairBegin", "nodeId": ["0-local","Now","35"]},
+{ "metaTime":54, "type": "removeEdge", "edgeId": "1025"},
+{ "metaTime":55, "type": "addNode", "nodeId": ["0-local","Now","55"]},
+{ "metaTime":55, "type": "repairEnd", "nodeId": ["0-local","Now","35"], "outcome": "reevaluated"},
+{ "metaTime":56, "type": "addEdge", "edgeId": "1034"},
+{ "metaTime":57, "type": "forceEnd", "edgeId": "1026"},
+{ "metaTime":57, "type": "updateEdge", "edgeId": "1026"},
+{ "metaTime":57, "type": "removeEdge", "edgeId": "1026"},
+{ "metaTime":57, "type": "removeEdge", "edgeId": "1027"},
+{ "metaTime":58, "type": "addNode", "nodeId": ["306-combine","Now","58"]},
+{ "metaTime":58, "type": "repairEnd", "nodeId": ["306-combine","Now","38"], "outcome": "reevaluated"},
+{ "metaTime":59, "type": "forceBegin", "edgeId": "1035", "cacheHit": 57},
+{ "metaTime":59, "type": "forceEnd", "edgeId": "1035"},
+{ "metaTime":60, "type": "forceBegin", "edgeId": "1036", "cacheHit": 20},
+{ "metaTime":60, "type": "forceEnd", "edgeId": "1036"},
+{ "metaTime":61, "type": "forceEnd", "edgeId": "1028"},
+{ "metaTime":61, "type": "updateEdge", "edgeId": "1028"},
+{ "metaTime":61, "type": "removeEdge", "edgeId": "1028"},
+{ "metaTime":61, "type": "removeEdge", "edgeId": "1029"},
+{ "metaTime":62, "type": "addNode", "nodeId": ["308-combine","Now","62"]},
+{ "metaTime":62, "type": "repairEnd", "nodeId": ["308-combine","Now","42"], "outcome": "reevaluated"},
+{ "metaTime":63, "type": "forceBegin", "edgeId": "1037", "cacheHit": 61},
+{ "metaTime":63, "type": "forceEnd", "edgeId": "1037"},
+{ "metaTime":64, "type": "forceBegin", "edgeId": "1038", "cacheHit": 24},
+{ "metaTime":64, "type": "forceEnd", "edgeId": "1038"},
+{ "metaTime":65, "type": "forceEnd", "edgeId": "1030"},
+{ "metaTime":65, "type": "updateEdge", "edgeId": "1030"},
+{ "metaTime":65, "type": "removeEdge", "edgeId": "1030"},
+{ "metaTime":65, "type": "removeEdge", "edgeId": "1031"},
+{ "metaTime":66, "type": "addNode", "nodeId": ["320-combine","Now","66"]},
+{ "metaTime":66, "type": "repairEnd", "nodeId": ["320-combine","Now","46"], "outcome": "reevaluated"},
+{ "metaTime":67, "type": "forceBegin", "edgeId": "1039", "cacheHit": 65},
+{ "metaTime":67, "type": "forceEnd", "edgeId": "1039"},
+{ "metaTime":68, "type": "forceBegin", "edgeId": "1040", "cacheHit": 28},
+{ "metaTime":68, "type": "forceEnd", "edgeId": "1040"},
+{ "metaTime":69, "type": "forceEnd", "edgeId": "1033"},
+{ "metaTime":69, "type": "updateEdge", "edgeId": "1033"}
+]
+,
+"nodes": 
+[
+{ "metaTime":1, "nodeId": ["0-skip","Now","1"], "node": { "type": "nonThunk" , "value": "-1"}},
+{ "metaTime":2, "nodeId": ["306-skip","Now","2"], "node": { "type": "nonThunk" , "value": "-1"}},
+{ "metaTime":3, "nodeId": ["308-skip","Now","3"], "node": { "type": "nonThunk" , "value": "-1"}},
+{ "metaTime":4, "nodeId": ["320-skip","Now","4"], "node": { "type": "nonThunk" , "value": "-1"}},
+{ "metaTime":5, "nodeId": ["0-local","Now","5"], "node": { "type": "thunk" , "body": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":6, "nodeId": ["306-local","Now","6"], "node": { "type": "thunk" , "body": "((306, 308), ((1765508666638557825, 1835008, #3((3783026871452924323, 1835008, (306)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":7, "nodeId": ["306-combine","Now","7"], "node": { "type": "thunk" , "body": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":8, "nodeId": ["308-local","Now","8"], "node": { "type": "thunk" , "body": "((308, 320), ((-1191941383712923930, 20609, #3((-1476929960760751553, 1839104, (308)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":9, "nodeId": ["308-combine","Now","9"], "node": { "type": "thunk" , "body": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":10, "nodeId": ["320-local","Now","10"], "node": { "type": "thunk" , "body": "((320, 512), ((-1864711448942912676, 2, #3((1549303746595365566, 1843201, (320)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":11, "nodeId": ["320-combine","Now","11"], "node": { "type": "thunk" , "body": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":17, "nodeId": ["0-local","Now","5"], "node": { "type": "thunk" , "body": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+"1016"
+], "space": "Here", "result": ["17", "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."]}},
+{ "metaTime":20, "nodeId": ["306-local","Now","6"], "node": { "type": "thunk" , "body": "((306, 308), ((1765508666638557825, 1835008, #3((3783026871452924323, 1835008, (306)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+"1018"
+], "space": "Here", "result": ["20", "((307, 306), (307, 306))"]}},
+{ "metaTime":21, "nodeId": ["306-combine","Now","7"], "node": { "type": "thunk" , "body": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+"1015",
+"1017"
+], "space": "Here", "result": ["21", "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."]}},
+{ "metaTime":24, "nodeId": ["308-local","Now","8"], "node": { "type": "thunk" , "body": "((308, 320), ((-1191941383712923930, 20609, #3((-1476929960760751553, 1839104, (308)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+"1020"
+], "space": "Here", "result": ["24", "((316, 315, 314, 313, 319, 311, 318, 309), (316, 312, 310, 317, 308, 309))"]}},
+{ "metaTime":25, "nodeId": ["308-combine","Now","9"], "node": { "type": "thunk" , "body": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+"1014",
+"1019"
+], "space": "Here", "result": ["25", "((0, 316, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 315, 156, 240, 194, 314, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 29..."]}},
+{ "metaTime":28, "nodeId": ["320-local","Now","10"], "node": { "type": "thunk" , "body": "((320, 512), ((-1864711448942912676, 2, #3((1549303746595365566, 1843201, (320)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+"1022"
+], "space": "Here", "result": ["28", "((435, 384, 426, 322, 357, 450, 379, 444, 482, 320, 402, 344, 390, 398, 400, 388, 473, 475, 457, 401, 455, 358, 416, 373, 447, 341, 445, 461, 368, 429, 485, 370, 491, 387, 409, 437, 364, 504, 422, 371, 417, 503, 365, 331, 366, 446, 499, 451..."]}},
+{ "metaTime":29, "nodeId": ["320-combine","Now","11"], "node": { "type": "thunk" , "body": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+"1013",
+"1021"
+], "space": "Here", "result": ["29", "((0, 316, 435, 384, 275, 76, 214, 61, 218, 286, 111, 170, 213, 426, 126, 65, 169, 47, 322, 290, 357, 450, 255, 265, 52, 379, 154, 444, 53, 151, 95, 289, 482, 315, 156, 320, 240, 194, 402, 314, 344, 390, 398, 114, 139, 41, 400, 239, 1, 63, 3..."]}},
+{ "metaTime":30, "nodeId": ["0-skip","Now","30"], "node": { "type": "nonThunk" , "value": "254"}},
+{ "metaTime":35, "nodeId": ["0-local","Now","35"], "node": { "type": "thunk" , "body": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":37, "nodeId": ["0-local","Now","35"], "node": { "type": "thunk" , "body": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+"1025"
+], "space": "Here", "result": ["37", "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."]}},
+{ "metaTime":38, "nodeId": ["306-combine","Now","38"], "node": { "type": "thunk" , "body": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":41, "nodeId": ["306-combine","Now","38"], "node": { "type": "thunk" , "body": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+"1026",
+"1027"
+], "space": "Here", "result": ["41", "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."]}},
+{ "metaTime":42, "nodeId": ["308-combine","Now","42"], "node": { "type": "thunk" , "body": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":45, "nodeId": ["308-combine","Now","42"], "node": { "type": "thunk" , "body": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+"1028",
+"1029"
+], "space": "Here", "result": ["45", "((0, 316, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 315, 156, 240, 194, 314, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 29..."]}},
+{ "metaTime":46, "nodeId": ["320-combine","Now","46"], "node": { "type": "thunk" , "body": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":49, "nodeId": ["320-combine","Now","46"], "node": { "type": "thunk" , "body": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+"1030",
+"1031"
+], "space": "Here", "result": ["49", "((0, 316, 435, 384, 275, 76, 214, 61, 218, 286, 111, 170, 213, 426, 126, 65, 169, 47, 322, 290, 357, 450, 255, 265, 52, 379, 154, 444, 53, 151, 95, 289, 482, 315, 156, 320, 240, 194, 402, 314, 344, 390, 398, 114, 139, 41, 400, 239, 1, 63, 3..."]}},
+{ "metaTime":50, "nodeId": ["0-skip","Now","50"], "node": { "type": "nonThunk" , "value": "-1"}},
+{ "metaTime":55, "nodeId": ["0-local","Now","55"], "node": { "type": "thunk" , "body": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":57, "nodeId": ["0-local","Now","55"], "node": { "type": "thunk" , "body": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "trace": [
+"1034"
+], "space": "Here", "result": ["57", "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."]}},
+{ "metaTime":58, "nodeId": ["306-combine","Now","58"], "node": { "type": "thunk" , "body": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":61, "nodeId": ["306-combine","Now","58"], "node": { "type": "thunk" , "body": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+"1035",
+"1036"
+], "space": "Here", "result": ["61", "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."]}},
+{ "metaTime":62, "nodeId": ["308-combine","Now","62"], "node": { "type": "thunk" , "body": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":65, "nodeId": ["308-combine","Now","62"], "node": { "type": "thunk" , "body": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+"1037",
+"1038"
+], "space": "Here", "result": ["65", "((0, 316, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 315, 156, 240, 194, 314, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 29..."]}},
+{ "metaTime":66, "nodeId": ["320-combine","Now","66"], "node": { "type": "thunk" , "body": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+
+], "space": "Here", "result": null}},
+{ "metaTime":69, "nodeId": ["320-combine","Now","66"], "node": { "type": "thunk" , "body": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "trace": [
+"1039",
+"1040"
+], "space": "Here", "result": ["69", "((0, 316, 435, 384, 275, 76, 214, 61, 218, 286, 111, 170, 213, 426, 126, 65, 169, 47, 322, 290, 357, 450, 255, 265, 52, 379, 154, 444, 53, 151, 95, 289, 482, 315, 156, 320, 240, 194, 402, 314, 344, 390, 398, 114, 139, 41, 400, 239, 1, 63, 3..."]}}
+]
+,
+"edges": 
+[
+{ "metaTime":1, "edgeId": "1001", "edge": { "source":["Here","Now","0"], "target": ["0-skip","Now","1"], "action": { "type": "put" , "value": "-1"}, "metaTimes": 1, "status": "aligned"}},
+{ "metaTime":2, "edgeId": "1002", "edge": { "source":["Here","Now","0"], "target": ["306-skip","Now","2"], "action": { "type": "put" , "value": "-1"}, "metaTimes": 2, "status": "aligned"}},
+{ "metaTime":3, "edgeId": "1003", "edge": { "source":["Here","Now","0"], "target": ["308-skip","Now","3"], "action": { "type": "put" , "value": "-1"}, "metaTimes": 3, "status": "aligned"}},
+{ "metaTime":4, "edgeId": "1004", "edge": { "source":["Here","Now","0"], "target": ["320-skip","Now","4"], "action": { "type": "put" , "value": "-1"}, "metaTimes": 4, "status": "aligned"}},
+{ "metaTime":5, "edgeId": "1005", "edge": { "source":["Here","Now","0"], "target": ["0-local","Now","5"], "action": { "type": "put" , "value": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))"}, "metaTimes": 5, "status": "aligned"}},
+{ "metaTime":6, "edgeId": "1006", "edge": { "source":["Here","Now","0"], "target": ["306-local","Now","6"], "action": { "type": "put" , "value": "((306, 308), ((1765508666638557825, 1835008, #3((3783026871452924323, 1835008, (306)), (1540165818128418125, 4160, #1(\"skip\"))))))"}, "metaTimes": 6, "status": "aligned"}},
+{ "metaTime":7, "edgeId": "1007", "edge": { "source":["Here","Now","0"], "target": ["306-combine","Now","7"], "action": { "type": "put" , "value": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))"}, "metaTimes": 7, "status": "aligned"}},
+{ "metaTime":8, "edgeId": "1008", "edge": { "source":["Here","Now","0"], "target": ["308-local","Now","8"], "action": { "type": "put" , "value": "((308, 320), ((-1191941383712923930, 20609, #3((-1476929960760751553, 1839104, (308)), (1540165818128418125, 4160, #1(\"skip\"))))))"}, "metaTimes": 8, "status": "aligned"}},
+{ "metaTime":9, "edgeId": "1009", "edge": { "source":["Here","Now","0"], "target": ["308-combine","Now","9"], "action": { "type": "put" , "value": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))"}, "metaTimes": 9, "status": "aligned"}},
+{ "metaTime":10, "edgeId": "1010", "edge": { "source":["Here","Now","0"], "target": ["320-local","Now","10"], "action": { "type": "put" , "value": "((320, 512), ((-1864711448942912676, 2, #3((1549303746595365566, 1843201, (320)), (1540165818128418125, 4160, #1(\"skip\"))))))"}, "metaTimes": 10, "status": "aligned"}},
+{ "metaTime":11, "edgeId": "1011", "edge": { "source":["Here","Now","0"], "target": ["320-combine","Now","11"], "action": { "type": "put" , "value": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))"}, "metaTimes": 11, "status": "aligned"}},
+{ "metaTime":12, "edgeId": "1012", "edge": { "source":["Here","Now","0"], "target": ["320-combine","Now","12"], "action": { "type": "forceBegin" , "thunk": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))"}, "metaTimes": 12, "status": "aligned"}},
+{ "metaTime":13, "edgeId": "1013", "edge": { "source":["320-combine","Now","11"], "target": ["308-combine","Now","13"], "action": { "type": "forceBegin" , "thunk": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))"}, "metaTimes": 13, "status": "aligned"}},
+{ "metaTime":14, "edgeId": "1014", "edge": { "source":["308-combine","Now","9"], "target": ["306-combine","Now","14"], "action": { "type": "forceBegin" , "thunk": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))"}, "metaTimes": 14, "status": "aligned"}},
+{ "metaTime":15, "edgeId": "1015", "edge": { "source":["306-combine","Now","7"], "target": ["0-local","Now","15"], "action": { "type": "forceBegin" , "thunk": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))"}, "metaTimes": 15, "status": "aligned"}},
+{ "metaTime":16, "edgeId": "1016", "edge": { "source":["0-local","Now","5"], "target": ["0-skip","Now","16"], "action": { "type": "get" , "value": "-1"}, "metaTimes": 16, "status": "aligned"}},
+{ "metaTime":17, "edgeId": "1015", "edge": { "source":["306-combine","Now","7"], "target": ["0-local","Now","15"], "action": { "type": "force" , "thunk": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": [15, 17], "status": "aligned"}},
+{ "metaTime":18, "edgeId": "1017", "edge": { "source":["306-combine","Now","7"], "target": ["306-local","Now","18"], "action": { "type": "forceBegin" , "thunk": "((306, 308), ((1765508666638557825, 1835008, #3((3783026871452924323, 1835008, (306)), (1540165818128418125, 4160, #1(\"skip\"))))))"}, "metaTimes": 18, "status": "aligned"}},
+{ "metaTime":19, "edgeId": "1018", "edge": { "source":["306-local","Now","6"], "target": ["306-skip","Now","19"], "action": { "type": "get" , "value": "-1"}, "metaTimes": 19, "status": "aligned"}},
+{ "metaTime":20, "edgeId": "1017", "edge": { "source":["306-combine","Now","7"], "target": ["306-local","Now","18"], "action": { "type": "force" , "thunk": "((306, 308), ((1765508666638557825, 1835008, #3((3783026871452924323, 1835008, (306)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((307, 306), (307, 306))"}, "metaTimes": [18, 20], "status": "aligned"}},
+{ "metaTime":21, "edgeId": "1014", "edge": { "source":["308-combine","Now","9"], "target": ["306-combine","Now","14"], "action": { "type": "force" , "thunk": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": [14, 21], "status": "aligned"}},
+{ "metaTime":22, "edgeId": "1019", "edge": { "source":["308-combine","Now","9"], "target": ["308-local","Now","22"], "action": { "type": "forceBegin" , "thunk": "((308, 320), ((-1191941383712923930, 20609, #3((-1476929960760751553, 1839104, (308)), (1540165818128418125, 4160, #1(\"skip\"))))))"}, "metaTimes": 22, "status": "aligned"}},
+{ "metaTime":23, "edgeId": "1020", "edge": { "source":["308-local","Now","8"], "target": ["308-skip","Now","23"], "action": { "type": "get" , "value": "-1"}, "metaTimes": 23, "status": "aligned"}},
+{ "metaTime":24, "edgeId": "1019", "edge": { "source":["308-combine","Now","9"], "target": ["308-local","Now","22"], "action": { "type": "force" , "thunk": "((308, 320), ((-1191941383712923930, 20609, #3((-1476929960760751553, 1839104, (308)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((316, 315, 314, 313, 319, 311, 318, 309), (316, 312, 310, 317, 308, 309))"}, "metaTimes": [22, 24], "status": "aligned"}},
+{ "metaTime":25, "edgeId": "1013", "edge": { "source":["320-combine","Now","11"], "target": ["308-combine","Now","13"], "action": { "type": "force" , "thunk": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 315, 156, 240, 194, 314, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 29..."}, "metaTimes": [13, 25], "status": "aligned"}},
+{ "metaTime":26, "edgeId": "1021", "edge": { "source":["320-combine","Now","11"], "target": ["320-local","Now","26"], "action": { "type": "forceBegin" , "thunk": "((320, 512), ((-1864711448942912676, 2, #3((1549303746595365566, 1843201, (320)), (1540165818128418125, 4160, #1(\"skip\"))))))"}, "metaTimes": 26, "status": "aligned"}},
+{ "metaTime":27, "edgeId": "1022", "edge": { "source":["320-local","Now","10"], "target": ["320-skip","Now","27"], "action": { "type": "get" , "value": "-1"}, "metaTimes": 27, "status": "aligned"}},
+{ "metaTime":28, "edgeId": "1021", "edge": { "source":["320-combine","Now","11"], "target": ["320-local","Now","26"], "action": { "type": "force" , "thunk": "((320, 512), ((-1864711448942912676, 2, #3((1549303746595365566, 1843201, (320)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((435, 384, 426, 322, 357, 450, 379, 444, 482, 320, 402, 344, 390, 398, 400, 388, 473, 475, 457, 401, 455, 358, 416, 373, 447, 341, 445, 461, 368, 429, 485, 370, 491, 387, 409, 437, 364, 504, 422, 371, 417, 503, 365, 331, 366, 446, 499, 451..."}, "metaTimes": [26, 28], "status": "aligned"}},
+{ "metaTime":29, "edgeId": "1012", "edge": { "source":["Here","Now","0"], "target": ["320-combine","Now","12"], "action": { "type": "force" , "thunk": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 435, 384, 275, 76, 214, 61, 218, 286, 111, 170, 213, 426, 126, 65, 169, 47, 322, 290, 357, 450, 255, 265, 52, 379, 154, 444, 53, 151, 95, 289, 482, 315, 156, 320, 240, 194, 402, 314, 344, 390, 398, 114, 139, 41, 400, 239, 1, 63, 3..."}, "metaTimes": [12, 29], "status": "aligned"}},
+{ "metaTime":30, "edgeId": "1023", "edge": { "source":["Here","Now","0"], "target": ["0-skip","Now","30"], "action": { "type": "put" , "value": "254"}, "metaTimes": 30, "status": "aligned"}},
+{ "metaTime":30, "edgeId": "1016", "edge": { "source":["0-local","Now","5"], "target": ["0-skip","Now","16"], "action": { "type": "get" , "value": "-1"}, "metaTimes": 16, "status": "signaled"}},
+{ "metaTime":30, "edgeId": "1015", "edge": { "source":["306-combine","Now","7"], "target": ["0-local","Now","15"], "action": { "type": "force" , "thunk": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": [15, 17], "status": "signaled"}},
+{ "metaTime":30, "edgeId": "1014", "edge": { "source":["308-combine","Now","9"], "target": ["306-combine","Now","14"], "action": { "type": "force" , "thunk": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": [14, 21], "status": "signaled"}},
+{ "metaTime":30, "edgeId": "1013", "edge": { "source":["320-combine","Now","11"], "target": ["308-combine","Now","13"], "action": { "type": "force" , "thunk": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 315, 156, 240, 194, 314, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 29..."}, "metaTimes": [13, 25], "status": "signaled"}},
+{ "metaTime":30, "edgeId": "1012", "edge": { "source":["Here","Now","0"], "target": ["320-combine","Now","12"], "action": { "type": "force" , "thunk": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 435, 384, 275, 76, 214, 61, 218, 286, 111, 170, 213, 426, 126, 65, 169, 47, 322, 290, 357, 450, 255, 265, 52, 379, 154, 444, 53, 151, 95, 289, 482, 315, 156, 320, 240, 194, 402, 314, 344, 390, 398, 114, 139, 41, 400, 239, 1, 63, 3..."}, "metaTimes": [12, 29], "status": "signaled"}},
+{ "metaTime":31, "edgeId": "1024", "edge": { "source":["Here","Now","0"], "target": ["320-combine","Now","31"], "action": { "type": "force" , "thunk": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 435, 384, 275, 76, 214, 61, 218, 286, 111, 170, 213, 426, 126, 65, 169, 47, 322, 290, 357, 450, 255, 265, 52, 379, 154, 444, 53, 151, 95, 289, 482, 315, 156, 320, 240, 194, 402, 314, 344, 390, 398, 114, 139, 41, 400, 239, 1, 63, 3..."}, "metaTimes": 31, "status": "aligned"}},
+{ "metaTime":36, "edgeId": "1025", "edge": { "source":["0-local","Now","35"], "target": ["0-skip","Now","36"], "action": { "type": "get" , "value": "254"}, "metaTimes": 36, "status": "aligned"}},
+{ "metaTime":37, "edgeId": "1015", "edge": { "source":["306-combine","Now","7"], "target": ["0-local","Now","15"], "action": { "type": "force" , "thunk": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": [35, 37], "status": "aligned"}},
+{ "metaTime":39, "edgeId": "1026", "edge": { "source":["306-combine","Now","38"], "target": ["0-local","Now","39"], "action": { "type": "force" , "thunk": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": 39, "status": "aligned"}},
+{ "metaTime":40, "edgeId": "1027", "edge": { "source":["306-combine","Now","38"], "target": ["306-local","Now","40"], "action": { "type": "force" , "thunk": "((306, 308), ((1765508666638557825, 1835008, #3((3783026871452924323, 1835008, (306)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((307, 306), (307, 306))"}, "metaTimes": 40, "status": "aligned"}},
+{ "metaTime":41, "edgeId": "1014", "edge": { "source":["308-combine","Now","9"], "target": ["306-combine","Now","14"], "action": { "type": "force" , "thunk": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": [38, 41], "status": "aligned"}},
+{ "metaTime":43, "edgeId": "1028", "edge": { "source":["308-combine","Now","42"], "target": ["306-combine","Now","43"], "action": { "type": "force" , "thunk": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": 43, "status": "aligned"}},
+{ "metaTime":44, "edgeId": "1029", "edge": { "source":["308-combine","Now","42"], "target": ["308-local","Now","44"], "action": { "type": "force" , "thunk": "((308, 320), ((-1191941383712923930, 20609, #3((-1476929960760751553, 1839104, (308)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((316, 315, 314, 313, 319, 311, 318, 309), (316, 312, 310, 317, 308, 309))"}, "metaTimes": 44, "status": "aligned"}},
+{ "metaTime":45, "edgeId": "1013", "edge": { "source":["320-combine","Now","11"], "target": ["308-combine","Now","13"], "action": { "type": "force" , "thunk": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 315, 156, 240, 194, 314, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 29..."}, "metaTimes": [42, 45], "status": "aligned"}},
+{ "metaTime":47, "edgeId": "1030", "edge": { "source":["320-combine","Now","46"], "target": ["308-combine","Now","47"], "action": { "type": "force" , "thunk": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 315, 156, 240, 194, 314, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 29..."}, "metaTimes": 47, "status": "aligned"}},
+{ "metaTime":48, "edgeId": "1031", "edge": { "source":["320-combine","Now","46"], "target": ["320-local","Now","48"], "action": { "type": "force" , "thunk": "((320, 512), ((-1864711448942912676, 2, #3((1549303746595365566, 1843201, (320)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((435, 384, 426, 322, 357, 450, 379, 444, 482, 320, 402, 344, 390, 398, 400, 388, 473, 475, 457, 401, 455, 358, 416, 373, 447, 341, 445, 461, 368, 429, 485, 370, 491, 387, 409, 437, 364, 504, 422, 371, 417, 503, 365, 331, 366, 446, 499, 451..."}, "metaTimes": 48, "status": "aligned"}},
+{ "metaTime":49, "edgeId": "1024", "edge": { "source":["Here","Now","0"], "target": ["320-combine","Now","31"], "action": { "type": "force" , "thunk": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 435, 384, 275, 76, 214, 61, 218, 286, 111, 170, 213, 426, 126, 65, 169, 47, 322, 290, 357, 450, 255, 265, 52, 379, 154, 444, 53, 151, 95, 289, 482, 315, 156, 320, 240, 194, 402, 314, 344, 390, 398, 114, 139, 41, 400, 239, 1, 63, 3..."}, "metaTimes": [46, 49], "status": "aligned"}},
+{ "metaTime":50, "edgeId": "1032", "edge": { "source":["Here","Now","0"], "target": ["0-skip","Now","50"], "action": { "type": "put" , "value": "-1"}, "metaTimes": 50, "status": "aligned"}},
+{ "metaTime":50, "edgeId": "1025", "edge": { "source":["0-local","Now","35"], "target": ["0-skip","Now","36"], "action": { "type": "get" , "value": "254"}, "metaTimes": 36, "status": "signaled"}},
+{ "metaTime":50, "edgeId": "1026", "edge": { "source":["306-combine","Now","38"], "target": ["0-local","Now","39"], "action": { "type": "force" , "thunk": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": 39, "status": "signaled"}},
+{ "metaTime":50, "edgeId": "1028", "edge": { "source":["308-combine","Now","42"], "target": ["306-combine","Now","43"], "action": { "type": "force" , "thunk": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": 43, "status": "signaled"}},
+{ "metaTime":50, "edgeId": "1030", "edge": { "source":["320-combine","Now","46"], "target": ["308-combine","Now","47"], "action": { "type": "force" , "thunk": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 315, 156, 240, 194, 314, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 29..."}, "metaTimes": 47, "status": "signaled"}},
+{ "metaTime":50, "edgeId": "1024", "edge": { "source":["Here","Now","0"], "target": ["320-combine","Now","31"], "action": { "type": "force" , "thunk": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 435, 384, 275, 76, 214, 61, 218, 286, 111, 170, 213, 426, 126, 65, 169, 47, 322, 290, 357, 450, 255, 265, 52, 379, 154, 444, 53, 151, 95, 289, 482, 315, 156, 320, 240, 194, 402, 314, 344, 390, 398, 114, 139, 41, 400, 239, 1, 63, 3..."}, "metaTimes": [46, 49], "status": "signaled"}},
+{ "metaTime":51, "edgeId": "1033", "edge": { "source":["Here","Now","0"], "target": ["320-combine","Now","51"], "action": { "type": "force" , "thunk": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 435, 384, 275, 76, 214, 61, 218, 286, 111, 170, 213, 426, 126, 65, 169, 47, 322, 290, 357, 450, 255, 265, 52, 379, 154, 444, 53, 151, 95, 289, 482, 315, 156, 320, 240, 194, 402, 314, 344, 390, 398, 114, 139, 41, 400, 239, 1, 63, 3..."}, "metaTimes": 51, "status": "aligned"}},
+{ "metaTime":56, "edgeId": "1034", "edge": { "source":["0-local","Now","55"], "target": ["0-skip","Now","56"], "action": { "type": "get" , "value": "-1"}, "metaTimes": 56, "status": "aligned"}},
+{ "metaTime":57, "edgeId": "1026", "edge": { "source":["306-combine","Now","38"], "target": ["0-local","Now","39"], "action": { "type": "force" , "thunk": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": [55, 57], "status": "aligned"}},
+{ "metaTime":59, "edgeId": "1035", "edge": { "source":["306-combine","Now","58"], "target": ["0-local","Now","59"], "action": { "type": "force" , "thunk": "((0, 306), ((-3840355460184650351, 528448, #3((-3910222698494821330, 532481, (0)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": 59, "status": "aligned"}},
+{ "metaTime":60, "edgeId": "1036", "edge": { "source":["306-combine","Now","58"], "target": ["306-local","Now","60"], "action": { "type": "force" , "thunk": "((306, 308), ((1765508666638557825, 1835008, #3((3783026871452924323, 1835008, (306)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((307, 306), (307, 306))"}, "metaTimes": 60, "status": "aligned"}},
+{ "metaTime":61, "edgeId": "1028", "edge": { "source":["308-combine","Now","42"], "target": ["306-combine","Now","43"], "action": { "type": "force" , "thunk": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": [58, 61], "status": "aligned"}},
+{ "metaTime":63, "edgeId": "1037", "edge": { "source":["308-combine","Now","62"], "target": ["306-combine","Now","63"], "action": { "type": "force" , "thunk": "(((-1676623351408608053, 64, #3((-3910222698494821330, 532481, (0)), (4320367711484943249, 320, #1(\"local\"))))), ((2414913168530174886, 1, #3((3783026871452924323, 1835008, (306)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 156, 240, 194, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 291, 46, 146, 120..."}, "metaTimes": 63, "status": "aligned"}},
+{ "metaTime":64, "edgeId": "1038", "edge": { "source":["308-combine","Now","62"], "target": ["308-local","Now","64"], "action": { "type": "force" , "thunk": "((308, 320), ((-1191941383712923930, 20609, #3((-1476929960760751553, 1839104, (308)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((316, 315, 314, 313, 319, 311, 318, 309), (316, 312, 310, 317, 308, 309))"}, "metaTimes": 64, "status": "aligned"}},
+{ "metaTime":65, "edgeId": "1030", "edge": { "source":["320-combine","Now","46"], "target": ["308-combine","Now","47"], "action": { "type": "force" , "thunk": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 315, 156, 240, 194, 314, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 29..."}, "metaTimes": [62, 65], "status": "aligned"}},
+{ "metaTime":67, "edgeId": "1039", "edge": { "source":["320-combine","Now","66"], "target": ["308-combine","Now","67"], "action": { "type": "force" , "thunk": "(((-4540063358741060338, 262337, #3((3783026871452924323, 1835008, (306)), (2009164276086120415, 128, #1(\"combine\"))))), ((3372620675623262400, 4102, #3((-1476929960760751553, 1839104, (308)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 275, 76, 214, 61, 218, 286, 111, 170, 213, 126, 65, 169, 47, 290, 255, 265, 52, 154, 53, 151, 95, 289, 315, 156, 240, 194, 314, 114, 139, 41, 239, 1, 63, 250, 233, 22, 224, 55, 78, 301, 300, 69, 125, 109, 14, 31, 237, 163, 212, 29..."}, "metaTimes": 67, "status": "aligned"}},
+{ "metaTime":68, "edgeId": "1040", "edge": { "source":["320-combine","Now","66"], "target": ["320-local","Now","68"], "action": { "type": "force" , "thunk": "((320, 512), ((-1864711448942912676, 2, #3((1549303746595365566, 1843201, (320)), (1540165818128418125, 4160, #1(\"skip\"))))))", "value": "((435, 384, 426, 322, 357, 450, 379, 444, 482, 320, 402, 344, 390, 398, 400, 388, 473, 475, 457, 401, 455, 358, 416, 373, 447, 341, 445, 461, 368, 429, 485, 370, 491, 387, 409, 437, 364, 504, 422, 371, 417, 503, 365, 331, 366, 446, 499, 451..."}, "metaTimes": 68, "status": "aligned"}},
+{ "metaTime":69, "edgeId": "1033", "edge": { "source":["Here","Now","0"], "target": ["320-combine","Now","51"], "action": { "type": "force" , "thunk": "(((-2236000372242779578, 790529, #3((-1476929960760751553, 1839104, (308)), (2009164276086120415, 128, #1(\"combine\"))))), ((-3659717069395894603, 262144, #3((1549303746595365566, 1843201, (320)), (4320367711484943249, 320, #1(\"local\"))))))", "value": "((0, 316, 435, 384, 275, 76, 214, 61, 218, 286, 111, 170, 213, 426, 126, 65, 169, 47, 322, 290, 357, 450, 255, 265, 52, 379, 154, 444, 53, 151, 95, 289, 482, 315, 156, 320, 240, 194, 402, 314, 344, 390, 398, 114, 139, 41, 400, 239, 1, 63, 3..."}, "metaTimes": [66, 69], "status": "aligned"}}
+]
+
+}
