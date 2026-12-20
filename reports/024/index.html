@@ -13,6 +13,8 @@
 
 .wrap{overflow:auto;margin:auto;max-width:1100px}table{border-collapse:collapse;text-align:center;margin:auto;font-variant-numeric:tabular-nums}th,td{padding:.55rem .8rem;border-bottom:1px solid #76928b66;white-space:nowrap}
 th{font-size:.86rem}td svg{display:block;margin:auto}tr:hover{background:#68bcad12}td .cross{font-size:.9em}nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.7rem}h3{margin:1.7em 0 .4em}code{font-size:.95em}#counts td{text-align:right}
+#cut-chart{--alt:#b2530c;margin:1.2em 0;padding:1em;border:1px solid #76928b66;border-radius:12px}#cut-chart svg,#cut-chart input{display:block;width:100%;accent-color:var(--link)}#cut-chart text{font-size:17px;fill:currentColor}#cut-chart select{font:inherit}#cut-chart circle{cursor:pointer}#cut-chart .picked{opacity:1;stroke:currentColor;stroke-width:3}#cut-chart output{display:block;min-height:4.8em;font-size:.92em;font-variant-numeric:tabular-nums;margin-top:.7em}
+@media(prefers-color-scheme:dark){#cut-chart{--alt:#ffc178}}
 </style><link rel="stylesheet" href="points/style.css"></head><body>
 <header><a href="../">Adapton implementation notes</a>Report 024 · 20 December 2026 <strong>Work in progress</strong></header>
 <article><h1>From points to a quadtree</h1>
@@ -20,8 +22,8 @@ th{font-size:.86rem}td svg{display:block;margin:auto}tr:hover{background:#68bcad
 <div id="points"></div>
 <script type="module" src="points/view.js"></script>
 
-<article><nav><a href="#case">Why build it?</a><a href="#read">Read the DCG</a><a href="#experiment">Construction</a><a href="#coords">Coordinate trials</a><a href="#limits">Open questions</a></nav>
-<p><strong>What changes when space itself is edited?</strong> We measured two kinds of edits on the same 10,000 points. Storing absolute coordinates gave the faster point removals and restorations on average. Storing offsets let us open a strip of empty space between intact subtrees by changing their placement. The replay above shows the point benchmark. The coordinate comparison below is a separate experiment.</p>
+<article><nav><a href="#case">Why build it?</a><a href="#read">Read the DCG</a><a href="#experiment">Construction</a><a href="#coords">Coordinate trials</a><a href="#cuts">Interior cuts</a><a href="#limits">Open questions</a></nav>
+<p><strong>What changes when space itself is edited?</strong> We measured two kinds of edits on the same 10,000 points. Storing absolute coordinates gave the faster point removals and restorations on average. Storing offsets let us open a strip of empty space between intact subtrees by changing their placement. When <a href="#cuts">cuts crossed occupied buckets</a>, relative coordinates won overall, while absolute coordinates usually won when less than a quarter of the points moved. The replay above shows the point benchmark. The coordinate comparison below is a separate experiment.</p>
 <h2 id="case">Why build a quadtree?</h2>
 <p>The benchmark starts with a level tree in occurrence order. Its neighbors need not be close in space. The answer groups those same points by location. One write changes an input chunk and one force makes the complete quadtree available. A later client can read just the output cells it needs. This makes construction a whole benchmark with an independently useful result.</p>
 <h3>Leave empty space empty</h3>
@@ -50,8 +52,37 @@ th{font-size:.86rem}td svg{display:block;margin:auto}tr:hover{background:#68bcad
 <article><h2>One signal can conceal very different repairs</h2>
 <p>At K8, both representations signal one edge on every strip edit. The absolute version visits a median of 82 readers and incurs 40 misses. The relative version visits two readers and incurs zero misses. The relative publisher can reuse the child calls because the displacement stays on the parent links. Its mean edit cost fell to 3.05 µs from 225.56 µs. Including startup, the 128-edit totals were 3.23 ms and 31.06 ms.</p>
 <p>For point edits the two representations have matching median and maximum DCG counts. The absolute variant averaged 143.05 µs per edit at K8, compared with 175.17 µs for the relative variant. The absolute publisher can retain the original point array when displacement is zero. The relative publisher converts world positions to local positions in affected buckets. The trial does not isolate the time spent in that conversion.</p>
+<h2 id="cuts">What if the cut crosses an occupied bucket?</h2>
+<p><strong>Relative coordinates still win overall, but the advantage depends on how much moves.</strong> At K8, including startup and 128 edits, relative coordinates took 17.87 ms versus 30.00 ms for absolute coordinates. At K9 the totals were 16.78 and 28.11 ms. Both give about 1.68×. Opening the strip favored relative coordinates. Closing it favored absolute coordinates.</p>
+<p>We used the same 10,000 points and three seeds. For each seed we sampled 64 distinct axis and position pairs, alternating vertical and horizontal cuts. We drew integer positions uniformly inside the square and retained a cut only if at least one bucket had points on both sides at <em>both</em> levels. The median cut straddled seven occupied buckets at K8 and six at K9. Each opening moved points on or beyond the cut east or south. The next edit closed that same empty strip. Every pair started from the original layout.</p>
+<p>For example, the first vertical cut for seed 12345 opens 256 units at x = 38,874. It moves 4,137 points and crosses six occupied buckets at K8. Each crossed region gets a wider bounding rectangle. The leaf keeps its IDs and rewrites the coordinates of its affected points. Subtrees lying entirely beyond the cut can move intact via a parent offset in <code>relative_coord</code>. The experiment preserves quadrant membership and does not repartition the world on a new grid.</p>
+<h3>Which cuts favor which representation?</h3>
+<p>Each dot is one opening and closing pair. Its height divides the median pair time for <code>absolute_coord</code> by that for <code>relative_coord</code>. The horizontal line marks equal cost. Above it, relative wins. Below it, absolute wins. The vertical scale doubles at each step. Select a dot or move the slider to inspect a pair.</p>
+<figure id="cut-chart">
+<label>Chunk level <select><option value="8">K8</option><option value="9">K9</option></select></label>
+<svg viewBox="0 0 780 375" role="img" aria-label="Pair time ratio versus number of displaced points"></svg>
+<input aria-label="Inspect cut pair" min="0" max="191" value="0" type="range"><output aria-live="polite"></output>
+</figure>
+<script type="module" src="points/cuts.js"></script>
+<p>Relative coordinates won 137 of 192 pairs at K8 and 133 at K9. When fewer than 2,500 points moved, absolute coordinates won 51 of 55 pairs at K8 and 53 at K9. When at least half the points moved, relative coordinates won all 90 pairs at both levels. These are descriptive bands for this sample, not a general switching threshold.</p>
+<h3>Opening and closing have different costs</h3>
+<p>The new driver records child widths and heights so queries can prune regions that straddle the gap. We reran the aligned midpoint control with this same driver. Each timing column takes the median across six runs per seed, then across the three seeds. Open and close are mean CPU microseconds per action within a run. Total includes the initial construction and all 64 pairs. The independently summarized columns need not add up.</p></article>
+<div class="wrap"><table><thead><tr><th>K</th><th>Cut</th><th>Representation</th><th>Startup ms</th><th>Open µs</th><th>Close µs</th><th>Total ms</th><th>Reader visits</th><th>Misses</th></tr></thead><tbody>
+<tr><td>8</td><td>Midpoint</td><td>absolute_coord</td><td>2.06</td><td>337.84</td><td>34.78</td><td>25.88</td><td>82 / 110</td><td>40 / 54</td></tr>
+<tr><td>8</td><td>Midpoint</td><td>relative_coord</td><td>2.27</td><td>2.43</td><td>2.43</td><td>2.60</td><td>2 / 2</td><td>0 / 0</td></tr>
+<tr><td>8</td><td>Interior</td><td>absolute_coord</td><td>2.19</td><td>368.19</td><td>50.32</td><td>30.00</td><td>90 / 222</td><td>44 / 110</td></tr>
+<tr><td>8</td><td>Interior</td><td>relative_coord</td><td>2.34</td><td>129.35</td><td>91.95</td><td>17.87</td><td>26 / 42</td><td>12 / 20</td></tr>
+<tr><td>9</td><td>Midpoint</td><td>absolute_coord</td><td>1.03</td><td>330.38</td><td>21.48</td><td>23.93</td><td>50 / 70</td><td>24 / 34</td></tr>
+<tr><td>9</td><td>Midpoint</td><td>relative_coord</td><td>1.84</td><td>2.44</td><td>2.46</td><td>2.14</td><td>2 / 2</td><td>0 / 0</td></tr>
+<tr><td>9</td><td>Interior</td><td>absolute_coord</td><td>1.11</td><td>369.91</td><td>32.26</td><td>28.11</td><td>54 / 114</td><td>26 / 56</td></tr>
+<tr><td>9</td><td>Interior</td><td>relative_coord</td><td>1.81</td><td>127.68</td><td>105.76</td><td>16.78</td><td>22 / 30</td><td>10 / 14</td></tr>
+</tbody></table></div>
+<article><p>Reader visits and thunk misses show median / maximum per edit from separate counter runs. Every edit signaled one edge, triggered one check and reevaluated one thunk. That alone hides the work in new calls. At K8 the relative version went from zero misses at the midpoint to a median of 12 on interior cuts. The absolute version went from 40 to 44.</p>
+<p>Closing a strip gives <code>absolute_coord</code> a shortcut. The original world-coordinate arrays are still available in the cached partition. A restored leaf can return them directly. A relative leaf on the cut generally has to convert those points back to local coordinates. That explains why fewer misses can coexist with slower closing times.</p>
+<p>After timing, each representation separately passed checks for unique IDs, all 10,000 world positions, containment in the placed bounds and a rectangle query around the cut compared with exhaustive traversal.</p>
+<p><a href="points/cuts.ml">Cut implementation</a> · <a href="points/cuts.sh">Build and run</a> · <a href="points/cut-schedule.csv">Positions</a> · <a href="points/cut-time.csv">Timings</a> · <a href="points/cut-count.csv">Counters</a> · <a href="points/cuts.py">Aggregation</a></p>
 <h2 id="limits">What remains open</h2>
-<p>Both designs remain candidates. The aligned strip is favorable to relative coordinates. We still need cuts through occupied buckets, clustered inputs and larger sizes. A cut through a disk or rectangle also needs a rule for what happens to the object. We have not measured those cases or chosen a default.</p>
+<p>Both designs remain candidates. The paired edits restore an empty strip immediately. We still need multiple simultaneous gaps, repartitioning, clustered inputs and larger sizes. A cut through a disk or rectangle also needs a rule for what happens to the object. We have not measured those cases or chosen a default.</p>
 <p>Correctness runs compare every base output to a fresh partition. For the coordinate trials we separately decode every point, verify its world position and containing region, and check a pruned rectangle query against exhaustive traversal after every demand. None of those scans contribute to the timings.</p>
 <h3>Reproduce the experiment</h3>
 <p><a href="points/README.md">Workload and commands</a> · <a href="points/index.ml">Construction</a> · <a href="points/driver.ml">Driver</a> · <a href="points/coords.ml">Coordinate variants</a> · <a href="points/view.js">Viewer</a></p>
