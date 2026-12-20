@@ -2,8 +2,8 @@ import {Vector3} from '../../023/vendor/three.module.min.js';
 import {settled} from '../../023/settled.js';
 const el=document.querySelector('#points'), $=q=>el.querySelector(q.replace(/^#/,'#pt-'));
 const groups=['Output cells','Publication thunks','Quadrant joins','Input reduction','Point plane','Input level tree','Membership','Other actions','Labels'];
-el.innerHTML=`<div class="toolbar"><select id="pt-pick" aria-label="Edit"><option value="13">13 · collapse a region</option><option value="23">23 · shorten a bucket</option><option value="1">1 · skip and restore J20</option></select>
-<select id="pt-guard" aria-label="Child allocation"><option value="no">All child calls</option><option value="yes">Skip empty inputs</option><option value="fusion">Guard + fuse</option></select><button id="pt-j22">Inspect J22</button>
+el.innerHTML=`<div class="toolbar"><select id="pt-pick" aria-label="Edit"><option value="13">13 · collapse a region</option><option value="23">23 · shorten a bucket</option><option value="1">1 · empty one side of Q20</option></select>
+<select id="pt-guard" aria-label="Child allocation"><option value="fusion" selected>Guard + fuse</option><option value="no">All child calls</option><option value="yes">Skip empty inputs</option></select><button id="pt-j22">Original · inspect J22</button>
 <button id="pt-initial">Initial</button><button id="pt-out">Remove</button><button id="pt-back">Restore</button>
 <button id="pt-orbit">Oblique</button><button id="pt-face">Top</button><button id="pt-partition">Partition</button><select id="pt-gap" aria-label="Partition joins"><option value="">All joins</option></select><button id="pt-output">Output</button><button id="pt-treeOnly">Trees</button><button id="pt-resetView">Reset</button></div>
 <div class="toolbar"><button id="pt-run">Play</button><button id="pt-replayPrev" aria-label="Previous action">‹</button><input type="range" min="0" value="0" aria-label="Event"><button id="pt-replayNext" aria-label="Next action">›</button><span id="pt-position"></span>
@@ -280,7 +280,7 @@ async function load(){
  el.dataset.capture=variant+'-'+id;
  if(inspect&&variant==='no'&&sites.has('3-join(J'+inspect.path+')')){selection='3-join(J'+inspect.path+')';draw()}
 }
-$('#pick').onchange=()=>{if($('#pick').value==='1')$('#guard').value='yes';load()};
+$('#pick').onchange=()=>{if($('#pick').value==='1'&&$('#guard').value==='no')$('#guard').value='yes';load()};
 $('#guard').onchange=()=>{if($('#pick').value==='1'&&$('#guard').value==='no')$('#pick').value='13';load()};
 $('#j22').onclick=async()=>{
  $('#guard').value='no';$('#pick').value='13';const t=loadToken+1;
