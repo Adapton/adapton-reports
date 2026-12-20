@@ -178,5 +178,14 @@
     "date": "2026-12-19",
     "kind": "Pilot study",
     "blurb": "How can the left half of a hull finish before the right half knows its first point? Revisit CEAL’s destination-passing QuickHull with named cells and level trees. Explore when a point can move without disturbing the computation."
+  },
+  {
+    "n": 22,
+    "wip": true,
+    "title": "Which examples are polished?",
+    "subtitle": "An OCaml benchmark dashboard for v8",
+    "date": "2026-12-20",
+    "kind": "Benchmark dashboard",
+    "blurb": "Track setup cost, cumulative speedup and worst repairs across the OCaml examples. Compare the evidence for search and spatial queries, see where Rust stands, and find the next experiment for each workload."
   }
 ]

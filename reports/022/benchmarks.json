@@ -1,0 +1,372 @@
+[
+  [
+    "Sorting",
+    "listtree-list",
+    "v7",
+    "Merged",
+    "Audit",
+    "001",
+    "Named list edits demand the output tree. The manifest checks 24 repairs.",
+    "Measure the cost of finding the edit position and refreshing the root separately."
+  ],
+  [
+    "Sorting",
+    "listtree-tree",
+    "v7",
+    "Merged",
+    "Audit",
+    "001",
+    "The tree editor and list editor have separate histories.",
+    "Check the edit handle and the worst rebalance at each input level."
+  ],
+  [
+    "Sorting",
+    "mergesort-list",
+    "v7",
+    "Merged",
+    "Audit",
+    "012",
+    "The standard checks full output across 24 changes. Rust’s separate prefix experiments estimate repeated costs.",
+    "Time a realized sequence and keep export outside re-demand."
+  ],
+  [
+    "Sorting",
+    "mergesort-tree",
+    "v7",
+    "Merged",
+    "Audit",
+    "012",
+    "Tree input avoids the list preparation path. A changed merge can still scan a long suffix.",
+    "Collect per-edit merge work and compare full and prefix demands separately."
+  ],
+  [
+    "Sorting",
+    "Array block sort",
+    "Port",
+    "Different driver",
+    "Evidence",
+    "013#verification",
+    "The OCaml merge optimization won 48 paired trials at edit 16. All 60 paired histories agreed. These compare implementations.",
+    "Measure against fresh sorting with symbol-level cuts. The current blocks hold 256 values."
+  ],
+  [
+    "Sorting",
+    "Removal and prefix demand",
+    "Port",
+    "Merged",
+    "Evidence",
+    "012#removals",
+    "The Report 92 drivers cover removal and partial demand. Rust’s Report 94 extends to 1M. A typical repair model cannot show a tail.",
+    "Run kept removals as well as undo. Check retained sharing in ML #10."
+  ],
+  [
+    "Sorting",
+    "Rust Report 95 comparison",
+    "Reference",
+    "Merged",
+    "Audit",
+    "https://github.com/Adapton/adapton-rs/tree/main/tools/report95",
+    "A Rust-only comparison with Salsa, retained as historical evidence.",
+    "No OCaml port planned for this comparator. Use the matched Adapton sorting drivers."
+  ],
+  [
+    "Type checking",
+    "typecheck",
+    "v7",
+    "Merged",
+    "Evidence",
+    "002",
+    "A replacement can keep or change the inferred type. Trials reached 5,000 definitions.",
+    "Report the slowest dependency cascade and cumulative totals by body size."
+  ],
+  [
+    "Type checking",
+    "typecheck-rename-8",
+    "v7",
+    "Merged",
+    "Constraint",
+    "002#rename",
+    "One logical rename rewrites a binder and its uses. Update cost depends on the number of uses.",
+    "Separate constant-time submission from rewriting and report the number of uses touched."
+  ],
+  [
+    "Type checking",
+    "typecheck-rename-17",
+    "v7",
+    "Merged",
+    "Constraint",
+    "002#rename",
+    "The second seed is a separate agreement case with the same variable-size edit.",
+    "Keep seed 17 visible and compare tail work by fan-out."
+  ],
+  [
+    "Type checking",
+    "typecheck-scope",
+    "v7",
+    "Merged",
+    "Audit",
+    "011",
+    "Shadowing can redirect a use while preserving its type. The oracle includes binding identity.",
+    "Measure edit-specific costs for shadow, move, retype, delete and restore."
+  ],
+  [
+    "Type checking",
+    "General chunking and trie widths",
+    "v7",
+    "Merged",
+    "Evidence",
+    "011",
+    "The bounded v7 grid checks K, leaf size, depth and fan-out. Shallow and deep contexts favor different workloads.",
+    "Keep overhead and worst readers separate for large, shadow and scope."
+  ],
+  [
+    "Type checking",
+    "Direct binding reads",
+    "Study",
+    "Study",
+    "Evidence",
+    "003",
+    "At 5K large definitions the median first win moved from edit 67 to 12 in OCaml and 45 to 16 in Rust.",
+    "Check scope changes that invalidate the fixed-binding assumption."
+  ],
+  [
+    "Type checking",
+    "Hazel General and Bespoke",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "017",
+    "The Hazel integration compares two dev builds and DefStatics. A modeled crossover and a measured one support different claims.",
+    "Replay the same real edits, charge input preparation and record count tails."
+  ],
+  [
+    "Type checking",
+    "Hazel rename and scope",
+    "External",
+    "Deferred",
+    "Audit",
+    "004",
+    "A rename can rewrite many uses and shadowing can redirect them.",
+    "Replay renames and scope changes separately. Track work per affected use."
+  ],
+  [
+    "Type checking",
+    "Hazel sparse traversal and gaps",
+    "External",
+    "Deferred",
+    "Audit",
+    "007",
+    "Repeated insertion can exhaust a gap and require a larger rebuild.",
+    "Report the worst packed-gap insertion separately from the median."
+  ],
+  [
+    "Type checking",
+    "Hazel summaries and browser replay",
+    "External",
+    "Deferred",
+    "Audit",
+    "009",
+    "The browser and statics experiments use external Hazel drivers.",
+    "Identify a bounded demand and isolate engine costs from elaboration and rendering."
+  ],
+  [
+    "Engine",
+    "Live DCG and obsolete readers",
+    "PR",
+    "PR #9",
+    "Audit",
+    "015#readers",
+    "Repeated one-leaf edits stress stale readers. Both ports have open regression work.",
+    "Check maximum readers scanned and retained space after 10K edits. Keep this diagnostic separate from speedup."
+  ],
+  [
+    "Engine",
+    "Loop.reduce and trie paths",
+    "PR",
+    "Deferred",
+    "Audit",
+    "019",
+    "ML #17 proposes a balanced reduction. ML #15 shares immutable paths. These are building blocks.",
+    "Isolate the reduction and path optimization using matched Geo19 inputs."
+  ],
+  [
+    "Engine",
+    "Direct signaling counts",
+    "PR",
+    "Deferred",
+    "Audit",
+    "020#costs",
+    "ML #18 and consensus #45 propose direct counters. ML #19 adds comparisons and split filtering.",
+    "Keep Timing, direct counts and History distinct. Measure the cost of counting separately."
+  ],
+  [
+    "Search",
+    "FIFO command replay",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "020#qbench",
+    "Payload edits can disappear after the item leaves the queue. This is a queue client with a bounded output demand.",
+    "Test unrepeated edits, count both end refills and measure the worst suffix."
+  ],
+  [
+    "Search",
+    "Gnome Dig BFS",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "020#bfs",
+    "Fresh wins on the recorded policy changes. A short search can end before a full incremental field pays back setup.",
+    "Use the 877 decisions and expose the cost of each setup and edit, including undo."
+  ],
+  [
+    "Search",
+    "BFS on distinct boards",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "020#unique",
+    "99 of 192 moves rejoined a cached suffix. The incremental runs still lost on time.",
+    "Reduce the cost of publishing visited pages and comparing frontier arguments."
+  ],
+  [
+    "Search",
+    "A* on a fork",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "020#levels",
+    "At 112 × 128 the matched fresh A* crossover was edit 12. Incremental A* still lost to fresh BFS.",
+    "Test distinct locations and report counts for the worst affected priority frontier."
+  ],
+  [
+    "Search",
+    "Weighted A* comparisons",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "020#comparisons",
+    "Tile signals fell from 1,054 to 886. Both versions still had 766 reevaluations.",
+    "Separate exact winners from losing relaxations and measure misses after a change."
+  ],
+  [
+    "Search",
+    "Dijkstra proposal trace",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "020#dijkstra",
+    "1K weighted grid. Build 4.62 vs 1.79 ms. Mean update 130 vs 1,789 µs. OCaml indexes do work outside the engine.",
+    "Measure cumulative prefixes and tails across both indexes and engine. Retain positive weights as an explicit assumption."
+  ],
+  [
+    "Search",
+    "Split distance and hop",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "020#hop",
+    "A 224 × 256 start edit gave 21.1× overall. On recorded trajectories fresh won 2.30 to 13.01 ms.",
+    "Fix moving-start misses and avoid retracing equal-cost paths. Report cases separately."
+  ],
+  [
+    "Search",
+    "Two gnomes and all pairs",
+    "Design",
+    "Deferred",
+    "Planned",
+    "020#two-gnomes",
+    "A small Floyd–Warshall check exists. A full shared planner and per-frame benchmark remain open.",
+    "Compare shared reverse search with all pairs. Account for quadratic storage and define a fixed-size query."
+  ],
+  [
+    "Spatial",
+    "Quadtree hits and intersections",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "018",
+    "Objects crossing seams can crowd one bucket. Side trees reduce the amount revisited.",
+    "Separate a first witness from returning all hits. Record how many results changed."
+  ],
+  [
+    "Spatial",
+    "Nearest neighbors and lazy buckets",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "018",
+    "Disk workloads reach 1M with demands of 1, 8, 32 and 128 neighbors.",
+    "Check a constant-size demand handle, including the worst bucket update and ties."
+  ],
+  [
+    "Spatial",
+    "Geo19 insert and remove",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "019",
+    "At 1M the trace recovers setup within three edits against rebuild. A dedicated updater wins overall.",
+    "Replace fixed 64-entry blocks with level cuts and exercise actual splits and joins."
+  ],
+  [
+    "Spatial",
+    "Geo19 move, replace and swap",
+    "Study",
+    "Deferred",
+    "Audit",
+    "019",
+    "Named-block edits assume an upstream delta. The measured refresh excludes deriving it from a file.",
+    "Distinguish local changes from moving across the probe and track the slowest repair by edit."
+  ],
+  [
+    "Geometry",
+    "QuickHull iterator and tournament",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "021#clouds",
+    "At 10K the iterator lost on all three shuffled distributions. Removal copies one variable-sized chunk.",
+    "Keep the destination and iterator examples. Use an exclusion cell for paired edits."
+  ],
+  [
+    "Geometry",
+    "QuickHull height pages",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "021#heights",
+    "At 1M, K7 cut nodes to 257,782 but retained 5,655,807 edges. Page copying and broad reader scans remain.",
+    "Index subscriptions by slot and measure edits that replace a winner."
+  ],
+  [
+    "Geometry",
+    "Local hull · Gaussian",
+    "Study",
+    "Deferred",
+    "Polished here",
+    "021#local",
+    "10K K7. Build 0.87×. Cumulative 6.8× → 31.1×. Median / max reruns 1 / 6. Max signals 11.",
+    "Paired removals only. Challenge this result at 50K and with more than one outstanding edit."
+  ],
+  [
+    "Geometry",
+    "Local hull · uniform disk",
+    "Study",
+    "Deferred",
+    "Polished here",
+    "021#local",
+    "10K K7. Build 1.22×. Cumulative 5.5× → 26.4×. Median / max reruns 1 / 8. Max signals 11.",
+    "Only 2 of 192 random removals changed the hull. Add a separate boundary-biased trial."
+  ],
+  [
+    "Geometry",
+    "Local hull · circle",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "021#local",
+    "10K K7. Build 1.00×. Cumulative 4.2× → 6.2×. Reruns 8 / 11, but one repair scanned 27,125 merge entries.",
+    "Keep chain fragments shared across joins. Measure retained bytes as output size grows."
+  ]
+]

@@ -30,7 +30,15 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==21:
+    if number==22:
+        for i,(name,color,vals) in enumerate([('Build',violet,[28,39,57,81]),('Edit',teal,[68,49,32,21]),('Repair',gold,[21,33,31,30])]):
+            y=17+i*55
+            card(14,y,85,43,color,name)
+            path(f'M114 {y+35}H280',line,1.3)
+            for j,v in enumerate(vals):
+                x=121+41*j
+                rect(x,y+35-v*.4,26,v*.4,color,2)
+    elif number==21:
         path('M22 125L139 25L276 125Z',teal,2)
         path('M22 125L54 63L139 25L226 54L276 125',gold,3)
         for x,y in [(102,97),(154,66),(172,110),(204,92)]: dot(x,y,3,ink)
