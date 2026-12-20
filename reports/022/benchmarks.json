@@ -159,6 +159,25 @@
   ],
   [
     "Sorting",
+    "quickSort-tree · Full demand (100%)",
+    "Study",
+    "Study",
+    "Evidence",
+    "027#quick",
+    "At 50K K10 the root pivot edit causes 1,062 misses and 138,706 partition visits in both ports.",
+    "Separate high pivot edits and measure larger inputs.",
+    "K10 · 10K / 50K · — / 7",
+    "Whole benchmark",
+    "A direct handle replaces one key. One root force demands the eager output tree.",
+    {
+      "status": "Evidence",
+      "study": "quick",
+      "k": 10,
+      "cross": "9 / 8"
+    }
+  ],
+  [
+    "Sorting",
     "Array block sort",
     "Port",
     "Different driver",

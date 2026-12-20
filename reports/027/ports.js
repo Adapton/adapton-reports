@@ -38,4 +38,9 @@ for(const d of [0,10,25,50,100]){
  const rows=cases.filter(r=>r.d===d).map(r=>({...r,variant:r.lang==='ml'?'OCaml':'Rust',language:r.lang==='ml'?'OCaml':'Rust'}))
  plotTable(el,el.querySelector('h2').textContent,rows,'<a href="ports/demands.json">Data</a>',4)
 }
+const quick=await (await fetch('quick/trial.json')).json()
+plotTable(document.getElementById('quickPlot'),'Full demand · native sorts',quick.map(r=>{
+ const language=r.lang==='rs'?'Rust':'OCaml'
+ return {...r,language,variant:language+' · '+(r.algorithm==='quick'?'quicksort':'mergeSort')}
+}),'<a href="quick/trial.json">Data</a>',12)
 if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()

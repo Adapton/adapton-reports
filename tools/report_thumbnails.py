@@ -30,7 +30,18 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==27:
+    if number==28:
+        rect(16,12,268,166,teal,9,.09)
+        for j,c in enumerate([rose,gold,teal]):
+            dot(33+j*13,28,4,c)
+        text(176,33,'js_of_ocaml',15)
+        path('M16 44H284M38 60V159H263',line)
+        path('M38 158L262 58',violet,3)
+        path('M38 119L121 110L134 103L174 99L188 92L262 84',teal,4)
+        dot(156,105,5,gold)
+        text(78,79,'OCaml',14,ink)
+        text(211,137,'JS',21,teal,700)
+    elif number==27:
         for j,(name,k,end) in enumerate([('Reverse',2,17),('Sort',34,35),('Quad',4,20),('General',8,25)]):
             x,y=14+j%2*142,8+j//2*90
             rect(x,y,130,82,teal,6,.065)

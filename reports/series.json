@@ -228,9 +228,18 @@
     "n": 27,
     "wip": true,
     "title": "When does Rust earn back the graph?",
-    "subtitle": "Eight crossover plots against fresh Rust",
+    "subtitle": "Native ports and five ways to demand a sorted tree",
     "date": "2026-12-20",
     "kind": "Implementation report",
-    "blurb": "Reversal crosses in two edits at 50K. Sorting needs at least 34. Explore startup, seed variation and worst repairs for four families of Rust ports, then watch a single edit in the companion OCaml gallery."
+    "blurb": "Explore eight Rust ports, compare five mergeSort demands in Rust and OCaml, and see what happens when a single edit changes the root pivot of eager quicksort."
+  },
+  {
+    "n": 28,
+    "wip": true,
+    "title": "When OCaml runs in a browser",
+    "subtitle": "Eight crossover plots for js_of_ocaml",
+    "date": "2026-12-20",
+    "kind": "Implementation report",
+    "blurb": "How much does a fast repair buy after startup? Explore reversal, sorting, spatial indexing and typechecking in Chromium, each against fresh browser execution."
   }
 ]
