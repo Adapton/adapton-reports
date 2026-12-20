@@ -58,7 +58,7 @@ th{font-size:.86rem}td svg{display:block;margin:auto}tr:hover{background:#68bcad
 #build-info{font-variant-numeric:tabular-nums;text-align:center}
 #rebuild .bar b:first-child{color:var(--fresh)}
 #rebuild .bar b:nth-child(2){color:var(--link)}
-</style><link rel="stylesheet" href="points/style.css"></head><body>
+</style><link rel="stylesheet" href="points/style.css?legend=1"></head><body>
 <header><a href="../">Adapton implementation notes</a>Report 024 · 20 December 2026 <strong>Work in progress</strong></header>
 <article><h1>From points to a quadtree</h1>
 <p>The explorer opens with <b>Guard + fuse</b>. Follow 24 random points from a level tree below the plane into a spatial index above it. Choose <b>Remove</b> to take out point 13, or jump to <b>Bucket write</b> to see four quadrants collapse. Choose <b>Restore</b> to watch the branch grow back. <a href="#coords">Compare coordinate systems</a>.</p></article>
@@ -69,7 +69,7 @@ th{font-size:.86rem}td svg{display:block;margin:auto}tr:hover{background:#68bcad
 <p><b>What does a mark isolate?</b> Two marked points separate as soon as their coordinates take them into different children. If two marks land in the same child, subdivision continues there until they separate or the coordinate bits run out. Unmarked points can share a bucket with a mark. Points 1 and 13 end up alone because unmarked point 19 goes to a third child. Marked point 6 shares Q23 with 11 and 16.</p>
 <p>The <a href="points/driver.ml">generator</a> tags each stable ID with <code>spatial</code> before testing its level. The input tree uses the untagged symbol. Moving a point keeps its mark. The <a href="points/index.ml">split rule</a> lets local symbols control granularity without fixing a bucket capacity. The driver computes these marks. A game does not need to provide them. For a tile game such as Gnome Dig, another policy would refine every occupied path to one tile while leaving empty space implicit. With a fixed world origin and extent, removing 13 could then vacate its tile without changing the resolution around 1 and 19. A limit on the number of points in a bucket would still allow its width to change. These alternatives have not been timed here.</p>
 <p>Remove point 13. Q20 now holds just one mark and collapses into a bucket. Q2 still has marks 1 and 6, so it stays divided. Restore 13 to see the extra level return. This asymmetry comes from the five marked IDs in this sample. The same rule applies in every direction.</p></article>
-<script type="module" src="points/view.js?layers=4"></script>
+<script type="module" src="points/view.js?layers=5"></script>
 
 <article><nav><a href="#case">Why build it?</a><a href="#read">Read the DCG</a><a href="#joins">Join calls</a><a href="#experiment">Construction</a><a href="#coords">Coordinate trials</a><a href="#cuts">Interior cuts</a><a href="#rolling">Accumulated edits</a><a href="#sweep">Strip sweep</a><a href="#axis">Axis indexes</a><a href="#tune">Axis K</a><a href="#limits">Open questions</a></nav>
 <p><strong>Can we build the quadtree incrementally?</strong> With <a href="#fused">guarded, fused construction at K9</a>, one edit paid for startup on the median curves at 10K, 50K and 100K. At <a href="#million">one million points</a>, the sustained crossings were 1 on uniform input and 0 on clustered input. By edit 128 the respective speedups reached 96.26× and 106.09×.</p>

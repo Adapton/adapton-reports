@@ -18,3 +18,13 @@
 #points [data-point]{cursor:pointer}
 #points svg text{font-size:14px}
 #points .toolbar{padding:8px 12px}
+#points .pt-canvas{position:relative;min-width:0;display:flex;align-items:center}
+#points #pt-toggle{position:absolute;left:12px;top:10px;z-index:2;border-radius:24px;padding:6px 14px;background:#163543;border-color:#59818e;color:#dbfff8;font-weight:600;box-shadow:0 2px 8px #06152150}
+#points #pt-toggle:hover,#points #pt-toggle[aria-expanded=true]{background:#88ebd5;color:#102431}
+#points #pt-toggle:focus-visible,#points #pt-visual:focus-visible{outline:2px solid white;outline-offset:2px}
+#points #pt-visual{position:absolute;top:55px;left:12px;max-height:calc(100% - 67px);width:min(285px,100% - 24px);overflow:auto;overscroll-behavior:contain;z-index:1;background:#0e222ef7;border:1px solid #537583;border-radius:12px;box-shadow:0 6px 20px #06152166;padding:12px 14px;font-size:13px;scrollbar-color:#58858c #10232e}
+#points #pt-visual strong{display:block;color:#95edda;font-size:14px;margin:0 0 5px}
+#points .vl-group+.vl-group{border-top:1px solid #31505d;margin-top:8px;padding-top:8px}
+#points .vl-group div{display:flex;align-items:center;gap:9px}
+#points .vl-group svg{width:44px;height:22px;flex:none;cursor:default;touch-action:auto}
+#points #pt-visual p{font-size:12px;line-height:1.5;color:#b7cfdb;margin:6px 0 10px}

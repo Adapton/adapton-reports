@@ -8,8 +8,48 @@ el.innerHTML=`<div class="toolbar"><select id="pt-pick" aria-label="Edit"><optio
 <button id="pt-orbit">Oblique</button><button id="pt-face">Top</button><button id="pt-partition">Partition</button><select id="pt-gap" aria-label="Partition joins"><option value="">All joins</option></select><button id="pt-output">Output</button><button id="pt-treeOnly">Trees</button><button id="pt-resetView">Reset</button></div>
 <div class="toolbar"><button id="pt-run">Play</button><button id="pt-replayPrev" aria-label="Previous action">‹</button><input type="range" min="0" value="0" aria-label="Event"><button id="pt-replayNext" aria-label="Next action">›</button><span id="pt-position"></span>
 <button id="pt-sig">First signal</button><button id="pt-repair">Repair</button><button id="pt-change">Bucket write</button><button id="pt-end">Settled</button><select id="pt-speed" aria-label="Speed"><option>1×</option><option>3×</option><option>0.5×</option></select></div>
-<div id="pt-caption">Loading history…</div><div class="stage"><svg viewBox="0 0 1000 890" aria-label="Drag to orbit the dependency graph"></svg><aside><strong id="pt-answer"></strong><p id="pt-legend"></p><div id="pt-layers"></div><p id="pt-path"></p><p>Drag to orbit · scroll to zoom · select a site to inspect actions</p><div id="pt-inspect"></div></aside></div>`;
-const svg=$('svg'),slider=$('input');
+<div id="pt-caption">Loading history…</div><div class="stage"><div class="pt-canvas"><svg viewBox="0 0 1000 890" aria-label="Drag to orbit the dependency graph"></svg><button type="button" id="pt-toggle" aria-controls="pt-visual" aria-expanded="false">Show visual legend</button><div hidden tabindex="0" role="region" aria-label="Visual legend" id="pt-visual"></div></div><aside><strong id="pt-answer"></strong><p id="pt-legend"></p><div id="pt-layers"></div><p id="pt-path"></p><p>Drag to orbit · scroll to zoom · select a site to inspect actions</p><div id="pt-inspect"></div></aside></div>`;
+const svg=$('.pt-canvas > svg'),slider=$('input');
+// The overlay lives outside the orbitable SVG, so scrubbing never replaces it.
+const icon=shape=>'<svg aria-hidden="true" viewBox="0 0 44 26">'+shape+'</svg>';
+const square=c=>'<rect x="15" y="6" width="14" height="14" fill="'+c+'"/>';
+const dot=(r,c)=>'<circle cx="22" cy="13" r="'+r+'" fill="'+c+'"/>';
+const ring=c=>dot(6,'#5aafd8')+'<circle cx="22" cy="13" r="10" fill="none" stroke="'+c+'" stroke-width="2"/>';
+const stroke=(c,dash='',width=2)=>'<path d="M3 13H40" fill="none" stroke="'+c+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+function arrowIcon(c,open=false,pair=false){
+ const tip=(x,hollow)=>'<path d="M'+x+' 13l-8 -4v8Z" stroke="'+c+'" fill="'+(hollow?'#142938':c)+'"/>';
+ return stroke(c,'',pair?4:2)+(pair?stroke('#84cf77','',1.5)+tip(30,false):'')+tip(40,open)
+}
+const panel=$('#visual');
+const chip=$('#toggle');
+const group=(name,rows)=>'<div class="vl-group"><strong>'+name+'</strong>'+rows.map(([shape,label])=>'<div>'+icon(shape)+'<span>'+label+'</span></div>').join('')+'</div>';
+panel.innerHTML=group('Nodes and points',[
+ [square('#83c85a'),'Cell · stored value'],[dot(7,'#5aafd8'),'Thunk · cached computation'],
+ [dot(5.6,'#ffc46c'),'Point'],[dot(5.6,'#ffc46c')+'<path d="M22 1L34 13 22 25 10 13Z" fill="none" stroke="white" stroke-width="1.8"/>','Spatially marked point'],
+ ['<circle cx="22" cy="13" r="6" fill="none" stroke="#ff9f4a" stroke-width="2"/>','Removed point']
+])+group('DCG actions',[
+ [arrowIcon('#c9d4eb'),'get · read a cell'],[arrowIcon('#78c776',true),'put · name a cell or thunk'],
+ [arrowIcon('#54bed1'),'force · demand a thunk'],[arrowIcon('#4bd3dd',true,true),'putForce · put then force']
+])+'<p>Arrows point from the caller to the target. Select a site or enable Other actions to see more edges.</p>'+group('Structure and space',[
+ [stroke('#90db85','','2.6'),'Tree child'],[stroke('#b4d9ec'),'Input chunk membership'],[stroke('#93f6ce','4 4'),'Output bucket membership'],
+ [stroke('#ffd181','4 4'),'Highlighted membership'],
+ [stroke('#e6fbff','2 5'),'Cell to region center'],
+ ['<rect x="6" y="4" width="32" height="18" fill="#356e77" stroke="#afdddd"/>','Occupied bucket'],
+ ['<rect x="6" y="4" width="32" height="18" fill="none" stroke="#91b8c6" stroke-dasharray="4 3"/>','Empty region']
+])+group('Selection and replay',[
+ [ring('white'),'Selected site'],[ring('#ffba68'),'Thunk under repair'],[ring('#83ffed'),'Current site'],[arrowIcon('#95ffec'),'Current action'],[arrowIcon('#ff65c4'),'Signaled edge']
+])+group('Settled frame',[
+ [square('#678293'),'Untouched site'],[dot(7,'#64f1da'),'Visited · same value'],[dot(7,'#ffb768'),'Visited · changed value'],
+ [arrowIcon('#62f6de'),'Cleaned edge'],[arrowIcon('#ffba67'),'New edge']
+])+'<p>Settled colors apply to both cells and thunks. Edge colors preserve the action’s arrowhead.</p>';
+function showLegend(on){
+ panel.hidden=!on;
+ chip.setAttribute('aria-expanded',String(on));
+ chip.textContent=on?'Hide visual legend':'Show visual legend';
+}
+chip.onclick=()=>showLegend(panel.hidden);
+el.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){showLegend(false);chip.focus()}});
+
 $('#layers').innerHTML=groups.map((g,i)=>'<label><input '+(i<7?"checked":"")+' type="checkbox" value="'+i+'"> '+g+'</label>').join('');
 const pos=new Map(),put=(k,g,x,y,z,label)=>pos.set(k,{g,p:new Vector3(x,y,z),label});
 let frames=[],idx=0,timer,selection,az,tilt,zoom,which,trace,edges,sites,limits,values,root;
@@ -214,7 +254,7 @@ function draw(){
  $('#position').textContent=idx+' / '+slider.max;
  $('#caption').textContent=(end?'Settled · '+f.summary:idx?'Stack '+f.depth+' · '+ev.type+' · '+(edge?'#'+ev.edgeId+' '+edge.source[0]+' → '+edge.target[0]+' '+edge.action.type+(edge.action.projection||''):ev.nodeId?.[0]||''):'Before edit')+' · '+f.signals+(f.signals===1?' signal':' signals')+(end?' · stack empty':'');
  $('#legend').innerHTML=end?'<b style="color:#64f1da">Same value · cleaned edge</b><br><b style="color:#ffb768">Changed value · new edge</b><br>Slate · untouched':'Green square · cell<br>Blue sphere · thunk<br>Pink · signaled edge<br>Amber ring · repairing<br>Mint · current action';
- if(visible.has(4))$('#legend').innerHTML+='<br>◇ Spatial mark · two split a region';
+ if(visible.has(4))$('#legend').innerHTML+='<br>◇ Spatial mark · two marks trigger a split';
  $('#answer').textContent=idx&&!end?'Repair pending':keys.filter(k=>output.get(k)?.ids).length+' buckets · '+keys.reduce((n,k)=>n+(output.get(k)?.ids?.length||0),0)+' points';
  const column=active?[...regions].filter(([name,r])=>r.path===active.path&&live.has(name)).sort(([a],[b])=>pos.get(b).p.y-pos.get(a).p.y):[];
  $('#path').textContent=active?'J'+active.path+' · '+column.length+' live joins · input forks '+column.map(([,r])=>r.gap).join(', ')+(output.has(chosen)?' · output '+chosen:' · no output cell'):'Point '+selectedPoint+' · '+(source||'absent')+' → '+(owner||'absent')+' · '+(output.get(chosen)?.ids?'bucket ['+output.get(chosen).ids.join(', ')+']':chosen);
