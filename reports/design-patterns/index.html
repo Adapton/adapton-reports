@@ -16,11 +16,11 @@
 <figcaption>Only C and F reach level 2 in this example. Before the edit, groups of three were ABC, DEF and GH. All three groups change. With local cuts, C and F still start the same chunks. Their incoming state can still change.</figcaption>
 </figure>
 <p>Insert a high-level X and one chunk splits. Remove it and the neighbors join. Replace a value while retaining its symbol and the partition stays put. A changed search order can move many symbols. The useful test is whether the computation recognizes a shared suffix once it returns to it.</p>
-<p><a href="#divide">Divide and conquer</a> · <a href="#frontier">BFS frontier naming</a> · <a href="#output">Output chunks</a> · <a href="#iterator">Iterator</a> · <a href="#demand">Full demand</a> · <a href="#pitfalls">Common pitfalls</a></p><h2>What crosses a boundary?</h2>
+<p><a href="#merge">mergeSort from tree to tree</a> · <a href="#divide">Divide and conquer</a> · <a href="#frontier">BFS frontier naming</a> · <a href="#output">Output chunks</a> · <a href="#iterator">Iterator</a> · <a href="#demand">Full demand</a> · <a href="#pitfalls">Common pitfalls</a></p><h2>What crosses a boundary?</h2>
 <div style="overflow:auto"><table><thead><tr><th>Pattern</th><th>Local decision</th><th>State to keep</th></tr></thead><tbody>
 <tr><td><a href="#loop">Loop</a></td><td>Before a high step</td><td>Predecessor cell</td></tr>
 <tr><td><a href="#tree">Level tree</a></td><td>Split at a high gap</td><td>Child summaries</td></tr>
-<tr><td><a href="#merge">Merge sort</a></td><td>Before a high emitted item</td><td>Two cursors and output tail</td></tr>
+<tr><td><a href="#merge">mergeSort</a></td><td>Recurse at input branches and cut streams at high emitted symbols</td><td>Child streams, merge cursors and a cached output tree</td></tr>
 <tr><td><a href="#trie">hash_trie</a></td><td>Flush at caller’s cut</td><td>Version root and shared paths</td></tr>
 <tr><td><a href="#types">Type checking</a></td><td>Before a high definition ID</td><td>Environment or exported cells</td></tr>
 <tr><td><a href="#quad">Quadtree</a></td><td>Group edits by region</td><td>Stable bucket addresses</td></tr>
@@ -68,7 +68,25 @@
   }
 };</code></pre>
 <p>The maximum tells us when every remaining gap is low. Fold that subtree in sequence order as one unit. At K0 every gap survives. Keep a noncommutative fold in the tests to catch accidental reordering.</p>
-<h2 id="merge">3 · Merge sort keeps three chunks open</h2>
+<h2 id="merge">3 · mergeSort from tree to tree</h2>
+<p><strong>Start with a chunked level tree in input order. Return a chunked level tree in sorted order.</strong> Between them, every recursive sort produces a sorted stream of chunks. These three representations serve different operations. The input tree locates edits, the streams let merges make progress incrementally, and the output tree lets a client demand the whole answer again through one root.</p>
+<h3>Input · follow the existing branches</h3>
+<p>If the source is a list or array, build the <a href="#tree">input tree</a> in a separate step. Keep it across edits. Each leaf holds a chunk of consecutive occurrences. Each internal node already identifies a split and its two children. A sort can read that node and recurse immediately.</p>
+<p>For an edit by position, store subtree sizes. Compare the position with the left size and descend one side at each branch. In a balanced tree with C chunks this takes O(log C) steps plus local chunk work. For an edit by symbol, retain a handle or an index. A tree ordered by sequence position alone cannot locate an arbitrary symbol efficiently.</p>
+<h3>Intermediate results · one stream per recursive call</h3>
+<p>Sort a leaf locally and expose the sorted occurrences through a chunk stream. At a branch, name and force the two child sorts independently. These are the two <a href="#divide">putForce</a> calls to look for in the DCG. Each returns a stream head. The parent can begin merging while later chunks remain suspended.</p>
+<pre><code><b>func</b> sortedStream(t, k) {
+  <b>switch</b> (@ t) {
+    <b>case</b> (#empty) emptyStream();
+    <b>case</b> (#element(e)) streamSortedChunk(e, k);
+    <b>case</b> (#binary(b)) {
+      <b>let</b> l = <b>force</b>(<i>`CL</i>(b.symbol) := <b>thunk</b> { sortedStream(b.left, k) });
+      <b>let</b> r = <b>force</b>(<i>`CR</i>(b.symbol) := <b>thunk</b> { sortedStream(b.right, k) });
+      merge(l, r, fresh(b.symbol), k)
+    }
+  }
+};</code></pre>
+<h3>Merge · keep three chunks open</h3>
 <p>Each merge has two input cursors and one output builder. Compare the heads, using the left head on ties. Inspect the winning item’s symbol before emitting it. When that item begins a new output chunk, leave it for the continuation.</p>
 <pre><code><b>func</b> merge(a, b, out, k) {
   <b>if</b> (empty(a) <b>and</b> empty(b)) finish(out)
@@ -83,6 +101,23 @@
   }
 };</code></pre>
 <p><code>takeStable</code> handles exhausted sides and returns persistent cursors. Refilling one input preserves the other cursor and the open output. The empty-output guard ensures progress on consecutive high symbols. Preserve occurrence IDs through every merge and scope tail names to the particular merge. See <a href="../012/">Report 012</a>.</p>
+<h3>Output · build one tree over the final stream</h3>
+<p>Only the outer consumer builds the result tree. Each emitted chunk becomes a leaf. The symbol starting each subsequent chunk determines the gap before it. Named recursive calls assemble the branches using those gap levels in sorted order. Keep the <a href="#demand">demand thunk</a> and its cached tree across edits.</p>
+<pre><code><b>let</b> root = <i>`outTree</i>(sortName) := <b>thunk</b> {
+  chunkStreamTree(sortedStream(inputTree, k))
+};
+<b>let</b> answer = <b>force</b>(root);</code></pre>
+<p>Force the same root after editing. A clean force with bounded direct dependencies costs O(1). Repair work depends on the edit. Flattening the tree to check every value is a separate traversal.</p>
+<h3>Trace one edit through the three representations</h3>
+<p>Use the K2 symbols from the overview. Give A through H the keys 8, 2, 5, 1, 7, 3, 4 and 6. Suppose F has a higher level than C. The input root splits before F. Now change B’s key from 2 to 6, preserving its symbol. Brackets below mark chunks.</p>
+<div style="overflow:auto"><table><thead><tr><th>Structure</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td>Input leaves</td><td>[A B] [C D E] [F G H]</td><td>[A B] [C D E] [F G H]</td></tr>
+<tr><td>Left stream</td><td>[D B] [C E A]</td><td>[D] [C B E A]</td></tr>
+<tr><td>Right stream</td><td>[F G H]</td><td>[F G H]</td></tr>
+<tr><td>Output leaves</td><td>[D B] [F G] [C H E A]</td><td>[D] [F G] [C B H E A]</td></tr>
+</tbody></table></div>
+<p>The edit touches the first input leaf. The right sort has unchanged inputs and can stay clean. B moves past both high symbols and ties H. The stable merge places B first because B came from the left. The output chunk [F G] still has the same contents. Check the trace before claiming its producer was reused, since its incoming cursors may have changed.</p>
+<aside><b>Implementation check.</b> The <a href="https://github.com/Adapton/adapton-ml/blob/e8ee5d4915668745a8e7253fe51c49997ae66a23/src/level_tree.ml#L278-L327">OCaml balanced-cut variant</a> starts with a linked list of chunks. It counts chunks and scans for cuts. It illustrates memoized child sorts, chunk streams and the <a href="https://github.com/Adapton/adapton-ml/blob/e8ee5d4915668745a8e7253fe51c49997ae66a23/src/level_tree.ml#L331-L362">output tree</a>. Its timings include a different input strategy. To test the design above, build the input tree separately and verify that edits and split selection avoid prefix scans.</aside>
 <h2 id="trie">4 · A hash_trie publishes a batch</h2>
 <p>Collect writes while the enclosing chunk runs. Reads consult pending writes first, including tombstones. At the cut, route the final changes down the trie together. Hash bits select children. There is no independent “every N inserts” timer.</p>
 <pre><code><b>func</b> flush(old, path, writes, version) {
@@ -217,15 +252,7 @@
 <p>With bounded direct dependencies, a clean root force costs O(1) in the number of output chunks. An edit can signal paths to the root. Repair can reuse clean sibling subtrees. The amount of work depends on the changed dependencies and the resulting tree shape. A request for a fresh array of every coordinate still has to visit every element.</p>
 <h2 id="divide">12 · Divide and conquer across chunks</h2>
 <p>When a problem splits into independent subproblems, preserve that split in the DCG. Above the chunk boundary, use <b>putForce</b> for each demanded recursive call. Name the two child thunks by the stable split symbol and side, scoped to the computation. Give each only its own inputs and destination. Inside a chunk, use ordinary loops or recursion. This keeps a local edit from dragging a clean sibling into repair when its arguments and dependencies stay stable.</p>
-<pre><code><b>func</b> sort(run, k) {
-  <b>if</b> (oneChunk(run)) sortChunk(run)
-  <b>else</b> {
-    <b>let</b> (a, gap, b) = balancedCut(run);
-    <b>let</b> l = <b>force</b>(<i>`CL</i>(gap) := <b>thunk</b> { sort(a, k) });
-    <b>let</b> r = <b>force</b>(<i>`CR</i>(gap) := <b>thunk</b> { sort(b, k) });
-    merge(l, r, fresh(gap), k)
-  }
-};</code></pre>
+<p>See the <a href="#merge">tree-to-tree mergeSort listing</a> for the two recursive calls and the separate stream continuation.</p>
 <p>In adapton-ml, <a href="https://github.com/Adapton/adapton-ml/blob/e8ee5d4915668745a8e7253fe51c49997ae66a23/src/level_tree.ml#L304-L327">balanced_chunk_run</a> uses CL and CR at the selected gap. Each <a href="https://github.com/Adapton/adapton-ml/blob/e8ee5d4915668745a8e7253fe51c49997ae66a23/src/engine.ml#L974">memo</a> names a thunk and forces it. The <a href="#merge">merge</a> has its own boundary. It suspends before a high output symbol and lets the consumer force the tail later. Child calls isolate branches. Stream cuts isolate successive portions of the merge.</p>
 <p>For QuickHull, preserve both child solves around a pivot above the chunk level. Pass a destination to each side so a change in the left result need not become an argument to the right. Chunk the output independently. <a href="../023/">Report 023</a> shows the recursive structure at deliberately fine granularity. Its per-pivot cells are for inspection. A production implementation still needs to group local work and writes.</p>
 <h2 id="pitfalls">Common pitfalls</h2>
