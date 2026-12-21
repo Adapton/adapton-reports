@@ -241,5 +241,14 @@
     "date": "2026-12-20",
     "kind": "Implementation report",
     "blurb": "How much does a fast repair buy after startup? Explore reversal, sorting, spatial indexing and typechecking in Chromium, each against fresh browser execution."
+  },
+  {
+    "n": 29,
+    "wip": true,
+    "title": "What changes after one edit?",
+    "subtitle": "DCG explorers for 14 polished OCaml workloads",
+    "date": "2026-12-21",
+    "kind": "Visual study",
+    "blurb": "See one matrix entry change a strip of tiles. Compare five sorting demands, two binding strategies and two point distributions. Replay reversal and quadtree construction, then follow each example into annotated OCaml."
   }
 ]

@@ -30,7 +30,20 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==28:
+    if number==29:
+        rect(0,0,300,190,'#102532',9)
+        for i in range(6):
+            for j in range(6):
+                x,y=150+20*(j-i),82+8*(i+j)
+                c='#ffc66d' if i==3 else '#426879'
+                add(f'<path d="M{x} {y}l18 7-18 7-18-7Z" fill="{c}"/>')
+        for i in range(6):
+            x,y=90+20*i,113+8*i
+            path(f'M{x} {y}v-37L{100+62*(i//3)} 49L150 20','#70bfdf',2)
+            dot(x,y-37,5,'#75c9ef')
+        for x,y in [(100,49),(162,49),(150,20)]:
+            dot(x,y,7,'#96ddfa')
+    elif number==28:
         rect(16,12,268,166,teal,9,.09)
         for j,c in enumerate([rose,gold,teal]):
             dot(33+j*13,28,4,c)
