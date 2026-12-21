@@ -1,6 +1,7 @@
+import {scopeControls,navigation} from '../dcg-controls.js';
 import {Vector3} from '../023/vendor/three.module.min.js';
 import {layout,num,region} from './layout.js';
-const $=id=>document.getElementById(id),svg=$('world'),args=new URLSearchParams(location.search),small=args.has('embed');
+const $=id=>document.getElementById(id),svg=$('world'),args=new URLSearchParams(location.search),small=args.has('embed'),factor=Number(args.get('scale')),inline=small||!!factor;
 const tabs={quad:'Quadtree',hull:'QuickHull',reverse:'Reversal',sort:'mergeSort',general:'General',bespoke:'Bespoke'};
 const instructions={
  quad:'Green output cells sit above their own regions. Blue publication thunks sit beside them. Diamonds mark the points that determine subdivision. Compare 24 and 128 at the same point ID.',
@@ -10,8 +11,17 @@ const instructions={
  general:'The level tree sits below the program. Each step reads a source chunk and publishes a trie version above it. Lavender edges are projected reads.',
  bespoke:'The same input tree and checks use direct exports above the text. There are no intermediate trie cells.'
 };
-let mode=args.get('scene')||'quad',size=128,point=1,d,model,part=0,index=0,timer,selected='',frames,az,tilt,zoom,pan,drag,token=0;
+let lines=Number(args.get('lines'))||9,pair=Number(args.get('pair'))||0,cycling=false,advance,scopeMenu
+let mode=args.get('scene')||'quad',size=128,point=factor?13:1,d,model,part=0,index=0,timer,selected='',frames,az,tilt,zoom,pan,drag,token=0;
 const cache=new Map();
+async function packed(key){
+ const parts=(await fetchRun('larger/index'))[key]
+ if(!parts)throw Error('Unknown recording '+key)
+ const b64=(await Promise.all(Array.from({length:parts},(_,i)=>fetch('larger/'+key+'.'+i+'.txt').then(r=>r.text())))).join('')
+ const stream=new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))
+ return new Response(stream).json()
+}
+
 function fetchRun(name){
  if(!cache.has(name))cache.set(name,fetch(name+'.json').then(r=>r.json()));
  return cache.get(name)
@@ -22,11 +32,12 @@ function analyze(d,part){
  const before=incident(d,d.checkpoints[part]),after=incident(d,d.checkpoints[part+1]);
  const visited=new Set(),clean=new Set(),dirty=new Set(),repair=new Set(),stack=[],rows=[];
  const active=new Set(d.checkpoints[part]),changes=new Set(d.changes[part]);
- let signals=0,reruns=0;
+ let signals=0,reruns=0,actions;
  function save(type='',key='',time='',outcome=''){
   const e=d.edges[key];
+  if(!actions||type==="addEdge"||type==="removeEdge"||!type)actions=[...active];
   rows.push({type,key,time,outcome,focus:e?e.slice(0,2):[key],signals,reruns,depth:stack.length,
-   actions:[...active],repair:new Set(repair),dirty:new Set(dirty),visited:new Set(visited)})
+   actions,repair:new Set(repair),dirty:new Set(dirty),visited:new Set(visited)})
  }
  save();
  for(const [t,id,tm,outcome]of d.movies[part]){
@@ -47,31 +58,52 @@ function analyze(d,part){
  active.clear();d.checkpoints[part+1].forEach(i=>active.add(i));dirty.clear();save();
  return {rows,before,after,visited,clean,fresh,changes}
 }
-function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
-function seek(i){index=Math.max(0,Math.min(i,frames.rows.length-1));$('seek').value=index;draw();if(index===frames.rows.length-1)stop()}
+function stop(){clearTimeout(advance);cycling=false;if($('cycle'))$('cycle').textContent='Play all pairs';clearInterval(timer);timer=null;$('play').textContent='Play'}
+function seek(i){index=Math.max(0,Math.min(i,frames.rows.length-1));$('seek').value=index;draw();if(index===frames.rows.length-1){
+ clearInterval(timer);timer=null
+ if(cycling&&part+1<d.movies.length)advance=setTimeout(()=>{choose(part+1);startPlay(true)},650)
+ else stop()
+}}
 function choose(p,last=false){
  stop();part=p;frames=analyze(d,p);$('seek').max=frames.rows.length-1;
- pressed('remove',p===0);pressed('restore',p===1);$('start').textContent=p?'After removal':'Initial';
+ if(small){
+  pair=Math.floor(p/2);d.point=d.edits[pair]-1
+  $('pair').value=pair
+  $('remove').textContent='Remove L'+(d.point+1)
+  $('restore').textContent='Restore L'+(d.point+1)
+  $('note').textContent=instructions[mode]+' Pair '+(pair+1)+' of '+d.edits.length+' · L'+(d.point+1)+'. Use Top to read the text alone.'
+  selected=''
+ }
+ pressed('remove',p%2===0);pressed('restore',p%2===1);$('start').textContent=p%2?'After removal':'Initial';
  if(mode==='sort'&&p)$('start').textContent='After replacement';
  seek(last?Infinity:0)
 }
-function reset(){az=small?-1.12:d.program?-.52:-.31;tilt=small?.43:d.program?.64:.31;zoom=1;pan=[0,0]}
+function reset(){resetPan();az=small&&lines===9?-1.12:d.program?-.52:-.31;tilt=small?.43:d.program?.64:.31;zoom=1;pan=[0,0]}
 async function load(last=false){
  stop();const turn=++token;
- const key=mode==='quad'?'quad'+size+'-'+point:mode+(small?'9':'');
- const next=await fetchRun(key);
+ const big=factor||(!small&&size>128)
+ const key=small?'../026/replays/3d-'+mode+'-'+lines:big?(mode==='quad'?'quad-'+point:mode)+'-'+(factor?24*factor:size):mode==='quad'?'quad'+size+'-'+point:mode;
+ const next=await (big?packed(key):fetchRun(key));
+ if(small){next.point=next.edits[pair]-1}
+
  if(turn!==token)return;
  d=next;selected='';model=layout(d,mode);
  $('stage').dataset.dcgLegend='gallery-'+mode;
- $('data').href=key+'.json';
- $('options').hidden=mode!=='quad';
+ $('data').href=big?'larger/index.json':key+'.json';
+ if(small)scopeMenu(lines,d.edits,pair)
+ $('options').hidden=inline;
+ $('point').hidden=mode!=='quad';
+ $('size').options[0].hidden=mode!=='quad';
  $('size').value=size;$('point').value=point;
  $('remove').textContent=mode==='sort'?'Replace':d.program?'Remove L'+(d.point+1):'Remove';
- $('title').textContent=tabs[mode]+' · '+(d.size||d.program?.length||128);
+ $('title').textContent=tabs[mode]+' · '+(d.length||d.size||d.program?.length||128);
  $('note').textContent=instructions[mode]+(d.program?' The edit removes L'+(d.point+1)+'. Use Top to read the text alone.':'');
  $('layers').innerHTML=[...model.layers].map(g=>'<label><input checked type="checkbox" value="'+g+'"> '+g+'</label>').join('');
  $('layers').onchange=draw;
- for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',btn.dataset.mode===mode);
+ for(const btn of $('tabs').querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',btn.dataset.mode===mode);
+ if(!small){
+  $('note').textContent=(mode==='quad'?'Guarded, fused construction · point '+point+'.':mode==='hull'?'Circle input · pivot 6.':mode==='sort'?'Balanced, sticky mergeSort · replace a separator key, then restore it.':instructions[mode])+' K2 teaching replay. '+(factor?'The original 1× controls and text refer to the smaller fixture.':'')
+ }
  reset();choose(part,last);
 }
 function draw(){
@@ -85,7 +117,8 @@ function draw(){
  svg.setAttribute('viewBox','0 0 '+W+' '+H);
  const scope=!!d.program,spatial=mode==='quad'||mode==='hull',flat=tilt===Math.PI/2;
  const origin=spatial?120:25;
- const scale=Math.min((W-42)/(scope&&small?630:mode==='quad'?930:1180),(H-60)/(small?810:scope?970:spatial?1190:850))*zoom;
+ const factorScope=scope&&!small?Math.max(1,Math.sqrt(d.program.length/128)):1;
+ const scale=Math.min((W-42)/(small&&lines<=18?720:mode==='quad'?930:1210),(H-60)/(small&&lines<=18?875:scope?1100:spatial?1190:850))*zoom/factorScope;
  const project=([x,y,z])=>{
   const p=new Vector3(x,y-origin,z).applyAxisAngle(new Vector3(0,1,0),az).applyAxisAngle(new Vector3(1,0,0),tilt);
   return [W/2+pan[0]+p.x*scale,H/2+pan[1]-p.y*scale,p.z]
@@ -104,7 +137,7 @@ function draw(){
  const poly=(corners,c,stroke)=>'<polygon points="'+corners.map(p=>xy(project(p))).join(' ')+'" fill="'+c+'" stroke="'+stroke+'"/>';
  const text=(p,s,c='#efffff')=>'<text x="'+p[0]+'" y="'+(p[1]-9)+'" text-anchor="middle" font-size="12" style="fill:'+c+'">'+s+'</text>';
  const domain=model.plane.map(project);
- const gone=part===0?index>0:index===0;
+ const gone=part%2===0?index>0:index===0;
  if(mode==='quad'){
   base+=poly([[-300,0,-300],[300,0,-300],[300,0,300],[-300,0,300]],'#0b1c2b','#66889a');
   for(const [k,cs]of Object.entries(links)){
@@ -121,7 +154,7 @@ function draw(){
   const order=d.orders[state];
   for(let j=1;j<order.length;j++){
    base+=line(domain[order[j-1]],domain[order[j]],'#ffca75',1.7);
-   const a='tail-'+order[j-1],b='cons-'+(j===128-state%2?'close':order[j]);
+   const a='tail-'+order[j-1],b='cons-'+(j===d.points.length-state%2?'close':order[j]);
    if(coords.has(a)&&coords.has(b))structure+=line(coords.get(a),coords.get(b),'#a3c7db')
   }
   if(guides)for(const [k,v]of Object.entries(links))if(k.startsWith('input-')&&coords.has(k))
@@ -134,17 +167,17 @@ function draw(){
    if(picked)labels+=text([x,y],id,'#ffc965')
  });
  if(scope){
-  const width=small?380:946,h=small?520:592;
+  const width=Math.max(...model.plane.map(p=>p[0]))*2+(small&&lines===9?380:235),h=Math.max(...model.plane.map(p=>p[2]))*2+48;
   base+=poly([[-width/2,0,-h/2],[width/2,0,-h/2],[width/2,0,h/2],[-width/2,0,h/2]],'#0c202bf0','#6491a4');
   const env=[],sourceKeys=Object.keys(d.nodes).filter(k=>k.startsWith('src')).sort((a,b)=>num(a)-num(b));
   let j=0;
   d.program.forEach(([key,op],i)=>{
-   const [x,,z]=model.plane[i],p=project([x-(small?160:107),0,z]);
+   const [x,,z]=model.plane[i],p=project([x-(small&&lines===9?160:107),0,z]);
    const name=small?'x':'x'+key,omit=gone&&i===d.point;
    const target=env[key],bad=!op&&target<0;
-   const body=omit?'· removed':op?'let '+name+' = '+(op===2?'true':small&&i===2?'1':small&&i===7?'2':'0'):name+' + 1  → L'+Math.abs(target)+(bad?' error':' Int');
-   const px=small?21:12;
-   const a=project([x-(small?160:107)+px,0,z]),b=project([x-(small?160:107),0,z+px]);
+   const body=omit?'· removed':op?'let '+name+' = '+(op===2?'true':small&&i%9===2?'1':small&&i%9===7?'2':'0'):name+' + 1  → L'+Math.abs(target)+(bad?' error':' Int');
+   const px=small&&lines===9?21:small?15:12;
+   const a=project([x-(small&&lines===9?160:107)+px,0,z]),b=project([x-(small&&lines===9?160:107),0,z+px]);
    base+='<text transform="matrix('+[(a[0]-p[0])/px,(a[1]-p[1])/px,(b[0]-p[0])/px,(b[1]-p[1])/px,p[0],p[1]].join(' ')+')" font-size="'+px+'" style="stroke:none;fill:'+(i===d.point?'#ffcc76':bad?'#ff9a82':'#dceff6')+'">'+(i+1)+'  '+body+'</text>';
    if(!omit&&op)env[key]=(i+1)*(op===1?1:-1);
    while(j+1<sourceKeys.length&&num(sourceKeys[j+1])<=i+1)j++;
@@ -155,7 +188,7 @@ function draw(){
   if(!coords.has(k))continue;
   for(const c of cs)if(coords.has(c))structure+=line(coords.get(k),coords.get(c),'#90d889b5',1.45)
  }
- const radius=Math.max(2.5,Math.min(10,(small?8:before.size>400?3.7:5)*Math.sqrt(zoom)));
+ const radius=Math.max(2.5,Math.min(10,(small&&lines===9?8:before.size>1200?2.6:before.size>400?3.7:5)*Math.sqrt(zoom)));
  const ids=f.actions;
  for(let i=0;i<ids.length;i++){
   const id=ids[i],[a,b,t,proj]=d.edges[id],n=ids[i+1],next=d.edges[n],p=coords.get(a),q=coords.get(b);
@@ -164,7 +197,7 @@ function draw(){
   const st=status(id),pair=t==='put'&&next?.[0]===a&&next[1]===b&&next[2]==='force'&&status(n)===st;
   if(pair)i++;
   const sel=selected&&(a===selected||b===selected);
-  if(!sel&&!st&&!pair&&t!=='force'&&!$('all').checked&&!(scope&&small))continue;
+  if(!sel&&!st&&!pair&&t!=='force'&&!$('all').checked&&!(scope&&small&&lines<=18))continue;
   const c=({new:'#8be78e',clean:'#5edaff',signal:'#f06ecb',hot:'#8affec'})[st]||(t==='put'&&!pair?'#22bc99':proj?'#dcadff':'#35c5e8');
   const dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)-radius;
   if(len<2)continue;
@@ -196,31 +229,36 @@ function draw(){
  $('event').textContent=last?'Settled · stack empty · '+f.actions.filter(i=>clean.has(i)).length+' cleaned edges · '+f.actions.filter(i=>fresh.has(i)).length+' new edges':index?'t'+f.time+' '+f.type+' · '+(d.edges[f.key]?describe(f.key):f.key)+' '+f.outcome+' · stack '+f.depth:'Before edit · '+before.size+' sites';
  $('info').textContent=selected?selected+'\n'+f.actions.filter(i=>d.edges[i].slice(0,2).includes(selected)).map(describe).join('\n'):'Select a cell or thunk to inspect its actions.'
 }
-if(small)document.body.classList.add('embedded')
+if(inline)document.body.classList.add('embedded')
 if(!Object.hasOwn(tabs,mode)||small&&!['general','bespoke'].includes(mode))mode=small?'general':'quad'
 for(const [key,name]of Object.entries(tabs)){
+ if(factor&&key!==mode)continue
  if(small&&!['general','bespoke'].includes(key))continue
  const b=document.createElement('button');b.dataset.mode=key;b.textContent=name
- b.onclick=()=>{mode=key;part=0;load()};$('tabs').append(b)
+ b.onclick=()=>{mode=key;if(size===24&&key!=='quad')size=128;part=2*pair;load()};$('tabs').append(b)
 }
-$('options').innerHTML='<select id="size" aria-label="Input size"><option value="24">24 points</option><option value="128">128 points</option></select> <select id="point" aria-label="Point">'+[1,13,23].map(x=>'<option value="'+x+'">Point '+x+'</option>').join('')+'</select>'
+$('options').innerHTML='<select id="size" aria-label="Input size"><option value="24">24 points</option><option value="128">128 · 1×</option><option value="256">256 · 2×</option><option value="512">512 · 4×</option><option value="1024">1,024 · 8×</option></select> <select id="point" aria-label="Point">'+[1,13,23].map(x=>'<option value="'+x+'">Point '+x+'</option>').join('')+'</select>'
 $('point').onchange=$('size').onchange=()=>{point=+$('point').value;size=+$('size').value;load()}
-$('play').onclick=()=>{
- if(timer)return stop()
+if(small)scopeMenu=scopeControls($('tabs'),n=>{lines=n;pair=0;part=0;load()},i=>choose(2*i))
+if(small)$('cycle').onclick=()=>{if(cycling)return stop();choose(0);startPlay(true)}
+$('play').onclick=()=>{if(timer||cycling)return stop();startPlay(false)}
+function startPlay(all){
+ cycling=all
+ if(all)$('cycle').textContent='Stop sequence'
  if(index===frames.rows.length-1)seek(0)
  $('play').textContent='Pause';timer=setInterval(()=>seek(index+Number($('speed').value)),70)
 }
 for(const [id,get]of Object.entries({prev:()=>index-1,next:()=>index+1,start:()=>0,end:()=>Infinity,signal:()=>frames.rows.findIndex(f=>f.type==='edgeSignaled'),repair:()=>frames.rows.findIndex(f=>f.type==='repairBegin')})){
  $(id).onclick=()=>{stop();seek(get())}
 }
-$('remove').onclick=()=>choose(0);$('restore').onclick=()=>choose(1)
+$('remove').onclick=()=>choose(2*pair);$('restore').onclick=()=>choose(2*pair+1)
 $('seek').oninput=()=>{stop();seek(+$('seek').value)}
 for(const id of ['guides','all','only'])$(id).onchange=draw
 $('clear').onclick=()=>{selected='';draw()}
 $('reset').onclick=()=>{reset();draw()}
-$('top').onclick=()=>{reset();tilt=Math.PI/2;az=0;zoom=small?1.44:d.program?1.15:1.45;draw()}
+$('top').onclick=()=>{reset();tilt=Math.PI/2;az=0;zoom=small&&lines===9?1.44:small?1.12:d.program?1.15:1.45;draw()}
 $('side').onclick=()=>{reset();tilt=0;az=1.52;draw()}
-function magnify(z){zoom=Math.min(7,Math.max(.25,zoom*z));draw()}
+function magnify(z){zoom=Math.min(20,Math.max(.25,zoom*z));draw()}
 $('zoomOut').onclick=()=>magnify(.8);$('zoomIn').onclick=()=>magnify(1.25)
 $('fit').onclick=()=>{
  reset();draw()
@@ -229,7 +267,7 @@ $('fit').onclick=()=>{
  const W=svg.clientWidth,H=svg.clientHeight
  const bounds=k=>[Math.min(...points.map(p=>p[k])),Math.max(...points.map(p=>p[k]))]
  const [l,r]=bounds('e'),[t,b]=bounds('f')
- zoom=Math.min(4,(W-60)/(r-l||1),(H-60)/(b-t||1));pan=[(W-l-r)*zoom/2,(H-t-b)*zoom/2];draw()
+ zoom=Math.min(4,(W-60)/(r-l||1),(H-60)/(b-t||1));pan=[(W-l-r)*zoom/2,(H-t-b)*zoom/2];resetPan(...pan);draw()
 }
 svg.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))}
 svg.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,a:az,t:tilt,p:pan,k:e.target.closest('[data-k]')?.dataset.k};svg.setPointerCapture(e.pointerId)}
@@ -244,9 +282,10 @@ svg.onpointermove=e=>{
 }
 svg.onpointerup=()=>{if(drag&&!drag.moved){selected=drag.k||'';draw()}drag=null}
 svg.onpointercancel=()=>drag=null
+const resetPan=navigation(svg,$('reset').parentElement,(x,y)=>{if(drag)drag.moved=true;pan=[x,y];draw()})
 window.addEventListener('resize',draw)
 await load()
-if(!small)for(const id of [1,13,23])for(const n of [24,128]){
+if(!inline)for(const id of [1,13,23])for(const n of [24,128]){
  const r=await fetchRun('quad'+n+'-'+id),f=analyze(r,0),last=f.rows.at(-1)
  const buckets=i=>Object.entries(r.links[i]).filter(([k,v])=>k.startsWith('Q')&&v.length===1).length
  const tr=$('compare').insertRow()

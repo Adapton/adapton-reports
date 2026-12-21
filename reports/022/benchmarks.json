@@ -721,10 +721,27 @@
     "Evidence",
     "022#closure",
     "4,096 vertices K6. Head and shortcut cross at 1. Tail and single ring never cross through edit 32.",
-    "Test transposed propagation of allocation sites and successive deletions without restoration.",
+    "Compare with successive deletions above. Test insertions that introduce cycles.",
     "1 / — · head / tail",
     "Whole benchmark",
     "One omitted directed edge and one binary demand root for all nonempty paths.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Search",
+    "Allocation sites · successive deletions",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "022#sites",
+    "4,096 variables K6. Tail crosses at 3, diamond arm at 2. A single ring still solves all rows.",
+    "Add editable IMP statements, including new copy edges and cycles.",
+    "3 / 2 · tail / arm",
+    "Whole benchmark",
+    "32 successive deletions. One binary demand tree for all variable-to-site sets.",
     {
       "status": "Unassessed",
       "study": null

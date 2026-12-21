@@ -71,6 +71,7 @@ Follow a workload name for its measurements. Grades apply to a particular implem
 | [Split distance and hop](https://adapton.github.io/adapton-reports/020/#hop) | Component | Constraint | Unassessed | Family · [Traceable][trace] Dijkstra. Distance and hop experiments differ. |
 | [Demand-driven distances · multiple agents](https://adapton.github.io/adapton-reports/022/#multi) | Whole benchmark | Evidence | Unassessed | Related · [Dynamic APSP][apsp] maintains all pairs. |
 | [Directed transitive closure](https://adapton.github.io/adapton-reports/022/#closure) | Whole benchmark | Evidence | Unassessed | Family · [Dynamic closure][closure]. Related · [Large data][large] bounded reachability. |
+| [Allocation sites · successive deletions](https://adapton.github.io/adapton-reports/022/#sites) | Whole benchmark | Evidence | Unassessed | Related · [Points-to][pta]. Seed and copy constraints only. |
 | [Two gnomes and all pairs](https://adapton.github.io/adapton-reports/020/#two-gnomes) | Planned | Planned | Unassessed | Related · [Dynamic APSP][apsp] maintains all pairs. |
 
 ### Spatial
@@ -181,7 +182,7 @@ These are proposed experiments. The structural probe has counts, but the entire 
 
 #### Directed transitive closure · next experiments
 
-[First OCaml sweep](https://adapton.github.io/adapton-reports/022/#closure) · The current implementation combines local strongly connected components and a binary demand tree. Next, compare the orientation of the stored relation and handle insertions that introduce new cycles.
+[First OCaml sweep](https://adapton.github.io/adapton-reports/022/#closure) · The current implementation combines local strongly connected components and a binary demand tree. [Successive deletions](https://adapton.github.io/adapton-reports/022/#sites) compare both orientations and propagation from allocation sites. Next, handle insertions that introduce new cycles and connect copy constraints to editable IMP syntax.
 
 Sources — December 21 graph discussion and [Krommidas and Zaroliagis][closure]. Compare with [the two-hop estimate][large] and our [distance queries](https://adapton.github.io/adapton-reports/022/#multi).
 

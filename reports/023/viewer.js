@@ -39,9 +39,13 @@ function arrow(a,b,kind,signal,hot){
  }
 }
 let yaw=-.10,pitch=.28,zoom=1,selected='',index=185,playing=0,targets=[],labels=[],active,shown,focus,signals,repair,absent,current;
+let translation=[0,0];
+canvas.addEventListener('translateCamera',e=>{translation=e.detail;project()});
 function project(){
  const w=view.clientWidth,h=view.clientHeight,extent=(detailed?Math.max(28,32*h/w):Math.max(16.8,19*h/w))/zoom;
  render.setSize(w,h,false);camera.left=-extent*w/h;camera.right=-camera.left;camera.top=extent;camera.bottom=-extent;
+ const dx=translation[0]*2*extent/h,dy=translation[1]*2*extent/h;
+ camera.left-=dx;camera.right-=dx;camera.top+=dy;camera.bottom+=dy;
  const cy=detailed?11*(+$("spread").value/80):1;
  camera.position.set(Math.sin(yaw)*Math.cos(pitch)*73,Math.sin(pitch)*73+cy,Math.cos(yaw)*Math.cos(pitch)*73);
  camera.lookAt(0,cy,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();for(const m of group.children)if(m.geometry===ring)m.quaternion.copy(camera.quaternion);render.render(scene,camera);

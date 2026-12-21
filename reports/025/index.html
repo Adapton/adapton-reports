@@ -396,4 +396,4 @@ function draw(){
 for(const id of ['schedule','method','zoom','cursor'])el(id).oninput=draw;
 el('chart').onpointermove=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el('chart').getScreenCTM().inverse());slider.value=Math.round((p.x-70)*slider.max/660);draw()};
 draw()
-</script></body></html>
+</script><script type="module" src="../scales.js"></script></body></html>

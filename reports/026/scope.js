@@ -1,15 +1,36 @@
+import {scopeControls} from '../dcg-controls.js';
 import {settled} from '../023/settled.js';
 const $=id=>document.getElementById(id);
-const [general,bespoke,original,paired]=await Promise.all(['general','bespoke','results','multi'].map(s=>fetch(s+'.json').then(r=>r.json())));
-let frames,events,edges,history,names,sites,depth;
-function load(trace){
- ({frames,events,edges}=trace);
-history={events,edges:Object.entries(edges).map(([edgeId,[a,b]])=>({edgeId,edge:{source:[a],target:[b]}}))};
-names=new Set(Object.values(edges).flatMap(([a,b])=>[a,b]));
-names.delete('Here');
-sites=new Map([...names].map(k=>[k,1]));
+const [original,paired]=await Promise.all(['results','multi'].map(s=>fetch(s+'.json').then(r=>r.json())));
+let frames,events,edges,history,names,sites,depth,traceData,lines=9,pair=0,activeLine=3,serial=0,advance,cycling=false;
+const menu=scopeControls($('traceControls'),n=>{lines=n;pair=0;edit=0;switchClient()},i=>choose(i*2))
+const cache=new Map()
 
-depth=new Map([['scope(L1-node)',0]]);
+function load(trace){
+ traceData=trace
+ edges=trace.edges
+ // Use the exact reachable actions at the preceding demand. Prepend them
+ // for the existing event walker and settled-frame edge comparison.
+ const ids=trace.checkpoints[edit]
+ events=ids.map(edgeId=>({type:'addEdge',edgeId}))
+ frames=trace.frames.map(f=>f.slice())
+ frames[edit][0]=events.length
+ for(const [type,id,metaTime,outcome] of trace.movies[edit]){
+   const e={type,metaTime,outcome}
+   if(edges[id])e.edgeId=id
+   else e.nodeId=[id]
+   events.push(e)
+ }
+ frames[edit+1][0]=events.length
+
+history={events,edges:Object.entries(edges).map(([edgeId,[a,b]])=>({edgeId,edge:{source:[a],target:[b]}}))};
+const reachable=i=>new Map(trace.checkpoints[i].flatMap(id=>edges[id].slice(0,2)).map(k=>[k,1]))
+sites=[reachable(edit),reachable(edit+1)]
+names=new Set([...sites[0].keys(),...sites[1].keys()]);
+names.delete('Here');
+
+
+depth=new Map([[trace.root,0]]);
 for(const [a,b,t] of Object.values(edges))if(t==='force'&&depth.has(a))depth.set(b,depth.get(a)+1);
 }
 const row=k=>Number(k.match(/\d+/)?.[0]||0);
@@ -41,24 +62,27 @@ function replay(){
    if(answer[row(k)]!==frames[edit][row(k)])changed.add(k)
   }
  }
- const final=last?settled(history,start,stop,{repair,actions:[...active].map(id=>({ids:[id]}))},sites,sites,changed):null;
+ if(last){
+  active.clear();traceData.checkpoints[edit+1].forEach(id=>active.add(id))
+ }
+ const final=last?settled(history,start,stop,{repair,actions:[...active].map(id=>({ids:[id]}))},sites[0],sites[1],new Set(traceData.changes[edit])):null;
  return {active,dirty,repair,answer,signals,stack,ev:last?{}:ev,final}
 }
 function draw(){
  const {active,dirty,repair,answer,signals,stack,ev,final}=replay();
  const edge=edges[ev.edgeId],focus=edge?.slice(0,2)||[ev.nodeId?.[0]];
- const removed=edit===0?index>0:index===0;
+ const removed=edit%2===0?index>0:index===0;
  const y=i=>100+i*49;
  const project=(x,y,z)=>[Math.round(165+(x-165)*Math.cos(angle)+z*Math.sin(angle)),Math.round(y-z*.087)];
  const pos=new Map();
  let svg='',nodes='',arrows='';
  const x=flat?390:20;
- svg+=`<g transform="translate(${x} 0) scale(${Math.cos(angle)} 1)"><rect x="0" y="70" width="344" height="508" rx="12" fill="#10242e" stroke="#496773"/>`;
+ svg+=`<g transform="translate(${x} 0) scale(${Math.cos(angle)} 1)"><rect x="0" y="70" width="344" height="${508+(lines-9)*49}" rx="12" fill="#10242e" stroke="#496773"/>`;
  svg+=text(16,103,'SOURCE     ·     BINDING','#8bead7',15);
- for(let i=1;i<=9;i++){
-  const target=answer[i],ty=target<0?'#ff9070':'#ffd181',blank=i===3&&removed;
-  if(i===3||i===row(selected))svg+=`<rect x="5" y="${y(i)-26}" width="334" height="39" rx="6" fill="${i===3?'#493f32':'#254b56'}"/>`;
-  svg+=text(14,y(i),i,'#91adba')+text(66,y(i),blank?'· removed':src[i],blank?'#ffbd72':'#f3faff',20);
+ for(let i=1;i<=lines;i++){
+  const target=answer[i],ty=target<0?'#ff9070':'#ffd181',blank=i===activeLine&&removed;
+  if(i===activeLine||i===row(selected))svg+=`<rect x="5" y="${y(i)-26}" width="334" height="39" rx="6" fill="${i===activeLine?'#493f32':'#254b56'}"/>`;
+  svg+=text(14,y(i),i,'#91adba')+text(66,y(i),blank?'· removed':src[1+(i-1)%9],blank?'#ffbd72':'#f3faff',20);
   if(target){
    svg+=text(225,y(i),'L'+Math.abs(target)+(target<0?' error':' Int'),ty,17);
    if($('links').checked)svg+=`<path d="M63 ${y(i)-6} Q${i===5?0:26} ${(y(i)+y(Math.abs(target)))/2} 109 ${y(Math.abs(target))+5}" stroke="${ty}" stroke-dasharray="4 3" stroke-width="2" fill="none"/>`
@@ -87,7 +111,7 @@ function draw(){
    arrows+=`<g transform="translate(${p}) rotate(${Math.atan2(dy,dx)*180/Math.PI})" opacity="${hot||dirty.has(id)||status||[a,b].includes(selected)?1:t==='force'?.58:.33}">${line([0,0],[len,0],c,status==='cleaned'?'5 3':'',hot?4:t==='force'?2.5:1.6)}${tip(len)}${t==='put'?tip(len-10):''}</g>`
   }
   for(const [k,p]of pos){
-   const thunk=depth.has(k),diff=final?.diff.get(k);
+   const thunk=traceData.nodes[k],diff=final?.diff.get(k);
    if(k.startsWith('context')||k.startsWith('export')){
     const label=k.startsWith('export')?'x'+row(k):k.split('(')[1].slice(0,-1);
     svg+=text(p[0]+11,p[1]+4,label,'#e1c1ff',13)
@@ -103,21 +127,41 @@ function draw(){
   (ev.type?'t'+ev.metaTime+' '+ev.type+' · '+(edge?'#'+ev.edgeId+' '+edge[0]+' → '+edge[1]+' '+edge[2]:ev.nodeId[0]):'Before edit')+' · '+signals+' signals · stack '+stack.length;
  $('details').textContent=flat?'Binding labels show the most recently published result for each use.':selected+'  ·  '+[...active].filter(id=>edges[id].slice(0,2).includes(selected)).map(id=>{const [a,b,t,proj]=edges[id];return '#'+id+' '+a+' → '+b+' '+t+(proj?' '+proj:'')}).join('   ·   ');
 }
-function pause(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function pause(){clearTimeout(advance);cycling=false;$('cycle').textContent='Play all pairs';clearInterval(timer);timer=null;$('play').textContent='Play'}
 function go(i){pause();index=Math.min(+$('seek').max,Math.max(i,0));draw()}
 function choose(i){
- edit=i;$('seek').max=frames[i+1][0]-frames[i][0]+1;
- for(const [j,k]of ['remove','restore'].entries())$(k).setAttribute('aria-pressed',j===i);
+ edit=i;pair=Math.floor(i/2);activeLine=traceData.edits[pair]
+ load(traceData);menu(lines,traceData.edits,pair)
+ $('seek').max=frames[i+1][0]-frames[i][0]+1;
+ $('remove').textContent='Remove L'+activeLine
+ $('restore').textContent='Restore L'+activeLine
+ $('write').textContent='Redirect L'+(activeLine+1)
+ selected='scope(L'+(activeLine+1)+'-step)'
+ for(const [j,k]of ['remove','restore'].entries())$(k).setAttribute('aria-pressed',j===i%2);
+ $('scene').setAttribute('viewBox','0 0 1060 '+(590+(lines-9)*49))
  go(0)
+ const stage=$('stage')
+ stage.scrollTop=((activeLine*49+110)/1060)*$('scene').clientWidth-stage.clientHeight*.4
 }
-$('remove').onclick=()=>choose(0);$('restore').onclick=()=>choose(1);
-$('play').onclick=()=>{
- if(timer)return pause();
- if(index===+$('seek').max)go(0);
- $('play').textContent='Pause';timer=setInterval(()=>{index++;draw();if(index===+$('seek').max)pause()},85)
-};
+$('remove').onclick=()=>choose(pair*2);$('restore').onclick=()=>choose(pair*2+1);
+$('play').onclick=()=>{if(timer||cycling)return pause();play(false)}
+$('cycle').onclick=()=>{if(cycling)return pause();choose(0);play(true)}
+function play(all){
+ if(index===+$('seek').max)go(0)
+ cycling=all
+ if(all)$('cycle').textContent='Stop sequence'
+ $('play').textContent='Pause'
+ timer=setInterval(()=>{
+  index=Math.min(+$('seek').max,index+ +$('pace').value);draw()
+  if(index===+$('seek').max){
+   clearInterval(timer);timer=null
+   if(cycling&&edit+1<traceData.movies.length)advance=setTimeout(()=>{choose(edit+1);play(true)},650)
+   else pause()
+  }
+ },85)
+}
 $('seek').oninput=e=>go(+e.target.value);$('next').onclick=()=>go(index+1);$('prev').onclick=()=>go(index-1);$('end').onclick=()=>go(Infinity);
-for(const [id,type]of [['signal','edgeSignaled'],['repair','repairBegin'],['write','addNode']])$(id).onclick=()=>go(1+events.slice(frames[edit][0]).findIndex(e=>e.type===type&&(id!=='write'||e.nodeId[0]==='out4')));
+for(const [id,type]of [['signal','edgeSignaled'],['repair','repairBegin'],['write','addNode']])$(id).onclick=()=>go(1+events.slice(frames[edit][0]).findIndex(e=>e.type===type&&(id!=='write'||e.nodeId[0]==='out'+(activeLine+1))));
 $('source').onclick=()=>{flat=true;angle=0;draw()};$('view3').onclick=()=>{flat=false;angle=.65;draw()};
 $('links').onchange=$('tree').onchange=draw;
 let drag;
@@ -128,10 +172,15 @@ $('scene').onpointerdown=e=>{
 };
 $('scene').onpointermove=e=>{if(drag){angle=Math.max(.46,Math.min(.69,drag[1]+(e.clientX-drag[0])*.003));draw()}};
 $('scene').onlostpointercapture=()=>drag=null;
-function switchClient(){
+async function switchClient(){
+ pause();const token=++serial
  const end=index>0&&index===+$('seek').max;
  client=$('client').value;
- load(client==='general'?general:bespoke);
+ const key='replays/2d-'+client+'-'+lines+'.json'
+ if(!cache.has(key))cache.set(key,fetch(key).then(r=>r.json()))
+ const next=await cache.get(key)
+ if(token!==serial)return
+ traceData=next
  $('stage').dataset.dcgLegend=client==='general'?'scopeGeneral':'scope';
  choose(edit);
  if(end)go(Infinity);
@@ -169,10 +218,16 @@ function viewSpatial(on){
  pause()
  $('movie').hidden=on;$('spatial').hidden=!on
  $('three').setAttribute('aria-pressed',String(on));$('two').setAttribute('aria-pressed',String(!on))
- if(on)spatialFrame.src='../027/gallery.html?embed=1&scene='+$('client').value
+ if(on)spatialFrame.src='../027/gallery.html?embed=1&scene='+$('client').value+'&lines='+lines+'&pair='+pair
  else {
   const key=spatialFrame.contentDocument?.querySelector('#tabs [aria-pressed=true]')?.dataset.mode
-  if(key&&key!==$('client').value){$('client').value=key;switchClient()}
+  if(key){
+   const doc=spatialFrame.contentDocument
+   lines=Number(doc.getElementById('lines')?.value)||lines
+   pair=Number(doc.getElementById('pair')?.value)||0
+   edit=pair*2+(doc.getElementById('restore')?.getAttribute('aria-pressed')==='true'?1:0)
+   $('client').value=key;switchClient()
+  }
   spatialFrame.removeAttribute('src')
  }
 }
@@ -182,3 +237,4 @@ spatialFrame.onload=()=>{
 }
 $('two').onclick=()=>viewSpatial(false)
 $('three').onclick=()=>viewSpatial(true)
+if(location.hash==='#3d')viewSpatial(true)

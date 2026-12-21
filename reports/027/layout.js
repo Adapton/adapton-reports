@@ -72,7 +72,7 @@ export function layout(d,mode){
   const cs=k=>edges.filter(([a,b,t])=>a===k&&b.startsWith('solve-')&&t==='force').map(x=>x[1]);
   tree('solve',k=>[...new Set(cs(k))],'Recursive calls',330,-28,0,1150);
   d.orders[0].forEach((id,j)=>{
-   const name=j===128?'close':id,x=(j-64)*8.6;
+   const name=j===d.points.length?'close':id,x=(j/d.points.length-.5)*1100;
    put('cons-'+name,'Pivot list',x,382,0);put('tail-'+name,'Pivot list',x,398,0);
    put(name+'-more','Stream',x,427,0)
   });
@@ -83,24 +83,29 @@ export function layout(d,mode){
   const root=edges.find(([a,b])=>a===d.root&&ids.includes(b))[1];
   const call=k=>k===root?d.root:k+'-visit';
   const branches=k=>[...new Set(edges.filter(([a,b,t])=>a===call(k)&&b.endsWith('-visit')&&t==='force').map(([,b])=>b.slice(0,-6)))];
-  const loc=i=>small?[0,0,(i-5)*56]:[(Math.ceil(i/32)-2.5)*235,0,((i-1)%32-15.5)*18];
+  const n=d.program.length, lines=small?9:d.edits?18:Math.max(32,Math.round(Math.sqrt(n*8)));
+  const cols=Math.ceil(n/lines),pitch=small?56:d.edits?31:18;
+  const loc=i=>[(Math.ceil(i/lines)-(cols+1)/2)*235,0,((i-1)%lines-(lines-1)/2)*pitch];
+  const minZ=-lines*pitch/2-34;
+  const parents=new Map(ids.flatMap(k=>branches(k).map(c=>[c,k])));
+  const levels=Math.max(1,...ids.map(k=>{let count=0;while(parents.has(k)){count++;k=parents.get(k)}return count}));
   d.program.forEach((_,i)=>plane.push(loc(i+1)));
   function branch(k,depth){
    const i=num(k),[x,,z]=loc(i);
-   put(k,'Input tree',x-70,-310+depth*(small?39:23),z,depth?'':'input');
+   put(k,'Input tree',x-70,-310+depth*Math.min(small?39:23,210/levels),z,depth?'':'input');
    put('src'+i,'Input tree',x-70,-48,z);
    child(k,'src'+i);
-   put(call(k),'Force tree',x,374-depth*(small?32:18),z,depth?'':'demand');
+   put(call(k),'Force tree',x,374-depth*Math.min(small?32:18,162/levels),z,depth?'':'demand');
    put('scope(L'+i+'-step)','Checks',x-72,50,z);
    put('scope(L'+i+'-value)','Environments',x-30,99,z);
    put('out'+i,'Answers',x+94,74,z);
    for(const c of branches(k)){child(k,c);branch(c,depth+1)}
   }
   branch(root,0);
-  put('scope(init)','Environments',-120,84,-315,'init');
+  put('scope(init)','Environments',-120,84,minZ,'init');
   const env=mode==='general'?'Trie versions':'Exports';
   for(const k of keys.filter(k=>/^(export|context)/.test(k))){
-   const i=num(k),[x,,z]=i?loc(i):[-120,0,-315];
+   const i=num(k),[x,,z]=i?loc(i):[-120,0,minZ];
    const leaf=k.match(/\(\/(\d)\)/),exp=k.match(/x(\d)/);
    const dx=leaf?(leaf[1]==='0'?12:83):exp?(+exp[1]%4)*33:46;
    put(k,env,x+dx,leaf?120:exp?135+Math.floor(+exp[1]/4)*30:178,z,small?(leaf?'/'+leaf[1]:exp?'x':'/'):'')
