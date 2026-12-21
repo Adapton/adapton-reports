@@ -132,6 +132,10 @@ The last two rows distinguish the ΔML tutorial from the empirical compiler pape
 
 ## Backlog
 
+**Language work starts with static semantics.** Use [the functional type checker][tc] as the first case and points-to analysis for editable IMP as the second. Both answer editor questions before the program runs. The next graph experiment isolates the reachability problem needed by the second case. Neither requires a running IMP interpreter.
+
+We already study incremental evaluation by hand when we write a benchmark against adapton-ml or adapton-rs. In each implementation we can choose the incremental seams, the places where a small change should stop propagating. A library implementation gives us a way to test those decisions one at a time. Record what the programmer knew at each seam and what we learned only by measuring. That distinction matters for a compiler.
+
 These are proposed experiments. The structural probe has counts, but the entire editing workflow still needs a benchmark.
 
 ### Two editor benchmarks for static semantics
@@ -202,15 +206,6 @@ The editor displays the union of possible targets across the program. Initially 
 | Expression trees and tree contraction | [CEAL][ceal] | Measure leaf changes and structural edits separately. Preserve contraction identities and compare balanced and skewed trees. |
 | Ray tracing | [compiler][compiler] | Separate local object changes from lighting changes. Demand a tiled image and check occlusion and reflections. |
 
-### IMP interpreter
-
-Source — [Incremental Computation with Names][names], IMP evaluation, and the December 21 discussion of the matrix benchmark. The current matrix experiments execute native multiplication. The interpreter would take the program itself as editable input.
-
-- Start with a small loop and the paper’s matrix program. Separate changes to program text, such as swapping initializations, from changes to input data.
-- Give syntax, store locations and dynamic loop iterations stable identities. Check that inserting a statement preserves reuse without confusing two executions of the same syntax.
-- Demand the final observable store through one bounded-degree tree. Compare against a fresh interpreter executing the same program, with store preparation charged to both.
-- Check final values and selected DCG histories separately from timing. Include an edit that changes the loop trip count.
-
 ### Matrix products with editable dimensions
 
 Source — December 21 discussion of fan-out and [Report 22’s structural probe](https://adapton.github.io/adapton-reports/022/#matrix-demand). [Names][names] motivates persistent identities.
@@ -235,6 +230,25 @@ Source — [Report 20’s two-gnome proposal](https://adapton.github.io/adapton-
 - Advance both agents from the same snapshot. Define tie-breaking and collisions, then apply both actions together.
 - Compare distant agents with overlapping searches. Distinguish the pairs actually demanded from a fully materialized all-pairs answer.
 - Keep scene edits and agent decisions identical across clients. Identify the first edit where one agent invalidates the other’s route.
+
+### Later · compiling incremental evaluation
+
+Source — December 21 discussion of static semantics and library implementations, [design patterns](https://adapton.github.io/adapton-reports/design-patterns/) and [the ICFP compiler paper][compiler].
+
+A generic interpreter sees the same loop form in a merge and in a type checker. Their reuse boundaries depend on different data. A merge can resume at a named output boundary if the two input cursors agree. A checker can stop propagating when the relevant bindings agree. A compiler could exploit these facts if it can infer them or receive them as annotations. Preserve the hand-written versions as references for that experiment.
+
+- **Choose one recurring pattern.** Start with a named divide-and-conquer call and chunk-local loop. Record the stable symbol, the continuation state, the dependencies that justify reuse and the output demand contract.
+- **Separate semantics from tuning.** Establish which identities, projections and equality tests preserve the answer. Sweep local level thresholds and measure active chunks separately for each runtime. Keep K and layout tunable when static information is insufficient.
+- **Check generated code against the library version.** Compare answers and selected DCG histories on identical edits. Then measure startup, sustained crossing, per-edit speedup and peak repair counts against each language’s own fresh implementation. Look for changes in graph shape even when timings agree.
+
+#### Deferred comparison · IMP interpreter
+
+Source — [Incremental Computation with Names][names], IMP evaluation, and the December 21 discussion of the matrix benchmark. The current matrix experiments execute native multiplication. The interpreter would take the program itself as editable input.
+
+- Start with a small loop and the paper’s matrix program. Separate changes to program text, such as swapping initializations, from changes to input data.
+- Give syntax, store locations and dynamic loop iterations stable identities. Check that inserting a statement preserves reuse without confusing two executions of the same syntax.
+- Demand the final observable store through one bounded-degree tree. Compare against a fresh interpreter executing the same program, with store preparation charged to both.
+- Check final values and selected DCG histories separately from timing. Include an edit that changes the loop trip count.
 
 ## Papers
 
