@@ -1,0 +1,10 @@
+edit,tiles,reevaluations,misses
+initial,3600,0,7199
+insert-row-interior,60,145,0
+delete-row-interior,60,145,0
+insert-column-interior,60,177,0
+delete-column-interior,60,177,0
+insert-row-separator,120,130,135
+delete-row-separator,60,130,0
+insert-column-separator,120,142,155
+delete-column-separator,60,142,0
