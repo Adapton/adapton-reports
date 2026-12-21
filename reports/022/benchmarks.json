@@ -698,13 +698,30 @@
   ],
   [
     "Search",
+    "Demand-driven distances · multiple agents",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "022#multi",
+    "16 agents, one destination. K4 crossed at 1 in both regions against grouped fresh Dijkstra. Peak pops 3,311 / 1,852.",
+    "Vary requested pairs between edits and target worst repairs.",
+    "1 / 1 · 16 → 1",
+    "Whole benchmark",
+    "One obstacle edit and one root for all requested pairs. Fixed endpoints and batches.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Search",
     "Two gnomes and all pairs",
     "Design",
     "Deferred",
     "Planned",
     "020#two-gnomes",
-    "A small Floyd–Warshall check exists. A full shared planner and per-frame benchmark remain open.",
-    "Compare shared reverse search with all pairs. Account for quadratic storage and define a fixed-size query.",
+    "Fixed pair batches now have a separate Evidence row. The two-gnome simulation with moving endpoints remains planned.",
+    "Compare changing requests with a maintained distance matrix and account for quadratic storage.",
     "Planned",
     "Planned",
     "Define a shared world edit and one root for both decisions before rating the proposed client.",
@@ -843,7 +860,7 @@
     "No sampled removal signaled. Test boundary edits, including earlier pivots.",
     "0 / 0 / 0 · fresh",
     "Whole benchmark",
-    "One owner slot records a missing ID. One force demands the tree over the chunked pivot stream. This timed iterator still lacks independent recursive child calls.",
+    "One omission slot per input chunk. One root force demands the entire tree over a single no-append pivot stream. The producer uses an explicit stack.",
     {
       "status": "Unassessed",
       "study": null
@@ -860,7 +877,7 @@
     "One 100K pair signaled. Compare early and late boundary pivots at 1M.",
     "0 / 0 / 0 · fresh",
     "Whole benchmark",
-    "One owner slot records a missing ID. One force demands the tree over the chunked pivot stream. This timed iterator still lacks independent recursive child calls.",
+    "One omission slot per input chunk. One root force demands the entire tree over a single no-append pivot stream. The producer uses an explicit stack.",
     {
       "status": "Unassessed",
       "study": null
@@ -877,7 +894,7 @@
     "First upper pivot at 1M sent 7,033 signals and caused 2,810 misses. Separate changed partitions from allocation cost.",
     "2 / 2 / 1 · fresh",
     "Whole benchmark",
-    "One owner slot records a missing ID. One force demands the tree over the chunked pivot stream. This timed iterator still lacks independent recursive child calls.",
+    "One omission slot per input chunk. One root force demands the entire tree over a single no-append pivot stream. The producer uses an explicit stack.",
     {
       "status": "Unassessed",
       "study": null

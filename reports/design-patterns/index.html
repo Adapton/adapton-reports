@@ -43,7 +43,7 @@ recordInitial(<b>force</b>(root));
 <figcaption>Only C and F reach level 2 in this example. Before the edit, groups of three were ABC, DEF and GH. All three groups change. With local cuts, C and F still start the same chunks. Their incoming state can still change.</figcaption>
 </figure>
 <p>Insert a high-level X and one chunk splits. Remove it and the neighbors join. Replace a value while retaining its symbol and the partition stays put. A changed search order can move many symbols. The useful test is whether the computation recognizes a shared suffix once it returns to it.</p>
-<p><a href="#merge">mergeSort from tree to tree</a> · <a href="#divide">Divide and conquer</a> · <a href="#frontier">BFS frontier naming</a> · <a href="#output">Output chunks</a> · <a href="#iterator">Iterator</a> · <a href="#demand">Full demand</a> · <a href="#pitfalls">Common pitfalls</a></p><h2>What crosses a boundary?</h2>
+<p><a href="#merge">mergeSort from tree to tree</a> · <a href="#divide">Divide and conquer</a> · <a href="#frontier">BFS frontier naming</a> · <a href="#isolation">Expansion isolation</a> · <a href="#output">Output chunks</a> · <a href="#iterator">Iterator</a> · <a href="#demand">Full demand</a> · <a href="#pitfalls">Common pitfalls</a></p><h2>What crosses a boundary?</h2>
 <div style="overflow:auto"><table><thead><tr><th>Pattern</th><th>Local decision</th><th>State to keep</th></tr></thead><tbody>
 <tr><td><a href="#loop">Loop</a></td><td>Before a high step</td><td>Predecessor cell</td></tr>
 <tr><td><a href="#tree">Level tree</a></td><td>Split at a high gap</td><td>Child summaries</td></tr>
@@ -255,6 +255,25 @@ recordInitial(<b>force</b>(root));
 }</code></pre>
 <p>Here expansion stops at the first qualifying tile or an exhausted frontier. It prepends each new discovery once and records obstacle reads even when blocked. Start a new scratch set per layer. Keep it private to the span. For multiple searches, scope the layer name to the query. Revisit the proof for directed, weighted or diagonal moves.</p>
 <p><a href="../022/#rejoin">Report 22</a> kept every visited tile as an extra argument in a control. It prevented all 96 suffix joins. Two layers recovered 93. The earlier fork example addresses competing names. This one addresses what a continuation needs to remember.</p>
+<h3 id="isolation">Expansion isolation · keep the recursive answer out of local work</h3>
+<p>A search span can have two jobs. It expands the current frontier to a local symbol boundary, then asks the suffix for the final answer. When one thunk does both, a changed return value can make every caller repeat its expansion. Look for repeated arguments, few misses and expensive reruns moving back toward the demand root.</p>
+<pre><code><b>func</b> route(query, state) {
+  <b>let</b> anchor = boundary(query, state);
+  <b>let</b> step = <b>force</b>(<i>`expand</i>(anchor) := <b>thunk</b> {
+    expandUntilCut(query, state)
+  });
+  <b>if</b> finished(step) <b>then</b> answer(step)
+  <b>else</b> {
+    <b>let</b> next = frontier(step);
+    <b>let</b> tail = <b>force</b>(<i>`resume</i>(boundary(query, next)) := <b>thunk</b> {
+      route(query, next)
+    });
+    combine(localAnswers(step), tail)
+  }
+}</code></pre>
+<p>The expansion thunk reads the relevant input cells and returns a local result. Its caller forces the continuation. Give the two thunks distinct names and scope them to the search. Pass the live frontier and any remaining demand needed for stopping. A multi-agent search can keep completed answers in the caller. Preserve tie order, blocked probes and all inputs that affect expansion.</p>
+<p><b>Check the tradeoff.</b> On <a href="../022/#seed-12346">Dijkstra edit 20</a>, all nine continuation arguments matched. Isolation reduced settled tiles from 3,209 to 752 and gets from 220 to 67, while reruns rose from 10 to 14. The callers still propagated a new answer. On gem edit 2 every frontier changed and the extra thunks doubled misses. Compare startup and local work alongside the DCG counts.</p>
+<p><b>Sharing across demands.</b> When many agents ask for the same destination, group their requests before starting the reverse search. Include the query plan in the scope or track changes to it. A plan fixed for one run permits a single remaining count. Give fresh execution the same grouping when measuring the effect of repair. <a href="../022/#multi">Report 22 compares both baselines.</a></p>
 <h2 id="output">9 · Carry an open output across producer boundaries</h2>
 <p>Trace an emitted item all the way to the consumer. Three decisions can have different answers. Which items share an input leaf? Which steps share a thunk? Which results share a published output cell? For a sequence, start with one open builder per output stream. Keep its destination symbol and pending items together. Choose cuts from the symbols of the items that actually enter that stream.</p>
 <p><b>Measured example.</b> <a href="../021/#appendix">Report 021</a> chunks the input level tree. Its filter returns up to two smaller arrays per leaf and preserves surviving branches. The farthest-point reduction combines local champions. The <a href="https://github.com/Adapton/adapton-reports/blob/0aa202f1c98e663e9413fa8b72140114eb32e9b1/reports/021/study/quick.ml#L73-L108">final hull</a> uses CEAL-style destination passing. Each pivot names its own tail cell. The left child can link to that tail without reading it. This gives the children useful independence, but the result still has one cons per vertex.</p>
@@ -367,6 +386,7 @@ recordInitial(<b>force</b>(root));
 <p><a href="../021/#demand">Report 021’s QuickHull experiment</a> illustrates the trap. On a 257-chunk hull, a flat drain and a tree both reported one clean force. Their median clean demands took 635 ns and 32 ns respectively. With only four chunks, the flat drain took 23 ns and the tree took 33 ns. Account for the cost of maintaining the extra structure.</p>
 <h3 id="identity">Names and state · a branch overwrites a sibling or reuses stale data</h3>
 <p><b>Naming both branches after their common predecessor.</b> An earlier cut can still overwrite the other branch’s continuation and visited version. <a href="#frontier">Name each branch by its emerging frontier</a> and tag the continuation and version separately. Test move, undo, redo and reversed starting order.</p>
+<p><b>Repeating a whole expansion because the suffix returned a different answer.</b> Check whether the local reads or frontier actually changed. If a caller spends most of its time reconstructing the same state, <a href="#isolation">isolate expansion</a> and leave the recursive force in the caller. Verify that the saved work pays for the additional thunk.</p>
 <p><b>Passing the entire past to every continuation.</b> An equal handle can still have a signaled reader. Inspect the first read that reruns after matching memo arguments. Test whether older state can affect future actions. When the graph permits it, <a href="#layer-pair">compare two layers against an all-visited control</a>. Count a suffix only after changed work and check that no later evaluation intervenes.</p>
 <p><b>Equating a matching queue with matching search state.</b> Equal queues can have different visited memberships. Keep the visited root and layer state unless you can prove a smaller state suffices. Track failed lookups and blocked-neighbor checks. Change a previously blocked tile with the frontier held fixed.</p>
 <p><b>Reading only the last published version.</b> Earlier writes within a chunk must be visible. Read the local overlay first, including deletions, then flush modified paths together. Try a definition and a use in one chunk, then move the cut between them. The answers must agree.</p>
