@@ -715,6 +715,23 @@
   ],
   [
     "Search",
+    "Directed transitive closure",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "022#closure",
+    "4,096 vertices K6. Head and shortcut cross at 1. Tail and single ring never cross through edit 32.",
+    "Test transposed propagation of allocation sites and successive deletions without restoration.",
+    "1 / — · head / tail",
+    "Whole benchmark",
+    "One omitted directed edge and one binary demand root for all nonempty paths.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Search",
     "Two gnomes and all pairs",
     "Design",
     "Deferred",

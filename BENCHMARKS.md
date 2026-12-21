@@ -1,6 +1,6 @@
 # Adapton benchmarks, papers and backlog
 
-[Report 22 dashboard](https://adapton.github.io/adapton-reports/022/#inventory) · [Paper comparison](#reading-the-earlier-experiments) · [Backlog](#backlog) · [Papers](#papers) · [Design patterns](https://adapton.github.io/adapton-reports/design-patterns/)
+[Report 22 dashboard](https://adapton.github.io/adapton-reports/022/#inventory) · [Paper comparison](#reading-the-earlier-experiments) · [Release plan](#how-the-benchmark-suite-grows-with-each-release) · [Backlog](#backlog) · [Papers](#papers) · [Design patterns](https://adapton.github.io/adapton-reports/design-patterns/)
 
 Follow a workload name for its measurements. Grades apply to a particular implementation, input distribution, edit and demand contract. A component can be useful even when it has no standalone crossover. Retired rows preserve earlier results.
 
@@ -70,6 +70,7 @@ Follow a workload name for its measurements. Grades apply to a particular implem
 | [Dijkstra proposal trace](https://adapton.github.io/adapton-reports/020/#dijkstra) | Component | Evidence | Unassessed | Family · [Traceable][trace] Dijkstra. Distance and hop experiments differ. |
 | [Split distance and hop](https://adapton.github.io/adapton-reports/020/#hop) | Component | Constraint | Unassessed | Family · [Traceable][trace] Dijkstra. Distance and hop experiments differ. |
 | [Demand-driven distances · multiple agents](https://adapton.github.io/adapton-reports/022/#multi) | Whole benchmark | Evidence | Unassessed | Related · [Dynamic APSP][apsp] maintains all pairs. |
+| [Directed transitive closure](https://adapton.github.io/adapton-reports/022/#closure) | Whole benchmark | Evidence | Unassessed | Family · [Dynamic closure][closure]. Related · [Large data][large] bounded reachability. |
 | [Two gnomes and all pairs](https://adapton.github.io/adapton-reports/020/#two-gnomes) | Planned | Planned | Unassessed | Related · [Dynamic APSP][apsp] maintains all pairs. |
 
 ### Spatial
@@ -130,9 +131,38 @@ Follow a workload name for its measurements. Grades apply to a particular implem
 
 The last two rows distinguish the ΔML tutorial from the empirical compiler paper. The graph closure and IMP proposals below extend the reading list. The 2014 social-circle experiment estimates a count within two hops. Full directed closure answers exactly which vertices are reachable at any distance.
 
+## How the benchmark suite grows with each release
+
+After the near-term graph and static-analysis experiments, use the following sequence for v8. Repeat it for each subsequent standard. Promotion is a review of the best available examples at the time of release. Keep established tests, document replacements and leave exploratory workloads in the reports until their contracts are clear.
+
+1. **Start with the literature and choose the release cohort.** For each release, identify an application domain or behavior the suite still misses. Look first at the [published benchmark comparison](#reading-the-earlier-experiments). Record what the original experiment demanded and which assumptions our version changes. Favor additions that teach users something new. Freeze a dashboard snapshot and review whole benchmarks graded Well polished or Polished in at least one implementation. Keep OCaml and Rust performance grades independent. Record the exact input, distribution, edit schedule, stopping condition and output demand for every variant.
+2. **Complete the Rust ports and finalize the OCaml and Rust histories.** Start with a small deterministic fixture per contract. Specify symbol generation, level cuts, memoized recursion, action order, invalidation, alignment, repair and final demand. Include the initial answer, an edit and restoration. Check outputs and histories separately. Resolve the first divergent event and document any permitted equivalence in the proposed standard. A later Rust crossover alone need not disqualify a faithful Rust implementation.
+3. **Port to Lean for semantics.** Replay identical fixtures and compare answers and event histories with OCaml and Rust under the same rules. Collect neither timing nor space measurements in Lean.
+4. **Document the pitfall before release.** Include a small reproducer, the expected history and a practical remedy or limitation in the design notes. For example, in [directed closure](https://adapton.github.io/adapton-reports/022/#closure) two reevaluations can conceal an entire ring traversal. Pair graph counts with rows processed. Conversely, 207 signals can lead to just one reevaluation when two routes support the same answer.
+5. **Open the next standard PR** in [adapton-consensus](https://github.com/Adapton/adapton-consensus). Include the experimental histories, port revisions, replay commands, expected answers and comparison results. Identify unresolved divergences and exclusions. Keep timing studies and grades linked to the dashboard.
+
+### Proposed first cohort
+
+| Workload from Report 22 | Contract worth preserving |
+|---|---|
+| Reverse chunked list | A direct input edit, stable intermediate chunks and one full output demand |
+| mergeSort-tree | Keep first chunk, 10%, 25%, 50% and full demand separate. Check that suffixes outside demand stay unforced according to the chosen lookahead rule. |
+| Functional type checking | Both General and Bespoke, each with one and eight names. Include shadowing and compare each layout with its own counterpart in the other ports. |
+| Quadtree construction | Guarded, fused publication with both a bucket update and a collapse followed by restoration |
+| QuickHull | Isolated pivots with destination passing on Gaussian and disk samples. Include a pivot deletion. |
+| Dense matrix multiplication | An A edit and a B edit at fixed dimensions, with one binary demand tree |
+
+### Additional small history candidates
+
+These exercise specific behavior. They retain their current performance grades.
+
+- **Directed closure.** Pair removal of a redundant shortcut with removal of an essential arm in the same diamond. The former changes dependencies without changing the relation. Include a ring to check positive-length self-reachability.
+- **Sparse matrix multiplication.** Delete the final contribution to an output coordinate, then restore it. Check sparse membership and omission of zeros independently of dense arithmetic.
+- **Editable-quadtree Dijkstra.** Remove one of two equal-cost alternatives. Check whether distance and next-hop observations invalidate different dependents.
+
 ## Backlog
 
-**Language work starts with static semantics.** Use [the functional type checker][tc] as the first case and points-to analysis for editable IMP as the second. Both answer editor questions before the program runs. The next graph experiment isolates the reachability problem needed by the second case. Neither requires a running IMP interpreter.
+**Language work starts with static semantics.** Use [the functional type checker][tc] as the first case and points-to analysis for editable IMP as the second. Both answer editor questions before the program runs. The first graph experiment isolates the reachability problem needed by the second case. Neither requires a running IMP interpreter.
 
 We already study incremental evaluation by hand when we write a benchmark against adapton-ml or adapton-rs. In each implementation we can choose the incremental seams, the places where a small change should stop propagating. A library implementation gives us a way to test those decisions one at a time. Record what the programmer knew at each seam and what we learned only by measuring. That distinction matters for a compiler.
 
@@ -149,7 +179,9 @@ These are proposed experiments. The structural probe has counts, but the entire 
 | What can stop repair? | The same relevant binding or type | The same set of reachable sites, even if its supporting paths changed |
 | What should the DCG reveal? | Which later definitions depend on a changed binding | Which pointer facts lost their last justification |
 
-#### Directed transitive closure
+#### Directed transitive closure · next experiments
+
+[First OCaml sweep](https://adapton.github.io/adapton-reports/022/#closure) · The current implementation combines local strongly connected components and a binary demand tree. Next, compare the orientation of the stored relation and handle insertions that introduce new cycles.
 
 Sources — December 21 graph discussion and [Krommidas and Zaroliagis][closure]. Compare with [the two-hop estimate][large] and our [distance queries](https://adapton.github.io/adapton-reports/022/#multi).
 

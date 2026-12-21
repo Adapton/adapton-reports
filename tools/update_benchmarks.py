@@ -7,7 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "reports/022"
 SITE = "https://adapton.github.io/adapton-reports/"
-MATCHES = {'Related · [Names][names] level trees. Standalone conversion open.': ['listtree-list', 'listtree-tree'],
+MATCHES = {'Family · [Dynamic closure][closure]. Related · [Large data][large] bounded reachability.': ['Directed transitive closure'],
+ 'Related · [Names][names] level trees. Standalone conversion open.': ['listtree-list', 'listtree-tree'],
  'Family · [CEAL][ceal], [compiler][compiler], [Names][names] and [SAC][sac] reversal.': ['Reverse chunked list'],
  'Family · [Adapton][adapton], [CEAL][ceal], [compiler][compiler], [Traceable][trace] and [Large data][large] merge sort.': ['mergesort-list',
                                                                                    'mergeSort-tree · Full '

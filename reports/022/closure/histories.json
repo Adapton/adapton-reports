@@ -1,0 +1,122 @@
+[
+  {
+    "shape": "shortcut",
+    "edit": 1,
+    "edge": [
+      2496,
+      2499
+    ],
+    "signals": 208,
+    "reruns": 1,
+    "aligned": 112,
+    "events": 1073
+  },
+  {
+    "shape": "shortcut",
+    "edit": 2,
+    "edge": [
+      2496,
+      2499
+    ],
+    "signals": 208,
+    "reruns": 1,
+    "aligned": 112,
+    "events": 1073
+  },
+  {
+    "shape": "arm",
+    "edit": 1,
+    "edge": [
+      2496,
+      2497
+    ],
+    "signals": 208,
+    "reruns": 113,
+    "aligned": 0,
+    "events": 1758
+  },
+  {
+    "shape": "arm",
+    "edit": 2,
+    "edge": [
+      2496,
+      2497
+    ],
+    "signals": 208,
+    "reruns": 113,
+    "aligned": 0,
+    "events": 1758
+  },
+  {
+    "shape": "ring",
+    "edit": 1,
+    "edge": [
+      2672,
+      2673
+    ],
+    "signals": 3,
+    "reruns": 2,
+    "aligned": 0,
+    "events": 26
+  },
+  {
+    "shape": "ring",
+    "edit": 2,
+    "edge": [
+      2672,
+      2673
+    ],
+    "signals": 3,
+    "reruns": 2,
+    "aligned": 0,
+    "events": 26
+  },
+  {
+    "shape": "bridge",
+    "edit": 1,
+    "edge": [
+      0,
+      2048
+    ],
+    "signals": 4,
+    "reruns": 3,
+    "aligned": 0,
+    "events": 44
+  },
+  {
+    "shape": "bridge",
+    "edit": 2,
+    "edge": [
+      0,
+      2048
+    ],
+    "signals": 4,
+    "reruns": 3,
+    "aligned": 0,
+    "events": 45
+  },
+  {
+    "shape": "spare",
+    "edit": 1,
+    "edge": [
+      0,
+      2048
+    ],
+    "signals": 4,
+    "reruns": 1,
+    "aligned": 2,
+    "events": 32
+  },
+  {
+    "shape": "spare",
+    "edit": 2,
+    "edge": [
+      0,
+      2048
+    ],
+    "signals": 4,
+    "reruns": 1,
+    "aligned": 2,
+    "events": 33
+  }
+]
