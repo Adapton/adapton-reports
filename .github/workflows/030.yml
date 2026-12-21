@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: Adapton/adapton-ml
-          ref: 835d414c17ead7d765005cf8ef79c61380201ad3
+          ref: 9128b9439407a129f1dedaabd902307f4b1c11c2
           path: ml
       - uses: ocaml/setup-ocaml@v3
         with:
@@ -26,6 +26,25 @@ jobs:
       - run: |
           opam install -y dune incremental mtime
           opam list --installed incremental mtime ocaml
-          (cd ml && opam exec -- dune build --profile release tools/report030/trial.exe)
+          (cd ml && opam exec -- dune build --profile report030 tools/report030/trial.exe)
           lscpu
           PYTHONPATH=standard/tools python3 reports/030/study/run.py ocaml ml/_build/default/tools/report030/trial.exe
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Adapton/adapton-consensus
+          ref: 984fe05325cd39cdd5da3b569775e38335e546a7
+          path: standard
+      - uses: actions/checkout@v4
+        with:
+          repository: Adapton/adapton-rs
+          ref: 66f1f794ee0b3c24e88662f197090c728b89cefe
+          path: rs
+      - run: |
+          rustup toolchain install 1.95.0 --profile minimal
+          cargo +1.95.0 build --locked --release --manifest-path rs/tools/report030/Cargo.toml
+          lscpu
+          PYTHONPATH=standard/tools python3 reports/030/study/run.py rust rs/tools/report030/target/release/report030
