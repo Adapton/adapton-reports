@@ -26,6 +26,25 @@ await Promise.all(tests.map(async ([id,name])=>{
  plotTable(el,name,rows,`<a href="ports/${id}.json">Curves</a> · <a href="ports/${id}-edits.json">Edit times</a>`,id==='sort'?5:6)
 }))
 const getData=key=>fetch('ports/'+key+'.json').then(r=>r.json())
+const firstData=await getData('first')
+const firstFilter=document.querySelector('#firstK')
+const firstViews=new Map()
+function selectFirst(){
+ const k=+firstFilter.value
+ for(const [key,el] of firstViews)el.hidden=key!==k
+ if(firstViews.has(k)){window.dispatchEvent(new Event('resize'));return}
+ const el=document.createElement('div')
+ firstViews.set(k,el)
+ document.querySelector('#firstPlot').append(el)
+ const names={cap:'Stream',first:'Filter',compact:'Compact',defer:'Deferred'}
+ const rows=firstData.filter(r=>r.k===k).map(r=>{
+  const language=r.lang==='ml'?'OCaml':'Rust'
+  return {...r,language,variant:language+' · '+names[r.client]}
+ })
+ plotTable(el,'First chunk at K'+k,rows,'<a href="ports/first.json">Data</a>',3)
+}
+firstFilter.onchange=selectFirst
+selectFirst()
 const prefixData=await getData('prefix')
 const prefixFilters=[...document.querySelectorAll('#prefixFilters select')]
 const prefixViews=new Map()

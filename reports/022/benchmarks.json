@@ -72,19 +72,19 @@
     "mergeSort-tree · First chunk",
     "Study",
     "Study",
-    "Constraint",
-    "027#prefix",
-    "100K K9, seven seeds. Fresh full sort → prefix crossings, OCaml 1 → 38, Rust 3 → —. Startup 28.76× and 50.22× respectively. At edit 128, cumulative speedups are 1.71× and 0.33×.",
-    "Reduce the cost of finding the first sorted chunk across every leaf. Rust needs lower startup and cheaper repair.",
-    "38 · 100K K9",
+    "Polished",
+    "027#first",
+    "Deferred first chunk, 100K K10. Startup 2.05× OCaml and 4.11× Rust. Sustained at 1 and 8 edits. Peak 11 signals, 10 reruns, one miss and 2,757 merge items.",
+    "Stress repeated edits to one leaf and transitions into the fallback.",
+    "1 · 100K K10",
     "Whole benchmark",
     "One direct replacement, one output root. Stop after the first chunk.",
     {
-      "study": "prefix",
-      "status": "Constraint",
-      "k": 9,
+      "status": "Polished",
+      "study": "first",
+      "k": 10,
       "size": "100K",
-      "cross": "—"
+      "cross": "8"
     }
   ],
   [
