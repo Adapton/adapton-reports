@@ -1,3 +1,4 @@
+import {ocaml} from './ocaml.js'
 import {player} from './player.js'
 const $=s=>document.querySelector(s)
 const rows=(await (await fetch('../022/benchmarks.json')).json()).filter(r=>['Polished','Well polished'].includes(r[4]))
@@ -37,7 +38,7 @@ for(const [j,x]of items.entries()){
  source(x.path).then(s=>{
   let code=s.split('\n').slice(x.lo-1,x.hi).join('\n')
   if(x.key==='sort0')code=code.slice(code.lastIndexOf('let sort'))
-  el.querySelector('pre').textContent=code
+  el.querySelector('pre').replaceChildren(ocaml(code))
  })
 }
 const buttons=groups.map((name,j)=>{
