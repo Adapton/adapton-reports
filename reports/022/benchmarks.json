@@ -596,6 +596,40 @@
   ],
   [
     "Search",
+    "Dijkstra · editable quadtree",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "022#priority",
+    "K4 reaches 1.80× near the gem and 2.45× near the gnome. Worst repairs settle 3,262 and 3,209 tiles.",
+    "Test larger scenes and edits that close routes.",
+    "1 / 1 · gem / gnome K4",
+    "Whole benchmark",
+    "One direct obstacle edit, one demand for weighted cost and first step. Static terrain.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Search",
+    "A* · editable quadtree",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "022#priority",
+    "K4 ties fresh near the gem and reaches 2.52× near the gnome. Worst repairs settle 3,293 and 2,505 tiles.",
+    "Test larger scenes and edits that close routes.",
+    "30 / 6 · gem / gnome K4",
+    "Whole benchmark",
+    "One direct obstacle edit, one demand for weighted cost and first step. Static terrain.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Search",
     "A* on a fork",
     "Study",
     "Deferred",
