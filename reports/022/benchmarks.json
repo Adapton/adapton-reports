@@ -851,6 +851,57 @@
   ],
   [
     "Geometry",
+    "QuickHull · isolated pivots · Gaussian",
+    "Study",
+    "Deferred",
+    "Well polished",
+    "022#no-append",
+    "Targeted pivot edits, 10K / 50K, K7. Cumulative speedup at edit 32 is 9.44× / 24.69×.",
+    "Check larger inputs and memory retained by geometry plans.",
+    "1 / 1 · pivots",
+    "Whole benchmark",
+    "One omission slot and one root over the full stream. No append.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Geometry",
+    "QuickHull · isolated pivots · uniform disk",
+    "Study",
+    "Deferred",
+    "Well polished",
+    "022#no-append",
+    "Targeted pivot edits, 10K / 50K, K7. Cumulative speedup at edit 32 is 8.45× / 20.32×.",
+    "Check larger inputs and memory retained by geometry plans.",
+    "1 / 1 · pivots",
+    "Whole benchmark",
+    "One omission slot and one root over the full stream. No append.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Geometry",
+    "QuickHull · isolated pivots · circle",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "022#no-append",
+    "Targeted pivot edits, 10K / 50K, K7. Cumulative speedup at edit 32 is 0.89× / 1.29×.",
+    "50K peak of 9,471 misses. Limit geometry plan churn.",
+    "— / 15 · pivots",
+    "Whole benchmark",
+    "One omission slot and one root over the full stream. No append.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Geometry",
     "QuickHull iterator · Gaussian",
     "Study",
     "Deferred",
@@ -912,6 +963,40 @@
     "Unmeasured",
     "Whole benchmark",
     "One point edit and one demand root. Each pivot reserves a cons and tail, then two named calls fill the destinations. Packing happens downstream.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Linear algebra",
+    "Dense matrix multiplication",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "022#products",
+    "128 × 128 K3. 5.58× / 4.90× at edit 32.",
+    "Scale up and charge for preparing column blocks.",
+    "1 / 1 · A / B",
+    "Whole benchmark",
+    "One omitted entry and one demand root for all output tiles.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Linear algebra",
+    "Sparse matrix multiplication",
+    "Study",
+    "Deferred",
+    "Evidence",
+    "022#products",
+    "512 × 512, eight entries per row, K4. 4.38× / 3.88× at edit 32.",
+    "Scale up and charge for preparing column blocks.",
+    "2 / 2 · A / B",
+    "Whole benchmark",
+    "One omitted entry and one demand root for all output tiles.",
     {
       "status": "Unassessed",
       "study": null
