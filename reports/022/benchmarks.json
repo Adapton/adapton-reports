@@ -92,19 +92,19 @@
     "mergeSort-tree · 10%",
     "Study",
     "Study",
-    "Constraint",
-    "027#prefix",
-    "100K K9 K+1, seven seeds. Fresh full sort → prefix crossings, OCaml 1 → 17, Rust 5 → —. Startup 14.07× and 40.88× respectively. At edit 128, cumulative speedups are 2.79× and 0.49×.",
-    "Try a smaller initial index and measure startup again. Rust needs lower startup and cheaper repair.",
-    "17 · 100K K9",
+    "Polished",
+    "027#filter",
+    "Filtered K9 at 100K. Startup 4.06× OCaml and 9.39× Rust. Sustained crossings 4 and 19. Peak 48 misses and 15,721 merge items.",
+    "Guard against exhausting the filter. K8 at 25% needed two fallbacks. Repeated leaf patches still need a bound.",
+    "4 · 100K K9",
     "Whole benchmark",
     "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
     {
-      "study": "prefix",
-      "status": "Constraint",
-      "k": 9,
+      "status": "Polished",
+      "study": "filter",
       "size": "100K",
-      "cross": "—"
+      "k": 9,
+      "cross": "19"
     }
   ],
   [
@@ -113,18 +113,18 @@
     "Study",
     "Study",
     "Polished",
-    "027#prefix",
-    "100K K9 K+1, seven seeds. Fresh full sort → prefix crossings, OCaml 2 → 10, Rust 7 → —. Startup 8.22× and 37.48× respectively. At edit 128, cumulative speedups are 3.30× and 0.50×.",
-    "Bound the leaf patch chain and retest the repair tail. Rust needs lower startup and cheaper repair.",
-    "10 · 100K K9",
+    "027#filter",
+    "Filtered K9 at 100K. Startup 4.28× OCaml and 17.66× Rust. Sustained crossings 4 and 57. Peak 112 misses and 25,584 merge items.",
+    "Guard against exhausting the filter. K8 at 25% needed two fallbacks. Repeated leaf patches still need a bound.",
+    "4 · 100K K9",
     "Whole benchmark",
     "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
     {
-      "study": "prefix",
       "status": "Constraint",
-      "k": 9,
+      "study": "filter",
       "size": "100K",
-      "cross": "—"
+      "k": 9,
+      "cross": "57"
     }
   ],
   [
@@ -133,17 +133,17 @@
     "Study",
     "Study",
     "Polished",
-    "027#prefix",
-    "100K K9 K+1, seven seeds. Fresh full sort → prefix crossings, OCaml 3 → 8, Rust 11 → —. Startup 6.03× and 36.03× respectively. At edit 128, cumulative speedups are 2.71× and 0.43×.",
-    "Check repeated replacements in one leaf before awarding Well polished. Rust needs lower startup and cheaper repair.",
-    "8 · 100K K9",
+    "027#filter",
+    "Filtered K9 at 100K. Startup 4.95× OCaml and 34.84× Rust. Sustained crossings 5 and —. Peak 170 misses and 42,036 merge items.",
+    "Guard against exhausting the filter. K8 at 25% needed two fallbacks. Repeated leaf patches still need a bound.",
+    "5 · 100K K9",
     "Whole benchmark",
     "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
     {
-      "study": "prefix",
       "status": "Constraint",
-      "k": 9,
+      "study": "filter",
       "size": "100K",
+      "k": 9,
       "cross": "—"
     }
   ],
@@ -572,6 +572,23 @@
     "None by 64",
     "Component",
     "A single boulder move changes two occupancy locations. One BFS root answers the query. The current evidence does not establish a one-cell interface for every move.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Search",
+    "BFS · editable quadtree",
+    "Study",
+    "Deferred",
+    "Constraint",
+    "022#quad-bfs",
+    "64 × 64, three seeds, 32 distinct obstacle removals. With K8 cached bucket reads, cumulative speedup is 0.93× near the gnome and 0.21× near the gem.",
+    "Find the first reusable frontier after an early edit. Keep construction separate.",
+    "None by 32",
+    "Whole benchmark",
+    "One direct bucket edit and one demand root for distance and next step. Fixed branches, unmarked removals only.",
     {
       "status": "Unassessed",
       "study": null

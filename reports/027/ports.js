@@ -26,6 +26,29 @@ await Promise.all(tests.map(async ([id,name])=>{
  plotTable(el,name,rows,`<a href="ports/${id}.json">Curves</a> · <a href="ports/${id}-edits.json">Edit times</a>`,id==='sort'?5:6)
 }))
 const getData=key=>fetch('ports/'+key+'.json').then(r=>r.json())
+const guardRows=await getData('guard')
+const guardFilters=[...document.querySelectorAll('#guardFilters select')]
+const guardViews=new Map()
+function showGuard(){
+ const [k,d]=guardFilters.map(e=>+e.value)
+ const id=k+'-'+d
+ for(const [key,el] of guardViews)el.hidden=key!==id
+ if(guardViews.has(id)){window.dispatchEvent(new Event('resize'));return}
+ const el=document.createElement('div')
+ guardViews.set(id,el)
+ document.querySelector('#guardPlot').append(el)
+ const rows=guardRows.filter(r=>r.k===k&&r.d===d).map(r=>{
+  const language=r.lang==='rs'?'Rust':'OCaml'
+  return {...r,language,rule:'rank',variant:language+' · '+(r.client==='filter'?'Filtered':'Stream')}
+ })
+ plotTable(el,'Filter before sorting at '+d+'%',rows,'<a href="ports/guard.json">Data</a>',1)
+ const info=document.createElement('p')
+ const filtered=rows[1]
+ info.textContent='Filtered · '+filtered.start[7].toLocaleString('en-US')+' live items retained at startup (median) · '+filtered.fallback+' fallback answers in 896 edits · peak merge work at seed '+filtered.worst[1]+', edit '+filtered.worst[2]
+ el.append(info)
+}
+guardFilters.forEach(e=>e.onchange=showGuard)
+showGuard()
 const firstData=await getData('first')
 const firstFilter=document.querySelector('#firstK')
 const firstViews=new Map()
