@@ -5,7 +5,7 @@ function cube(k){
 }
 export function plotTable(el,name,rows,links,initial=6){
  el.insertAdjacentHTML('beforeend',`<nav><strong></strong><label>Through edit <select><option>8</option><option>32</option><option selected>128</option></select></label> ${links}</nav>
- <div class="amount"></div><div class="typical"></div><figure><figcaption><span class="fresh">━ Fresh <span class="lang"></span></span>　<span class="inc">━ Adapton <span class="lang"></span></span>　Cumulative ms</figcaption><svg tabindex="0" role="img" aria-label="${name} cumulative time"></svg><output></output></figure>
+ <div class="amount"></div>${rows[0].beyond!=null?'<small class="seedStats"></small>':''}<div class="typical"></div><figure><figcaption><span class="fresh">━ Fresh <span class="lang"></span></span>　<span class="inc">━ Adapton <span class="lang"></span></span>　Cumulative ms</figcaption><svg tabindex="0" role="img" aria-label="${name} cumulative time"></svg><output></output></figure>
  <div class="scroll" tabindex="0"><table><thead><tr>${['Size','K',...(rows[0].variant?['Client']:[]),'Startup','Crossing','By seed','Per edit','Cum. 8','Cum. 32','Cum. 128',...(rows[0].look?['Extra p50','Extra max','Full stream']:rows[0].initial?['Initial items by seed']:[]),'Signals','Reruns','Misses','Gets','Puts','Work'].map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r.n/1000}K</td><td><button title="About ${2**r.k} items">K${r.k}${cube(r.k)}</button></td>${r.variant?'<td>'+r.variant+'</td>':''}<td>${(r.a[0]/r.b[0]).toFixed(2)}×</td><td>${chip(r.cross)}</td><td>${r.seeds.map(x=>chip(x)).join('')}</td><td title="Median fresh ${(r.fresh/1000).toFixed(2)} µs / repair ${(r.repair/1000).toFixed(2)} µs">${chip(r.fresh/r.repair,true)}</td>${[8,32,128].map(i=>'<td>'+chip(r.b[i]/r.a[i],true)+'</td>').join('')}${r.look?[...r.look,r.full].map(x=>'<td>'+x.toLocaleString('en-US')+'</td>').join(''):r.initial?'<td>'+r.initial.join(' / ')+'</td>':''}${r.peaks.map(x=>'<td>'+x.toLocaleString('en-US')+'</td>').join('')}</tr>`).join('')}</tbody></table></div>`)
  const $=s=>el.querySelector(s),svg=$('svg'),trs=[...el.querySelectorAll('tbody tr')]
  let row=Math.min(initial,rows.length-1),pos=128
@@ -22,8 +22,12 @@ export function plotTable(el,name,rows,links,initial=6){
    $('.amount').textContent=r.d===100 && lo===n && hi===n
     ? 'Full output · All '+fmt(n)+' items on every demand'
     : (r.d===0?'First chunk':r.rule==='rank'?'Through rank '+fmt(Math.ceil(n*r.d/100)):r.d+'% level cutoff')+' · Observed output '+size+' of '+fmt(n)+' items'
-   if(r.look)$('.amount').textContent+=' · Peak lookahead '+fmt(r.look[1])+' extra items · Full stream '+r.full+'/387'
+   if(r.look)$('.amount').textContent+=' · Peak lookahead '+fmt(r.look[1])+' extra items · Full stream '+r.full+'/'+(r.seeds.length*r.a.length)+(r.beyond==null?'':' · Positive lookahead on '+r.beyond+' of '+(r.seeds.length*r.a.length)+' answers')
    else if(r.rule)$('.amount').textContent+=' · '+r.short+' of 387 answers short of rank '+fmt(Math.ceil(n*r.d/100))
+  }
+  if(r.beyond!=null){
+   const detail=el.querySelector('.seedStats')
+   detail.textContent='Peak extra items by seed (12345–12351) · '+r.seedMax.map(x=>x.toLocaleString('en-US')).join(' / ')+' · Worst merge work at seed '+r.worstWork[0]+', edit '+r.worstWork[1]
   }
   $('strong').textContent=(r.variant?r.variant+' · ':'')+n/1000+'K · K'+k+' · '+(c==null?'No sustained lead':'Crossing at edit '+c)
   const x=i=>55+(w-74)*i/m,y=t=>h-30-(h-45)*t/max

@@ -64,6 +64,25 @@ function selectCap(){
 }
 inputs.forEach(el=>el.onchange=selectCap)
 selectCap()
+const scaleRows=await getData('scale')
+const scaleInputs=[...document.querySelectorAll('#scaleFilters select')]
+const scaleViews=new Map()
+function selectScale(){
+ const [k,d]=scaleInputs.map(el=>Number(el.value))
+ const id=k+'-'+d
+ for(const [key,el] of scaleViews)el.hidden=key!==id
+ if(scaleViews.has(id)){window.dispatchEvent(new Event('resize'));return}
+ const el=document.createElement('div')
+ scaleViews.set(id,el)
+ document.querySelector('#scalePlot').append(el)
+ const rows=scaleRows.filter(r=>r.k===k&&r.d%100===d).map(r=>{
+  const language=r.lang==='ml'?'OCaml':'Rust'
+  return {...r,language,d,rule:'rank',variant:language+' · K+'+(Math.floor(r.d/100)-2)}
+ })
+ plotTable(el,'Seven seeds through '+d+'%',rows,'<a href="ports/scale.json">Data</a>',5)
+}
+scaleInputs.forEach(el=>el.onchange=selectScale)
+selectScale()
 const sizeRows=await getData('sizes')
 const choice=document.querySelector('#fraction')
 const panels=new Map()
