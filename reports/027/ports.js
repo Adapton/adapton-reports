@@ -44,6 +44,27 @@ for(const d of [0,10,25,50,100]){
  })
  plotTable(el,el.querySelector('h2').textContent,rows,'<a href="ports/'+(paired?'ranks':'demands')+'.json">Data</a>',paired?9:4)
 }
+const sizeRows=await getData('sizes')
+const choice=document.querySelector('#fraction')
+const panels=new Map()
+function showFraction(){
+ const d=+choice.value
+ for(const [key,el] of panels)el.hidden=key!==d
+ if(!panels.has(d)){
+  const panel=document.createElement('div')
+  panel.id='sizes'+d
+  panels.set(d,panel)
+  document.querySelector('#sizePlots').append(panel)
+  const rows=sizeRows.filter(r=>r.d%100===d).map(r=>{
+   const language=r.lang==='ml'?'OCaml':'Rust'
+   const policy=r.d>200?'Cached sizes':'Carried rank'
+   return {...r,language,d,rule:'rank',variant:language+' · '+policy}
+  })
+  plotTable(panel,'Through the '+d+'% rank',rows,'<a href="ports/sizes.json">Paired data</a>',9)
+ }else window.dispatchEvent(new Event('resize'))
+}
+choice.onchange=showFraction
+showFraction()
 const quick=await (await fetch('quick/trial.json')).json()
 plotTable(document.getElementById('quickPlot'),'Full demand · native sorts',quick.map(r=>{
  const language=r.lang==='rs'?'Rust':'OCaml'
