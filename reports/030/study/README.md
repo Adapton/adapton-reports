@@ -27,3 +27,24 @@ Fresh reruns every operator from the edited inputs. See the workflow for pins.
   the second key. Reuse the fixed partitions and range cuts. Omit publisher
   side effects and reader probes. Check hull order and stable sorted keys.
   These runs measure output computation only. No trace agreement is claimed.
+
+## Reproduce the published sample
+
+Use [the measured workflow](https://github.com/Adapton/adapton-reports/blob/cdc277f72ae12214629f227b8e1dbf049e978fe9/.github/workflows/030.yml)
+for all three checkout revisions and build commands. The recorded jobs used
+Rust 1.95.0 with Salsa 0.28.7 and OCaml 5.2.1 with Incremental v0.17.0 and
+Mtime 2.2.0. The runner writes one DATA record per method and case. Save the
+two job outputs as rust.log and ocaml.log. From this directory run
+
+```sh
+PYTHONPATH=/path/to/adapton-consensus/tools python3 collect.py rust.log ocaml.log
+python3 build.py
+```
+
+The JSON nesting is language, workload, method, round, then step (nanoseconds).
+Index 0 is the first answer. In each round sum the desired prefix before
+taking its median across rounds. The quartiles are ordered samples 6 and 16.
+The page contains hand-written findings specific to this sample. Review the
+text when replacing data. Initial chunk lengths range from 1 to 17 with
+median 3. The first two rename targets use zero-based slots 3 and 0 for the
+eight-definition trace and 3 and 5 for the seventeen-definition trace.
