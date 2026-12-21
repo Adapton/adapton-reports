@@ -52,7 +52,7 @@ recordInitial(<b>force</b>(root));
 <tr><td><a href="#types">Type checking</a></td><td>Before a high definition ID</td><td>Environment or exported cells</td></tr>
 <tr><td><a href="#quad">Quadtree</a></td><td>Group edits by region</td><td>Stable bucket addresses</td></tr>
 <tr><td><a href="#astar">A*</a></td><td>After a high settled tile</td><td>Priority frontier and distances</td></tr>
-<tr><td><a href="#frontier">BFS</a></td><td>At a branch, then after high pops</td><td>Both ends, visited root and layer counts</td></tr>
+<tr><td><a href="#frontier">BFS</a></td><td>At a branch, then after high pops</td><td>Queue and live visited state, or <a href="#layer-pair">two layers</a> on a bipartite grid</td></tr>
 <tr><td><a href="#output">Sequence output</a></td><td>Before a high emitted occurrence</td><td>Destination and pending items per stream</td></tr>
 <tr><td><a href="#divide">Divide and conquer</a></td><td>Split above the chunk level</td><td>Stable name, child input and local destination for each side</td></tr>
 <tr><td><a href="#iterator">Recursive iterator</a></td><td>Suspend before a high emitted item</td><td>Task stack starting with that item</td></tr>
@@ -240,6 +240,21 @@ recordInitial(<b>force</b>(root));
 };</code></pre>
 <p>Give the seed version and the next thunk distinct roles under the first frontier tile’s symbol. Pass the queue, visited version, current and next layer sizes, distance and search level to the continuation. The gem expansion is a semantic boundary. Resume ordinary local-level cuts thereafter. On the fork, warm undo and redo dropped from 58 and 3 pops to one each.</p>
 <p><code>onlyTile</code> requires a singleton frontier. Handle an empty frontier as failure. For a wider frontier, choose a stable local anchor and retain the complete inputs and dependencies. A shared anchor can cause replacement when the other inputs differ. The name alone never proves that a cached result is valid.</p>
+<h3 id="layer-pair">Forget visited state once it cannot affect the next expansion</h3>
+<p>At a complete layer boundary on an undirected, unit-cost, four-neighbor grid, each edge changes the distance from the gem by exactly one. The distance difference is at most one and adjacent tiles have opposite parity. The only old neighbors are in the previous layer. This lets us checkpoint a pair of ordered layers. The current layer preserves tie order and the previous layer excludes backward steps.</p>
+<pre><code><b>func</b> search(d, previous, current, k) {
+  <b>let</b> seen = scratchSet(previous);
+  <b>let</b> next = expandInOrder(current, seen, readObstacle);
+  <b>if</b> finished(next) <b>then</b> answer(next)
+  <b>else</b> {
+    <b>let</b> name = <i>`layer</i>(d + 1);
+    <b>let</b> args = (d + 1, current, next, k);
+    <b>if</b> cut(name, k) <b>then</b> putForce(name, search, args)
+    <b>else</b> search(d + 1, current, next, k)
+  }
+}</code></pre>
+<p>Here expansion stops at the first qualifying tile or an exhausted frontier. It prepends each new discovery once and records obstacle reads even when blocked. Start a new scratch set per layer. Keep it private to the span. For multiple searches, scope the layer name to the query. Revisit the proof for directed, weighted or diagonal moves.</p>
+<p><a href="../022/#rejoin">Report 22</a> kept every visited tile as an extra argument in a control. It prevented all 96 suffix joins. Two layers recovered 93. The earlier fork example addresses competing names. This one addresses what a continuation needs to remember.</p>
 <h2 id="output">9 · Carry an open output across producer boundaries</h2>
 <p>Trace an emitted item all the way to the consumer. Three decisions can have different answers. Which items share an input leaf? Which steps share a thunk? Which results share a published output cell? For a sequence, start with one open builder per output stream. Keep its destination symbol and pending items together. Choose cuts from the symbols of the items that actually enter that stream.</p>
 <p><b>Measured example.</b> <a href="../021/#appendix">Report 021</a> chunks the input level tree. Its filter returns up to two smaller arrays per leaf and preserves surviving branches. The farthest-point reduction combines local champions. The <a href="https://github.com/Adapton/adapton-reports/blob/0aa202f1c98e663e9413fa8b72140114eb32e9b1/reports/021/study/quick.ml#L73-L108">final hull</a> uses CEAL-style destination passing. Each pivot names its own tail cell. The left child can link to that tail without reading it. This gives the children useful independence, but the result still has one cons per vertex.</p>
@@ -352,7 +367,8 @@ recordInitial(<b>force</b>(root));
 <p><a href="../021/#demand">Report 021’s QuickHull experiment</a> illustrates the trap. On a 257-chunk hull, a flat drain and a tree both reported one clean force. Their median clean demands took 635 ns and 32 ns respectively. With only four chunks, the flat drain took 23 ns and the tree took 33 ns. Account for the cost of maintaining the extra structure.</p>
 <h3 id="identity">Names and state · a branch overwrites a sibling or reuses stale data</h3>
 <p><b>Naming both branches after their common predecessor.</b> An earlier cut can still overwrite the other branch’s continuation and visited version. <a href="#frontier">Name each branch by its emerging frontier</a> and tag the continuation and version separately. Test move, undo, redo and reversed starting order.</p>
-<p><b>Equating a matching queue with matching search state.</b> Equal queues can have different visited memberships. Retain the visited root and layer state. Track failed lookups and blocked-neighbor checks. Change a previously blocked tile with the frontier held fixed.</p>
+<p><b>Passing the entire past to every continuation.</b> An equal handle can still have a signaled reader. Inspect the first read that reruns after matching memo arguments. Test whether older state can affect future actions. When the graph permits it, <a href="#layer-pair">compare two layers against an all-visited control</a>. Count a suffix only after changed work and check that no later evaluation intervenes.</p>
+<p><b>Equating a matching queue with matching search state.</b> Equal queues can have different visited memberships. Keep the visited root and layer state unless you can prove a smaller state suffices. Track failed lookups and blocked-neighbor checks. Change a previously blocked tile with the frontier held fixed.</p>
 <p><b>Reading only the last published version.</b> Earlier writes within a chunk must be visible. Read the local overlay first, including deletions, then flush modified paths together. Try a definition and a use in one chunk, then move the cut between them. The answers must agree.</p>
 <h3 id="evidence">Measurements · the counter improves but the conclusion is unclear</h3>
 <p><b>Inferring reconvergence from a cache hit.</b> A hit can precede the edit or recover a previously visited board. Use a <a href="../020/#unique">self-avoiding walk</a>. Look for changed work before the hit and distinguish a short cached stretch from reuse of the remaining suffix.</p>
