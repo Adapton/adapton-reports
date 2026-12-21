@@ -44,6 +44,26 @@ for(const d of [0,10,25,50,100]){
  })
  plotTable(el,el.querySelector('h2').textContent,rows,'<a href="ports/'+(paired?'ranks':'demands')+'.json">Data</a>',paired?9:4)
 }
+const limits=await getData('caps')
+const views=new Map()
+const inputs=[...document.querySelectorAll('#capFilters select')]
+function selectCap(){
+ const [n,k,d]=inputs.map(el=>Number(el.value))
+ const id=[n,k,d].join('-')
+ for(const [key,el] of views)el.hidden=key!==id
+ if(views.has(id)){window.dispatchEvent(new Event('resize'));return}
+ const el=document.createElement('div')
+ views.set(id,el)
+ document.querySelector('#capPlot').append(el)
+ const labels=['','Carried rank','Unrestricted','K+1','K+2','K+3']
+ const rows=limits.filter(r=>r.n===n&&r.k===k&&r.d%100===d).map(r=>{
+  const language=r.lang==='ml'?'OCaml':'Rust'
+  return {...r,language,d,rule:'rank',variant:language+' · '+labels[Math.floor(r.d/100)]}
+ })
+ plotTable(el,'Speculation limits at '+d+'%',rows,'<a href="ports/caps.json">Data</a>',3)
+}
+inputs.forEach(el=>el.onchange=selectCap)
+selectCap()
 const sizeRows=await getData('sizes')
 const choice=document.querySelector('#fraction')
 const panels=new Map()
