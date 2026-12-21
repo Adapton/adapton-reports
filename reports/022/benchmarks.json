@@ -72,17 +72,19 @@
     "mergeSort-tree · First chunk",
     "Study",
     "Study",
-    "Evidence",
-    "027#d0",
-    "K8 at 10K / 50K. OCaml crosses at 1 / 1. Rust crosses at 4 / 3. The result is a level tree over a symbol-delimited prefix.",
-    "Measure a specialized fresh prefix baseline. Current comparison charges fresh for a full sort.",
-    "1 / 1 · K8",
+    "Constraint",
+    "027#prefix",
+    "100K K9, seven seeds. Fresh full sort → prefix crossings, OCaml 1 → 38, Rust 3 → —. Startup 28.76× and 50.22× respectively. At edit 128, cumulative speedups are 1.71× and 0.33×.",
+    "Reduce the cost of finding the first sorted chunk across every leaf. Rust needs lower startup and cheaper repair.",
+    "38 · 100K K9",
     "Whole benchmark",
     "One direct replacement, one output root. Stop after the first chunk.",
     {
-      "status": "Evidence",
-      "study": "d0",
-      "cross": "4 / 3"
+      "study": "prefix",
+      "status": "Constraint",
+      "k": 9,
+      "size": "100K",
+      "cross": "—"
     }
   ],
   [
@@ -90,17 +92,19 @@
     "mergeSort-tree · 10%",
     "Study",
     "Study",
-    "Evidence",
-    "027#d10",
-    "K8 at 10K / 50K. OCaml crosses at 2 / 1. Rust crosses at 6 / 4. The final whole chunk contains the requested rank.",
-    "Keep carried rank as the reference. Seven seeds measured through 100K. Compare against a fresh prefix algorithm before promotion.",
-    "2 / 1 · K8",
+    "Constraint",
+    "027#prefix",
+    "100K K9 K+1, seven seeds. Fresh full sort → prefix crossings, OCaml 1 → 17, Rust 5 → —. Startup 14.07× and 40.88× respectively. At edit 128, cumulative speedups are 2.79× and 0.49×.",
+    "Try a smaller initial index and measure startup again. Rust needs lower startup and cheaper repair.",
+    "17 · 100K K9",
     "Whole benchmark",
     "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
     {
-      "status": "Evidence",
-      "study": "d10",
-      "cross": "6 / 4"
+      "study": "prefix",
+      "status": "Constraint",
+      "k": 9,
+      "size": "100K",
+      "cross": "—"
     }
   ],
   [
@@ -108,17 +112,19 @@
     "mergeSort-tree · 25%",
     "Study",
     "Study",
-    "Evidence",
-    "027#d25",
-    "K8 at 10K / 50K. OCaml crosses at 2 / 1. Rust crosses at 11 / 6. The final whole chunk contains the requested rank.",
-    "Keep carried rank as the reference. Seven seeds measured through 100K. Compare against a fresh prefix algorithm before promotion.",
-    "2 / 1 · K8",
+    "Polished",
+    "027#prefix",
+    "100K K9 K+1, seven seeds. Fresh full sort → prefix crossings, OCaml 2 → 10, Rust 7 → —. Startup 8.22× and 37.48× respectively. At edit 128, cumulative speedups are 3.30× and 0.50×.",
+    "Bound the leaf patch chain and retest the repair tail. Rust needs lower startup and cheaper repair.",
+    "10 · 100K K9",
     "Whole benchmark",
     "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
     {
-      "status": "Evidence",
-      "study": "d25",
-      "cross": "11 / 6"
+      "study": "prefix",
+      "status": "Constraint",
+      "k": 9,
+      "size": "100K",
+      "cross": "—"
     }
   ],
   [
@@ -126,17 +132,19 @@
     "mergeSort-tree · 50%",
     "Study",
     "Study",
-    "Evidence",
-    "027#d50",
-    "K8 at 10K / 50K. OCaml crosses at 2 / 2. Rust crosses at 44 / 9. The final whole chunk contains the requested rank.",
-    "Keep carried rank as the reference. Seven seeds measured through 100K. Compare against a fresh prefix algorithm before promotion.",
-    "2 / 2 · K8",
+    "Polished",
+    "027#prefix",
+    "100K K9 K+1, seven seeds. Fresh full sort → prefix crossings, OCaml 3 → 8, Rust 11 → —. Startup 6.03× and 36.03× respectively. At edit 128, cumulative speedups are 2.71× and 0.43×.",
+    "Check repeated replacements in one leaf before awarding Well polished. Rust needs lower startup and cheaper repair.",
+    "8 · 100K K9",
     "Whole benchmark",
     "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
     {
-      "status": "Evidence",
-      "study": "d50",
-      "cross": "44 / 9"
+      "study": "prefix",
+      "status": "Constraint",
+      "k": 9,
+      "size": "100K",
+      "cross": "—"
     }
   ],
   [
@@ -145,16 +153,18 @@
     "Study",
     "Study",
     "Polished",
-    "022#sweep",
-    "Balanced + sticky K9 at 10K / 50K / 100K. Startup 2.15× / 3.03× / 3.80×. At edit 128, 1.88× / 5.06× / 6.22×. Worst cut repairs emitted 16,389 / 33,286 / 43,086 items.",
+    "027#prefix",
+    "Balanced + sticky K9 at 10K / 50K / 100K. Startup 2.15× / 3.03× / 3.80×. At edit 128, 1.88× / 5.06× / 6.22×. Worst cut repairs emitted 16,389 / 33,286 / 43,086 items. At 100K in the seven-seed repeat, OCaml crosses at 4 and Rust at 18.",
     "Bound repeated patch replay without losing O(1) submission. A persistent map saved 20–34% in the same-leaf diagnostic, with logarithmic updates.",
-    "3 / 3 / 3 · sustained",
+    "4 · 100K K9",
     "Whole benchmark",
     "A direct handle updates one named leaf. One force demands the full output tree. Study variant adds balanced forks and sticky sorted cuts.",
     {
+      "study": "prefix",
       "status": "Evidence",
-      "study": "combined",
-      "cross": "— / 13"
+      "k": 9,
+      "size": "100K",
+      "cross": "18"
     }
   ],
   [

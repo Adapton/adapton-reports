@@ -26,6 +26,29 @@ await Promise.all(tests.map(async ([id,name])=>{
  plotTable(el,name,rows,`<a href="ports/${id}.json">Curves</a> · <a href="ports/${id}-edits.json">Edit times</a>`,id==='sort'?5:6)
 }))
 const getData=key=>fetch('ports/'+key+'.json').then(r=>r.json())
+const prefixData=await getData('prefix')
+const prefixFilters=[...document.querySelectorAll('#prefixFilters select')]
+const prefixViews=new Map()
+function selectPrefix(){
+ const [d,base]=prefixFilters.map(x=>+x.value)
+ prefixFilters[1].disabled=d===100
+ if(d===100)prefixFilters[1].value='1'
+ const full=d===100||base===1
+ const id=d+'-'+full
+ for(const [key,el] of prefixViews)el.hidden=key!==id
+ if(prefixViews.has(id)){window.dispatchEvent(new Event('resize'));return}
+ const el=document.createElement('div')
+ prefixViews.set(id,el)
+ document.querySelector('#prefixPlot').append(el)
+ const rows=prefixData.filter(r=>r.d===d).map(r=>{
+  const lang=r.lang==='ml'?'OCaml':'Rust'
+  return {...r,...(full?r.control:{}),rule:'rank',short:0,
+   language:lang+(full?' · full sort':' · select prefix'),variant:lang+(r.limit?' · K+'+r.limit:'')}
+ })
+ plotTable(el,'Fresh prefix comparison',rows,'<a href="ports/prefix.json">Data</a>',rows.findIndex(r=>r.k===9&&r.lang==='ml'))
+}
+prefixFilters.forEach(el=>el.onchange=selectPrefix)
+selectPrefix()
 const both=await getData('combined')
 const variants={original:'Original',fork:'Memoize forks',share:'Share chunks',both:'Forks + sharing'}
 const grid=both.flatMap(r=>Object.entries(variants).map(([key,variant])=>({

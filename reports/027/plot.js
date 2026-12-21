@@ -23,7 +23,7 @@ export function plotTable(el,name,rows,links,initial=6){
     ? 'Full output · All '+fmt(n)+' items on every demand'
     : (r.d===0?'First chunk':r.rule==='rank'?'Through rank '+fmt(Math.ceil(n*r.d/100)):r.d+'% level cutoff')+' · Observed output '+size+' of '+fmt(n)+' items'
    if(r.look)$('.amount').textContent+=' · Peak lookahead '+fmt(r.look[1])+' extra items · Full stream '+r.full+'/'+(r.seeds.length*r.a.length)+(r.beyond==null?'':' · Positive lookahead on '+r.beyond+' of '+(r.seeds.length*r.a.length)+' answers')
-   else if(r.rule)$('.amount').textContent+=' · '+r.short+' of 387 answers short of rank '+fmt(Math.ceil(n*r.d/100))
+   else if(r.rule&&r.d>0&&r.d<100)$('.amount').textContent+=' · '+r.short+' of '+(r.seeds.length*r.a.length)+' answers short of rank '+fmt(Math.ceil(n*r.d/100))
   }
   if(r.beyond!=null){
    const detail=el.querySelector('.seedStats')
