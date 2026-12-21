@@ -1,5 +1,6 @@
+import {liftControl} from '../hull-lift.js';
 import {hullMovie} from './hull-movie.js';
-import {layers} from './layers.js?movie=1';
+import {layers} from './layers.js?lift=1';
 import * as T from './vendor/three.module.min.js';
 const $=id=>document.getElementById(id), view=$('view'), canvas=$('world'), status=$('state');
 const scene=new T.Scene(), V=(...a)=>new T.Vector3(...a), camera=new T.OrthographicCamera(-20,20,20,-20,.1,250);
@@ -42,11 +43,11 @@ let yaw=-.10,pitch=.28,zoom=1,selected='',index=185,playing=0,targets=[],labels=
 let translation=[0,0];
 canvas.addEventListener('translateCamera',e=>{translation=e.detail;project()});
 function project(){
- const w=view.clientWidth,h=view.clientHeight,extent=(detailed?Math.max(28,32*h/w):Math.max(16.8,19*h/w))/zoom;
+ const w=view.clientWidth,h=view.clientHeight,extent=(detailed?Math.max(31,22*h/w):Math.max(16.8,19*h/w))/zoom;
  render.setSize(w,h,false);camera.left=-extent*w/h;camera.right=-camera.left;camera.top=extent;camera.bottom=-extent;
  const dx=translation[0]*2*extent/h,dy=translation[1]*2*extent/h;
  camera.left-=dx;camera.right-=dx;camera.top+=dy;camera.bottom+=dy;
- const cy=detailed?11*(+$("spread").value/80):1;
+ const cy=detailed?11*(+$("spread").value/100):1;
  camera.position.set(Math.sin(yaw)*Math.cos(pitch)*73,Math.sin(pitch)*73+cy,Math.cos(yaw)*Math.cos(pitch)*73);
  camera.lookAt(0,cy,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();for(const m of group.children)if(m.geometry===ring)m.quaternion.copy(camera.quaternion);render.render(scene,camera);
  for(const [label,p]of labels){const q=p.clone().project(camera);label.style.left=(q.x+1)*w/2+'px';label.style.top=(1-q.y)*h/2+'px'}
@@ -76,7 +77,9 @@ function replay(){
  $('phase').textContent=index<185?'Build':index===185?'Initial answer':index<293?'Remove point 6':'Reinsert point 6';
  rebuild()
 }
-const showLayers=layers({T,V,$,d,mesh,mat,rod,ball,cube,cone,ring,label,pickable:(obj,key)=>{obj.userData.key=key;targets.push(obj)},outputs,graphs});
+let hover='';
+liftControl($('lift'),rebuild);
+const showLayers=layers({hover:()=>hover,T,V,$,d,mesh,mat,rod,ball,cube,cone,ring,label,pickable:(obj,key)=>{obj.userData.key=key;targets.push(obj)},outputs,graphs});
 const hullScenes=await hullMovie(await fetch('expanded.json').then(r=>r.json()),graphs);
 const middle=graphs[292].event-graphs[185].event+1,last=hullScenes.length-1;
 let step=0,hTimer=null,moving=false;
@@ -123,15 +126,16 @@ function rebuild(){
  if(moving){group.clear();$('labels').replaceChildren();targets=[];labels=[];traceInfo=showLayers(185,6,selected,hullScenes[step]);project();return}
  group.clear();$('labels').replaceChildren();targets=[];labels=[];
  if(detailed){traceInfo=showLayers(frame,choice,selected);project();return}
- const pos=new Map(),scale=+$('spread').value/100,point=(x,y,z=0)=>V(x/1e12,z/1e12*scale,-y/1e12);
+ const pos=new Map(),scale=+$('spread').value/125,point=(x,y,z=0)=>V(x/1e12,z/1e12*scale,-y/1e12);
  const context=$('caller').checked,domain=$('domain').checked;
  const snapshot=d.snapshots[index];
  if(domain){
+  if(absent===6)mesh(ring,mat(0xff9966),point(...d.points[6].slice(1)),.39);
   for(let t=-12;t<=12;t+=3){rod(V(t,0,-12),V(t,0,12),.012,0x88c9d7,.25);rod(V(-12,0,t),V(12,0,t),.012,0x88c9d7,.25)}
   const pts=d.points.filter(p=>p[0]!==absent).sort((a,b)=>Math.atan2(a[2],a[1])-Math.atan2(b[2],b[1]));
   for(let j=0;j<pts.length;j++){
    const [i,x,y]=pts[j],p=point(x,y),q=point(...pts[(j+1)%pts.length].slice(1));
-   rod(p,q,.052,0xf3bf68,.9);const m=mesh(ball,mat(i===6?0xff9264:0xffce75),p,i===6?.32:.21);m.userData.key='point '+i;targets.push(m);
+   rod(p,q,.052,0xf3bf68,.9);const m=mesh(ball,mat(i===6?0xff9264:0xffce75),p,(hover==='point '+i||info.get(hover)?.anchor===i)?.49:i===6?.32:.21);m.userData.key='point '+i;targets.push(m);
    if(i===6||$('names').checked||selected==='point '+i)label(i,p,i===6)
   }
  }
@@ -156,11 +160,11 @@ function rebuild(){
   arrow(p,q,k,sig,hot)
  }
  for(const [key,p]of pos){
-  const o=info.get(key),hot=key===selected||(!selected&&focus.includes(key)),color=o.type==='box'?0x55aa44:o.type==='orb'?0x4488aa:0xb8c7d9;
+  const o=info.get(key),anchor=hover.startsWith('point ')?+hover.slice(6):info.get(hover)?.anchor,hot=key===hover||(anchor!==undefined&&anchor===o.anchor)||key===selected||(!selected&&focus.includes(key)),color=o.type==='box'?0x55aa44:o.type==='orb'?0x4488aa:0xb8c7d9;
   const m=mesh(o.type==='orb'?ball:cube,mat(color,selected&&!near.has(key)&&!hot?.26:1,true),p,key==='demand'?.69:.49);
   m.userData.key=key;targets.push(m);
   if(domain&&o.anchor!==undefined&&($('guides').checked||hot)){
-   const [,x,y]=d.points[o.anchor];rod(p,point(x,y),hot?.036:.015,0xf3bf68,hot?.9:.32)
+   const [,x,y]=d.points[o.anchor];const q=point(x,y);for(let j=0;j<12;j++)rod(p.clone().lerp(q,j/12),p.clone().lerp(q,(j+.56)/12),hot?.036:.015,0xf3bf68,hot?.9:.32)
   }
   if(repair.has(key)||hot){const halo=mesh(ring,mat(repair.has(key)?0xe6b775:0xffffff),p,.78);halo.quaternion.copy(camera.quaternion)}
   if(hot||$('names').checked||key==='demand'||(!selected&&['3-omit','17-more'].includes(key)))label(key,p,hot)
@@ -183,9 +187,10 @@ function pick(e){
  const r=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
  return ray.intersectObjects(targets,false)[0]?.object.userData.key||''
 }
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
+canvas.onpointerleave=()=>{if(hover){hover='';rebuild()}};
+canvas.onpointerdown=e=>{hover='';canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
 canvas.onpointermove=e=>{
- if(!drag){canvas.title=pick(e);return}
+ if(!drag){const k=pick(e);canvas.title=k;if(k!==hover){hover=k;rebuild()}return}
  yaw=drag[2]-(e.clientX-drag[0])*.009;pitch=Math.max(-1.55,Math.min(1.565,drag[3]+(e.clientY-drag[1])*.009));project()
 };
 canvas.onpointerup=e=>{if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){const k=pick(e);selected=k===selected?'':k;
@@ -196,10 +201,11 @@ canvas.onpointercancel=()=>drag=null;
 function magnify(f){zoom=Math.min(4,Math.max(.55,zoom*f));project()}
 canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))};
 $('closer').onclick=()=>magnify(1.2);$('farther').onclick=()=>magnify(1/1.2);
-$('top').onclick=()=>{yaw=0;pitch=1.565;zoom=1.15;project()};
-$('reset').onclick=()=>{yaw=detailed?-.10:-.42;pitch=detailed?.28:.49;zoom=1;selected='';$('spread').value=80;rebuild()};
+$('top').onclick=()=>{yaw=0;pitch=Math.PI/2;project()};
+$('side').onclick=()=>{yaw=0;pitch=0;project()};
+$('reset').onclick=()=>{yaw=detailed?-.10:-.42;pitch=detailed?.28:.49;rebuild()};
 $('clear').onclick=()=>{selected='';rebuild()};
-for(const el of document.querySelectorAll('#prototype input[type=checkbox],#spread'))el.oninput=rebuild;
+for(const el of document.querySelectorAll('#prototype input[type=checkbox]'))el.oninput=rebuild;
 function pause(){clearInterval(playing);playing=0;$('play').textContent='Play'}
 function go(i){pause();stopSequence();selected='';
  if(moving)return hullSeek(i===185?0:i===292?middle:last);

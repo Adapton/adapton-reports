@@ -59,7 +59,7 @@ def thumbnail(number):
                 'style="display:block;width:100%;height:auto" alt="">')
     elif number==23:
         # Initial answer, pivot 4. Keep all five layers and the membership lines.
-        return ('<img src="023/recursive-dcg.webp" width="924" height="648" '
+        return ('<img src="023/pivot-columns.jpg" width="600" height="650" '
                 'style="display:block;width:100%;height:auto" alt="">')
     elif number==22:
         # Sustained crossings at 50K. The last two rows use eight names.

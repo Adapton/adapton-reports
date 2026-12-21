@@ -65,12 +65,11 @@ export function layout(d,mode){
    put(k==='Q'?'index':'emit-'+k,'Publication',x-14,y-14,z-12,k==='Q'?'index':'')
   }
  }else if(hull){
-  for(const [x,z]of d.points)plane.push([x*328,0,z*328]);
+  for(const [x,z]of d.points)plane.push([x*414,0,-z*414]);
   for(const k of keys.filter(k=>k.endsWith('-omit'))){
    const p=pos.get('input-'+num(k)).p;put(k,'Input tree',p[0],p[1]+12,24)
   }
-  const cs=k=>edges.filter(([a,b,t])=>a===k&&b.startsWith('solve-')&&t==='force').map(x=>x[1]);
-  tree('solve',k=>[...new Set(cs(k))],'Recursive calls',330,-28,0,1150);
+  for(const k of keys)if(k.startsWith('solve'))put(k,'Recursive calls',0,0,0);
   d.orders[0].forEach((id,j)=>{
    const name=j===d.points.length?'close':id,x=(j/d.points.length-.5)*1100;
    put('cons-'+name,'Pivot list',x,382,0);put('tail-'+name,'Pivot list',x,398,0);

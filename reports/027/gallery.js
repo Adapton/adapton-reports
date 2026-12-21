@@ -1,6 +1,8 @@
+import {hullSpace} from './hull-space.js'
+import {liftControl} from '../hull-lift.js'
 import {scopeControls,navigation} from '../dcg-controls.js';
 import {Vector3} from '../023/vendor/three.module.min.js';
-import {layout,num,region} from './layout.js';
+import {layout,num,region} from './layout.js?lift=1';
 const $=id=>document.getElementById(id),svg=$('world'),args=new URLSearchParams(location.search),small=args.has('embed'),factor=Number(args.get('scale')),inline=small||!!factor;
 const tabs={quad:'Quadtree',hull:'QuickHull',reverse:'Reversal',sort:'mergeSort',general:'General',bespoke:'Bespoke'};
 const instructions={
@@ -14,6 +16,18 @@ const instructions={
 let lines=Number(args.get('lines'))||9,pair=Number(args.get('pair'))||0,cycling=false,advance,scopeMenu
 let mode=args.get('scene')||'quad',size=128,point=factor?13:1,d,model,part=0,index=0,timer,selected='',frames,az,tilt,zoom,pan,drag,token=0;
 const cache=new Map();
+let lift=1,spaces,hover='',motion,progress=1
+const controls=liftControl($('reset').parentNode,v=>{lift=v;draw()})
+function moveAnchors(){
+ cancelAnimationFrame(motion)
+ const start=performance.now()
+ function tick(t){
+  progress=Math.max(0,Math.min(1,(t-start)/410))
+  draw()
+  if(progress<1)motion=requestAnimationFrame(tick)
+ }
+ tick(start)
+}
 async function packed(key){
  const parts=(await fetchRun('larger/index'))[key]
  if(!parts)throw Error('Unknown recording '+key)
@@ -59,13 +73,24 @@ function analyze(d,part){
  return {rows,before,after,visited,clean,fresh,changes}
 }
 function stop(){clearTimeout(advance);cycling=false;if($('cycle'))$('cycle').textContent='Play all pairs';clearInterval(timer);timer=null;$('play').textContent='Play'}
-function seek(i){index=Math.max(0,Math.min(i,frames.rows.length-1));$('seek').value=index;draw();if(index===frames.rows.length-1){
+function seek(i){const prev=index;index=Math.max(0,Math.min(i,frames.rows.length-1));$('seek').value=index;
+ if(spaces&&prev<frames.split&&index>=frames.split)moveAnchors()
+ else draw();if(index===frames.rows.length-1){
  clearInterval(timer);timer=null
  if(cycling&&part+1<d.movies.length)advance=setTimeout(()=>{choose(part+1);startPlay(true)},650)
  else stop()
 }}
 function choose(p,last=false){
- stop();part=p;frames=analyze(d,p);$('seek').max=frames.rows.length-1;
+ stop();part=p;frames=analyze(d,p);
+ if(spaces){
+  index=0;cancelAnimationFrame(motion);progress=1
+  const target=spaces[p+1].pivots
+  frames.split=frames.rows.findIndex(f=>{
+   const [a,b]=d.edges[f.key]||[]
+   return f.type==='addEdge'&&target.has(a)&&b==='cons-'+target.get(a)&&target.get(a)!==spaces[p].pivots.get(a)
+  })
+  if(frames.split<0)frames.split=frames.rows.length-1
+ }$('seek').max=frames.rows.length-1;
  if(small){
   pair=Math.floor(p/2);d.point=d.edits[pair]-1
   $('pair').value=pair
@@ -87,7 +112,12 @@ async function load(last=false){
  if(small){next.point=next.edits[pair]-1}
 
  if(turn!==token)return;
- d=next;selected='';model=layout(d,mode);
+ d=next;selected='';hover='';model=layout(d,mode);
+ cancelAnimationFrame(motion)
+ spaces=mode==='hull'?d.checkpoints.map((_,i)=>hullSpace(d,model.plane,i)):null
+ controls.hidden=!spaces
+ controls.style.display=spaces?'flex':'none'
+ $('reset').textContent=spaces?'Orbit view':'Oblique'
  $('stage').dataset.dcgLegend='gallery-'+mode;
  $('data').href=big?'larger/index.json':key+'.json';
  if(small)scopeMenu(lines,d.edits,pair)
@@ -102,7 +132,7 @@ async function load(last=false){
  $('layers').onchange=draw;
  for(const btn of $('tabs').querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',btn.dataset.mode===mode);
  if(!small){
-  $('note').textContent=(mode==='quad'?'Guarded, fused construction · point '+point+'.':mode==='hull'?'Circle input · pivot 6.':mode==='sort'?'Balanced, sticky mergeSort · replace a separator key, then restore it.':instructions[mode])+' K2 teaching replay. '+(factor?'The original 1× controls and text refer to the smaller fixture.':'')
+  $('note').textContent=(mode==='quad'?'Guarded, fused construction · point '+point+'.':mode==='hull'?'Point 6 leaves and returns. Hover over a point or call to see its split. Gold dashes connect each pivot to its column. Lift raises the calls by depth.':mode==='sort'?'Balanced, sticky mergeSort · replace a separator key, then restore it.':instructions[mode])+' K2 teaching replay. '+(factor?'The original 1× controls and text refer to the smaller fixture.':'')
  }
  reset();choose(part,last);
 }
@@ -116,7 +146,13 @@ function draw(){
  if(!W||!H)return;
  svg.setAttribute('viewBox','0 0 '+W+' '+H);
  const scope=!!d.program,spatial=mode==='quad'||mode==='hull',flat=tilt===Math.PI/2;
- const origin=spatial?120:25;
+ const origin=spaces?160*lift:spatial?120:25;
+ const changed=spaces&&index>=frames.split
+ const first=spaces?.[part],second=spaces?.[part+1],current=changed?second:first
+ const pivots=current?.pivots
+ const track=hover||selected
+ const anchor=k=>pivots?.get(k)??(/^(point |cons-|tail-)(\d+|close)$/.test(k)?num(k):undefined)
+ const pick=spaces?(anchor(track)??6):undefined
  const factorScope=scope&&!small?Math.max(1,Math.sqrt(d.program.length/128)):1;
  const scale=Math.min((W-42)/(small&&lines<=18?720:mode==='quad'?930:1210),(H-60)/(small&&lines<=18?875:scope?1100:spatial?1190:850))*zoom/factorScope;
  const project=([x,y,z])=>{
@@ -128,7 +164,11 @@ function draw(){
  for(const k of visible){
   const v=model.pos.get(k);if(!v||hidden.has(v.g)||($('only').checked&&!f.visited.has(k))||(flat&&scope))continue;
   if(!last&&!before.has(k)&&!f.visited.has(k))continue;
-  coords.set(k,project(v.p))
+  if(!spaces){coords.set(k,project(v.p));continue}
+  const a=first.pos.get(k)||second.pos.get(k),b=second.pos.get(k)||a
+  if(!a)continue
+  const [x,y,z]=changed?a.map((u,i)=>u+(b[i]-u)*progress):a
+  coords.set(k,project([x,y*lift,z]))
  }
  let base='',structure='',actions='',front='',nodes='',labels='';
  const guides=$('guides').checked;
@@ -151,10 +191,21 @@ function draw(){
   }
  }
  if(mode==='hull'){
-  const order=d.orders[state];
+  const order=d.orders[part+Number(changed)];
+  for(const [k,i]of pivots){
+   const hot=i===pick
+   if(hot){
+    const [,a,b]=k.split('-')
+    base+=poly([a,i,b].map(j=>model.plane[j]),'#ffbe413d','#ffca75')
+   }
+   if(guides||hot){
+    const end=coords.get('tail-'+i)||coords.get(k)
+    if(end)structure+=line(domain[i],end,hot?'#ffca75':'#ffca7545',hot?2:1,'4 5')
+   }
+  }
   for(let j=1;j<order.length;j++){
    base+=line(domain[order[j-1]],domain[order[j]],'#ffca75',1.7);
-   const a='tail-'+order[j-1],b='cons-'+(j===d.points.length-state%2?'close':order[j]);
+   const a='tail-'+order[j-1],b='cons-'+(j===order.length-1?'close':order[j]);
    if(coords.has(a)&&coords.has(b))structure+=line(coords.get(a),coords.get(b),'#a3c7db')
   }
   if(guides)for(const [k,v]of Object.entries(links))if(k.startsWith('input-')&&coords.has(k))
@@ -162,7 +213,8 @@ function draw(){
  }
  if(spatial)domain.forEach(([x,y],id)=>{
    const picked=id===(mode==='quad'?point:6),mark=d.points[id][2],r=picked?6:mode==='quad'?3:2.4;
-   base+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(gone&&picked?'none':'#ffc26a')+'" stroke="'+(picked?'#ff9e57':'#172e36')+'"/>';
+   if(spaces&&id===pick)labels+='<circle pointer-events="none" cx="'+x+'" cy="'+y+'" r="9" stroke="#ffca75" fill="none" stroke-width="2"/>'
+   base+='<circle '+(spaces?'data-k="point '+id+'" ':'')+'cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(gone&&picked?'none':'#ffc26a')+'" stroke="'+(picked?'#ff9e57':'#172e36')+'"/>';
    if(mark)base+='<path d="M'+x+' '+(y-6)+'l6 6 -6 6 -6 -6Z" fill="none" stroke="white"/>';
    if(picked)labels+=text([x,y],id,'#ffc965')
  });
@@ -216,9 +268,11 @@ function draw(){
   (thunk?'<circle r="'+r+'" fill="'+c+'"/>':'<rect x="'+(-r)+'" y="'+(-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" fill="'+c+'"/>')+
   (last&&f.visited.has(k)&&after.has(k)&&before.has(k)?ring(2,changes.has(k)?'#ff9865':'#cf9aff'):'')+
   (f.repair.has(k)?ring(3,'#ffbd67'):'')+(hot?ring(6,'#8affec'):'')+(sel?ring(9,'white'):'')+'</g>';
+  if(spaces&&anchor(k)===pick)labels+='<circle pointer-events="none" cx="'+x+'" cy="'+y+'" r="'+(r+4)+'" stroke="#ffca75" fill="none" stroke-width="2"/>'
   if(sel||hot||model.labels.has(k))labels+=text([x,y],sel||hot?k:model.labels.get(k));
   if(last&&after.has(k)!==before.has(k))labels+=text([x+7,y+3],after.has(k)?'+':'−','#ffcc76')
  }
+ if(spaces&&track&&anchor(track)!==undefined)labels+=text(domain[pick],'P'+pick,'#ffcd78')
  svg.innerHTML=base+structure+actions+front+nodes+labels;
  $('frame').textContent=index+' / '+(frames.rows.length-1);
  $('fill').style.width=100*quiet/before.size+'%';
@@ -255,9 +309,9 @@ $('remove').onclick=()=>choose(2*pair);$('restore').onclick=()=>choose(2*pair+1)
 $('seek').oninput=()=>{stop();seek(+$('seek').value)}
 for(const id of ['guides','all','only'])$(id).onchange=draw
 $('clear').onclick=()=>{selected='';draw()}
-$('reset').onclick=()=>{reset();draw()}
-$('top').onclick=()=>{reset();tilt=Math.PI/2;az=0;zoom=small&&lines===9?1.44:small?1.12:d.program?1.15:1.45;draw()}
-$('side').onclick=()=>{reset();tilt=0;az=1.52;draw()}
+$('reset').onclick=()=>{if(spaces){az=-.31;tilt=.31}else reset();draw()}
+$('top').onclick=()=>{if(!spaces)reset();tilt=Math.PI/2;az=0;zoom=spaces?zoom:small&&lines===9?1.44:small?1.12:d.program?1.15:1.45;draw()}
+$('side').onclick=()=>{if(!spaces)reset();tilt=0;az=1.52;draw()}
 function magnify(z){zoom=Math.min(20,Math.max(.25,zoom*z));draw()}
 $('zoomOut').onclick=()=>magnify(.8);$('zoomIn').onclick=()=>magnify(1.25)
 $('fit').onclick=()=>{
@@ -272,7 +326,11 @@ $('fit').onclick=()=>{
 svg.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001))}
 svg.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,a:az,t:tilt,p:pan,k:e.target.closest('[data-k]')?.dataset.k};svg.setPointerCapture(e.pointerId)}
 svg.onpointermove=e=>{
- if(!drag)return
+ if(!drag){
+  const k=e.target.closest('[data-k]')?.dataset.k||''
+  if(spaces&&hover!==k){hover=k;draw()}
+  return
+ }
  const x=e.clientX-drag.x,y=e.clientY-drag.y
  if(Math.hypot(x,y)<4)return
  drag.moved=true
@@ -281,6 +339,7 @@ svg.onpointermove=e=>{
  draw()
 }
 svg.onpointerup=()=>{if(drag&&!drag.moved){selected=drag.k||'';draw()}drag=null}
+svg.onpointerleave=()=>{if(hover){hover='';draw()}}
 svg.onpointercancel=()=>drag=null
 const resetPan=navigation(svg,$('reset').parentElement,(x,y)=>{if(drag)drag.moved=true;pan=[x,y];draw()})
 window.addEventListener('resize',draw)
