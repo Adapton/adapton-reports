@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 .listing{display:grid;grid-template-columns:minmax(0,2fr) minmax(170px,1fr);gap:18px;margin-top:18px}pre{background:var(--tint);padding:16px;font-size:15px;margin:0}aside{border-left:2px solid var(--a);padding-left:12px;font:17px/1.5 Georgia,serif}code b{color:var(--b)}code i{color:var(--a);font-style:normal}
 @media(max-width:690px){.listing,.tiles{grid-template-columns:1fr}.tiles{gap:12px}.tile{padding:9px 0}body{font-size:16px}.lead{font-size:20px}}
 </style>
-<header><a href="../">← Adapton implementation notes</a><nav><a href="../030/#conclusion">Report 030</a><a href="#setup">Experiment</a><a href="#evidence">Evidence</a><a href="#merge-work">Merge sort</a><a href="#discussion">Discussion</a><a href="#code">Listings</a></nav></header>
+<header><a href="../">← Adapton implementation notes</a><nav><a href="../030/#conclusion">Report 030</a><a href="#setup">Experiment</a><a href="#evidence">Evidence</a><a href="#merge-work">Merge sort</a><a href="#storage">Rust allocations</a><a href="#discussion">Discussion</a><a href="#code">Listings</a></nav></header>
 <main>
 <p class="meta">Report 031 · Work in progress · 22 December 2026</p>
 <h1>When can Adapton reuse the wiring?</h1>
@@ -124,6 +124,32 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 </tbody></table></div>
 <p><small>Here we take the median across rotations for each edit before taking the median within a group. An edit in the first group can still cause an Adapton chunk to run. The groups describe Incremental’s behavior.</small></p>
 <p>For the same 151 edits, Rust Adapton requested about 936 kB per edit and Incremental about 220 kB. This is a clue about temporary storage. An allocator request can include unused capacity, and a resize can reuse memory. The experiment does not isolate the time spent allocating.</p>
+<h3 id="storage">Why does Rust Adapton request more bytes while emitting fewer items?</h3>
+<p><strong>Most requests come from the output vector of the lazy merge.</strong> We traced the same 896 edits again. The total requested bytes matched the earlier trace on every edit for both clients. Of Adapton’s 193.5 kB per edit, 168.4 kB went to reserving, growing and shrinking these vectors. Incremental requested 43.1 kB in total, including 30.5 kB for merge vectors.</p>
+<p>The clients store different things. Incremental packs the key and original position into 8 bytes. Adapton’s stream entry occupies 32 bytes on this build. It carries a key, position, separator flag and a shared symbol handle. A clone of the handle shares the symbol. Even with perfectly sized merge buffers, the entries emitted per edit represent about 48.5 kB in Adapton and 30.5 kB in Incremental.</p>
+<div class="scroll"><table><thead><tr><th>Mean kB per edit</th><th>Adapton</th><th>Incremental</th></tr></thead><tbody>
+<tr><td>Initial merge buffers</td><td>65.3</td><td>30.5</td></tr>
+<tr><td>Merge growth requests</td><td>54.6</td><td>0</td></tr>
+<tr><td>Merge shrink requests</td><td>48.5</td><td>0</td></tr>
+<tr><td>Filtering and sorting leaves</td><td>21.1</td><td>7.2</td></tr>
+<tr><td>Publication buffers</td><td>0</td><td>5.2</td></tr>
+<tr><td>All remaining sites</td><td>4.0</td><td>0.1</td></tr>
+</tbody></table></div>
+<p>Incremental knows the combined lengths when it merges two runs. Adapton discovers a chunk’s end as it reads the streams. At K9, each call starts by reserving 512 entries, or 16,384 bytes. On the 745 edits where Incremental stopped at a leaf, Adapton still ran one merge per edit and emitted about 147 entries on average. On the other edits, a long chunk could outgrow its initial reservation. The vector then grows, sometimes repeatedly, before the client asks to return any unused capacity.</p>
+<h3>How much of that traffic is new space?</h3>
+<p>The original counter charges the entire target size of each resize. A vector growing from 16 to 32 kB contributes 32 kB, and shrinking it to 20 kB adds another 20 kB. Across this replay, none of the 3,570 merge shrinks changed the address. They still counted toward traffic. Counting new allocations and only positive increases in requested capacity gives <strong>113.5 kB per edit for Adapton and 43.1 kB for Incremental</strong>. This measure also excludes space the allocator might need temporarily while moving a buffer.</p>
+<p>After the initial demand, outstanding requested storage averaged 5.82 MB for Adapton and 3.17 MB for Incremental above the pre-build baseline. After all edits those figures were 6.99 and 3.18 MB. They include the graph, retained inputs and outputs, and other live allocations. We did not measure process memory or attribute the remaining live bytes to individual graph objects.</p>
+<h3>Should the merge reserve less, or skip shrinking?</h3>
+<p>We varied only the buffer policy. <strong>Bounded</strong> caps the opening reservation at the number of entries still visible in the two current input chunks. The vector can grow normally if the merge forces another chunk. <strong>Keep</strong> skips the final shrink. We crossed these choices, verified the same answers and work counts, and timed the four Adapton builds alongside Incremental on the same runner.</p>
+<div class="scroll"><table><thead><tr><th>Rust client</th><th>Requests kB/edit</th><th>End MB</th><th>Setup ms</th><th>Repairs ms</th><th>Session ms</th></tr></thead><tbody>
+<tr><td>Adapton · original</td><td>193.5</td><td>6.99</td><td>6.12</td><td>8.97</td><td>15.14</td></tr>
+<tr><td>Adapton · keep</td><td>145.0</td><td>12.26</td><td>6.80</td><td>8.82</td><td>15.76</td></tr>
+<tr><td>Adapton · bounded</td><td>165.5</td><td>6.99</td><td>6.01</td><td>8.46</td><td>14.53</td></tr>
+<tr><td>Adapton · bounded + keep</td><td>124.7</td><td>8.57</td><td>6.21</td><td>8.44</td><td>14.66</td></tr>
+<tr><td>Incremental · structural</td><td>43.1</td><td>3.18</td><td>2.59</td><td>3.17</td><td>5.82</td></tr>
+</tbody></table></div>
+<p><small>Decimal units. Requests include full resize targets. End MB is the mean outstanding requested size above baseline at the final demand. Times are medians over five rotations and then seven seeds, computed separately per column. Compare rows within this run. Timing binaries contain no allocation probes.</small></p>
+<p>Bounded reservation with shrinking reduced both repair and session time on all seven seeds while preserving the original ending size. Keeping spare capacity alone made the traffic counter look better while increasing live storage and slowing the session on every seed. Even the fastest Adapton policy left a substantial gap to Incremental.</p>
 <h2 id="discussion">Discussion</h2>
 <h3>What happens on the first unexpected read?</h3>
 <p>Consider the <a href="../030/#binding">shadowed binding</a>. Removing a declaration exposes an earlier binding. Retain the already recorded prefix of the trace and switch to ordinary tracking before performing the new read. A shorter trace must retire unused edges. A write must take effect exactly once. Restarting a partially executed thunk could duplicate its effects.</p>
@@ -146,7 +172,7 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <li><strong>What an item costs.</strong> The OCaml adapter stores references to pairs of keys and symbols. A comparison may follow those references to inspect the key and break ties. The packed control and Rust adapter order a single integer per item. The control changes comparison, storage and access together.</li>
 <li><strong>How a run is built.</strong> OCaml initializes an array with a callback per output slot. Rust reserves a vector, pushes selected values and copies the remaining slice. The two leaf sorts also differ. We did not time those operations in isolation.</li>
 <li><strong>What gets copied at publication.</strong> OCaml Incremental takes an array slice. Rust can share the whole run if trimming would keep every entry. The Adapton clients publish named chunks. OCaml copies the live range and Rust can share an intact chunk.</li>
-<li><strong>What a saved merge costs.</strong> Adapton can emit fewer items while maintaining more named chunks, continuations and dependencies. The OCaml stream builds a reversed list before filling an array. Rust reserves a chunk vector, clones items with their symbols and shrinks the buffer. Allocation traffic captures some of this work. It cannot tell us how much time went to collection, reference counting or cache misses.</li>
+<li><strong>What a saved merge costs.</strong> Adapton can emit fewer items while maintaining more named chunks, continuations and dependencies. The OCaml stream builds a reversed list before filling an array. Rust reserves a chunk vector, clones items with their symbols and shrinks the buffer. The <a href="#storage">Rust storage replay</a> identifies the merge buffers as the largest source of requests. It leaves open the separate costs of moving items, reference counting and traversing the graph.</li>
 </ol>
 <h3>Which boundary does Incremental enforce?</h3>
 <p>During stabilization, writes to existing input variables become visible to watches on the next pass. Computed results can flow immediately and <code>bind</code> can construct a different graph during that pass. A fixed map graph is an additional opportunity available to some clients. The <a href="../030/#delayed">QuickHull inspector</a> tests the other direction. A publisher writes a named cell, then a reader must return the new value in that demand. A specialization must preserve this behavior or leave the interaction on the ordinary path.</p>
@@ -154,10 +180,12 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <p>Jane Street’s <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L159-L191">dynamic binding</a> and <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L1421-L1442">variable visibility rules</a> separate dependency choice from update timing. The <a href="https://github.com/matthewhammer/adapton-recipe/blob/45caa7058eff501ee67e563466547b84c9b349a2/ott-tex/adapton-recipe.tex#L1272-L1274">extended Adapton recipe</a> supplies delayed writes with signaling on delivery. Those semantics offer a separate extension for libraries that currently support named spaces. The proposed experiment requires no change to when a write becomes visible.</p>
 <h2>Conclusion</h2>
 <p>In the sorted view, equality determines how often a change reaches a merge. Once the ports agree on that work, the representation still matters. Packing the OCaml runs closed the gap in total repair time and gave Incremental a small session lead. The slower edits still favored Adapton in OCaml. For an editor, the cost of opening the view and the wait after a disruptive edit can point to different choices.</p>
+<p>The Rust replay also points to a small change worth testing on other demands. Size the opening buffer from the inputs already in view and return unused capacity. That kept memory use in check and made the session faster. The larger performance gap remains open.</p>
 <p>The matrix editor can tell Adapton more than when its inputs change. It can also say which reads a tile will make. Start by measuring the cost of recording those reads again. If that cost matters, compare recognizing the pattern with letting the client declare it. An edit can preserve the answer while changing which input matters next. A safe optimization must keep that new dependency even when it can spare downstream readers any further work.</p>
 <h2>Reproduction</h2>
 <p>Use the <a href="https://github.com/Adapton/adapton-ml/tree/fd1a6ea505ddde31fae6cf5d6d115984b4020e6a/tools/report030/blocks">pinned computation and driver</a> and <a href="https://github.com/Adapton/adapton-ml/actions/runs/51132538461">measurement job</a>. The table uses <a href="../030/polished/matrix-512-A.json">A traces</a> and <a href="../030/polished/matrix-512-B.json">B traces</a>. Each file has three rotations per seed for seeds 12345 through 12347. Divide nanoseconds by a million for milliseconds.</p>
 <p>For merge sort, use the <a href="https://github.com/Adapton/adapton-ml/tree/7d2f1776a1c8fec7592f65fb0a42cd5d9f1e10de/tools/report030/work">OCaml driver and probes</a> (<a href="https://github.com/Adapton/adapton-ml/actions/runs/51155105958">job</a>, OCaml 5.2.1, Incremental v0.17.0, AMD EPYC 7763) and the <a href="https://github.com/Adapton/adapton-rs/tree/829a6c0e829b54f5df12b02bfa87c32f011d910d/tools/report030/work">Rust driver and probes</a> (<a href="https://github.com/Adapton/adapton-rs/actions/runs/51152947216">job</a>, rustc 1.100.1, incremental 0.2.8, AMD EPYC 9V74). Seeds 12345–12351 each rotate through four OCaml orders or three Rust orders. Run <a href="work/analyze.py">analyze.py</a> on the archived <a href="work/ml.jsonl">OCaml</a> and <a href="work/rs.jsonl">Rust</a> records, then <a href="work/tables.py">tables.py</a> to rebuild the tables. The <a href="work/README.md">field guide</a> explains how the checks and timings line up.</p>
+<p>The Rust allocation replay uses a <a href="https://github.com/Adapton/adapton-rs/tree/c0bfbf369038b667e46f7f2beff9b420ed2a2039/tools/report030/work">separate diagnostic driver</a> and <a href="https://github.com/Adapton/adapton-rs/actions/runs/51158357841">job</a> on AMD EPYC 7763 with rustc 1.100.1. Run <a href="work/storage.py">storage.py</a> alongside the <a href="work/storage.jsonl">archived measurements</a> and the earlier Rust records. The analysis checks every edit against the original counters. See the <a href="work/README.md">field guide</a> for accounting boundaries.</p>
 <h2 id="code">Appendix · The same tile in OCaml</h2>
 <div class="listing"><pre><code><i>multiply</i> i j starts.(i) (stop i)
   (<b>if</b> dense <b>then</b> [||] <b>else</b> blocks.(j))
@@ -177,6 +205,11 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <div class="listing"><pre><code><b>if</b> identity {
     node.<i>set_cutoff_fn</i>(Arc::ptr_eq);
 }</code></pre><aside>In Rust, only the physical control opts into comparing allocation identity. The ordinary packed vector uses equality by contents.</aside></div>
+<h3>How much space to reserve in the Rust merge</h3>
+<div class="listing"><pre><code><b>let</b> visible =
+    xc.as_ref().map_or(0, |x| x.chunk.len()-i)
+  + yc.as_ref().map_or(0, |y| y.chunk.len()-j);
+visible.<i>min</i>(1 &lt;&lt; (*k).min(10))</code></pre><aside>Only the initial capacity changes. The two offsets count items already consumed. Calculating this hint reads no future chunk and adds no dependency.</aside></div>
 </main>
 <script>
 const grid=document.querySelector('#product');
