@@ -68,3 +68,15 @@ The watched variable starts empty (encoded as −1). Check every hull and
 direct read against the independent monotone chain and leftmost input.
 Check the deferred path against the previous state. This is an untimed
 publication test. The original pivot trace and the scaling runs are unchanged.
+
+To regenerate the replay, save the endpoint comparison job log as
+`endpoint.log` and run these commands from this directory with the
+consensus checkout above. The collector validates every printed ID,
+hull length and observation before joining the results to the original
+integer coordinates. The Core answers come from the oracle verified by
+the [cross-port job](https://github.com/Adapton/adapton-consensus/actions/runs/51094159224).
+
+```sh
+PYTHONPATH=/path/to/adapton-consensus/tools python3 collect_endpoint.py endpoint.log
+python3 build.py
+```
