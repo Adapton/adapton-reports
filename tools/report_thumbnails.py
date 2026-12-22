@@ -30,7 +30,16 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==29:
+    if number==30:
+        rect(0,0,300,190,'#102c36',10)
+        for y,label,peer in [(19,'Rust','Salsa'),(105,'OCaml','Incremental')]:
+            text(150,y+5,label,13,'#e0eee8',650)
+            for x,name,c in [(72,'Adapton','#82dfc2'),(228,peer,'#ffb77e')]:
+                rect(x-57,y+17,114,41,c,6,.16)
+                text(x,y+43,name,16,c,650)
+            path(f'M130 {y+37}h40','#b8d2cf')
+            dot(150,y+37,5,'#e0eee8')
+    elif number==29:
         rect(0,0,300,190,'#102532',9)
         for i in range(6):
             for j in range(6):

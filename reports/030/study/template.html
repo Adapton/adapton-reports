@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>030 · What does one repair cost? | Adapton</title>
+<style>
+:root{color-scheme:light dark;--bg:#f8f8f2;--ink:#142e36;--muted:#49646b;--line:#ccd8d3;--a:#007660;--b:#ab4620;--f:#605898;--tint:#e5f0ea}
+@media(prefers-color-scheme:dark){:root{--bg:#102329;--ink:#edf4ec;--muted:#abc1bb;--line:#385057;--a:#72dfbe;--b:#ffa978;--f:#bdb4ff;--tint:#1e3a3a}}
+*{box-sizing:border-box}body{max-width:1140px;margin:auto;padding:24px 4vw 72px;background:var(--bg);color:var(--ink);font:17px/1.58 system-ui,sans-serif}a{color:var(--a);text-underline-offset:3px}header,nav,.flex,.keys{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header,.flex{justify-content:space-between}header{font-size:14px;border-bottom:1px solid var(--line);padding-bottom:15px}p,li{max-width:78ch}h1,h2,h3{line-height:1.1}h1,h2{font-family:Georgia,serif;font-weight:500;letter-spacing:-.038em}h1{font-size:clamp(42px,6vw,78px);margin:42px 0 10px}h2{font-size:36px;margin:46px 0 14px}h3{font-size:21px;margin:6px 0 12px}.lead{font:23px/1.43 Georgia,serif;max-width:62ch}.note,small{font-size:14px;color:var(--muted)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:26px}.pair>section{min-width:0;border-top:2px solid var(--ink);padding-top:12px}.keys{font-size:14px;font-weight:650;gap:12px}.keys a{text-decoration:none}.keys a:before{content:' ';display:inline-block;width:19px;border-top:3px solid;margin:0 5px 4px 0}.keys .b:before{border-top-style:dashed}.keys .f:before{border-top-style:dotted}.a{color:var(--a)}.b{color:var(--b)}.f{color:var(--f)}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:7px 10px;cursor:pointer}button:hover,button[aria-pressed=true],tr.selected{background:var(--tint)}.ctrl{padding:16px 0;font-size:15px}select{font-weight:600;max-width:100%}input{accent-color:var(--a);width:100%;margin:10px 0}svg{width:100%;display:block;touch-action:pan-y}svg text{fill:var(--muted);font:12px system-ui}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);padding:8px 6px}th:first-child,td:first-child{text-align:left}td button{font-weight:600;border:0;padding:2px;background:none;text-decoration:underline;text-underline-offset:3px}td strong{color:var(--a)}.out{font-variant-numeric:tabular-nums;font-size:14px}.out p{margin:7px 0}.out span{display:inline-block;margin-right:10px}#desc{margin:0 0 22px}summary{cursor:pointer;font-weight:bold}footer{border-top:1px solid var(--line);padding-top:20px;margin-top:35px}label{font-size:15px}code{font-size:.91em}
+@media(max-width:800px){.pair{grid-template-columns:1fr}.ctrl{gap:9px}header{gap:8px}nav{gap:10px}h2{font-size:30px}body{font-size:16px}.lead{font-size:21px}}
+</style>
+<header><a href="../">← Adapton implementation notes</a><nav><a href="#explorer">Explorer</a><a href="#results">All traces</a><a href="#methods">Methods</a></nav><span>030 &nbsp; / &nbsp; 21 Dec 2026</span></header>
+<main>
+<h1>What does one repair cost?</h1>
+<p class="lead">We ran the same ten edit traces in Rust and OCaml. Adapton finished ahead of Salsa on all ten Rust traces. Jane Street Incremental finished ahead of Adapton on all ten OCaml traces.</p>
+<p>Those results compare median total times, including the initial build. A third method changes the picture. Recomputing every operation from scratch was fastest on nine Rust traces and seven OCaml traces. Most fixtures are small enough that building a dependency graph costs more than it saves.</p>
+<p>Tree merge sort is the clearest exception. Starting with 300 items, remove the first item, replace the value at slot 107, then continue for 22 more edits. In Rust, Adapton first pulls ahead of fresh evaluation at edit 21. In OCaml it first does so at edit 4. See what happens when you change the same calculation to a list.</p>
+<h2 id="explorer">Follow the edits</h2>
+<p>Each line uses the same operations within a language. Open the <a href="https://github.com/Adapton/adapton-rs/blob/66f1f794ee0b3c24e88662f197090c728b89cefe/tools/report030/src/main.rs">Rust driver</a> or <a href="https://github.com/Adapton/adapton-ml/blob/9128b9439407a129f1dedaabd902307f4b1c11c2/tools/report030/trial.ml">OCaml driver</a> to follow the code.</p>
+<ul>
+<li id="a"><b class="a">adapton-rs</b> and <b class="a">adapton-ml</b> assign names to input cells and operation thunks. An edit writes the affected cells. Forcing the root repairs the demanded computation.</li>
+<li id="b"><b class="b">Salsa</b> stores inputs and graph links on database nodes. A tracked Rust query reads each node and recursively asks for its operands. <b class="b">Incremental</b> watches OCaml variables and maps operations over their dependencies. It stabilizes one observed root and uses structural equality to stop propagation.</li>
+<li id="f"><b class="f">Fresh</b> keeps the current inputs and a scratch array. Each demand evaluates every operation once in dependency order. It uses the same merges and type rules as its two peers.</li>
+</ul>
+<div class="flex ctrl"><select aria-label="Workload" id="case"></select><div><button id="total" aria-pressed="true">Cumulative</button> <button id="step" aria-pressed="false">One demand</button></div></div>
+<p class="note" id="desc"></p>
+<div class="pair" id="plots"></div>
+<label for="pos" id="poslabel"></label><input id="pos" type="range" min="0" step="1">
+<p class="note">Move across either plot or use the slider. Each chart has its own scale in microseconds. Demand zero includes setup and the first answer. Cumulative points are medians of complete prefixes. Brackets show the middle half of 21 runs. Ratios divide each peer’s median by Adapton’s, so above 1 means Adapton took less time.</p>
+<h2 id="results">All ten traces</h2>
+<p>Choose a row to load both plots. Each number is the median total in microseconds, with the fastest in each language in <strong>bold</strong>. The rightmost column in each group counts the rounds in which Adapton finished before the other incremental engine.</p>
+<div class="scroll"><table><thead><tr><th>Trace</th><th colspan="4">Rust</th><th colspan="4">OCaml</th></tr><tr><th>Workload</th><th>Adapton</th><th>Salsa</th><th>Fresh</th><th>Wins / 21</th><th>Adapton</th><th>Incremental</th><th>Fresh</th><th>Wins / 21</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Where the time went</h2>
+<p><b>Tree merge sort.</b> In Rust, Adapton spent a median 177 µs building the graph and 157 µs on all repairs. Fresh evaluation started at 34 µs and spent 330 µs on the edits. The final difference is small. Adapton beat Fresh in 13 of 21 rounds. In OCaml, Incremental used 274 µs overall, compared with 577 µs for Adapton and 1,276 µs for Fresh.</p>
+<p>Switch to <b>One demand</b> to see the steps behind the OCaml curves. At edit 8, Adapton briefly gives back some of its lead over Fresh. At edit 16, Fresh has a large spike. The timings alone cannot tell us whether allocation, garbage collection or another cost caused either spike.</p>
+<p><b>Type checking.</b> Changing the first definition to a float makes its client report one error. Restoring the integer clears it. OCaml Adapton delivered the initial answer slightly sooner than Incremental, but the seven subsequent demands took 19.4 µs in Adapton and 3.8 µs in Incremental. Fresh took 7.0 µs for the whole trace. Medians of separate phases need not add to the median total.</p>
+<p><b>Shape matters.</b> The list plans combine chunks from right to left. The tree plans split the same chunks into balanced halves. A change near the end of the list can rebuild many intermediate results. Both incremental engines in each language took less total time on the balanced merge than on the list merge. OCaml list concatenation can also share an unchanged tail, whereas the Rust joins copy elements into a new vector.</p>
+<h2 id="methods">What the comparison covers</h2>
+<p>These are small, matched computations over the <a href="https://github.com/Adapton/adapton-consensus/blob/v8/experiments.json">eight v8 manifest cases</a> and two <a href="https://github.com/Adapton/adapton-consensus/blob/v8/tools/check_settled.py">bounded checkpoint examples</a>. We checked every element of 137 answers per method against independent standard oracles before taking timings. The four libraries share the same dependency plans. Only the input and required answer are standardized here. No claim of equal internal histories follows.</p>
+<p>For sorting and conversion, we cut the input at level 2 using stable symbol hashes and keep the initial boundaries, including empty chunks. The 75 initial chunks have lengths from 1 to 17 with a median of 3. Each edit supplies a prepared replacement chunk. The root returns all surviving values. The type cases use direct dependencies, including derived spellings on rename. They omit hash-trie construction, parsing and textual refactoring. QuickHull specializes immutable partitions and skips the publication probe. The full algorithms, alternate trie grids, counter windows and alternating-root control would answer different questions.</p>
+<p>Each job rotated the three methods over 21 rounds, starting a new process per trace and method. Timers include graph setup, writes, repair and root retrieval. They exclude process launch, library loading, plan generation, parsing, output formatting and teardown. Rust used immutable shared vectors and <code>Instant</code>. OCaml used lists and Mtime 2.2.0. Both ran on GitHub-hosted Linux runners reporting AMD EPYC 9V74 CPUs, in separate jobs. Compare timings within each language. Neither these short traces nor this particular mapping establishes a general library ranking.</p>
+<p>Rust 1.95.0, adapton-rs 0.3.0 and Salsa 0.28.7 · OCaml 5.2.1, adapton-ml 0.3.0 and Incremental v0.17.0. The <a href="study/README.md">workload card</a> and <a href="study/plans.py">plan compiler</a> record the changes from the standard. See the <a href="https://github.com/Adapton/adapton-reports/actions/runs/50917052556">measured jobs</a>, <a href="study/runs.json">raw nanoseconds</a> and <a href="study/run.py">runner</a>.</p>
+</main><footer><a href="../029/">← 029 · Watch an edit propagate</a> &nbsp; · &nbsp; <a href="../">All reports</a></footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),pick=$('case'),pos=$('pos');
+const cases={
+'mergesort-tree':['Merge sort · tree','Stable merge of 75 chunks arranged as a balanced tree. Remove and replace values by original slot.'],
+'mergesort-list':['Merge sort · list','The same chunks and edits, merged from right to left.'],
+'listtree-tree':['Conversion · tree','Concatenate the same chunks in a balanced tree, preserving input order.'],
+'listtree-list':['Conversion · list','Concatenate from right to left, preserving input order.'],
+'typecheck':['Type check','Eight pairs of definitions. Replace an integer, change its type, then restore it.'],
+'typecheck-rename-8':['Rename · 8','Five renames across eight definitions. Demand spellings and diagnostic codes.'],
+'typecheck-rename-17':['Rename · 17','Five renames across seventeen definitions. Demand spellings and diagnostic codes.'],
+'typecheck-scope':['Scope','Move and shadow binders across six slots. Demand identities and diagnostic codes.'],
+'QuickHull':['QuickHull · pivot','Remove pivot 6 and restore it. Demand the complete ordered hull.'],
+'mergeSort-key':['Merge sort · key','Change the second key from 2 to 6 and back. Ties preserve input order.']};
+const langs=['rust','ocaml'],names=[['adapton-rs','Salsa','Fresh'],['adapton-ml','Incremental','Fresh']];
+const fmt=x=>(x/1000).toLocaleString('en-US',{maximumFractionDigits:2}),sum=a=>a.reduce((v,x)=>v+x,0);
+function stats(rows,i,cum){
+ const a=rows.map(r=>cum?sum(r.slice(0,i+1)):r[i]).sort((x,y)=>x-y);
+ return [a[10],a[5],a[15]];
+}
+const methods=(lang,k)=>[data[lang][k].adapton,data[lang][k][lang==='rust'?'salsa':'incremental'],data[lang][k].fresh];
+let cum=true,end,series;
+for(const [k,[name]] of Object.entries(cases)){
+ pick.add(new Option(name,k));
+ const row=$('rows').insertRow();row.id='row-'+k;
+ row.innerHTML='<td><button>'+name+'</button></td>';
+ row.querySelector('button').onclick=()=>{pick.value=k;load();$('explorer').scrollIntoView()};
+ for(const l of langs){
+  const ms=methods(l,k),v=ms.map(r=>stats(r,r[0].length-1,true)[0]);
+  for(const x of v)row.insertCell().innerHTML=x===Math.min(...v)?'<strong>'+fmt(x)+'</strong>':fmt(x);
+  row.insertCell().textContent=ms[0].filter((r,i)=>sum(r)<sum(ms[1][i])).length+'/21';
+ }
+}
+function load(reset=true){
+ const k=pick.value;
+ end=data.rust[k].fresh[0].length-1;
+ pos.max=end;if(reset)pos.value=end;
+ $('desc').textContent=cases[k][1]+' '+end+' edits.';
+ document.querySelectorAll('tbody tr').forEach(r=>r.classList.toggle('selected',r.id==='row-'+k));
+ $('total').setAttribute('aria-pressed',cum);$('step').setAttribute('aria-pressed',!cum);
+ $('plots').innerHTML='';
+ series=langs.map((l,j)=>{
+  const ms=methods(l,k).map(rs=>rs[0].map((_,i)=>stats(rs,i,cum)));
+  const max=Math.max(...ms.flat().map(t=>t[0]))*1.05;
+  const X=i=>56+388*i/end,Y=v=>221-192*v/max;
+  let svg='<text x="4" y="14">µs</text>';
+  for(let i=0;i<=4;i++){
+   const v=max*i/4,y=Y(v);
+   svg+='<path stroke="var(--line)" d="M56 '+y+'H444"/><text x="49" y="'+(y+4)+'" text-anchor="end">'+(v>=100000?Math.round(v/1000):fmt(v))+'</text>';
+  }
+  for(let i=0;i<=end;i++)if(i===end||i%Math.ceil(end/6)===0)
+    svg+='<text x="'+X(i)+'" y="242" text-anchor="middle">'+i+'</text>';
+  svg+='<text x="250" y="261" text-anchor="middle">Edits</text>';
+  let links='';
+  ms.forEach((arr,m)=>{
+    const c='abf'[m],color='var(--'+c+')';
+    links+='<a href="#'+c+'" class="'+c+'">'+names[j][m]+'</a>';
+    svg+='<polyline fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="2.6" stroke-dasharray="'+['none','8 4','2 4'][m]+'" points="'+arr.map((v,i)=>X(i)+','+Y(v[0])).join(' ')+'"/>';
+    svg+='<circle id="dot'+j+m+'" r="4" fill="'+color+'" stroke="var(--bg)"/>';
+  });
+  const panel=document.createElement('section');
+  panel.innerHTML='<h3>'+['Rust','OCaml'][j]+'</h3><div class="keys">'+links+'</div><svg viewBox="0 0 462 268" role="img" aria-label="'+l+' '+cases[k][0]+', median microseconds by edit">'+svg+'<path stroke="var(--muted)" opacity=".55" id="guide'+j+'"/></svg><div class="out" id="out'+j+'"></div>';
+  $('plots').append(panel);
+  function point(e){const r=e.currentTarget.getBoundingClientRect();pos.value=Math.round(((e.clientX-r.left)*462/r.width-56)*end/388);read()}
+  panel.querySelector('svg').onpointermove=point;panel.querySelector('svg').onclick=point;
+  return {ms,X,Y}
+ });
+ read()
+}
+function read(){
+ const i=+pos.value;
+ $('poslabel').textContent=i===0?'Initial build and first demand':(cum?'Through edit ':'Edit ')+i+' of '+end;
+ series.forEach(({ms,X,Y},j)=>{
+  $('guide'+j).setAttribute('d','M'+X(i)+' 23V221');
+  $('out'+j).innerHTML='<b>'+(!i?'Initial build':(cum?'Through edit ':'Edit ')+i)+'</b> · median [Q1, Q3] in µs'+ms.map((a,m)=>{
+   const [v,lo,hi]=a[i],dot=$('dot'+j+m);
+   dot.setAttribute('cx',X(i));dot.setAttribute('cy',Y(v));
+   return '<p><span class="'+'abf'[m]+'">'+names[j][m]+'</span>'+fmt(v)+' ['+fmt(lo)+', '+fmt(hi)+'] '+(m&&ms[0][i][0]?' · '+(v/ms[0][i][0]).toFixed(2)+'×':'')+'</p>'
+  }).join('');
+ })
+}
+pick.onchange=()=>load();pos.oninput=read;
+$('total').onclick=()=>{cum=true;load(false)};$('step').onclick=()=>{cum=false;load(false)};
+load();
+</script></html>
