@@ -15,12 +15,12 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 .listing{display:grid;grid-template-columns:minmax(0,2fr) minmax(170px,1fr);gap:18px;margin-top:18px}pre{background:var(--tint);padding:16px;font-size:15px;margin:0}aside{border-left:2px solid var(--a);padding-left:12px;font:17px/1.5 Georgia,serif}code b{color:var(--b)}code i{color:var(--a);font-style:normal}
 @media(max-width:690px){.listing,.tiles{grid-template-columns:1fr}.tiles{gap:12px}.tile{padding:9px 0}body{font-size:16px}.lead{font-size:20px}}
 </style>
-<header><a href="../">← Adapton implementation notes</a><nav><a href="../030/#conclusion">Report 030</a><a href="#setup">Experiment</a><a href="#evidence">Evidence</a><a href="#discussion">Discussion</a><a href="#code">Listings</a></nav></header>
+<header><a href="../">← Adapton implementation notes</a><nav><a href="../030/#conclusion">Report 030</a><a href="#setup">Experiment</a><a href="#evidence">Evidence</a><a href="#merge-work">Merge sort</a><a href="#discussion">Discussion</a><a href="#code">Listings</a></nav></header>
 <main>
 <p class="meta">Report 031 · Work in progress · 22 December 2026</p>
 <h1>When can Adapton reuse the wiring?</h1>
 <h2>Abstract</h2>
-<p class="lead">A matrix editor knows which inputs each output tile will need before it multiplies anything. An Adapton program can already follow this discipline. Can its implementation take advantage of it? We propose to compare ordinary repair with a version that reuses dependency records. The test is whether the time saved pays for checking the pattern, while clients remain free to change what they read and to publish results during a demand.</p>
+<p class="lead">A matrix editor knows which inputs each output tile will need before it multiplies anything. An Adapton program can already follow this discipline. Can its implementation take advantage of it? We propose to compare ordinary repair with a version that reuses dependency records. Would the savings cover the checks? A merge-sort experiment shows why we need to separate how much work runs from what each operation costs. Two ports can perform the same merges and still differ in speed. Changing how one stores its items can reverse the session ranking.</p>
 <h2>Introduction</h2>
 <p>Delete an entry from the left matrix and ask for the whole product. Part of the answer changes. Yet the computation for each tile still consults the same row and column strips. Restore the entry and ask again. How much work does the library do to establish something the editor knew all along?</p>
 <figure>
@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <figcaption>Schematic of the output. Highlighting marks tiles that may need work. The measured client uses unequal strip sizes determined by symbol levels.</figcaption>
 </figure>
 <p>Now delete a declaration from a program. The editor again finishes the edit before asking for an answer. But a use that was resolved locally may now have to read a binding from another chunk. The same edit discipline permits a different dependency graph.</p>
-<p>Which properties of the matrix client can Adapton exploit? Can it discover them as it runs? When would a declaration by the programmer buy more than the library can infer cheaply?</p>
+<p>Which properties of the matrix client can Adapton exploit? Can it discover them as it runs? When would a declaration by the programmer buy more than the library can infer cheaply? First we need to know which costs to attack. We use the sorted view from Report 030 to ask whether a change in representation alone can change which library we would choose.</p>
 <h2 id="setup">Techniques and proposed experiment</h2>
 <p><strong>Status.</strong> This draft uses measurements from <a href="../030/#matrix">Report 030</a> to choose an experiment. No new runtime optimization has been measured.</p>
 <h3>What does the client promise?</h3>
@@ -62,6 +62,68 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <p>For A, matching Incremental’s median repair time would still leave an initial disadvantage. For B the initial answers cost nearly the same. Look for a repair difference there first. The columns need not add, and the sides ran on different hosts. These timings do not separate allocation, arithmetic, signaling and repair.</p>
 <h3>What could rule out the idea early?</h3>
 <p>Measure how often a reevaluated tile rebuilds the same read sequence, how many records that allocates and how much time is spent outside multiplication. If the repeated records cost little, even perfect reuse will do little for this client. Keep diagnostic runs separate from timing.</p>
+<h2 id="merge-work">Merge sort · Where does the time go?</h2>
+<p>In <a href="../030/#merge-demand">Report 030</a>, Incremental led in Rust and Adapton led in OCaml when the editor asked for a tenth of the sorted input. Both Incremental clients compared runs by contents. Do they reach different merges, or do they pay different prices for the same work?</p>
+<h3>What did we hold fixed?</h3>
+<p>We replayed the polished <a href="../027/#filter">K9 filtered prefix</a>. Each of 7 seeds starts with 100,000 items. Each edit replaces a key at one of 128 distinct indexed slots. One demand returns the sorted prefix through the chunk containing item 10,000. The filter admits a little more than the requested rank so most requests can finish without widening the search. An edit can change an input leaf without changing its filtered output.</p>
+<p>We ran Adapton and two Incremental policies in each language. The physical policy checks whether the run is the same allocation. The structural policy checks whether the ordered items agree. OCaml defaults to physical identity and Rust to structural equality. A further OCaml control packs each key and original position into one integer while retaining structural equality, stable sorting, the same splits and the same merge loop. The Adapton clients are unchanged.</p>
+<p>Each check run verifies the opening answer and every subsequent answer against a complete independent sort. Probes surround just the edit and demand. Separate executables without counters rotate through every starting position for timing. Each language uses its own runner. Compare times within each language. The earlier timings remain in Report 030.</p>
+<h3>Does the equality rule change the amount of work?</h3>
+<p>Yes. In Rust, 745 of 896 replacements stopped at a structurally equal leaf. The remaining 151 reached a merge. Switching the run cutoff to physical identity sent all 896 edits into the merge tree. The mean number of emitted items rose from 3,813 to 22,489. Even the same packed representation can have very different costs depending on which edits escape the leaf.</p>
+<p><strong>The two languages agree edit by edit on the merge work.</strong> With structural equality, both Incremental clients performed exactly 1,212 merges and emitted 3,416,674 items. They agreed on every slot, leaf size, merge count, emitted count and cutoff outcome. The Adapton clients also matched one another on every merge count and emitted count, with 3,571 chunk calls and 1,358,955 emitted items. Agreement stops there. Publication copies, engine comparison counts and allocation traffic can differ.</p>
+<p><small>Arithmetic means per edit, including edits with no merges. A call emits a chunk in Adapton or joins runs in Incremental. Tests count value comparisons in Adapton and run cutoffs in Incremental. Allocation traffic is in decimal kilobytes.</small></p>
+<!-- edits -->
+<div class="scroll"><table><thead><tr><th>Client</th><th>Merges</th><th>Emitted</th><th>Published copies</th><th>Tests</th><th>kB</th></tr></thead><tbody>
+<tr><td>Rust · Adapton</td><td>3.99</td><td>1,517</td><td>0</td><td>26.55</td><td>193.5</td></tr>
+<tr><td>Rust · Incr structural</td><td>1.35</td><td>3,813</td><td>652</td><td>2.35</td><td>43.1</td></tr>
+<tr><td>Rust · Incr physical</td><td>8.08</td><td>22,489</td><td>3,084</td><td>9.08</td><td>212.3</td></tr>
+<tr><td>OCaml · Adapton</td><td>3.99</td><td>1,517</td><td>1,071</td><td>34.97</td><td>82.1</td></tr>
+<tr><td>OCaml · Incr structural</td><td>1.35</td><td>3,813</td><td>1,789</td><td>2.35</td><td>61.7</td></tr>
+<tr><td>OCaml · Incr physical</td><td>8.08</td><td>22,489</td><td>10,558</td><td>9.08</td><td>282.0</td></tr>
+<tr><td>OCaml · Incr packed</td><td>1.35</td><td>3,813</td><td>1,789</td><td>2.35</td><td>59.4</td></tr>
+</tbody></table></div>
+<!-- /edits -->
+<details><summary>What exactly do the counters count?</summary>
+<p>A merge call processes a lazy output chunk in Adapton or joins two runs in Incremental. Emitted items count the logical entries written to new merge outputs, including intermediate outputs. Returning an existing run counts as zero copies. Published copies are entries copied when preparing the result. Leaf slots count the input positions in reevaluated leaves. The copy counts exclude sorting scratch, list nodes, vector growth and movement by the garbage collector.</p>
+<p>Tests count Incremental cutoff decisions at leaves and merges. Equal runs count successful cutoffs. Adapton tests count engine value comparisons, including comparisons of thunk arguments. Those tests serve different purposes. Neither counter counts elements visited inside an equality check, ordering comparisons used to sort, or hash table probes.</p>
+<p>OCaml records allocated bytes with <code>Gc.allocated_bytes</code> after subtracting an empty measurement. Rust records bytes requested from the global allocator, charging the full new size for a reallocation. These measure allocation traffic in two different ways. Neither measures retained memory, peak use or the number of individual heap objects.</p>
+</details>
+<figure>
+<figcaption><strong>One replacement at a time.</strong> Use the buttons to find the first edit in this seed that stops at the OCaml structural cutoff or reaches a merge. Move the slider to inspect any edit. Time is the median for this edit across clean rotations.</figcaption>
+<p id="loading">Loading edit traces…</p>
+<div hidden id="replay">
+<label>Seed <select id="trial"></select></label>
+<button id="quiet">Stops at leaf</button><button id="active">Reaches merge</button>
+<p><label><output id="which" for="step"></output> <input id="step" type="range" min="1" max="128" value="1" style="width:65%;accent-color:var(--a)"></label></p>
+<div class="scroll"><table><thead><tr><th>Client</th><th>Slot</th><th>Merges</th><th>Emitted</th><th>Published copies</th><th>Leaf slots</th><th>Tests</th><th>Equal runs</th><th>Bytes</th><th>µs</th></tr></thead><tbody id="workrows"></tbody></table></div>
+</div></figure>
+<script defer src="work/edits.js"></script>
+<h3>Does packing the sorted items change the winner?</h3>
+<p><strong>Yes, for the whole OCaml session.</strong> Using pairs, Incremental finished behind Adapton for every seed. Packing the same runs moved Incremental ahead on 6 of 7 seeds. Median session time fell from 27.08 to 21.80 ms, against 23.08 ms for Adapton. The counts for merges, copies and cutoff tests stayed identical across all 896 edits. Mean allocation fell only from 61.7 to 59.4 kB per edit.</p>
+<p>Look separately at repair. The packed client took 14.64 ms across all edits and Adapton took 14.54 ms. Their totals were close enough for the packed client’s cheaper first answer to decide the session. In Rust the structural client started ahead and also spent less time repairing. Changing just its cutoff to physical identity made the repairs more expensive than Adapton’s, even though the whole session still finished slightly sooner.</p>
+<p><small>Setup includes the first answer. Repairs cover 128 edits. Each session statistic takes medians across rotations within each seed, then across seeds, so columns need not add. Median and P95 use individual edits pooled across runs.</small></p>
+<!-- cost -->
+<div class="scroll"><table><thead><tr><th>Client</th><th>Setup ms</th><th>Repairs ms</th><th>Session ms</th><th>Median µs</th><th>P95 µs</th></tr></thead><tbody>
+<tr><td>Rust · Adapton</td><td>4.98</td><td>7.14</td><td>12.09</td><td>16.8</td><td>291.3</td></tr>
+<tr><td>Rust · Incr structural</td><td>2.15</td><td>2.15</td><td>4.32</td><td>2.2</td><td>96.0</td></tr>
+<tr><td>Rust · Incr physical</td><td>2.13</td><td>9.63</td><td>11.71</td><td>73.2</td><td>99.8</td></tr>
+<tr><td>OCaml · Adapton</td><td>8.43</td><td>14.54</td><td>23.08</td><td>29.0</td><td>556.9</td></tr>
+<tr><td>OCaml · Incr structural</td><td>8.20</td><td>18.87</td><td>27.08</td><td>21.1</td><td>853.4</td></tr>
+<tr><td>OCaml · Incr physical</td><td>8.12</td><td>104.28</td><td>112.36</td><td>802.3</td><td>1271.8</td></tr>
+<tr><td>OCaml · Incr packed</td><td>7.12</td><td>14.64</td><td>21.80</td><td>20.4</td><td>608.7</td></tr>
+</tbody></table></div>
+<!-- /cost -->
+<h3>Which edits account for the difference?</h3>
+<p>Group edits by whether the structural Incremental client reached a merge. On the 745 that stopped at a leaf, both Incremental ports had a cheaper typical edit than their Adapton peers. The other 151 edits explain the split. On those edits Incremental emitted an average of 22,627 items and Adapton emitted 8,273 in each language. In OCaml the extra output came with a longer wait, even after packing. In Rust the packed Incremental client handled the larger output faster.</p>
+<div class="scroll"><table><thead><tr><th>Median edit time</th><th>Stops at leaf</th><th>Reaches a merge</th></tr></thead><tbody>
+<tr><td>OCaml · Adapton</td><td>24.5 µs</td><td>478.1 µs</td></tr>
+<tr><td>OCaml · Incr structural</td><td>17.3 µs</td><td>795.7 µs</td></tr>
+<tr><td>OCaml · Incr packed</td><td>16.5 µs</td><td>574.7 µs</td></tr>
+<tr><td>Rust · Adapton</td><td>14.6 µs</td><td>253.9 µs</td></tr>
+<tr><td>Rust · Incr structural</td><td>1.9 µs</td><td>81.8 µs</td></tr>
+</tbody></table></div>
+<p><small>Here we take the median across rotations for each edit before taking the median within a group. An edit in the first group can still cause an Adapton chunk to run. The groups describe Incremental’s behavior.</small></p>
+<p>For the same 151 edits, Rust Adapton requested about 936 kB per edit and Incremental about 220 kB. This is a clue about temporary storage. An allocator request can include unused capacity, and a resize can reuse memory. The experiment does not isolate the time spent allocating.</p>
 <h2 id="discussion">Discussion</h2>
 <h3>What happens on the first unexpected read?</h3>
 <p>Consider the <a href="../030/#binding">shadowed binding</a>. Removing a declaration exposes an earlier binding. Retain the already recorded prefix of the trace and switch to ordinary tracking before performing the new read. A shorter trace must retire unused edges. A write must take effect exactly once. Restarting a partially executed thunk could duplicate its effects.</p>
@@ -76,15 +138,26 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <tr><td>Change the outer binding to a Boolean</td><td>Outer Q</td><td>bool</td><td>The read of Q must bring the change to this use.</td></tr></tbody></table></div>
 <p>The first edit tests the dependency history. The second exposes a stale edge as a wrong answer. A client that consumes only the type can skip work when the type stays equal. A client that receives the binding handle must see the switch from P to Q. Include both edits when checking a prototype against ordinary Adapton.</p>
 <p>In <a href="../030/#merge-demand">Report 030’s polished merge sort</a>, comparing immutable runs by contents let OCaml Incremental overtake Adapton for the first chunk. Adapton finished ahead on every larger OCaml request. An edit outside a filter can leave its output unchanged. A changed key in a complete ordering must appear in the result. The cost of comparison matters when it cannot prevent propagation. Hold the <a href="../030/#equality">equality rule</a> fixed when measuring the benefit of reusing read records.</p>
-<p><strong>Do both ports start with the same equality rule?</strong> The <a href="https://docs.rs/incremental/0.2.8/src/incremental/incr.rs.html#328-338">Rust port defaults to PartialEq</a>. The <a href="https://github.com/Adapton/adapton-rs/blob/c0bebb13f526c65ea728abffdc7b043e873a69ff/tools/report030/src/bin/demand/main.rs#L65-L88">packed vectors</a> already compare by contents. The closest OCaml comparison is the <a href="https://github.com/Adapton/adapton-ml/blob/d68dfbc9025539b70416fc0179488b913f0c59b8/tools/report030/demand/demand.ml#L114-L128">explicit structural cutoff</a>. Both ports of Incremental led for the first chunk under that rule. For the longer prefix tested in both languages, Incremental led in Rust and Adapton led in OCaml. To explain the difference, count how many merges each edit reaches and how many items they copy before attributing the gap to the cost of each operation.</p>
+<p><strong>Do both ports start with the same equality rule?</strong> The <a href="https://docs.rs/incremental/0.2.8/src/incremental/incr.rs.html#328-338">Rust port defaults to PartialEq</a>. The <a href="https://github.com/Adapton/adapton-rs/blob/c0bebb13f526c65ea728abffdc7b043e873a69ff/tools/report030/src/bin/demand/main.rs#L65-L88">packed vectors</a> already compare by contents. The closest OCaml comparison is the <a href="https://github.com/Adapton/adapton-ml/blob/d68dfbc9025539b70416fc0179488b913f0c59b8/tools/report030/demand/demand.ml#L114-L128">explicit structural cutoff</a>. Both ports of Incremental led for the first chunk under that rule. For the longer prefix tested in both languages, Incremental led in Rust and Adapton led in OCaml. The <a href="#merge-work">per-edit measurements</a> let us distinguish the amount of work from its cost.</p>
+<h3 id="constants">Which costs can explain the difference between the ports?</h3>
+<p>Before optimizing the scheduler, separate the number of operations from the cost of each operation. The merge experiment gives us a way to test that distinction.</p>
+<ol>
+<li><strong>When a change stops.</strong> A physical cutoff can send a fresh but equal array through every ancestor. That changes the amount of work. The Rust identity control measures how much this choice matters even with packed storage.</li>
+<li><strong>What an item costs.</strong> The OCaml adapter stores references to pairs of keys and symbols. A comparison may follow those references to inspect the key and break ties. The packed control and Rust adapter order a single integer per item. The control changes comparison, storage and access together.</li>
+<li><strong>How a run is built.</strong> OCaml initializes an array with a callback per output slot. Rust reserves a vector, pushes selected values and copies the remaining slice. The two leaf sorts also differ. We did not time those operations in isolation.</li>
+<li><strong>What gets copied at publication.</strong> OCaml Incremental takes an array slice. Rust can share the whole run if trimming would keep every entry. The Adapton clients publish named chunks. OCaml copies the live range and Rust can share an intact chunk.</li>
+<li><strong>What a saved merge costs.</strong> Adapton can emit fewer items while maintaining more named chunks, continuations and dependencies. The OCaml stream builds a reversed list before filling an array. Rust reserves a chunk vector, clones items with their symbols and shrinks the buffer. Allocation traffic captures some of this work. It cannot tell us how much time went to collection, reference counting or cache misses.</li>
+</ol>
 <h3>Which boundary does Incremental enforce?</h3>
 <p>During stabilization, writes to existing input variables become visible to watches on the next pass. Computed results can flow immediately and <code>bind</code> can construct a different graph during that pass. A fixed map graph is an additional opportunity available to some clients. The <a href="../030/#delayed">QuickHull inspector</a> tests the other direction. A publisher writes a named cell, then a reader must return the new value in that demand. A specialization must preserve this behavior or leave the interaction on the ordinary path.</p>
 <h2>Related work</h2>
 <p>Jane Street’s <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L159-L191">dynamic binding</a> and <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L1421-L1442">variable visibility rules</a> separate dependency choice from update timing. The <a href="https://github.com/matthewhammer/adapton-recipe/blob/45caa7058eff501ee67e563466547b84c9b349a2/ott-tex/adapton-recipe.tex#L1272-L1274">extended Adapton recipe</a> supplies delayed writes with signaling on delivery. Those semantics offer a separate extension for libraries that currently support named spaces. The proposed experiment requires no change to when a write becomes visible.</p>
 <h2>Conclusion</h2>
+<p>In the sorted view, equality determines how often a change reaches a merge. Once the ports agree on that work, the representation still matters. Packing the OCaml runs closed the gap in total repair time and gave Incremental a small session lead. The slower edits still favored Adapton in OCaml. For an editor, the cost of opening the view and the wait after a disruptive edit can point to different choices.</p>
 <p>The matrix editor can tell Adapton more than when its inputs change. It can also say which reads a tile will make. Start by measuring the cost of recording those reads again. If that cost matters, compare recognizing the pattern with letting the client declare it. An edit can preserve the answer while changing which input matters next. A safe optimization must keep that new dependency even when it can spare downstream readers any further work.</p>
 <h2>Reproduction</h2>
 <p>Use the <a href="https://github.com/Adapton/adapton-ml/tree/fd1a6ea505ddde31fae6cf5d6d115984b4020e6a/tools/report030/blocks">pinned computation and driver</a> and <a href="https://github.com/Adapton/adapton-ml/actions/runs/51132538461">measurement job</a>. The table uses <a href="../030/polished/matrix-512-A.json">A traces</a> and <a href="../030/polished/matrix-512-B.json">B traces</a>. Each file has three rotations per seed for seeds 12345 through 12347. Divide nanoseconds by a million for milliseconds.</p>
+<p>For merge sort, use the <a href="https://github.com/Adapton/adapton-ml/tree/7d2f1776a1c8fec7592f65fb0a42cd5d9f1e10de/tools/report030/work">OCaml driver and probes</a> (<a href="https://github.com/Adapton/adapton-ml/actions/runs/51155105958">job</a>, OCaml 5.2.1, Incremental v0.17.0, AMD EPYC 7763) and the <a href="https://github.com/Adapton/adapton-rs/tree/829a6c0e829b54f5df12b02bfa87c32f011d910d/tools/report030/work">Rust driver and probes</a> (<a href="https://github.com/Adapton/adapton-rs/actions/runs/51152947216">job</a>, rustc 1.100.1, incremental 0.2.8, AMD EPYC 9V74). Seeds 12345–12351 each rotate through four OCaml orders or three Rust orders. Run <a href="work/analyze.py">analyze.py</a> on the archived <a href="work/ml.jsonl">OCaml</a> and <a href="work/rs.jsonl">Rust</a> records, then <a href="work/tables.py">tables.py</a> to rebuild the tables. The <a href="work/README.md">field guide</a> explains how the checks and timings line up.</p>
 <h2 id="code">Appendix · The same tile in OCaml</h2>
 <div class="listing"><pre><code><i>multiply</i> i j starts.(i) (stop i)
   (<b>if</b> dense <b>then</b> [||] <b>else</b> blocks.(j))
@@ -93,6 +166,17 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <div class="listing"><pre><code><i>I.map2</i> x.(i) y.(j)
   ~f:(multiply i j starts.(i)
        (stop i) [||] starts.(j) (size j))</code></pre><aside><a href="https://github.com/Adapton/adapton-ml/blob/fd1a6ea505ddde31fae6cf5d6d115984b4020e6a/tools/report030/blocks/matrix.ml#L124-L131">Incremental</a> connects the tile to both watched strips during construction. The multiplication loop is shared.</aside></div>
+<h2>Appendix · The merge-sort controls</h2>
+<p>These excerpts show where the controls differ. The original sort and driver listings appear in <a href="../030/#merge-demand">Report 030</a>.</p>
+<div class="listing"><pre><code><i>Dynarray.add_last</i> kept (x, s)
+<i>Array.stable_sort</i>
+  (<b>fun</b> (x, _) (y, _) -&gt; Int.compare x y)
+  items</code></pre><aside>The original OCaml leaf retains the symbol. The stable sort preserves input order when keys tie. The merge uses the slot to resolve ties between children.</aside></div>
+<div class="listing"><pre><code><i>Dynarray.add_last</i> kept (x*n + Filter.slot s)
+<i>Array.stable_sort</i> Int.compare items</code></pre><aside>In the packed OCaml control, every slot is smaller than <code>n</code>. A comparison therefore orders by key and then by the original slot. The encoding fits in the runner’s OCaml integer range.</aside></div>
+<div class="listing"><pre><code><b>if</b> identity {
+    node.<i>set_cutoff_fn</i>(Arc::ptr_eq);
+}</code></pre><aside>In Rust, only the physical control opts into comparing allocation identity. The ordinary packed vector uses equality by contents.</aside></div>
 </main>
 <script>
 const grid=document.querySelector('#product');
