@@ -48,3 +48,13 @@ The page contains hand-written findings specific to this sample. Review the
 text when replacing data. Initial chunk lengths range from 1 to 17 with
 median 3. The first two rename targets use zero-based slots 3 and 0 for the
 eight-definition trace and 3 and 5 for the seventeen-definition trace.
+
+## Four-way OCaml comparison
+
+Keep the original three-method sample in runs.json. Run the original OCaml
+revision 9128b9439407a129f1dedaabd902307f4b1c11c2 and the merged optimization
+3478627001c165b2e32435f6dfe843520942afdf on the same runner with Incremental
+v0.17.0 and Fresh. Both builds use the same trial.ml. Use the original binary
+for Incremental and Fresh. The new run uses 24 rounds so every method starts
+six rounds. Plans, edits, complete answers and timing boundaries stay the same.
+The Rust comparison keeps the original 21 rounds.

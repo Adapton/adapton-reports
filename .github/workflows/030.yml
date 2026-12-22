@@ -2,7 +2,7 @@ name: Report 030
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['.github/workflows/030.yml', 'reports/030/study/*.py']
+    paths: ['.github/workflows/030.yml', 'reports/030/study/run.py', 'reports/030/study/plans.py']
 permissions:
   contents: read
 jobs:
@@ -20,15 +20,23 @@ jobs:
           repository: Adapton/adapton-ml
           ref: 9128b9439407a129f1dedaabd902307f4b1c11c2
           path: ml
+      - uses: actions/checkout@v4
+        with:
+          repository: Adapton/adapton-ml
+          ref: 3478627001c165b2e32435f6dfe843520942afdf
+          path: optimized
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: "5.2"
       - run: |
-          opam install -y dune incremental mtime
+          opam install -y dune incremental.v0.17.0 mtime.2.2.0
           opam list --installed incremental mtime ocaml
-          (cd ml && opam exec -- dune build --profile report030 tools/report030/trial.exe)
+          cmp ml/tools/report030/trial.ml optimized/tools/report030/trial.ml
+          for dir in ml optimized; do
+            (cd "$dir" && opam exec -- dune build --profile report030 tools/report030/trial.exe)
+          done
           lscpu
-          PYTHONPATH=standard/tools python3 reports/030/study/run.py ocaml ml/_build/default/tools/report030/trial.exe
+          PYTHONPATH=standard/tools python3 reports/030/study/run.py ocaml ml/_build/default/tools/report030/trial.exe optimized/_build/default/tools/report030/trial.exe
   rust:
     runs-on: ubuntu-latest
     steps:
