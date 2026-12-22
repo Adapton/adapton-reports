@@ -1,0 +1,35 @@
+name: Report 030 polished scope
+on:
+  workflow_dispatch:
+  push:
+    branches: [hull-50k]
+    paths: ['reports/030/polished/*.ml','reports/030/polished/scope.py','.github/workflows/scope030.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Adapton/adapton-ml
+          ref: 3478627001c165b2e32435f6dfe843520942afdf
+          path: ml
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.2"
+      - run: |
+          opam install -y dune incremental.v0.17.0 mtime.2.2.0
+          mkdir ml/tools/polished
+          python3 reports/030/polished/scope.py
+          echo '(executable (name scope) (libraries adapton incremental))' > ml/tools/polished/dune
+          (cd ml && opam exec -- dune build --profile release tools/polished/scope.exe)
+          lscpu
+          ulimit -s 262144
+          export OCAMLRUNPARAM=l=64M
+          set -o pipefail
+          python3 reports/030/polished/scope.py ml/_build/default/tools/polished/scope.exe | tee scope.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: polished-scope
+          path: scope.log
