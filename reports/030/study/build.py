@@ -26,4 +26,6 @@ page = replace_section(page,'/*datasets*/','/*selectors*/',
 cases, summary = (root/'scale.js').read_text().split('/*summary*/')
 page = replace_section(page,'/*workloads*/','/*shared*/',cases)
 page = replace_section(page,'/*summary*/','/*charts*/',summary)
-(root.parent/'scale.html').write_text(page)
+endpoint = (root/'hull-reader.html').read_text().replace(
+    '/*ENDPOINT*/',json.dumps(json.loads((root/'hull-reader.json').read_text())))
+(root.parent/'scale.html').write_text(page.replace('<!--endpoint-->',endpoint))

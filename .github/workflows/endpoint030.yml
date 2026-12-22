@@ -1,0 +1,29 @@
+name: Report 030 QuickHull reader
+on:
+  workflow_dispatch:
+  push:
+    branches: [endpoint-probe]
+    paths: ['.github/workflows/endpoint030.yml', 'reports/030/study/endpoint.*']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Adapton/adapton-consensus
+          ref: 47ac99197c00cd7beffeb0352b83b1e41c69abbc
+          path: standard
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.2"
+      - run: |
+          opam install -y dune incremental.v0.17.0
+          mkdir probe
+          cp reports/030/study/endpoint.ml probe/
+          echo '(lang dune 3.0)' > probe/dune-project
+          echo '(executable (name endpoint) (libraries incremental))' > probe/dune
+          (cd probe && opam exec -- dune build endpoint.exe)
+          PYTHONPATH=standard/tools python3 reports/030/study/endpoint.py probe/_build/default/endpoint.exe
