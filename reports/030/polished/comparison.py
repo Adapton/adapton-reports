@@ -4,7 +4,7 @@ from results import cases, read, root, validate
 
 
 def comparisons():
-    counts = {name: [0, 0, 0, 0] for name in ['Fresh', 'Salsa', 'Incremental']}
+    counts = {name: [0, 0, 0, 0] for name in ['Fresh', 'Salsa', 'Incremental (OCaml)', 'Incremental (Rust)']}
     for driver, n, w in cases():
         key = f'{driver}-{n}-{w}'
         samples = read(root / (key + '.json'))
@@ -17,9 +17,9 @@ def comparisons():
                 phases = [(r[0], r[-1] - r[0], r[-1]) for r in runs]
                 by_seed.append(tuple(map(median, zip(*phases))))
             metrics[client] = by_seed
-        for client in clients[1:-1]:
-            for other in ['fresh', 'peer']:
-                name = 'Fresh' if other == 'fresh' else ('Salsa' if driver == 'rust' else 'Incremental')
+        for client in [c for c in clients if c in ('general','bespoke','adapton')]:
+            for other in (['fresh','peer','incremental'] if driver=='rust' else ['fresh','peer']):
+                name = 'Fresh' if other == 'fresh' else ('Incremental (Rust)' if other=='incremental' else 'Salsa' if driver == 'rust' else 'Incremental (OCaml)')
                 row = counts[name]
                 ours = list(map(median, zip(*metrics[client])))
                 theirs = list(map(median, zip(*metrics[other])))
