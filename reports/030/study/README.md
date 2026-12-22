@@ -58,3 +58,21 @@ v0.17.0 and Fresh. Both builds use the same trial.ml. Use the original binary
 for Incremental and Fresh. The new run uses 24 rounds so every method starts
 six rounds. Plans, edits, complete answers and timing boundaries stay the same.
 The Rust comparison keeps the original 21 rounds.
+
+To reconstruct the first edition, use commit 85c6d41dc79c5606fc1dd058cb05099ff03b0979
+with the historical commands above. Its index.html is also preserved as
+[original.html](../original.html). For the new OCaml sample use the
+[paired workflow](https://github.com/Adapton/adapton-reports/blob/174b8bd70ac7b4630a2d1e77049bca1d5338ac95/.github/workflows/030.yml).
+Save its OCaml job log as paired.log, keep the original runs.json, and run
+
+```sh
+PYTHONPATH=/path/to/adapton-consensus/tools python3 collect_ocaml.py paired.log
+python3 build.py
+```
+
+The optimized file contains OCaml alone, keyed by workload, method, round
+and step. Compute percentiles by linear interpolation at zero-based ranks
+p × (rounds − 1). For 24 rounds this averages the two central observations
+for the median. Each speedup divides the original median by the optimized
+median for the same prefix or demand. Wins count paired full-trace totals
+strictly below Incremental in the same round.
