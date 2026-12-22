@@ -25,3 +25,34 @@ preparation, parsing and serialization. Keep fresh evaluation as a control.
   This measures gate repair, excluding pivot search, publication and readback.
 
 The separate publication probe runs outside the timing harness.
+
+## Replay
+
+Run [scale030.yml](https://github.com/Adapton/adapton-reports/blob/ea19d127fda0548009cbef8a7c121676007d7ad2/.github/workflows/scale030.yml) at
+ea19d127fda0548009cbef8a7c121676007d7ad2. Download the two JSONL artifacts
+or save each complete job log from [run 50966609559](https://github.com/Adapton/adapton-reports/actions/runs/50966609559).
+From this directory, using consensus 984fe05325cd39cdd5da3b569775e38335e546a7, run
+
+```sh
+PYTHONPATH=/path/to/adapton-consensus/tools python3 collect_scale.py rust.jsonl ocaml.jsonl
+python3 build.py
+```
+
+The scripts under scaled/ are raw nanoseconds grouped by family, language,
+case (family/size/K), method, round and demand. Zero in the K field means
+the family has no chunk sweep. The page computes each prefix sum per round
+before taking the median. Ratios divide peer and Adapton medians. Wins
+compare individual paired prefixes strictly. Demand zero counts setup once.
+
+## Checks on the plans
+
+For 8,192 items, remove original slot 4,738 then write 754 to slot 492.
+K6 cuts at the original IDs and yields 115 chunks with min/median/max
+2/50/330. At 4,096 items the same statistics are 1/12/83 for K4,
+2/43.5/257 for K6 and 32/245.5/1282 for K8. At 1,024 items K6 yields
+18 chunks with 2/38.5/215. Seed 30 selects edit positions. The two rename
+plans use their own manifest generators. At 2,048 definitions the chain
+changes pair 592 twice before restoring it. Scope starts with 104006,
+then 124006, then 104206. At the largest sizes, remove and restore
+pivot 2,369, or move key record 2,369 and restore it. Fresh recomputes
+every node in dependency order. The demand is always the entire answer.

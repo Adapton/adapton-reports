@@ -76,3 +76,9 @@ p × (rounds − 1). For 24 rounds this averages the two central observations
 for the median. Each speedup divides the original median by the optimized
 median for the same prefix or demand. Wins count paired full-trace totals
 strictly below Incremental in the same round.
+
+## Scaling extension
+
+The original commands use the checked-in data under scaled/ when building
+the additional page. See [SCALE.md](SCALE.md) for the separate experiment,
+including the untimed publication probe.
