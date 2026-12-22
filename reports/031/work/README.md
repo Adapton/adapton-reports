@@ -12,3 +12,15 @@ To reuse the archived results run just the last two commands. Each JSON line rec
 A time trace has 129 cumulative nanosecond readings beginning with the first demand. Subtract adjacent timestamps for an edit. P95 is the sorted value at zero-based floor(0.95 times the number of samples). In the edit explorer and conditional medians, take the median over rotations at each seed and edit first. Keep setup and all controls in the same job per language.
 
 A check trace contains 128 records in order after the opening verification. Each record lists the edited slot (zero based), merge calls, items emitted, published copies, leaf input slots scanned, run cutoff tests, equal runs, engine value comparisons and allocated bytes. Inapplicable counters are stored as zero. Match a record by seed and edit index. Its timing comes from a separate process. The full independent ordering check runs after the counters are read.
+
+## Rust storage controls
+
+Run python3 tools/report030/work/storage.py in the pinned Rust checkout. Use python3 work/storage.py path/to/storage.log here to import the resulting ALLOC lines. Run python3 work/storage.py without arguments to validate storage.jsonl against rs.jsonl. The earlier runner and this job used different processors. The storage experiment includes its own original and peer timings.
+
+Each bytes record holds up to 32 demands beginning at the given offset, with opening demand at zero. The first eight values have the same meaning as in the original check. Ignore the sentinel slot on the opening demand. The last field is an array.
+
+- Positions 0 through 5 give total requested bytes at remaining sites, initial merge buffers, merge growth, merge shrink, leaf processing and publication buffers. Each request has one tag.
+- Positions 6 through 12 give request count, resize count, total resize target bytes, moved resizes, merge shrinks, moved merge shrinks and positive capacity increases including fresh allocations.
+- Positions 13 and 14 give net change and highest increase above the starting outstanding bytes for the window. Sum the changes from the opening demand through the last edit for ending size above baseline. This uses allocation layouts and treats a resize as a single change. The library may internally use more memory.
+
+The starting baseline excludes prepared inputs. Counters cover building and demanding the graph, then each single edit and demand. Oracle checks and output are outside these windows. The ns records are cumulative timestamps from separate uninstrumented builds. The rotation field runs from 0 to 4.
