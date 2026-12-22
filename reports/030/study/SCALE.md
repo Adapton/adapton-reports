@@ -140,27 +140,3 @@ save semantic.json in this directory and run `python3 build.py`.
 The publication table uses linear interpolation for the middle half
 of the 24 round totals and sums the two stabilization passes inside
 the measured request.
-
-## Scaling the endpoint publication test
-
-Each size gets its own Linux runner. Run the 24-point trace first on
-each runner, then 10,000, 20,000 or 50,000 points. Retain the same
-OCaml binary, compiler settings, 24 rounds rotating four methods, 60
-removal/restoration pairs and independent oracle. The original 24-point
-measurements remain separate. Compare each ratio with the 24-point
-control from that job. Between-job differences include machine noise.
-
-Generate one seeded rotation-free sample of angles per size, one point
-per equal angular interval with bounded jitter on a radius 10^13 circle.
-Round coordinates to integers and check strict convexity via the oracle.
-Label the first two points in lexicographic coordinate order 0 and 18.
-Remove 0 and restore 0 at its original position. The expected first IDs
-are 0, 18, 0. Every active vertex belongs to the answer. No chunking.
-The consensus plan compiler specializes both endpoint states outside
-timing. Check full ordered hulls and actual reads for all 121 demands.
-Keep the one-pass watched variable as the deliberately failing control.
-
-This extends the last publication table, not the general QuickHull
-performance sweep. Deliberately repeat an endpoint edit to change the
-reader's answer. The measurement includes flattening and appending the
-reader ID. It excludes pivot selection, plan construction and printing.

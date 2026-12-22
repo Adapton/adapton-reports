@@ -4,11 +4,9 @@ from pathlib import Path
 from subprocess import check_output
 import sys
 from tempfile import TemporaryDirectory
-from large_endpoint import endpoint
+from check_settled import endpoint_hull
 
-n = int(sys.argv[2]) if len(sys.argv)>2 else 24
-commands, answers = endpoint(n)
-print('points',n,'tasks',sum(line.startswith('task ') for line in commands),flush=True)
+commands, answers = endpoint_hull()
 assert commands[-5:] == ['demand demand','cell present 0','demand demand','cell present 1','demand demand']
 expected = answers[:1] + answers[1:]*60
 methods = ['fresh','adapton','latest','twice']
@@ -35,7 +33,6 @@ with TemporaryDirectory() as folder:
             row = list(map(int,run(m,'time')))
             assert len(row)==len(expected) and min(row)>=0
             data[m].append(row)
-        print("completed round",r+1,flush=True)
     for m,rows in data.items():
         print('SEMANTIC',json.dumps([m,rows],separators=(',',':')))
     Path('semantic.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
