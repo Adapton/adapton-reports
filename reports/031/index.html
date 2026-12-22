@@ -16,13 +16,21 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 @media(max-width:690px){.listing,.tiles{grid-template-columns:1fr}.tiles{gap:12px}.tile{padding:9px 0}body{font-size:16px}.lead{font-size:20px}}
 #phaseFigure{--c:#b54c0c}.phaseTools{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;font-size:15px;margin:10px 0;font-variant-numeric:tabular-nums}.phaseTools select{font:inherit;padding:3px}
 @media(prefers-color-scheme:dark){#phaseFigure{--c:#ffac6b}}
+#edgeFigure .plans,#edgeFigure .parts{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+#edgeFigure .parts{margin-top:10px;font-size:15px}
+#edgeFigure .record{border:1.5px solid var(--mute);border-radius:8px;padding:10px}
+#edgeFigure [data-position]{padding:9px 2px;border-radius:7px}
+#edgeFigure .marked{background:var(--tint);color:var(--a)}
+#edgeFigure h4{margin:17px 0 8px}
+#readerExample{margin-top:14px}
+@media(max-width:700px){#edgeFigure .plans{grid-template-columns:1fr}}
 </style>
 <header><a href="../">← Adapton implementation notes</a><nav><a href="../030/#conclusion">Report 030</a><a href="#setup">Experiment</a><a href="#resolved">Matrix results</a><a href="#merge-work">Merge sort</a><a href="#storage">Rust allocations</a><a href="#names">Symbol costs</a><a href="#discussion">Discussion</a><a href="#code">Listings</a></nav></header>
 <main>
 <p class="meta">Report 031 · Work in progress · 22 December 2026</p>
 <h1>When can Adapton reuse the wiring?</h1>
 <h2>Abstract</h2>
-<p class="lead">A matrix editor can know which inputs each tile will read before it knows a single matrix value. We compiled that structure into an OCaml program, then asked how much more Adapton could save by keeping direct connections to the running graph. Compiling the plan consistently shortened editing sessions. Binding its connections removed nearly all name lookups during repair, with a smaller and less consistent effect on time. Incremental still finished ahead. Preparing a description of each child put reduced allocation during repair without a consistent speedup. Storing observations directly in edges also saved allocation, while reserving trace positions alone left repair allocation unchanged. A sorted view shows why the distinction matters elsewhere. The cost of storing the data beside each name can matter more than constructing the name itself.</p>
+<p class="lead">A matrix editor can know which inputs each tile will read before it knows a single matrix value. We compiled that structure into an OCaml program, then asked how much more Adapton could save by keeping direct connections to the running graph. Compiling the plan consistently shortened editing sessions. Binding its connections removed nearly all name lookups during repair, with a smaller and less consistent effect on time. Incremental still finished ahead. Preparing a description of each child put reduced allocation during repair without a consistent speedup. Storing observations directly in edges also saved allocation, while reserving trace positions alone left repair allocation unchanged. Moving the edges themselves into the trace reduced allocation at opening but usually cost time over the session. A sorted view shows why the distinction matters elsewhere. The cost of storing the data beside each name can matter more than constructing the name itself.</p>
 <h2>Introduction</h2>
 <p>Delete an entry from the left matrix and ask for the whole product. Part of the answer changes. Yet the computation for each tile still consults the same row and column strips. Restore the entry and ask again. How much work does the library do to establish something the editor knew all along?</p>
 <figure>
@@ -166,6 +174,29 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <p>Layout alone allocated exactly as many bytes as Bound on every edit. Bound already reuses its trace array when the sequence matches. Layout avoids the temporary recording and comparison, but the space for those operations was already available. Inline allocated less on every edit, reducing the mean by 10–12% across the four cases.</p>
 <p>Time was less predictable. Of 12 paired comparisons by size, side and seed, Layout finished repair sooner than Bound in 8 and the session sooner in 8. Inline did so in 6 and 5 respectively. Both did so in 8 and 8, yet its median session was slower than Bound for both larger cases. Adding Inline to Layout improved only 3 sessions. These small and mixed differences give us no dependable speed advantage.</p>
 <p>Every build agreed with the fresh integer product at every demand. For seed 12345 the serialized histories matched ordinary Adapton byte for byte on both sizes and sides. The counts of slot lookups, reused and new edges, and symbol constructions agreed at every step across the four builds on every seed.</p>
+<h3 id="arena">What if the trace contains the edges themselves?</h3>
+<p>In the preceding experiment each tile reserved two positions. Each position still pointed to a separate edge object. Now the position contains the edge’s fields, including the observed value. How much does that save when the editor opens, and how much does it cost to find the edge again?</p>
+<p><strong>Bound</strong> uses the original trace builder with resolved slots. <strong>Separate</strong> reruns the previous <strong>Both</strong> build with inline observations and separate edges. <strong>Packed</strong> groups those edges in the trace. Compare Separate with Packed to include the change in how input cells find their readers. All three use ordinary puts and the same matrix edits.</p>
+<p>We ran each possible order twice per seed. Times are medians of the three seed medians, each based on 12 runs. Opening includes the directory of trace owners, preparation, binding and the first demand. Repairs include all 32 edits and demands. Allocation columns show mean bytes allocated in separate diagnostic runs, in decimal MB and kB. They do not measure peak memory.</p>
+<div class="scroll"><table><thead><tr><th>Size · edit</th><th>Build</th><th>Opening MB</th><th>kB / edit</th><th>Opening ms</th><th>Repairs ms</th><th>Session ms</th></tr></thead><tbody>
+<!-- arena -->
+<tr><td>128 · A</td><td>Bound</td><td>1.096</td><td>41.6</td><td>3.038</td><td>9.582</td><td>12.589</td></tr>
+<tr><td>128 · A</td><td>Separate</td><td>1.080</td><td>36.9</td><td>3.020</td><td>9.551</td><td>12.570</td></tr>
+<tr><td>128 · A</td><td>Packed</td><td>1.054</td><td>36.9</td><td>3.165</td><td>10.234</td><td>13.382</td></tr>
+<tr><td>128 · B</td><td>Bound</td><td>1.096</td><td>45.7</td><td>3.475</td><td>12.234</td><td>15.702</td></tr>
+<tr><td>128 · B</td><td>Separate</td><td>1.080</td><td>40.4</td><td>3.378</td><td>12.203</td><td>15.589</td></tr>
+<tr><td>128 · B</td><td>Packed</td><td>1.054</td><td>40.4</td><td>3.441</td><td>13.025</td><td>16.459</td></tr>
+<tr><td>512 · A</td><td>Bound</td><td>15.242</td><td>163.9</td><td>179.062</td><td>161.240</td><td>339.949</td></tr>
+<tr><td>512 · A</td><td>Separate</td><td>15.051</td><td>147.2</td><td>179.431</td><td>164.039</td><td>346.946</td></tr>
+<tr><td>512 · A</td><td>Packed</td><td>14.733</td><td>147.2</td><td>180.647</td><td>163.060</td><td>343.318</td></tr>
+<tr><td>512 · B</td><td>Bound</td><td>15.242</td><td>162.8</td><td>201.979</td><td>179.250</td><td>381.086</td></tr>
+<tr><td>512 · B</td><td>Separate</td><td>15.051</td><td>145.4</td><td>196.577</td><td>179.512</td><td>376.658</td></tr>
+<tr><td>512 · B</td><td>Packed</td><td>14.733</td><td>145.4</td><td>198.627</td><td>182.719</td><td>381.269</td></tr>
+<!-- /arena -->
+</tbody></table></div>
+<p>Packing saved 25,848 bytes at opening for the smaller product and 317,448 bytes for the larger one. In the latter case 23,810 edge objects disappeared. Even after paying for the owner directory, opening allocation fell by about 2.1% relative to Separate. After opening, Packed and Separate allocated exactly the same number of bytes on every edit.</p>
+<p>Packed beat Separate in just 1 of 12 paired seed comparisons for the session, 1 for opening and 1 for repairs. Look at 512 A. The median session favors Packed by 3.63 ms, yet only seed 12346 favored it. The other two seeds took 6.47 and 5.10 ms longer. The jobs used different processors for A and B, so compare representations within each row group.</p>
+<p>All entries agreed with the fresh product at every demand. The three builds matched step by step on signals, alignments, reader scans, repair checks and reevaluations, as well as the earlier work counters. Serialized histories matched ordinary Adapton byte for byte on seed 12345 at both sizes and on both sides.</p>
 <h2 id="merge-work">Merge sort · Where does the time go?</h2>
 <p>In <a href="../030/#merge-demand">Report 030</a>, Incremental led in Rust and Adapton led in OCaml when the editor asked for a tenth of the sorted input. Both Incremental clients compared runs by contents. Do they reach different merges, or do they pay different prices for the same work?</p>
 <h3>What did we hold fixed?</h3>
@@ -305,15 +336,46 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <p>The shortcut preserves both facts. It advances logical time and records the put using the prepared description. A different installed body takes the full put path. Even on a match, an edit may have changed a tile’s inputs, so the force must still check the child. This editor exercises matched puts during repair. It does not test competing writers.</p>
 <h3>What can a compiler learn from a straight-line trace?</h3>
 <p>In CEAL, a compiler can lay out the records for a group of traced operations together. Their positions can tell the runtime which came first. Consider a tile in this editor. The computation may see different matrix entries tomorrow, but the two strip reads still occur in the same order. The branch above it always puts and forces one child and then the other. These are properties of the code we can use before seeing the matrix values.</p>
-<p>Our prototype exploits a narrower fact. The body supplies the trace width and the engine fills the positions in execution order. Every reverse reader still points to an individual edge. The engine still maintains logical time, marks old edges pending and checks each target when reusing it. Inline changes where the observed value lives. It must retain the old value across recursive repair so the caller can compare it with the new result.</p>
-<h3>What would it take to inline the edge itself?</h3>
+<p>The first layout experiment exploits a narrower fact. The body supplies the trace width and the engine fills the positions in execution order. Every reverse reader still points to an individual edge. The engine still maintains logical time, marks old edges pending and checks each target when reusing it. Inline changes where the observed value lives. It must retain the old value across recursive repair so the caller can compare it with the new result.</p>
+<h3>How does a signal find an inline edge?</h3>
 <p>There are two levels of spatial inlining. At the first, the observed value moves into the edge. At the second, the entire edge moves into its owning trace. Even <strong>Both</strong> stops at the first level. Preallocating positions for references still leaves the edge records elsewhere.</p>
 <div class="scroll"><table><thead><tr><th>Representation</th><th>Inside the tile’s trace</th><th>How an input signals a reader</th></tr></thead><tbody>
 <tr><td>Bound</td><td>References to edges. Each get action holds its observation.</td><td>Follow a reader reference to the edge.</td></tr>
-<tr><td>Both</td><td>Two reserved references. Each separate edge holds its own observation.</td><td>Follow the same reader reference.</td></tr>
-<tr><td>Inline edges · proposed</td><td>Two sets of fields for the target, observation and edge state, directly in one trace record.</td><td>Use the owning trace and position to mark the correct fields.</td></tr>
+<tr><td>Separate (formerly Both)</td><td>Two reserved references. Each separate edge holds its own observation.</td><td>Follow the same reader reference.</td></tr>
+<tr><td>Packed</td><td>Two sets of fields for the target, observation and edge state, directly in one trace record.</td><td>Use the owning trace and position to mark the correct fields.</td></tr>
 </tbody></table></div>
-<p>For example, changing the left strip must mark the corresponding read in every affected tile. Today each input’s reader array points directly to edge objects. With inline edges, a reverse reader could instead store a trace reference and a small position index in parallel arrays. Allocating a fresh pair per reader would bring back a separate object. The engine must preserve reader order, distinguish pending from live positions and retire old references before reusing a position for another target. The measured experiment leaves this reverse index unchanged.</p>
+<p>Suppose an input changes and the engine needs to mark a tile’s second read. Separate follows a pointer directly to that edge. Packed takes an integer from the same reader list. Its low bits give the position. The remaining bits identify the owner in a directory of traces. Each trace has a fixed layout, so the engine can now select the signal flag inside that record.</p>
+<figure id="edgeFigure">
+<div role="group" aria-label="Select the changed input by read order">
+<button type="button" aria-pressed="false" data-read="0">Signal first read</button>
+<button type="button" aria-pressed="true" data-read="1">Signal second read</button></div>
+<div class="plans">
+<div><h4>Separate</h4><div class="record">Tile trace · two references</div>
+<div class="parts"><div class="record" data-position="0">Edge 0<br>Observation<br><strong>Clear</strong></div><div class="record" data-position="1">Edge 1<br>Observation<br><strong>Signaled</strong></div></div></div>
+<div><h4>Packed</h4><div class="record">Tile trace · owner 7
+<div class="parts"><div data-position="0">Edge 0<br>Observation<br><strong>Clear</strong></div><div data-position="1">Edge 1<br>Observation<br><strong>Signaled</strong></div></div></div></div>
+</div>
+<figcaption aria-live="polite" id="readerExample">Reader 29 selects owner 7, position 1.</figcaption>
+<small>Illustration of one signal before repair. Each outlined box is a separate allocation. The owner number is illustrative. Both representations keep a distinct signal flag for each read.</small>
+</figure>
+<script>
+{
+const fig=document.getElementById('edgeFigure');
+function showRead(i){
+  for(const b of fig.querySelectorAll('button')) b.setAttribute('aria-pressed',String(Number(b.dataset.read)===i));
+  for(const e of fig.querySelectorAll('[data-position]')){
+    const hit=Number(e.dataset.position)===i;
+    e.classList.toggle('marked',hit);
+    e.querySelector('strong').textContent=hit?'Signaled':'Clear';
+  }
+  document.getElementById('readerExample').textContent='Reader '+((7<<2)|i)+' selects owner 7, position '+i+'.';
+}
+for(const b of fig.querySelectorAll('button')) b.onclick=()=>showRead(Number(b.dataset.read));
+showRead(1);
+}
+</script>
+<p>The generator emits a typed OCaml record for each width. The engine reserves the record when a thunk first runs. A put still refers to its allocation description, and storing an observation keeps a reference to the value where applicable. The layout removes the object around the edge fields. The application’s own data stays where it was.</p>
+<p>Separate already reuses its edge objects after opening. Packing can therefore save the cost of creating them only once. In the other direction, the packed accessor selects an owner, a width and a position each time it reads a field. That could explain the timing cost. We changed storage and access together, so these timings cannot isolate the cost of decoding. A useful next test would select the position once for a whole operation, then use the generated fields directly.</p>
 <p>These experimental binaries assume a fixed matrix region throughout. They stop on a width or replay target mismatch. A reusable library would need to handle a changed access sequence, for example by returning to dynamic recording with the prefix intact. We did not test changing shapes or exception recovery.</p>
 <h3>What happens on the first unexpected read?</h3>
 <p>Consider the <a href="../030/#binding">shadowed binding</a>. Removing a declaration exposes an earlier binding. Retain the already recorded prefix of the trace and switch to ordinary tracking before performing the new read. A shorter trace must retire unused edges. A write must take effect exactly once. Restarting a partially executed thunk could duplicate its effects.</p>
@@ -351,8 +413,9 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <p>In this editor, Incremental can follow connections that Adapton sometimes has to rediscover by name. We could eliminate repeated symbol construction in OCaml and still see little change in the whole session. In Rust, keeping the names while shrinking the data beside them helped more than reusing input names alone. The matrix experiment separates the benefit of preparing names from the benefit of keeping the live connections.</p>
 <p>In the sorted view, equality determines how often a change reaches a merge. Once the ports agree on that work, the representation still matters. Packing the OCaml runs closed the gap in total repair time and gave Incremental a small session lead. The slower edits still favored Adapton in OCaml. For an editor, the cost of opening the view and the wait after a disruptive edit can point to different choices.</p>
 <p>The Rust replay also points to a small change worth testing on other demands. Size the opening buffer from the inputs already in view and return unused capacity. That kept memory use in check and made the session faster. The larger performance gap remains open.</p>
-<p>The compiler can prepare the parts of a dependency graph that follow from the program and its fixed dimensions. Binding that plan to a live graph also lets the client skip repeated target lookups. For the matrix editor, preparing the plan was the more dependable win. Preparing every possible child put charges the whole graph up front, while each edit benefits only along the paths it revisits. A trace with room for every edge reference still leaves the edges in separate objects. Whether grouping the edges themselves would help remains open. Before extending direct connections to a dynamic client, we need to know when a saved connection should be retired. An edit can leave today’s answer unchanged while redirecting tomorrow’s read.</p>
+<p>The compiler can prepare the parts of a dependency graph that follow from the program and its fixed dimensions. Binding that plan to a live graph also lets the client skip repeated target lookups. For the matrix editor, preparing the plan was the more dependable win. Preparing every possible child put charges the whole graph up front, while each edit benefits only along the paths it revisits. A trace with room for every edge reference still leaves the edges in separate objects. Grouping those edges reduced allocation when the editor opened. It saved no further allocation on edits and usually made the session slower. Before extending direct connections to a dynamic client, we need to know when a saved connection should be retired. An edit can leave today’s answer unchanged while redirecting tomorrow’s read.</p>
 <h2>Reproduction</h2>
+<p>The <a href="https://github.com/Adapton/adapton-ml/tree/216a874d34c198d744efc602849c3581745f5524/tools/arena031">inline edge generator and replay</a> use the same compiler settings as the trace layout builds. See the <a href="https://github.com/Adapton/adapton-ml/actions/runs/51189136704">jobs</a> (AMD EPYC 9V74 for A and Intel Xeon 6975P-C for B), <a href="work/arena.jsonl">traces</a> and <a href="work/arena.py">analysis</a>.</p>
 <p>The <a href="https://github.com/Adapton/adapton-ml/tree/84fa851cd9e27242fc03c5f722a42ee2aee93041/tools/edges031">trace layout builds</a> use the bound matrix driver and the same OCaml compiler settings. See the <a href="https://github.com/Adapton/adapton-ml/actions/runs/51186775051">jobs</a> (AMD EPYC 9V45 for A and 9V74 for B), <a href="work/layout.jsonl">traces</a> and <a href="work/layout.py">analysis</a>.</p>
 <p>The <a href="https://github.com/Adapton/adapton-ml/tree/7aa3a76acab670d0eaaad07f397ef763e6a80133/tools/report031">paired put replay</a> uses the same workload and compiler settings. See the <a href="https://github.com/Adapton/adapton-ml/actions/runs/51183414694">jobs</a> (AMD EPYC 7763 for A and 9V74 for B), <a href="work/puts.jsonl">paired traces</a> and <a href="work/puts.py">table builder</a>.</p>
 <p>The fixed-shape replay uses the <a href="https://github.com/Adapton/adapton-ml/tree/87e199698788c8e465ff6fb1f4d1532eb74c16ac/tools/report031">generator, slot bindings and driver</a> and the original <a href="https://github.com/Adapton/adapton-ml/blob/87e199698788c8e465ff6fb1f4d1532eb74c16ac/tools/report030/blocks/matrix.ml">matrix computation</a>. See the <a href="https://github.com/Adapton/adapton-ml/actions/runs/51172178825">two jobs</a> on AMD EPYC 9V74 runners with OCaml 5.2, Jane Street Incremental v0.17.0 and Mtime 2.2.0. Run <a href="work/resolved.py">resolved.py</a> beside the <a href="work/resolved.jsonl">archived traces</a> to reproduce the comparisons. The <a href="work/README.md">field guide</a> describes the separate timing and diagnostic records. The generator and binding helpers are experimental and do not change the installed library.</p>
@@ -397,6 +460,22 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
     <b>let</b> left_child=link l <b>and</b> right_child=link r <b>in</b>
     (<b>fun</b> _ -&gt; <i>reserve_trace</i> 4;
       Branch(left_child(),right_child()))</code></pre><aside>Each strip reader contributes a get. Each child contributes a put and a force. Positions follow execution order, so we need no assumption about which argument OCaml evaluates first. The reservation allocates the array on its first use.</aside></div>
+<h3>Locating an edge inside its trace</h3>
+<div class="listing"><pre><code><b>let</b> position n i = (n <b>lsl</b> 2) <b>lor</b> i
+
+<b>let</b> read_signaled (p:int) : bool =
+  <b>match</b> !owners.(p <b>lsr</b> 2) <b>with</b>
+  | Vacant -&gt; false
+  | Width2 r -&gt; (<b>match</b> p <b>land</b> 3 <b>with</b>
+      | 0 -&gt; r.e0_signaled
+      | 1 -&gt; r.e1_signaled
+      | _ -&gt; <i>invalid_arg</i> "edge offset")
+  | Width4 r -&gt; (<b>match</b> p <b>land</b> 3 <b>with</b>
+      | 0 -&gt; r.e0_signaled
+      | 1 -&gt; r.e1_signaled
+      | 2 -&gt; r.e2_signaled
+      | 3 -&gt; r.e3_signaled
+      | _ -&gt; <i>invalid_arg</i> "edge offset")</code></pre><aside>The generated accessor tests the record width and selects one field. Two bits suffice for every position in this workload. A reverse reader fits in one OCaml integer. No pair object is allocated. The logical history ID remains a separate field.</aside></div>
 <h2>Appendix · The merge-sort controls</h2>
 <p>These excerpts show where the controls differ. The original sort and driver listings appear in <a href="../030/#merge-demand">Report 030</a>.</p>
 <div class="listing"><pre><code><i>Dynarray.add_last</i> kept (x, s)
