@@ -56,3 +56,15 @@ changes pair 592 twice before restoring it. Scope starts with 104006,
 then 124006, then 104206. At the largest sizes, remove and restore
 pivot 2,369, or move key record 2,369 and restore it. Fresh recomputes
 every node in dependency order. The demand is always the entire answer.
+
+## Endpoint reader regression
+
+Independent of all timing data, run the endpoint030 workflow with the
+consensus plan at 47ac99197c00cd7beffeb0352b83b1e41c69abbc. Use the
+24 integer coordinates, remove ID 0, restore ID 0. Each state gets exactly
+one stabilization. The observer returns the entire clockwise hull followed
+by the first ID via a watched variable and the first ID via a direct edge.
+The watched variable starts empty (encoded as −1). Check every hull and
+direct read against the independent monotone chain and leftmost input.
+Check the deferred path against the previous state. This is an untimed
+publication test. The original pivot trace and the scaling runs are unchanged.
