@@ -258,5 +258,14 @@
     "date": "2026-12-21",
     "kind": "Implementation report",
     "blurb": "Which library gets the first answer sooner, and which stays ahead through repeated edits? Compare scope checking, reversal, dense matrix multiplication and quadtree construction. Then follow a geometry editor from a correct hull to a stale inspector."
+  },
+  {
+    "n": 31,
+    "wip": true,
+    "title": "When can Adapton reuse the wiring?",
+    "subtitle": "What predictable client behavior can buy during repair",
+    "date": "2026-12-22",
+    "kind": "Research proposal",
+    "blurb": "A matrix tile always reads the same inputs. A name lookup can change its target. Can Adapton exploit the first pattern while preserving the second? Explore the distinction and the experiment that could put a price on it."
   }
 ]

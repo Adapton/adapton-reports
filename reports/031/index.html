@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>031 · When can Adapton reuse the wiring?</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf9f3;--ink:#142e36;--mute:#4c636a;--line:#ccd9d3;--a:#006b59;--b:#6240a1;--tint:#e9f1ec}
+@media(prefers-color-scheme:dark){:root{--bg:#102329;--ink:#edf4ec;--mute:#abc1bb;--line:#385057;--a:#7ce1bf;--b:#c6b4ff;--tint:#1b3539}}
+*{box-sizing:border-box}body{margin:auto;padding:26px 5vw 90px;max-width:1060px;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+a{color:var(--a);text-underline-offset:3px}header,nav{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:space-between;font-size:14px}header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2{font:500 36px/1.08 Georgia,serif;letter-spacing:-.03em;margin:44px 0 14px}h1{font-size:clamp(42px,6vw,73px);margin-top:10px}h3{font-size:21px;line-height:1.3;margin:28px 0 4px}
+p,li{max-width:75ch}.lead{font:23px/1.45 Georgia,serif;border-left:4px solid var(--a);padding-left:18px}.meta{color:var(--a);font-size:14px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;margin-top:34px}
+figure{margin:25px 0;padding:22px 0;border-block:1px solid var(--line)}figcaption,small{font-size:15px;color:var(--mute)}.tiles{display:grid;grid-template-columns:minmax(210px,1fr) minmax(240px,1.3fr);gap:26px;align-items:center}
+#product{display:grid;gap:5px;grid-template-columns:repeat(4,1fr);text-align:center}.tile{background:var(--tint);padding:14px 0;border-radius:5px;font-size:15px}.hit{background:var(--a);color:var(--bg);font-weight:bold}.col .hit{background:var(--b)}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--mute);border-radius:5px;padding:8px 15px;cursor:pointer;margin:3px}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scroll,pre{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:9px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+.listing{display:grid;grid-template-columns:minmax(0,2fr) minmax(170px,1fr);gap:18px;margin-top:18px}pre{background:var(--tint);padding:16px;font-size:15px;margin:0}aside{border-left:2px solid var(--a);padding-left:12px;font:17px/1.5 Georgia,serif}code b{color:var(--b)}code i{color:var(--a);font-style:normal}
+@media(max-width:690px){.listing,.tiles{grid-template-columns:1fr}.tiles{gap:12px}.tile{padding:9px 0}body{font-size:16px}.lead{font-size:20px}}
+</style>
+<header><a href="../">← Adapton implementation notes</a><nav><a href="../030/#conclusion">Report 030</a><a href="#setup">Experiment</a><a href="#evidence">Evidence</a><a href="#discussion">Discussion</a><a href="#code">Listings</a></nav></header>
+<main>
+<p class="meta">Report 031 · Work in progress · 22 December 2026</p>
+<h1>When can Adapton reuse the wiring?</h1>
+<h2>Abstract</h2>
+<p class="lead">A matrix editor knows which inputs each output tile will need before it multiplies anything. An Adapton program can already follow this discipline. Can its implementation take advantage of it? We propose to compare ordinary repair with a version that reuses dependency records. The test is whether the time saved pays for checking the pattern, while clients remain free to change what they read and to publish results during a demand.</p>
+<h2>Introduction</h2>
+<p>Delete an entry from the left matrix and ask for the whole product. Part of the answer changes. Yet the computation for each tile still consults the same row and column strips. Restore the entry and ask again. How much work does the library do to establish something the editor knew all along?</p>
+<figure>
+<div class="tiles">
+<div id="product" aria-hidden="true"></div>
+<div><strong>Which tiles can change?</strong><p>Choose an independent edit to the original inputs.</p>
+<button aria-pressed="true" id="left">Edit A</button><button aria-pressed="false" id="right">Edit B</button>
+<p id="effect" aria-live="polite">An edit to A changes a row strip of the product. Every tile still depends on the same pair of input strips.</p></div>
+</div>
+<figcaption>Schematic of the output. Highlighting marks tiles that may need work. The measured client uses unequal strip sizes determined by symbol levels.</figcaption>
+</figure>
+<p>Now delete a declaration from a program. The editor again finishes the edit before asking for an answer. But a use that was resolved locally may now have to read a binding from another chunk. The same edit discipline permits a different dependency graph.</p>
+<p>Which properties of the matrix client can Adapton exploit? Can it discover them as it runs? When would a declaration by the programmer buy more than the library can infer cheaply?</p>
+<h2 id="setup">Techniques and proposed experiment</h2>
+<p><strong>Status.</strong> This draft uses measurements from <a href="../030/#matrix">Report 030</a> to choose an experiment. No new runtime optimization has been measured.</p>
+<h3>What does the client promise?</h3>
+<ul>
+<li><strong>Inputs change between demands.</strong> A tile can expect a stable input while it runs. The client must account for every way to write the input, including through another handle.</li>
+<li><strong>The same operations recur in the same order.</strong> A tile can reuse space for its reads if the actions, targets and projections still match. A conditional lookup can break this assumption.</li>
+<li><strong>No writes visible to another computation occur inside the region.</strong> This rules out a publisher and reader sharing a cell within the region. It says nothing about which inputs a pure function will read.</li>
+</ul>
+<p>Apply these promises locally. Start with the leaf that multiplies a tile. Its parent still uses named memoization, and the editor can still change the inputs between demands. Keep the ordinary API outside the leaf.</p>
+<h3>What would we compare?</h3>
+<ol>
+<li><strong>Ordinary Adapton.</strong> Record the cost of invalidating and repairing the existing named tile tree.</li>
+<li><strong>Recognize repeated reads.</strong> Keep storage for the previous sequence of read records. As the thunk runs again, compare each operation to its expected slot. Read the current value, update the observation and preserve the logical order of edge events. Reusing the record must never mean reusing a stale value.</li>
+<li><strong>Declare a fixed region.</strong> Let a client describe the ordered inputs to a pure tile calculation once. Test whether avoiding repeated discovery repays the cost of constructing and enforcing this interface.</li>
+</ol>
+<p>Run the same polished inner computation and single-edit driver against Fresh and Jane Street Incremental. Start in OCaml. Charge the first demand for building the graph. Measure repairs separately and cumulative time at every edit. Keep the matrix dimensions, cuts, arithmetic, output and edit sequence fixed. A change to any of those would make the comparison hard to interpret.</p>
+<h2 id="evidence">Starting evidence from Report 030</h2>
+<h3>Would faster repair alone close the gap?</h3>
+<p>The answer depends on which matrix the editor changes. The original 512 × 512 runs used K3, 16 omission and restoration pairs and a complete product demand after each edit. The table shows elapsed milliseconds. Each column takes the median across rotations and then seeds. Repairs use the within-run difference between the last and first timestamps.</p>
+<div class="scroll"><table><thead><tr><th>Client and input</th><th>First answer</th><th>All repairs</th><th>Session</th></tr></thead><tbody>
+<tr><td>Adapton · A</td><td>192.77</td><td>172.54</td><td>373.81</td></tr>
+<tr><td>Incremental · A</td><td>177.28</td><td>153.91</td><td>344.01</td></tr>
+<tr><td>Adapton · B</td><td>199.12</td><td>162.59</td><td>361.71</td></tr>
+<tr><td>Incremental · B</td><td>199.42</td><td>151.77</td><td>342.10</td></tr>
+</tbody></table></div>
+<p>For A, matching Incremental’s median repair time would still leave an initial disadvantage. For B the initial answers cost nearly the same. Look for a repair difference there first. The columns need not add, and the sides ran on different hosts. These timings do not separate allocation, arithmetic, signaling and repair.</p>
+<h3>What could rule out the idea early?</h3>
+<p>Measure how often a reevaluated tile rebuilds the same read sequence, how many records that allocates and how much time is spent outside multiplication. If the repeated records cost little, even perfect reuse will do little for this client. Keep diagnostic runs separate from timing.</p>
+<h2 id="discussion">Discussion</h2>
+<h3>What happens on the first unexpected read?</h3>
+<p>Consider the <a href="../030/#binding">shadowed binding</a>. Removing a declaration exposes an earlier binding. Retain the already recorded prefix of the trace and switch to ordinary tracking before performing the new read. A shorter trace must retire unused edges. A write must take effect exactly once. Restarting a partially executed thunk could duplicate its effects.</p>
+<p>A first prototype should leave signaling and ordered repair unchanged. Compare each answer to Fresh. On small replays also compare normalized events, node versions, edge identities, signals and repairs with ordinary Adapton. A mismatch in the history needs investigation even if the answer agrees. A different semantics would require its own evaluation.</p>
+<h3>Which boundary does Incremental enforce?</h3>
+<p>During stabilization, writes to existing input variables become visible to watches on the next pass. Computed results can flow immediately and <code>bind</code> can construct a different graph during that pass. A fixed map graph is an additional opportunity available to some clients. The <a href="../030/#delayed">QuickHull inspector</a> tests the other direction. A publisher writes a named cell, then a reader must return the new value in that demand. A specialization must preserve this behavior or leave the interaction on the ordinary path.</p>
+<h2>Related work</h2>
+<p>Jane Street’s <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L159-L191">dynamic binding</a> and <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L1421-L1442">variable visibility rules</a> separate dependency choice from update timing. The <a href="https://github.com/matthewhammer/adapton-recipe/blob/45caa7058eff501ee67e563466547b84c9b349a2/ott-tex/adapton-recipe.tex#L1272-L1274">extended Adapton recipe</a> supplies delayed writes with signaling on delivery. Those semantics offer a separate extension for libraries that currently support named spaces. The proposed experiment requires no change to when a write becomes visible.</p>
+<h2>Conclusion</h2>
+<p>The matrix editor can tell Adapton more than when its inputs change. It can also say which reads a tile will make. Start by measuring the cost of recording those reads again. If that cost matters, compare recognizing the pattern with letting the client declare it. The decisive test is whether an ordinary editor can still change its mind about what to read.</p>
+<h2>Reproduction</h2>
+<p>Use the <a href="https://github.com/Adapton/adapton-ml/tree/fd1a6ea505ddde31fae6cf5d6d115984b4020e6a/tools/report030/blocks">pinned computation and driver</a> and <a href="https://github.com/Adapton/adapton-ml/actions/runs/51132538461">measurement job</a>. The table uses <a href="../030/polished/matrix-512-A.json">A traces</a> and <a href="../030/polished/matrix-512-B.json">B traces</a>. Each file has three rotations per seed for seeds 12345 through 12347. Divide nanoseconds by a million for milliseconds.</p>
+<h2 id="code">Appendix · The same tile in OCaml</h2>
+<div class="listing"><pre><code><i>multiply</i> i j starts.(i) (stop i)
+  (<b>if</b> dense <b>then</b> [||] <b>else</b> blocks.(j))
+  starts.(j) (size j)
+  (<i>get</i> !left.(i)) (<i>get</i> !right.(j))</code></pre><aside><a href="https://github.com/Adapton/adapton-ml/blob/fd1a6ea505ddde31fae6cf5d6d115984b4020e6a/tools/report030/blocks/matrix.ml#L78-L83">Adapton</a> names each child. The multiplication receives the current omissions from the row and column strips.</aside></div>
+<div class="listing"><pre><code><i>I.map2</i> x.(i) y.(j)
+  ~f:(multiply i j starts.(i)
+       (stop i) [||] starts.(j) (size j))</code></pre><aside><a href="https://github.com/Adapton/adapton-ml/blob/fd1a6ea505ddde31fae6cf5d6d115984b4020e6a/tools/report030/blocks/matrix.ml#L124-L131">Incremental</a> connects the tile to both watched strips during construction. The multiplication loop is shared.</aside></div>
+</main>
+<script>
+const grid=document.querySelector('#product');
+function edit(side){
+ const row=side==='left';
+ for(const id of ['left','right'])document.getElementById(id).setAttribute('aria-pressed',String(id===side));
+ grid.classList.toggle('col',!row);
+ grid.replaceChildren();
+ for(let i=0;i<16;i++){
+  const t=document.createElement('div');
+  t.className='tile'+((row?Math.floor(i/4):i%4)===1?' hit':'');
+  t.textContent='C'+(Math.floor(i/4)+1)+(i%4+1);
+  grid.append(t);
+ }
+ document.querySelector('#effect').textContent='An edit to '+(row?'A changes a row':'B changes a column')+' strip of the product. Every tile still depends on the same pair of input strips.';
+}
+for(const id of ['left','right'])document.getElementById(id).onclick=()=>edit(id);
+edit('left');
+</script></html>
