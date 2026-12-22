@@ -1,19 +1,23 @@
-"""Validate the direct operation replay and regenerate its results table."""
+"""Validate a trace operation replay and rebuild its results table."""
 import json
 from pathlib import Path
 from statistics import median
 import sys
 
 base=Path(__file__).resolve().parent
-archive=base/'direct.jsonl'
-clients=['bound','separate','packed','direct']
+args=sys.argv[1:]
+separate=args[:1]==['--separate']
+if separate: args=args[1:]
+study='separate' if separate else 'direct'
+archive=base/(study+'.jsonl')
+clients=['separate','unrolled','packed','direct'] if separate else ['bound','separate','packed','direct']
 cases=[(n,s) for n in (128,512) for s in 'AB']
 seeds=range(12345,12348)
 records={}
 sizes={}
-for path in map(Path,sys.argv[1:] or [archive]):
+for path in map(Path,args or [archive]):
     raw=path.read_text().splitlines()
-    if sys.argv[1:]:
+    if args:
         lines=[json.loads(x.split('LINK ',1)[1]) for x in raw if 'LINK [' in x]
         side,={x[1] for x in lines}
         for line in raw:
@@ -47,7 +51,7 @@ def med(rows):
 for n,s in cases:
     for c in clients:
         for k in seeds:
-            ref=records[n,s,k,'bound',-1]
+            ref=records[n,s,k,clients[0],-1]
             cur=records[n,s,k,c,-1]
             assert all(x[:4]+x[5:]==y[:4]+y[5:] for x,y in zip(ref,cur))
     for metric,label in enumerate(['Opening','Repairs','Session']):
@@ -55,19 +59,23 @@ for n,s in cases:
         cells=[f'{n} · {s}',label,*[f'{median(samples[c])/1e6:.3f}' for c in clients]]
         print(*cells)
         rows.append('<tr>'+''.join(f'<td>{x}</td>' for x in cells)+'</tr>')
-for c in clients[:-1]:
+comparisons=([('unrolled','separate'),('direct','packed'),('unrolled','direct'),('separate','packed'),('separate','direct')]
+             if separate else [('direct',c) for c in clients[:-1]])
+for test,c in comparisons:
     pairs=[]
     for n,s in cases:
         for k in seeds:
-            a,b=[med(times(records[n,s,k,d,r]) for r in range(12)) for d in [c,'direct']]
+            a,b=[med(times(records[n,s,k,d,r]) for r in range(12)) for d in [c,test]]
             pairs.append([100*(1-y/x) for x,y in zip(a,b)])
-    print('Direct vs',c,'wins', [sum(x>0 for x in col) for col in zip(*pairs)],'median % saved',med(pairs))
-print('Packed minus direct allocated bytes',sorted({x[4]-y[4] for n,s in cases for k in seeds
-    for x,y in zip(records[n,s,k,'packed',-1],records[n,s,k,'direct',-1])}))
-if sys.argv[1:]:
+    print(test,'vs',c,'wins', [sum(x>0 for x in col) for col in zip(*pairs)],'median % saved',med(pairs))
+    diffs=sorted({x[4]-y[4] for n,s in cases for k in seeds
+        for x,y in zip(records[n,s,k,test,-1],records[n,s,k,c,-1])})
+    print('Allocation differences (bytes)',diffs if len(diffs)<10 else (min(diffs),max(diffs)))
+if args:
     lines=[['size',*key,*v] for key,v in sorted(sizes.items())]+[[*key,v] for key,v in sorted(records.items())]
     archive.write_text(''.join(json.dumps(row,separators=(',',':'))+'\n' for row in lines))
 page=base.parent/'index.html'
-first,rest=page.read_text().split('<!-- direct -->')
-_,last=rest.split('<!-- /direct -->')
-page.write_text(first+'<!-- direct -->\n'+'\n'.join(rows)+'\n<!-- /direct -->'+last)
+start,end=f'<!-- {study} -->',f'<!-- /{study} -->'
+first,rest=page.read_text().split(start)
+_,last=rest.split(end)
+page.write_text(first+start+'\n'+'\n'.join(rows)+'\n'+end+last)
