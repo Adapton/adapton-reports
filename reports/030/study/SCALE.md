@@ -111,3 +111,25 @@ same height setting. No samples from the original grid are pooled
 with these jobs. Individual repair medians pool post-setup steps
 across rounds. The cumulative plot sums each prefix within its own
 round before taking the median.
+
+## Same-demand publication comparison
+
+Use the merged endpoint plan at 7d039f7a0b9af1db4b90ab4d57c7727d11c4d3a8.
+The 24 integer points admit two precomputed QuickHull partitions. One
+presence write removes point 0, then one restores it. Repeat that pair
+60 times to test warm branch reuse. There is one external request per state.
+The publisher writes the full clockwise list to a distinct cell. A reader
+loads the cell and returns a singleton. Check the full list plus that
+singleton against the independent oracle, including the first demand.
+Deliberately stale single-pass watch is a negative control. Direct
+forwarding fails the cell-read requirement and has no timing line here.
+
+OCaml 5.2, Incremental v0.17.0, adapton-ml 3478627 in Timing mode.
+Fresh traverses the selected partition, stores a list in a reference
+and reads it back. Adapton uses named publication and a forced reader.
+Incremental uses either an explicit ordering edge and Var.latest_value
+or a watched variable and two stabilizations per external request. Both
+passes count. Start a process per trace, rotate order over 24 rounds,
+charge graph construction at zero, input write and root demand thereafter.
+Exclude plan parsing, process startup and serialization. This is a tiny,
+repeated two-state experiment with no general pivot search or chunk sweep.
