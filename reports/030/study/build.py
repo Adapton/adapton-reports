@@ -1,29 +1,27 @@
-"""Build one report from the short traces, scale jobs and separate replays."""
-import json
+"""Build the manuscript from port samples and verified reader excerpts."""
 from pathlib import Path
-from publication_results import table
-
-root = Path(__file__).resolve().parent
-short = json.loads((root/'runs.json').read_text())
-short['ocaml'] = json.loads((root/'ocaml-optimized.json').read_text())
-assert short['rust'].keys() == short['ocaml'].keys()
-data = {lang:{'short/'+key:rows for key,rows in traces.items()} for lang,traces in short.items()}
-files = sorted((root/'scaled').glob('*.js'))
-assert len(files)==22
-scripts = ''.join(f'<script src="study/scaled/{f.name}"></script>\n' for f in files)
-scope = json.loads((root.parents[1]/'026'/'multi.json').read_text())
-curves = [dict(n=r['n'],client=r['client'],a=r['a'],f=r['f']) for r in scope if r['k']==9 and r['w']==8]
-assert len(curves)==6
-page = (root/'template.html').read_text()
-for key,value in {
-    '<!--same-demand-->': (root/'same-demand.html').read_text().replace('<!--publication-rows-->',table()),
-    '<!--typecheck-->': (root/'scope.html').read_text().replace('/*CURVES*/',json.dumps(curves)),
-    '<!--endpoint-->': (root/'hull-reader.html').read_text().replace('/*ENDPOINT*/',(root/'hull-reader.json').read_text()),
-    '/*DATA*/': json.dumps(data,separators=(',',':')),
-    '<!--scripts-->': scripts,
-    '/*EXPLORER*/': (root/'scale.js').read_text()
-}.items():
-    assert page.count(key)==1,key
-    page = page.replace(key,value)
-(root.parent/'index.html').write_text(page)
-(root.parent/'scale.html').write_text((root/'scale.html').read_text())
+import sys, json
+root=Path(__file__).resolve().parent
+sys.path.insert(0,str(root.parent/'polished'))
+from results import cases, summarize, reference, lead
+rows=[]
+table=[]
+for d,n,w in cases():
+    row=summarize(d,n,w)
+    rows.append(row)
+    x=row['curves']
+    for c in list(x)[1:-1]:
+        a=x[c]
+        first=next((i for i,v in enumerate(a) if v<x['fresh'][i]),'—')
+        table.append(f"""<tr><td><button data-case="{row['key']}">{row['label']}</button></td>
+<td>{c.title()}</td><td>{reference(d,n,w,c)}</td>
+<td>{x['fresh'][-1]/a[-1]:.2f}× / {lead(a,x['fresh'])}</td>
+<td>{first}</td><td>{x['peer'][-1]/a[-1]:.2f}×</td><td>{lead(a,x['peer'])}</td>
+<td><a href="polished/{row['key']}.json">runs</a></td></tr>""")
+assert len(rows)==13 and len(table)==24
+s=(root/'template.html').read_text()
+for key,value in dict(TABLE=''.join(table),DATA=json.dumps(rows,separators=(',',':')),EXPLORER=(root.parent/'polished/chart.js').read_text(),LISTINGS=(root.parent/'polished/listings.html').read_text()).items():
+    assert s.count('@@'+key+'@@')==1
+    s=s.replace('@@'+key+'@@',value)
+assert '@@' not in s
+(root.parent/'index.html').write_text(s)

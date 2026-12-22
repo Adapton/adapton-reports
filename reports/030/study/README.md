@@ -1,3 +1,7 @@
+# Current edition
+
+Use the [polished workload card](../polished/README.md). The previous plan experiments below are retained for reproduction at [4316da29](https://github.com/Adapton/adapton-reports/tree/4316da29b88f4982c7e21b694393e1c9e25efb9c/reports/030).
+
 # Report 030 · workload card
 
 Compare equivalent small dependency graphs within one language. For each method
