@@ -4,7 +4,7 @@ import sys, json
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent/'polished'))
 from comparison import comparisons
-import quickhull
+import quickhull, blocks, binding, control
 from statistics import median
 from results import cases, summarize, reference, lead
 rows=[]
@@ -13,13 +13,14 @@ for d,n,w in cases():
     row=summarize(d,n,w)
     rows.append(row)
     x=row['curves']
-    for c in list(x)[1:-1]:
+    for c in [k for k in x if k in ('adapton','general','bespoke')]:
+        extra=f"{x['incremental'][-1]/x[c][-1]:.2f}×" if d=='rust' else '—'
         a=x[c]
         first=next((i for i,v in enumerate(a) if v<x['fresh'][i]),'—')
         table.append(f"""<tr><td><button data-case="{row['key']}">{row['label']}</button></td>
 <td>{c.title()}</td><td>{reference(d,n,w,c)}</td>
 <td>{x['fresh'][-1]/a[-1]:.2f}× / {lead(a,x['fresh'])}</td>
-<td>{first}</td><td>{x['peer'][-1]/a[-1]:.2f}×</td><td>{lead(a,x['peer'])}</td>
+<td>{first}</td><td>{x['peer'][-1]/a[-1]:.2f}×</td><td>{lead(a,x['peer'])}</td><td>{extra}</td>
 <td><a href="polished/{row['key']}.json">runs</a></td></tr>""")
 assert len(rows)==13 and len(table)==24
 s=(root/'template.html').read_text()
@@ -30,7 +31,7 @@ costs = {k:median(map(sum,v))/1000 for k,v in timings.items()}
 qtable,qdata=quickhull.render()
 qroot=root.parent/'polished'
 qhtml=(qroot/'hull.html').read_text().replace('@@HULLTABLE@@',qtable).replace('@@HULLJS@@',(qroot/'hull.js').read_text().replace('@@HULLDATA@@',qdata))
-for key,value in dict(QUICKHULL=qhtml,COMPARISONS=comparisons(),REPLAY=replay,
+for key,value in dict(BINDING=binding.render(),MATRIX=blocks.render(rows,"matrix"),QUAD=blocks.render(rows,"quad"),CONTROL=control.render(rows),QUICKHULL=qhtml,COMPARISONS=comparisons(),REPLAY=replay,
                       COSTS=''.join(f'<tr><td>{label}</td><td>{costs[k]:.2f} µs</td></tr>'
                                     for k,label in [('fresh','Fresh'),('adapton','Adapton'),
                                                     ('latest','Incremental · ordered read'),

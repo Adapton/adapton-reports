@@ -5,12 +5,19 @@ from pygments import highlight
 from pygments.lexers import OcamlLexer, RustLexer
 from pygments.formatters import HtmlFormatter
 ml='7bcc1088bfa0c0fdfca3dd7dee7b0adeecf154b3'
-rs='0e8087b06ef1e3b7f6b0099bf02c3348fde71e1e'
+rs='22c19dc2f966f899c62b5c03eb09ff5897b0aedd'
 out=[]
 def excerpt(name,a,b,note):
     rust=name.endswith('.rs')
     lang,path,rev,lexer=('rs',sys.argv[2],rs,RustLexer()) if rust else ('ml',sys.argv[1],ml,OcamlLexer())
     filename='tools/report030/'+('src/bin/' if rust else 'polished/')+name
+    if name in ('matrix.ml','quad.ml','replay.ml'):
+        rev='fd1a6ea505ddde31fae6cf5d6d115984b4020e6a'
+        filename='tools/report030/blocks/'+name
+    if name=='control.ml':
+        rev='c7b10430498c541a76360009e567571951d8725b'
+        name='quad.ml'
+        filename='tools/report030/blocks/quad.ml'
     if name=='hull.ml':
         rev='5798806787bed066f1ef819b3d5094ba339388c4'
         filename='tools/report030/quickhull/hull.ml'
@@ -25,16 +32,19 @@ def excerpt(name,a,b,note):
 out.append('<h3>Single-name scope · General and Bespoke</h3>')
 excerpt('single.ml',21,29,'A use inherits the latest binding. The sign gives the type and the magnitude gives the identity. An omitted binder exports nothing.')
 excerpt('single.ml',32,40,'Both variants write the result chunk. General updates a trie and Bespoke writes a named cell.')
-out.append('<h3>Eight-name scope · General and Bespoke</h3>')
+out.append('<h3 id="scope-code">Eight-name scope · General and Bespoke</h3>')
 excerpt('scope.ml',22,32,'Look up an incoming binding only on the first unresolved use of a spelling. The mask records local definitions.')
 excerpt('scope.ml',34,43,'The mask tells Bespoke exactly which exports to publish. Unchanged spellings keep their cells.')
 excerpt('scope.ml',45,63,'General batches all writes to a leaf, preserving untouched leaves and their existing readers.')
 excerpt('scope.ml',66,72,'Edit the indexed source chunk, then force the loop root once. Inspection belongs to the check pass.')
 excerpt('scope.ml',87,97,'The stress driver ranks candidate removals by uses beyond the defining chunk. The computation above stays fixed.')
+out.append('<h4 id="map-code">Wiring the OCaml scope checker</h4>')
 excerpt('scope.ml',103,117,'Incremental watches each chunk and passes forward the latest binding per spelling. The observed tree retains every answer.')
 excerpt('scope.rs',104,115,'Rust reads through either direct cells or trie lookup. Both feed the same scan.')
-excerpt('scope.rs',359,365,'The range query retains every result chunk in a single root. The oracle traverses that root after each check.')
-excerpt('scope.rs',334,346,'Salsa caches the answer and exposes an environment query so later chunks can reuse their results.')
+excerpt('scope.rs',407,413,'The range query retains every result chunk in a single root. The oracle traverses that root after each check.')
+excerpt('scope.rs',382,394,'Salsa caches the answer and exposes an environment query so later chunks can reuse their results.')
+excerpt('scope.rs',229,239,'The Rust Incremental port runs the same scanner. It passes the environment forward separately so the next chunk can stop when its incoming bindings agree.')
+excerpt('scope.rs',244,253,'The driver sets one chunk and stabilizes once. The observed root retains the entire answer.')
 out.append('<h3>Chunked reversal</h3>')
 excerpt('reversal.ml',8,19,'Skip the missing slot while reversing a block. Swapping the two streams reverses the block order.')
 excerpt('reversal.ml',54,66,'Incremental uses the same local reversal and combines the children in reverse order. An empty block disappears.')
@@ -45,6 +55,20 @@ excerpt('hull.ml',180,189,'The Incremental adapter uses the same geometric plan.
 excerpt('hull.ml',220,237,'All Incremental variations call the same hull function. The driver chooses what to observe and when to return the result.')
 excerpt('hull.ml',239,251,'The ordinary demand returns the hull. With readback, the outer thunk forces the publisher before forcing the reader of the named cell.')
 excerpt('hull.ml',285,287,'In the targeted schedule the driver substitutes the neighbor for alternate selections. The QuickHull computation stays fixed.')
+out.append('<h3>Dense matrix multiplication</h3>')
+excerpt('matrix.ml',21,33,'Level cuts define both dimensions of the tile tree. An A edit selects a row strip. A B edit selects a column strip.')
+excerpt('matrix.ml',52,64,'Skip a missing factor during the multiply. All three clients use this loop.')
+excerpt('matrix.ml',74,83,'Split at a high-level boundary. A leaf depends only on its row and column strips.')
+excerpt('matrix.ml',120,134,'Each map2 combines either the corresponding strips or the results of two subtrees.')
+excerpt('matrix.ml',143,152,'One omission and its restoration share the same indices. Only the checking pass inspects every entry.')
+out.append('<h3>Quadtree construction</h3>')
+excerpt('quad.ml',15,33,'A bucket splits when it contains enough marked points. A vacant child lets the join return the other side directly.')
+excerpt('quad.ml',47,65,'The final join publishes cells as it descends. Empty quadrants have no output cell.')
+excerpt('quad.ml',112,119,'The peer keeps the last two immutable operands at each path within a join. Reusing those operands avoids descending into unchanged regions.')
+excerpt('control.ml',112,121,'The matched run changes the reuse test. The structural variant can accept different objects with equal contents. This is safe for these immutable operands.')
+excerpt('quad.ml',143,156,'A watched omission index controls one block. The last merge produces the sparse output directly.')
+excerpt('quad.ml',158,172,'All clients receive the same point IDs. Inspection compares the entire tree with a direct classification.')
+excerpt('replay.ml',9,21,'Both studies use this clock. The initial demand precedes any edit. Each subsequent demand follows a single omission or restoration.')
 out.append('<h3>Archived QuickHull replay · the reader and driver</h3>')
 excerpt('semantic.ml',58,63,'The publisher stays fixed. The ordered reader waits for it and reads the latest stored list. The watch follows the value visible at the start of stabilization.')
 excerpt('semantic.ml',67,72,'The caller makes a single request. In twice mode the driver performs another stabilization before it returns the observed answer.')

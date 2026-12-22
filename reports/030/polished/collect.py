@@ -22,6 +22,7 @@ def parse(lines):
 def validate(key,samples):
     seeds=[17,42,73] if key.startswith(('original','reach')) else [12345,12346,12347]
     clients=['fresh','adapton','peer'] if key.startswith('reverse') else ['fresh','general','bespoke','peer']
+    if key.startswith("rust"):clients.append("incremental")
     assert set(samples)=={f'{s}/{i}/{c}' for s in seeds for i in range(len(clients)) for c in clients}
     assert all(len(v)==129 and sorted(v)==v and v[0]>0 for v in samples.values())
     return seeds,clients

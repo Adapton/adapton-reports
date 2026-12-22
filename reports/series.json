@@ -254,9 +254,9 @@
   {
     "n": 30,
     "title": "Adapton versus Other State-of-the-Art Techniques",
-    "subtitle": "Replaying polished clients with Jane Street Incremental and Salsa",
+    "subtitle": "Incremental in Rust and OCaml, Salsa in Rust, and Adapton in both",
     "date": "2026-12-21",
     "kind": "Implementation report",
-    "blurb": "When do Salsa and Incremental do better on workloads where Adapton already performs well? Compare the first answer with continued editing. Then follow a geometry editor from a correct hull to a stale inspector and compare ways to keep them in sync."
+    "blurb": "Which library gets the first answer sooner, and which stays ahead through repeated edits? Compare scope checking, reversal, dense matrix multiplication and quadtree construction. Then follow a geometry editor from a correct hull to a stale inspector."
   }
 ]
