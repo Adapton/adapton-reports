@@ -24,3 +24,9 @@ Each bytes record holds up to 32 demands beginning at the given offset, with ope
 - Positions 13 and 14 give net change and highest increase above the starting outstanding bytes for the window. Sum the changes from the opening demand through the last edit for ending size above baseline. This uses allocation layouts and treats a resize as a single change. The library may internally use more memory.
 
 The starting baseline excludes prepared inputs. Counters cover building and demanding the graph, then each single edit and demand. Oracle checks and output are outside these windows. The ns records are cumulative timestamps from separate uninstrumented builds. The rotation field runs from 0 to 4.
+
+## Compound names and compact entries
+
+The OCaml and Rust jobs each emit SYMBOL records with client, seed, rotation and data. Import the two job logs separately from reports/031 with python3 work/names.py ml names.log and python3 work/names.py rs compact.log. To analyze the archived files run python3 work/names.py. Rebuild their two tables using python3 -c 'from work.names import tables; tables()' with PYTHONPATH=work.
+
+Nonnegative rotations store 129 cumulative nanosecond readings. Negative rotations store diagnostics, including the opening demand at zero. OCaml rotation -1 has 129 records containing new Nat, Text, Call, Tag counts, bytes hashed for symbols and total OCaml allocated bytes. Rust uses the storage format with offset = -1 - rotation and appends a four-element constructor count array. The Rust opening slot is a sentinel. Sum the first six allocation buckets to recover the complete request volume. These traces exclude the inputs common to every client. Neither a symbol construction nor a merge count describes all graph work.
