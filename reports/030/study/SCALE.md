@@ -80,3 +80,18 @@ the [cross-port job](https://github.com/Adapton/adapton-consensus/actions/runs/5
 PYTHONPATH=/path/to/adapton-consensus/tools python3 collect_endpoint.py endpoint.log
 python3 build.py
 ```
+
+## Large type-checking chains
+
+Repeat only the Report 030 direct small-body chain with 10,000, 20,000
+and 50,000 definitions (5,000 to 25,000 pairs). Retain the seeded sample
+of 40 distinct edit sites and 120 demands after the initial answer.
+Replace a literal by an integer sum, change it to a float and restore it.
+Inputs are tags, references are direct and the root is a flat list of all
+type and diagnostic codes. Fresh rebuilds all operations for each demand.
+Use the same pinned drivers and 12-round protocol as the scaling run,
+raising Incremental's height ceiling from 2,048 to 32,768 in both OCaml
+builds and allowing additional stack space. All cases run in Timing mode
+after independent checks of the complete answers. This study has no Loop
+chunking or scope trie. The polished scope experiments use a separate
+workload and demand contract in Report 026.
