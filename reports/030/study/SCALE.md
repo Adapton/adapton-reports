@@ -133,3 +133,10 @@ passes count. Start a process per trace, rotate order over 24 rounds,
 charge graph construction at zero, input write and root demand thereafter.
 Exclude plan parsing, process startup and serialization. This is a tiny,
 repeated two-state experiment with no general pivot search or chunk sweep.
+
+Reproduce with the [semantic workflow](https://github.com/Adapton/adapton-reports/blob/a8b69fe0eb711ecc984fe88f8257ca536a86571b/.github/workflows/semantic030.yml).
+Download the same-demand artifact from the run linked in the report,
+save semantic.json in this directory and run `python3 build.py`.
+The publication table uses linear interpolation for the middle half
+of the 24 round totals and sums the two stabilization passes inside
+the measured request.

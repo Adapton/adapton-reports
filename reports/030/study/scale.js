@@ -59,10 +59,10 @@ function sizes(){
   row.insertCell().textContent=label;
   row.insertCell().textContent=keys.map(k=>k.split('/')[1]).join(' / ')+' '+unit;
   for(const l of langs)for(const k of keys){
-   const ms=methods(l,k),a=0;
+   const ms=methods(l,k);
    const time=rows=>choice==='repair'?stats(rows.map(r=>r.slice(1)),119,true)[0]:
        stats(rows,choice==='build'?0:120,true)[0];
-   const x=time(ms[a]),y=time(ms[a+1]);
+   const x=time(ms[0]),y=time(ms[1]);
    const btn=document.createElement('button');
    btn.textContent=speed(y,x);
    btn.className=x<y?'a':'b';
@@ -116,8 +116,7 @@ for(const k of Object.keys(cases).filter(k=>k.startsWith('typecheck/')||k.starts
  row.insertCell().append(btn);
  for(const l of langs){
   const ms=methods(l,k);
-  const idx=0;
-  const v=ms[idx].at(0).map((_,i)=>stats(ms[idx],i,true)[0]);
+  const v=ms[0][0].map((_,i)=>stats(ms[0],i,true)[0]);
   const fresh=v.map((_,i)=>stats(ms.at(-1),i,true)[0]);
   const first=v.findIndex((x,i)=>x<fresh[i]);
   const last=v.findLastIndex((x,i)=>x>=fresh[i]);
@@ -179,11 +178,29 @@ function load(reset=true){
     svg+='<polyline fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="2.6" stroke-dasharray="'+({a:'none',o:'11 3 2 3',b:'7 4',f:'2 4'})[c]+'" points="'+arr.map((v,i)=>X(i)+','+Y(v[0])).join(' ')+'"/>';
     svg+='<circle id="dot'+j+m+'" r="4" fill="'+color+'" stroke="var(--bg)"/>';
   });
+  const fresh=ms[2], first=ms[0].findIndex(([x],t)=>x<fresh[t][0]);
+  const sustained=1+ms[0].findLastIndex(([x],t)=>x>=fresh[t][0]);
+  if(cum&&sustained<=end){
+    const x=X(sustained),anchor=x>320?'end':'start';
+    svg+='<path stroke="var(--a)" stroke-dasharray="2 3" opacity=".75" d="M'+x+' 19V221"/><text x="'+x+'" y="14" text-anchor="'+anchor+'">Ahead from '+sustained+'</text>';
+  }
   const panel=document.createElement('section');
   panel.innerHTML='<h3>'+['Rust','OCaml'][j]+'</h3><div class="keys">'+links+'</div><svg viewBox="0 0 462 268" role="img" aria-label="'+l+' '+cases[k][0]+', median microseconds by edit">'+svg+'<path stroke="var(--muted)" opacity=".55" id="guide'+j+'"/></svg><div class="out" id="out'+j+'"></div>';
   $('plots').append(panel);
   function point(e){const r=e.currentTarget.getBoundingClientRect();pos.value=Math.round(((e.clientX-r.left)*462/r.width-73)*end/371);read()}
   panel.querySelector('svg').onpointermove=point;panel.querySelector('svg').onclick=point;
+  if(cum){
+    const note=document.createElement('p');
+    note.className='note';
+    note.textContent=first<0?'No lead over Fresh through edit '+end+'.':'First lead over Fresh at '+first+'. ';
+    if(sustained<=end){
+      const jump=document.createElement('button');
+      jump.textContent='Sustained from '+sustained;
+      jump.onclick=()=>{pos.value=sustained;read()};
+      note.append(jump);
+    }else if(first>=0)note.append('No sustained lead.');
+    panel.append(note);
+  }
   return {ms,X,Y}
  });
  read()
@@ -198,14 +215,7 @@ function read(){
    dot.setAttribute('cx',X(i));dot.setAttribute('cy',Y(v));
    return '<p><span class="'+styles[j][m]+'">'+names[j][m]+'</span><bdi>'+fmt(v)+' ['+fmt(lo)+', '+fmt(hi)+'] '+(m&&ms[0][i][0]?' · '+(v/ms[0][i][0]).toFixed(2)+'×':'')+'</bdi></p>'
   }).join('');
-  const a=0, fresh=ms.at(-1);
-  let last=-1,first=-1;
-  if(cum)for(let t=0;t<=end;t++){
-    if(ms[a][t][0]>=fresh[t][0])last=t;
-    else if(first<0)first=t;
-  }
-  const cross=first<0?'No lead through edit '+end:'First lead '+first+' · '+(last===end?'no sustained lead':'sustained from '+(last+1));
-  $('out'+j).insertAdjacentHTML('beforeend','<p class="gain">Fresh / '+(j?'adapton-ml':'adapton-rs')+' <b>'+speed(fresh[i][0],ms[a][i][0])+'</b></p>'+(cum?'<small>Full trace vs Fresh · '+cross+'</small>':''));
+  $('out'+j).insertAdjacentHTML('beforeend','<p class="gain">Fresh / '+names[j][0]+' <b>'+speed(ms[2][i][0],ms[0][i][0])+'</b></p>');
 
  })
 }
