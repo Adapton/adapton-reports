@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           repository: Adapton/adapton-ml
           ref: 3478627001c165b2e32435f6dfe843520942afdf
@@ -22,8 +23,8 @@ jobs:
           opam install -y dune incremental.v0.17.0 mtime.2.2.0
           mkdir ml/tools/polished
           python3 reports/030/polished/scope.py
-          echo '(executable (name scope) (libraries adapton incremental))' > ml/tools/polished/dune
-          (cd ml && opam exec -- dune build --profile release tools/polished/scope.exe)
+          echo '(executables (names scope single) (libraries adapton incremental))' > ml/tools/polished/dune
+          (cd ml && opam exec -- dune build --profile release tools/polished/scope.exe tools/polished/single.exe)
           lscpu
           ulimit -s 262144
           export OCAMLRUNPARAM=l=64M

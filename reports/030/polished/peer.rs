@@ -22,7 +22,7 @@ type Checked = ([i32;8],Arc<Vec<i32>>);
 #[salsa::tracked(returns(clone))]
 fn checked(db:&dyn salsa::Database, block:BlockInput) -> Checked {
     let mut env = block.prev(db).map(|p| exported(db,p)).unwrap_or([0;8]);
-    let lines=(block.start(db),Rc::new(block.body(db).clone()),block.omit(db));
+    let lines=(*block.start(db),Rc::new(block.body(db).clone()),*block.omit(db));
     let (local,mask,output)=scan(&lines,|key| env[key]);
     for j in 0..8 { if mask & (1<<j)!=0 {env[j]=local[j];} }
     (env,Arc::new(output))

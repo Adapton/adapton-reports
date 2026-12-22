@@ -1,7 +1,7 @@
     if std::env::args().nth(5).unwrap()=="peer" {
         t.run(
             || {
-                let mut db=Db::default();
+                let db=Db::default();
                 let mut blocks=Vec::new();
                 for (a,body,x) in &parts {
                     blocks.push(BlockInput::new(&db,*a,(**body).clone(),*x,blocks.last().copied()));
