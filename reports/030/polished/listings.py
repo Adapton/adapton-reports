@@ -11,6 +11,9 @@ def excerpt(name,a,b,note):
     rust=name.endswith('.rs')
     lang,path,rev,lexer=('rs',sys.argv[2],rs,RustLexer()) if rust else ('ml',sys.argv[1],ml,OcamlLexer())
     filename='tools/report030/'+('src/bin/' if rust else 'polished/')+name
+    if name=='semantic.ml':
+        lang,path,rev='reports',Path(__file__).resolve().parent,'4316da29b88f4982c7e21b694393e1c9e25efb9c'
+        filename='reports/030/study/semantic.ml'
     src=subprocess.check_output(['git','-C',path,'show',rev+':'+filename],text=True)
     frag='\n'.join(src.splitlines()[a-1:b])
     code=highlight(frag,lexer,HtmlFormatter(nowrap=True))
@@ -33,4 +36,7 @@ out.append('<h3>Chunked reversal</h3>')
 excerpt('reversal.ml',8,19,'Skip the missing slot while reversing a block. Swapping the two streams reverses the block order.')
 excerpt('reversal.ml',54,66,'Incremental uses the same local reversal and combines the children in reverse order. An empty block disappears.')
 excerpt('reversal.ml',89,98,'Each pair edits the same slot twice. The expensive traversal checks the complete answer outside timing.')
+out.append('<h3>Archived QuickHull replay · the reader and driver</h3>')
+excerpt('semantic.ml',58,63,'The publisher stays fixed. The ordered reader waits for it and reads the latest stored list. The watch follows the value visible at the start of stabilization.')
+excerpt('semantic.ml',67,72,'The caller makes a single request. In twice mode the driver performs another stabilization before it returns the observed answer.')
 Path(__file__).with_name('listings.html').write_text('\n'.join(out)+'\n')

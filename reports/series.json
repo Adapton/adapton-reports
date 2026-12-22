@@ -257,6 +257,6 @@
     "subtitle": "Replaying polished clients with Jane Street Incremental and Salsa",
     "date": "2026-12-21",
     "kind": "Implementation report",
-    "blurb": "Which bindings change when a declaration disappears? Follow General and Bespoke through 128 edits, compare them with Incremental and Salsa, then change only the choice of edits. Chunked reversal gives a second view of the cost of maintaining a complete answer."
+    "blurb": "Adapton recovers its setup cost on familiar editing workloads. When do Salsa and Incremental do better? Compare the cost of getting started with the cost of staying current, then see how a correct hull can come with a stale read."
   }
 ]

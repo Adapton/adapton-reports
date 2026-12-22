@@ -2,6 +2,14 @@
 
 A reader should be able to describe the client, predict what one edit might save, check that prediction on a graph and say when it fails. Write the report around that sequence. Keep the report number, stable section links and original data when revising it.
 
+## Tell a qualitative story
+
+Keep the abstract, introduction and conclusion qualitative. Explain what work the client can reuse, when that matters and where the comparison changes. Put specific sizes, timings, ratios, counts and crossover points in the setup and results. The reader should understand the finding without memorizing a number. Keep navigation and the series blurb consistent with that story.
+
+Use the benchmark to explain the result. For example, a later declaration can end the effect of a changed binding. A fresh scan still visits the rest of the program. Explain why this is a promising case for reuse before comparing systems.
+
+Verify every claim against all relevant curves. Separate the first answer, the cost of repairs and the whole session. A brief lead does not establish a sustained advantage. If the same implementation always finishes ahead, say so. Distinguish a measured source of time savings from a proposed explanation inside a library. Give a mechanism as a cause only when the experiment isolates it. Otherwise label the hypothesis and explain what remains unknown.
+
 ## Examples in this series
 
 - [018](reports/018/index.html) starts with the nearest disk and returns to the stopping rule in the conclusion. The discussion explains why an unchanged answer can still cost work.
@@ -13,15 +21,20 @@ Use these reports for their specific strengths. For a new study use the order be
 
 ## Reusing polished benchmarks in a comparison
 
+**For cross-system comparisons, hold the benchmark fixed and vary the system.** Choose established, polished workloads whose performance we understand. Before comparing peers, explain what survives an edit, what typically gets recomputed, what setup costs and when reuse has paid off against Fresh. State that the suite was selected for known performance and limit conclusions to the tested clients. Keep negative results even when they challenge the earlier evidence.
+
+Developing a new benchmark can be the purpose of a separate, self-contained report. Say so explicitly when that is the research question. Establish correctness, characterize performance and document the conditions under which the client earns its rating before using it in a cross-system comparison. When a comparison lacks an established client, report the gap or narrow the study.
+
 Start with the [polish register](reports/022/benchmarks.json) and the [curated examples](reports/029/index.html). Record the exact row, language, source revision, entry point, build recipe, parameters, Fresh implementation and demand that earned the rating. Check the language-specific evidence. Build and run the checked-in client and driver in the corresponding implementation repository at a pinned commit. Make a changed source fail visibly. Preserve the original algorithm, names, partitioning, data structures, cutoffs, export protocol, output representation and laziness. A similarly named standard fixture or a reconstruction from a diagram cannot stand in for that client.
 
 1. **Reproduce the reference first.** Keep its original seeds, sizes, thresholds, distribution, edits and horizon as a separate series. Verify the same answers and compare the initial cost, cumulative curve and sustained crossover against the published evidence. Investigate material differences before interpreting a new comparison. Record host and version changes. Never divide times from different runs on different machines.
 2. **Vary only the outer driver.** A documented experiment may choose valid input programs, sizes, seeds, edit targets or order, and an existing supported demand. Use the same choices for every participant. Precompute indices independently of timings and implementation state. Give the selection rule and retain the ordinary distribution alongside a stress selection. Report a changed demand separately. A new inner computation needs its own validation and polishing before entering a comparison.
+   When studying a semantic difference, hold the inner computation fixed. Specify what the caller must observe, vary the reader or stopping rule in the driver, and check the result against Fresh. Explain when direct forwarding would satisfy a weaker contract. Distinguish a translation that violates the requested contract from a failure under a library’s documented semantics. Keep historical diagnostics separate from polished performance results.
 3. **One edit, one demand.** Count construction and the initial root demand at edit zero. Then perform one indexed, constant-time logical edit followed immediately by one constant-time request at the designated root. Removal and restoration are two edits with two answers. Include all work needed to make each answer current, including any required stabilization passes. No batching, extra probes, deferred repairs, timed output scans or free precomputed solutions. Use the same observable result and extent of demand as the original client.
 4. **Adapt the peer.** Share the ordinary computation where possible. Explain differences in dependency representation, preparation, memory retained and update protocol. Validate every demanded answer against an independent oracle outside timing, including identity, order and errors when observable. A stale or partial answer is a correctness result. Omit its speed ratio. If a matched port is missing, mark the gap and link the original evidence.
 5. **Audit the report.** Trace every plotted series back to a source, driver, revision, check and sample file. Keep synthetic diagnostics outside a polished comparison. A rating for one driver does not automatically extend to a new workload or another port.
 
-For example, use [Report 026](reports/026/multi.ml) for General and Bespoke. Selecting binders whose uses extend across chunks changes the edit schedule. Replacing scope lookup with a chain of arithmetic definitions changes the benchmark.
+For example, run the [port-owned General and Bespoke checkers](https://github.com/Adapton/adapton-ml/tree/7bcc1088bfa0c0fdfca3dd7dee7b0adeecf154b3/tools/report030/polished) and consult [Report 026](reports/026/index.html) for the original measurements. Selecting binders whose uses extend across chunks changes the edit schedule. Replacing scope lookup with a chain of arithmetic definitions changes the benchmark.
 
 ## Code ownership and the reader’s appendix
 
@@ -33,13 +46,13 @@ Give each benchmark an appendix subsection. Show syntax-highlighted code and mar
 
 ## Manuscript outline
 
-1. **Abstract.** Tell the whole story in a short paragraph. Name the client, the choice it faces, the experiment, a quantitative answer and a limit. Make sense without the interactive plots.
+1. **Abstract.** Tell the whole story in a short paragraph. Name the client, the choice it faces, the experiment, the qualitative finding and a limit. Make sense without the interactive plots.
 2. **Introduction.** Walk through one concrete input, edit and demand. Explain why two plausible choices might trade places. End by stating the questions the experiments will answer. Save detailed mechanisms, caveats and interpretations for Discussion.
 3. **Techniques and experimental setup.** Explain the contract before the first plot. Give enough detail to reconstruct a run. A reader should know what an answer contains, how much work is still deferred and whether the contenders answer the same question.
 4. **Results.** Lead a tour, one question per subsection. Give the answer first. Point at a particular plot selection or table row and quantify the effect with units, denominator and horizon. Describe an exception or close race when it affects the answer. Use the next question to motivate a change of scale, control, edit or demand. Give any new setup before its results. Place a revision comparison in one subsection and use the chosen current version consistently elsewhere.
 5. **Discussion.** Explain plausible mechanisms, what the evidence rules out, threats to validity and the next discriminating test. Distinguish a timing observation from a causal explanation. Address negative results and any change in semantics explicitly.
 6. **Related work.** Link primary papers, implementation documentation and prior reports where relevant. Say which idea or baseline each supplies and how the new experiment differs. A list of links alone leaves that work to the reader.
-7. **Conclusion.** Return to the opening client. Answer its decision with concrete conditions and evidence. State what remains unresolved. Introduce no new result here.
+7. **Conclusion.** Return to the opening client. Answer its decision in words and explain which conditions change the answer. State what remains unresolved. Introduce no new result here.
 8. **Reproduction and appendices.** Link exact revisions, jobs, commands, raw data, checks and historical editions. Put extended listings, controls, histories and derivations here when they would interrupt the tour.
 
 ## Experimental setup checklist

@@ -1,5 +1,3 @@
-<h3 id="endpoint">7 · Does the reader see the new first vertex?</h3>
-<p>The direct edge does. A watched variable lags by one demand. The original <a href="https://github.com/Adapton/adapton-consensus/blob/984fe05325cd39cdd5da3b569775e38335e546a7/drivers/ocaml/checkpoints.ml#L21-L25">v8 QuickHull checkpoint</a> removes pivot 6. Vertex 0 stays first, and the root discards the reader’s answer. Here we remove vertex 0 itself, restore it and return the reader’s ID alongside the full clockwise hull.</p>
 <div class="pair">
 <section>
 <div class="flex ctrl" id="endpoint-steps" role="group" aria-label="QuickHull state"><button>Initial</button><button>Remove 0</button><button>Restore 0</button></div>
@@ -13,8 +11,6 @@
 <details><summary>Complete hull and reader ID</summary><p class="note" id="endpoint-answer"></p></details>
 </section>
 </div>
-<p>The <a href="https://github.com/Adapton/adapton-consensus/actions/runs/51094159224">three Core drivers</a> publish the hull to a named cell and force its reader within one root demand. The <a href="study/endpoint.ml">Incremental driver</a> uses <code>bind</code> to select the same precomputed QuickHull branch. It observes both paths in a single stabilization. The direct edge returns the current first ID. The watched variable starts empty and trails by one demand.</p>
-<p>All three hulls match an independent monotone chain. On removal the delayed reader returns a missing vertex. On restoration it returns a valid vertex in the wrong position. Checking membership alone would miss that second error. The <a href="https://github.com/Adapton/adapton-reports/actions/runs/51094529696">untimed replay</a> tests publication semantics separately from the scaling curves.</p>
 <script>
 (()=>{
  const {points,states}=/*ENDPOINT*/;
@@ -40,6 +36,6 @@
   el('answer').textContent='['+hull.join(', ')+'] + ['+reader+']';
  }
  buttons.forEach((b,i)=>b.onclick=()=>show(i));
- show(1);
+ show(0);
 })();
 </script>
