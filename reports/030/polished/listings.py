@@ -18,6 +18,12 @@ def excerpt(name,a,b,note):
         rev='c7b10430498c541a76360009e567571951d8725b'
         name='quad.ml'
         filename='tools/report030/blocks/quad.ml'
+    if name in ('demand.ml','sorts.ml'):
+        rev='d68dfbc9025539b70416fc0179488b913f0c59b8'
+        filename='tools/report030/demand/'+name
+    if name in ('main.rs','first.rs','rank.rs'):
+        rev='c0bebb13f526c65ea728abffdc7b043e873a69ff'
+        filename='tools/report030/src/bin/demand/'+name
     if name=='hull.ml':
         rev='5798806787bed066f1ef819b3d5094ba339388c4'
         filename='tools/report030/quickhull/hull.ml'
@@ -55,6 +61,19 @@ excerpt('hull.ml',180,189,'The Incremental adapter uses the same geometric plan.
 excerpt('hull.ml',220,237,'All Incremental variations call the same hull function. The driver chooses what to observe and when to return the result.')
 excerpt('hull.ml',239,251,'The ordinary demand returns the hull. With readback, the outer thunk forces the publisher before forcing the reader of the named cell.')
 excerpt('hull.ml',285,287,'In the targeted schedule the driver substitutes the neighbor for alternate selections. The QuickHull computation stays fixed.')
+out.append('<h3>Merge sort · One indexed replacement, one prefix</h3>')
+excerpt('demand.ml',5,13,'Separate random streams choose the slots and replacement keys. Cuts are determined from the original symbols and keys.')
+excerpt('demand.ml',19,32,'The initial demand has no edit. In check mode, sort the whole current input and extend the answer through the next original boundary.')
+excerpt('sorts.ml',152,158,'First chunk · filter at the smallest cut. Only an empty run needs the second cut.')
+excerpt('sorts.ml',187,193,'Fractional demand · a higher-level cut bounds the stream. Fall back to an unbounded stream if the requested rank is missing.')
+excerpt('sorts.ml',201,210,'Full demand · when a boundary item moves, its old key remains a separator. Publication removes the separator.')
+excerpt('demand.ml',97,106,'These cases share the patch and force driver. A direct handle selects the source leaf.')
+excerpt('demand.ml',114,120,'The second OCaml line lets a newly allocated array count as unchanged if it contains the same items. The default cutoff uses identity.')
+excerpt('demand.ml',128,139,'Incremental combines child arrays using maps. It observes a complete answer through the boundary, with a second graph available on demand.')
+excerpt('first.rs',46,54,'The Rust first-chunk client also delays the wider pass until the first run is empty.')
+excerpt('rank.rs',118,124,'The guarded Rust client counts live keys and retries in another namespace if the bound was too narrow.')
+excerpt('main.rs',107,119,'Salsa caches sorted subtrees by bound. Its root chooses the prefix containing the requested rank.')
+excerpt('main.rs',232,247,'The Rust Incremental adapter watches leaf inputs and maps the same merge over each fork. A second graph is built only if needed.')
 out.append('<h3>Dense matrix multiplication</h3>')
 excerpt('matrix.ml',21,33,'Level cuts define both dimensions of the tile tree. An A edit selects a row strip. A B edit selects a column strip.')
 excerpt('matrix.ml',52,64,'Skip a missing factor during the multiply. All three clients use this loop.')

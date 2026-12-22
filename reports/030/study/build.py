@@ -4,7 +4,7 @@ import sys, json
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent/'polished'))
 from comparison import comparisons
-import quickhull, blocks, binding, control
+import quickhull, blocks, binding, control, demand
 from statistics import median
 from results import cases, summarize, reference, lead
 rows=[]
@@ -31,7 +31,7 @@ costs = {k:median(map(sum,v))/1000 for k,v in timings.items()}
 qtable,qdata=quickhull.render()
 qroot=root.parent/'polished'
 qhtml=(qroot/'hull.html').read_text().replace('@@HULLTABLE@@',qtable).replace('@@HULLJS@@',(qroot/'hull.js').read_text().replace('@@HULLDATA@@',qdata))
-for key,value in dict(BINDING=binding.render(),MATRIX=blocks.render(rows,"matrix"),QUAD=blocks.render(rows,"quad"),CONTROL=control.render(rows),QUICKHULL=qhtml,COMPARISONS=comparisons(),REPLAY=replay,
+for key,value in dict(BINDING=binding.render(),DEMAND=demand.render(rows),MATRIX=blocks.render(rows,"matrix"),QUAD=blocks.render(rows,"quad"),CONTROL=control.render(rows),QUICKHULL=qhtml,COMPARISONS=comparisons(),REPLAY=replay,
                       COSTS=''.join(f'<tr><td>{label}</td><td>{costs[k]:.2f} µs</td></tr>'
                                     for k,label in [('fresh','Fresh'),('adapton','Adapton'),
                                                     ('latest','Incremental · ordered read'),
