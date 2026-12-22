@@ -11,6 +11,9 @@ def excerpt(name,a,b,note):
     rust=name.endswith('.rs')
     lang,path,rev,lexer=('rs',sys.argv[2],rs,RustLexer()) if rust else ('ml',sys.argv[1],ml,OcamlLexer())
     filename='tools/report030/'+('src/bin/' if rust else 'polished/')+name
+    if name=='hull.ml':
+        rev='5798806787bed066f1ef819b3d5094ba339388c4'
+        filename='tools/report030/quickhull/hull.ml'
     if name=='semantic.ml':
         lang,path,rev='reports',Path(__file__).resolve().parent,'4316da29b88f4982c7e21b694393e1c9e25efb9c'
         filename='reports/030/study/semantic.ml'
@@ -36,6 +39,12 @@ out.append('<h3>Chunked reversal</h3>')
 excerpt('reversal.ml',8,19,'Skip the missing slot while reversing a block. Swapping the two streams reverses the block order.')
 excerpt('reversal.ml',54,66,'Incremental uses the same local reversal and combines the children in reverse order. An empty block disappears.')
 excerpt('reversal.ml',89,98,'Each pair edits the same slot twice. The expensive traversal checks the complete answer outside timing.')
+out.append('<h3>QuickHull · isolated pivots and editor demands</h3>')
+excerpt('hull.ml',121,131,'The geometric plan keeps the winning pivot, runner-up and partition. Adapton isolates the omission check from this plan.')
+excerpt('hull.ml',180,189,'The Incremental adapter uses the same geometric plan. A change in the winner’s presence can replace the dependent subtrees.')
+excerpt('hull.ml',220,237,'All Incremental variations call the same hull function. The driver chooses what to observe and when to return the result.')
+excerpt('hull.ml',239,251,'The ordinary demand returns the hull. With readback, the outer thunk forces the publisher before forcing the reader of the named cell.')
+excerpt('hull.ml',285,287,'In the targeted schedule the driver substitutes the neighbor for alternate selections. The QuickHull computation stays fixed.')
 out.append('<h3>Archived QuickHull replay · the reader and driver</h3>')
 excerpt('semantic.ml',58,63,'The publisher stays fixed. The ordered reader waits for it and reads the latest stored list. The watch follows the value visible at the start of stabilization.')
 excerpt('semantic.ml',67,72,'The caller makes a single request. In twice mode the driver performs another stabilization before it returns the observed answer.')

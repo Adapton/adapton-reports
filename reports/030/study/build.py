@@ -4,6 +4,7 @@ import sys, json
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent/'polished'))
 from comparison import comparisons
+import quickhull
 from statistics import median
 from results import cases, summarize, reference, lead
 rows=[]
@@ -26,7 +27,10 @@ replay = (root/'hull-reader.html').read_text().replace('/*ENDPOINT*/',(root/'hul
 timings = json.loads((root/'semantic.json').read_text())
 assert all(len(runs)==24 and all(len(run)==121 for run in runs) for runs in timings.values())
 costs = {k:median(map(sum,v))/1000 for k,v in timings.items()}
-for key,value in dict(COMPARISONS=comparisons(),REPLAY=replay,
+qtable,qdata=quickhull.render()
+qroot=root.parent/'polished'
+qhtml=(qroot/'hull.html').read_text().replace('@@HULLTABLE@@',qtable).replace('@@HULLJS@@',(qroot/'hull.js').read_text().replace('@@HULLDATA@@',qdata))
+for key,value in dict(QUICKHULL=qhtml,COMPARISONS=comparisons(),REPLAY=replay,
                       COSTS=''.join(f'<tr><td>{label}</td><td>{costs[k]:.2f} µs</td></tr>'
                                     for k,label in [('fresh','Fresh'),('adapton','Adapton'),
                                                     ('latest','Incremental · ordered read'),
