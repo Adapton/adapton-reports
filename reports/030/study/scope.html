@@ -1,0 +1,45 @@
+<h3 id="typecheck">5 · When does type checking beat Fresh?</h3>
+<p>Yes for OCaml at all three new sizes. The lead holds from edits 22, 23 and 18 at 10,000, 20,000 and 50,000 definitions. Start with setup and the first complete answer. After each edit, add the cost of obtaining the next complete answer. A first lead may disappear. A sustained lead begins at the first edit after which Adapton stays strictly faster through the final demand.</p>
+<h3>Direct chain · Report 030</h3>
+<p>Each pair defines a literal and a sum that depends on the previous sum. One edit can signal a long suffix. Select a size for the paired plots. Both columns of speedups divide cumulative Fresh time by Adapton time at edit 120. A dash means the lead never occurred or did not last.</p>
+<div class="scroll"><table><thead><tr><th>Definitions</th><th colspan="3">adapton-rs vs Fresh</th><th colspan="3">adapton-ml vs Fresh</th></tr><tr><th></th><th>First</th><th>Sustained</th><th>Speedup</th><th>First</th><th>Sustained</th><th>Speedup</th></tr></thead><tbody id="chains"></tbody></table></div>
+<p>At 50,000 definitions, adapton-ml takes 152 ms for the first answer and 808 ms through 120 edits. Fresh starts at 14 ms and ends at 1,394 ms. Adapton stays ahead from edit 18. Incremental crosses at edit 6 and finishes at 215 ms. Rust Adapton beats Salsa at all three new sizes but beats Fresh only at 10,000. At 20,000 the final medians are close, 375 ms for Adapton and 373 ms for Fresh.</p>
+<h3 id="scope">Eight-name scope · Report 026</h3>
+<p>At 50,000 slots both checkers stay ahead from edit 2. Through edit 128 General is 16.42× faster than Fresh and Bespoke is 19.81× faster. The <a href="../022/">polished rating</a> belongs to a different experiment. Remove and restore a binding in a program with eight spellings. A new binding can stop the effect of a change. Both OCaml clients use a chunked Loop at K9. <a href="../026/multi.ml">General</a> carries a hash trie. Bespoke carries export handles. Fresh scans all chunks after each edit.</p>
+<div class="flex ctrl"><label>Program <select id="scope-size"><option>10000</option><option selected>50000</option><option>100000</option></select> slots</label><label>Show <select id="scope-end"><option value="128">All 128 edits</option><option value="8">First 8 edits</option></select></label></div>
+<div class="pair"><section><svg id="scope-plot" viewBox="0 0 460 252" role="img" aria-label="Cumulative CPU milliseconds for scope checking"></svg></section>
+<section><h3 id="scope-label"></h3><div id="scope-times" class="out"></div><label for="scope-step">Inspect edit</label><input id="scope-step" type="range" min="0" max="128" value="128" step="1"></section></div>
+<p class="note">Cumulative CPU milliseconds including construction. The readout gives Fresh divided by each curve at the selected edit and the sustained crossover through 128 edits. These are the <a href="../026/multi.json">recorded prefix medians</a> from <a href="../026/#paired">Report 026</a>, nine runs over three seeds. The two reports use different engines, clocks and demands. Compare curves within one experiment.</p>
+<script>
+(()=>{
+ const rows=/*CURVES*/;
+ const get=id=>document.getElementById('scope-'+id);
+ const pos=get('step'),plot=get('plot');
+ function draw(){
+  const n=+get('size').value,end=+get('end').value,i=+pos.value;
+  const pick=client=>rows.find(r=>r.n===n&&r.client===client);
+  const f=pick('general').f;
+  const curves=[['Fresh','f',f,'2 4'],['General','a',pick('general').a,'none'],['Bespoke','o',pick('bespoke').a,'10 4']];
+  const top=Math.max(...curves.map(c=>c[2][end]))*1.06;
+  const X=t=>53+387*t/end,Y=t=>212-185*t/top;
+  let svg='<text x="6" y="15">ms</text>';
+  for(let j=0;j<=4;j++){
+   const v=top*j/4,y=Y(v);
+   svg+='<path d="M53 '+y+'H440" stroke="var(--line)"/><text x="47" y="'+(y+4)+'" text-anchor="end">'+(v/1000).toFixed(1)+'</text><text x="'+X(end*j/4)+'" y="230" text-anchor="middle">'+end*j/4+'</text>';
+  }
+  svg+='<text x="247" y="249" text-anchor="middle">Edits</text><path d="M'+X(i)+' 23V212" stroke="var(--muted)"/>';
+  get('label').textContent=i?'Through edit '+i:'Initial demand';
+  get('times').innerHTML=curves.map(([name,color,a,dash])=>{
+   const points=a.slice(0,end+1).map((v,t)=>X(t)+','+Y(v)).join(' ');
+   svg+='<polyline stroke-width="2.5" fill="none" stroke="var(--'+color+')" stroke-dasharray="'+dash+'" points="'+points+'"/><circle fill="var(--'+color+')" cx="'+X(i)+'" cy="'+Y(a[i])+'" r="4"/>';
+   const lead=1+a.findLastIndex((x,t)=>x>=f[t]);
+   return '<p><b class="'+color+'">'+name+'</b> '+(a[i]/1000).toFixed(3)+' ms'+(a===f?'':' · '+(f[i]/a[i]).toFixed(2)+'× · leads from '+lead)+'</p>';
+  }).join('');
+  plot.innerHTML=svg;
+ }
+ get('size').onchange=pos.oninput=draw;
+ get('end').onchange=()=>{pos.max=get('end').value;pos.value=pos.max;draw()};
+ plot.onpointermove=e=>{const r=plot.getBoundingClientRect();pos.value=Math.round(((e.clientX-r.left)*460/r.width-53)*pos.max/387);draw()};
+ draw();
+})();
+</script>

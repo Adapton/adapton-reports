@@ -1,31 +1,27 @@
+"""Build one report from the short traces, scale jobs and separate replays."""
 import json
 from pathlib import Path
 
-root=Path(__file__).resolve().parent
-data=json.loads((root/'runs.json').read_text())
-data['ocaml']=json.loads((root/'ocaml-optimized.json').read_text())
-assert data['rust'].keys()==data['ocaml'].keys()
-page=(root/'template.html').read_text().replace('/*DATA*/',json.dumps(data,separators=(',',':')))
-(root.parent/'index.html').write_text(page)
-
-# Reuse the original controls, plotting code and definitions on the scaling page.
-def replace_section(page, start, stop, body):
-    left, rest = page.split(start)
-    _, right = rest.split(stop)
-    return left + body + '\n' + stop + right
-
-page = (root/'template.html').read_text().replace('What does one repair cost?', 'Scaling to 120 edits')
-intro, results = (root/'scale.html').read_text().split('<!--results-->')
-page = replace_section(page,'<!--intro-->','<!--controls-->',intro)
-page = replace_section(page,'<!--results-->','<!--footer-->',results)
+root = Path(__file__).resolve().parent
+short = json.loads((root/'runs.json').read_text())
+short['ocaml'] = json.loads((root/'ocaml-optimized.json').read_text())
+assert short['rust'].keys() == short['ocaml'].keys()
+data = {lang:{'short/'+key:rows for key,rows in traces.items()} for lang,traces in short.items()}
 files = sorted((root/'scaled').glob('*.js'))
-assert len(files)==20
+assert len(files)==22
 scripts = ''.join(f'<script src="study/scaled/{f.name}"></script>\n' for f in files)
-page = replace_section(page,'/*datasets*/','/*selectors*/',
-    'const data={rust:{},ocaml:{}};</script>\n'+scripts+'<script>')
-cases, summary = (root/'scale.js').read_text().split('/*summary*/')
-page = replace_section(page,'/*workloads*/','/*shared*/',cases)
-page = replace_section(page,'/*summary*/','/*charts*/',summary)
-endpoint = (root/'hull-reader.html').read_text().replace(
-    '/*ENDPOINT*/',json.dumps(json.loads((root/'hull-reader.json').read_text())))
-(root.parent/'scale.html').write_text(page.replace('<!--endpoint-->',endpoint))
+scope = json.loads((root.parents[1]/'026'/'multi.json').read_text())
+curves = [dict(n=r['n'],client=r['client'],a=r['a'],f=r['f']) for r in scope if r['k']==9 and r['w']==8]
+assert len(curves)==6
+page = (root/'template.html').read_text()
+for key,value in {
+    '<!--typecheck-->': (root/'scope.html').read_text().replace('/*CURVES*/',json.dumps(curves)),
+    '<!--endpoint-->': (root/'hull-reader.html').read_text().replace('/*ENDPOINT*/',(root/'hull-reader.json').read_text()),
+    '/*DATA*/': json.dumps(data,separators=(',',':')),
+    '<!--scripts-->': scripts,
+    '/*EXPLORER*/': (root/'scale.js').read_text()
+}.items():
+    assert page.count(key)==1,key
+    page = page.replace(key,value)
+(root.parent/'index.html').write_text(page)
+(root.parent/'scale.html').write_text((root/'scale.html').read_text())

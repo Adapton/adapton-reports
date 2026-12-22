@@ -95,3 +95,19 @@ builds and allowing additional stack space. All cases run in Timing mode
 after independent checks of the complete answers. This study has no Loop
 chunking or scope trie. The polished scope experiments use a separate
 workload and demand contract in Report 026.
+
+For the large chain extension, replay [chain030.yml](https://github.com/Adapton/adapton-reports/blob/9b579f501f90ed82a9ff363a94818d247cdef701/.github/workflows/chain030.yml)
+or download both job logs from [the measured run](https://github.com/Adapton/adapton-reports/actions/runs/51097310822).
+With the same standard tools on PYTHONPATH, run
+
+```sh
+python3 collect_scale.py --large rust-large.log ocaml-large.log
+python3 build.py
+```
+
+The first two edits target pair 4416, 8832 or 17664 respectively.
+The deepest plan has 25,017 edges. Both OCaml executables get the
+same height setting. No samples from the original grid are pooled
+with these jobs. Individual repair medians pool post-setup steps
+across rounds. The cumulative plot sums each prefix within its own
+round before taking the median.
