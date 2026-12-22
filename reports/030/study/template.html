@@ -16,23 +16,27 @@ button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid v
 </style>
 <header><a href="../">← Adapton implementation notes</a><nav><a href="#explorer">Explorer</a><a href="#results">All traces</a><a href="#methods">Methods</a></nav><span>030 &nbsp; / &nbsp; 21 Dec 2026</span></header>
 <main>
+<!--intro-->
 <h1>What does one repair cost?</h1>
+<p><a href="scale.html">Explore the larger runs →</a> &nbsp; 38 configurations · 120 edits · scheduling probe</p>
 <p class="lead">The optimized OCaml version of Adapton took less time on all ten traces. Its largest gain came from tree conversion, which fell from 222 to 80 µs. Jane Street Incremental still had the lowest median among the OCaml incremental engines on every trace.</p>
 <p>The closest result came from list merge sort. The original Adapton took 2.92 ms, the optimized version took 2.57 ms and Incremental took 2.56 ms. The last two medians differ by less than 0.4%. Optimized Adapton beat Incremental in 11 of 24 rounds on that trace. In Rust, Adapton finished ahead of Salsa on all ten traces. Fresh evaluation was fastest overall on nine Rust traces and seven OCaml traces.</p>
 <p>Start with tree merge sort. Remove the first of 300 items, replace the value at slot 107, then continue for 22 more edits. The OCaml plot shows the two versions of Adapton on the same scale. Switch to <b>One demand</b> to separate the cost of each edit from the initial build.</p>
+<!--controls-->
 <h2 id="explorer">Follow the edits</h2>
 <p>Each line uses the same operations within a language. Open the <a href="https://github.com/Adapton/adapton-rs/blob/66f1f794ee0b3c24e88662f197090c728b89cefe/tools/report030/src/main.rs">Rust driver</a> or <a href="https://github.com/Adapton/adapton-ml/blob/9128b9439407a129f1dedaabd902307f4b1c11c2/tools/report030/trial.ml">OCaml driver</a> to follow the code.</p>
 <ul>
 <li id="a"><b class="a">adapton-rs</b> and <b class="a">adapton-ml original</b> assign names to input cells and operation thunks. An edit writes the affected cells. Forcing the root repairs the demanded computation.</li>
 <li id="o"><b class="o">adapton-ml optimized</b> runs the same driver with <a href="https://github.com/Adapton/adapton-ml/commit/3478627001c165b2e32435f6dfe843520942afdf">the engine merged in #24</a>. It skips history construction in timing mode, reuses storage for signaling and unchanged traces, and detects recursive forcing in constant time. The rules for signaling and repair are unchanged.</li>
 <li id="b"><b class="b">Salsa</b> stores inputs and graph links on database nodes. A tracked Rust query reads each node and recursively asks for its operands. <b class="b">Incremental</b> watches OCaml variables and maps operations over their dependencies. It stabilizes one observed root and uses structural equality to stop propagation.</li>
-<li id="f"><b class="f">Fresh</b> keeps the current inputs and a scratch array. Each demand evaluates every operation once in dependency order. It uses the same merges and type rules as its two peers.</li>
+<li id="f"><b class="f">Fresh</b> keeps the current inputs and a scratch array. Each demand evaluates every operation once in dependency order. It uses the same merges and type rules as its peers.</li>
 </ul>
 <div class="flex ctrl"><select aria-label="Workload" id="case"></select><div><button id="total" aria-pressed="true">Cumulative</button> <button id="step" aria-pressed="false">One demand</button></div></div>
 <p class="note" id="desc"></p>
 <div class="pair" id="plots"></div>
 <label for="pos" id="poslabel"></label><input id="pos" type="range" min="0" step="1">
 <p class="note">Move across either plot or use the slider. Each chart has its own scale in microseconds. Demand zero includes setup and the first answer. Cumulative points are medians of complete prefixes. Brackets show the middle half of the runs. Ratios divide each time by the original Adapton time in that language. The OCaml speedup divides the original time by the optimized time.</p>
+<!--results-->
 <h2 id="results">All ten traces</h2>
 <p>Select a workload to update both plots. Times are median totals in microseconds. The fastest method within each language appears in <strong>bold</strong>. Wins count rounds faster than Salsa in Rust or Incremental in OCaml. The two OCaml counts are for the original and optimized engines respectively.</p>
 <div class="scroll"><table><thead><tr><th>Trace</th><th colspan="4">Rust · 21 rounds</th><th colspan="6">OCaml · 24 rounds</th></tr><tr><th>Workload</th><th>Adapton</th><th>Salsa</th><th>Fresh</th><th>Wins</th><th class="a">Original</th><th class="o">Optimized</th><th>Incremental</th><th>Fresh</th><th>Speedup</th><th>Wins</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -46,10 +50,14 @@ button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid v
 <p>The original Rust job rotated three methods over 21 rounds. The new OCaml job ran four methods on one machine over 24 rounds. Each method led six rounds. Both jobs used the same input plans, starting a new process per trace and method. Timers include graph setup, writes, repair and root retrieval. They exclude process launch, library loading, plan generation, parsing, output formatting and teardown. Rust used immutable shared vectors and <code>Instant</code>. OCaml used lists and Mtime 2.2.0. The two languages ran in separate GitHub-hosted Linux jobs. Compare timings within each language. Neither these short traces nor this particular mapping establishes a general library ranking.</p>
 <p>Rust 1.95.0, adapton-rs 0.3.0 and Salsa 0.28.7 · OCaml 5.2.1, adapton-ml 0.3.0 before and after #24, and Incremental v0.17.0. The <a href="study/README.md">workload card</a> and <a href="study/plans.py">plan compiler</a> record the changes from the standard. The <a href="https://github.com/Adapton/adapton-reports/actions/runs/50941640075">four-way OCaml job</a> verified the two driver sources were identical. Download the <a href="study/ocaml-optimized.json">OCaml measurements</a> and <a href="study/run.py">runner</a>.</p>
 <p>The <a href="original.html">first edition of Report 030</a> preserves the original 21-round plots. The Rust lines still use those <a href="study/runs.json">original measurements</a> from the <a href="https://github.com/Adapton/adapton-reports/actions/runs/50917052556">first jobs</a>. Every OCaml line on this page comes from the new run, including the rerun of the original engine.</p>
+<!--footer-->
 </main><footer><a href="../029/">← 029 · Watch an edit propagate</a> &nbsp; · &nbsp; <a href="../">All reports</a></footer>
 <script>
+/*datasets*/
 const data=/*DATA*/;
+/*selectors*/
 const $=id=>document.getElementById(id),pick=$('case'),pos=$('pos');
+/*workloads*/
 const cases={
 'mergesort-tree':['Merge sort · tree','Stable merge of 75 chunks arranged as a balanced tree. Remove and replace values by original slot.'],
 'mergesort-list':['Merge sort · list','The same chunks and edits, merged from right to left.'],
@@ -61,6 +69,7 @@ const cases={
 'typecheck-scope':['Scope','Move and shadow binders across six slots. Demand identities and diagnostic codes.'],
 'QuickHull':['QuickHull · pivot','Remove pivot 6 and restore it. Demand the complete ordered hull.'],
 'mergeSort-key':['Merge sort · key','Change the second key from 2 to 6 and back. Ties preserve input order.']};
+/*shared*/
 const langs=['rust','ocaml'],names=[['adapton-rs','Salsa','Fresh'],['adapton-ml original','adapton-ml optimized','Incremental','Fresh']];
 const fmt=x=>(x/1000).toLocaleString('en-US',{maximumFractionDigits:2}),sum=a=>a.reduce((v,x)=>v+x,0);
 function stats(rows,i,cum){
@@ -71,8 +80,9 @@ function stats(rows,i,cum){
 }
 const styles=['abf','aobf'];
 const methods=(lang,k)=>(lang==='rust'?['adapton','salsa','fresh']:['adapton','optimized','incremental','fresh']).map(key=>data[lang][k][key]);
-const speed=(a,b)=>b?(a/b).toFixed(2)+'×':'—';
+const speed=(a,b)=>b?(a/b).toFixed(Math.abs(a/b-1)<.005?4:2)+'×':'—';
 let cum=true,end,series;
+/*summary*/
 for(const [k,[name]] of Object.entries(cases)){
  pick.add(new Option(name,k));
  const row=$('rows').insertRow();row.id='row-'+k;
@@ -89,22 +99,23 @@ for(const [k,[name]] of Object.entries(cases)){
   }
  }
 }
+/*charts*/
 function load(reset=true){
  const k=pick.value;
  end=data.rust[k].fresh[0].length-1;
  pos.max=end;if(reset)pos.value=end;
  $('desc').textContent=cases[k][1]+' '+end+' edits.';
- document.querySelectorAll('tbody tr').forEach(r=>r.classList.toggle('selected',r.id==='row-'+k));
+ document.querySelectorAll('#rows tr').forEach(r=>r.classList.toggle('selected',r.id==='row-'+k));
  $('total').setAttribute('aria-pressed',cum);$('step').setAttribute('aria-pressed',!cum);
  $('plots').innerHTML='';
  series=langs.map((l,j)=>{
   const ms=methods(l,k).map(rs=>rs[0].map((_,i)=>stats(rs,i,cum)));
   const max=Math.max(...ms.flat().map(t=>t[0]))*1.05;
-  const X=i=>56+388*i/end,Y=v=>221-192*v/max;
+  const X=i=>73+371*i/end,Y=v=>221-192*v/max;
   let svg='<text x="4" y="14">µs</text>';
   for(let i=0;i<=4;i++){
    const v=max*i/4,y=Y(v);
-   svg+='<path stroke="var(--line)" d="M56 '+y+'H444"/><text x="49" y="'+(y+4)+'" text-anchor="end">'+(v>=100000?Math.round(v/1000):fmt(v))+'</text>';
+   svg+='<path stroke="var(--line)" d="M73 '+y+'H444"/><text x="67" y="'+(y+4)+'" text-anchor="end">'+(v>=100000?Math.round(v/1000):fmt(v))+'</text>';
   }
   for(let i=0;i<=end;i++)if(i===end||i%Math.ceil(end/6)===0)
     svg+='<text x="'+X(i)+'" y="242" text-anchor="middle">'+i+'</text>';
@@ -119,7 +130,7 @@ function load(reset=true){
   const panel=document.createElement('section');
   panel.innerHTML='<h3>'+['Rust','OCaml'][j]+'</h3><div class="keys">'+links+'</div><svg viewBox="0 0 462 268" role="img" aria-label="'+l+' '+cases[k][0]+', median microseconds by edit">'+svg+'<path stroke="var(--muted)" opacity=".55" id="guide'+j+'"/></svg><div class="out" id="out'+j+'"></div>';
   $('plots').append(panel);
-  function point(e){const r=e.currentTarget.getBoundingClientRect();pos.value=Math.round(((e.clientX-r.left)*462/r.width-56)*end/388);read()}
+  function point(e){const r=e.currentTarget.getBoundingClientRect();pos.value=Math.round(((e.clientX-r.left)*462/r.width-73)*end/371);read()}
   panel.querySelector('svg').onpointermove=point;panel.querySelector('svg').onclick=point;
   return {ms,X,Y}
  });

@@ -1,0 +1,58 @@
+# Report 030 scaling workload card
+
+Keep the original study intact. Run the same pinned release drivers on three
+larger synthetic sizes per family, 120 edit steps with full demand after each.
+Check every output against the Python references before timing. Rotate method
+order across 12 fresh-process rounds. Time setup and initial demand together,
+then input writes plus root demand. Exclude plan construction, input chunk
+preparation, parsing and serialization. Keep fresh evaluation as a control.
+
+- List and tree, unsorted and sorted, use 1024, 4096 and 8192 seeded items.
+  Keep level cuts at K=6 and check K=4 and K=8 at 4096. Alternate a removal
+  and a replacement at distinct original slots. Keep flat intermediate results.
+- Type checking uses 64, 256 and 1024 pairs. Change an integer to a sum,
+  then a float, then restore. Rename at seeds 27 and 2026 keeps binding edges
+  and changes spelling at 128, 512 and 2048 definitions.
+- Scope repeats the manifest's six-slot block 16, 64 and 256 times. Walk ten
+  transitions in one block, then move to another. One transition changes two slots. Demand all blocks.
+- Key sort uses 256, 1024 and 4096 records with stable ID tie breaks.
+  Move one key and undo. Demand four ordered partitions covering all keys.
+- QuickHull uses 256, 1024 and 4096 intervals of the concave parabola
+  (i, -i²). Every active index belongs on the upper hull. Each dyadic interval
+  splits at its midpoint by maximal vertical gap. Only odd leaf pivots are
+  removed and restored. Keep all higher pivots fixed and concatenate the
+  half-open segments plus the final endpoint. Check against active IDs.
+  This measures gate repair, excluding pivot search, publication and readback.
+
+The separate publication probe runs outside the timing harness.
+
+## Replay
+
+Run [scale030.yml](https://github.com/Adapton/adapton-reports/blob/ea19d127fda0548009cbef8a7c121676007d7ad2/.github/workflows/scale030.yml) at
+ea19d127fda0548009cbef8a7c121676007d7ad2. Download the two JSONL artifacts
+or save each complete job log from [run 50966609559](https://github.com/Adapton/adapton-reports/actions/runs/50966609559).
+From this directory, using consensus 984fe05325cd39cdd5da3b569775e38335e546a7, run
+
+```sh
+PYTHONPATH=/path/to/adapton-consensus/tools python3 collect_scale.py rust.jsonl ocaml.jsonl
+python3 build.py
+```
+
+The scripts under scaled/ are raw nanoseconds grouped by family, language,
+case (family/size/K), method, round and demand. Zero in the K field means
+the family has no chunk sweep. The page computes each prefix sum per round
+before taking the median. Ratios divide peer and Adapton medians. Wins
+compare individual paired prefixes strictly. Demand zero counts setup once.
+
+## Checks on the plans
+
+For 8,192 items, remove original slot 4,738 then write 754 to slot 492.
+K6 cuts at the original IDs and yields 115 chunks with min/median/max
+2/50/330. At 4,096 items the same statistics are 1/12/83 for K4,
+2/43.5/257 for K6 and 32/245.5/1282 for K8. At 1,024 items K6 yields
+18 chunks with 2/38.5/215. Seed 30 selects edit positions. The two rename
+plans use their own manifest generators. At 2,048 definitions the chain
+changes pair 592 twice before restoring it. Scope starts with 104006,
+then 124006, then 104206. At the largest sizes, remove and restore
+pivot 2,369, or move key record 2,369 and restore it. Fresh recomputes
+every node in dependency order. The demand is always the entire answer.
