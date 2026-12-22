@@ -80,5 +80,14 @@ strictly below Incremental in the same round.
 ## Scaling extension
 
 The original commands use the checked-in data under scaled/ when building
-the additional page. See [SCALE.md](SCALE.md) for the separate experiment,
+the combined report. See [SCALE.md](SCALE.md) for the separate experiment,
 including the untimed publication probe.
+
+## Combined edition
+
+Run `python3 build.py` from this directory after collecting the data.
+Keep reports/026/multi.json in the checkout for the historical K9
+eight-name panel. The former scale.html URL preserves deep links by
+forwarding to index.html. The archived original.html remains unchanged.
+The main plots select the optimized series for OCaml. The earlier
+series is used only by the paired revision table.

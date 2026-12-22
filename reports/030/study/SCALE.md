@@ -80,3 +80,63 @@ the [cross-port job](https://github.com/Adapton/adapton-consensus/actions/runs/5
 PYTHONPATH=/path/to/adapton-consensus/tools python3 collect_endpoint.py endpoint.log
 python3 build.py
 ```
+
+## Large type-checking chains
+
+Repeat only the Report 030 direct small-body chain with 10,000, 20,000
+and 50,000 definitions (5,000 to 25,000 pairs). Retain the seeded sample
+of 40 distinct edit sites and 120 demands after the initial answer.
+Replace a literal by an integer sum, change it to a float and restore it.
+Inputs are tags, references are direct and the root is a flat list of all
+type and diagnostic codes. Fresh rebuilds all operations for each demand.
+Use the same pinned drivers and 12-round protocol as the scaling run,
+raising Incremental's height ceiling from 2,048 to 32,768 in both OCaml
+builds and allowing additional stack space. All cases run in Timing mode
+after independent checks of the complete answers. This study has no Loop
+chunking or scope trie. The polished scope experiments use a separate
+workload and demand contract in Report 026.
+
+For the large chain extension, replay [chain030.yml](https://github.com/Adapton/adapton-reports/blob/9b579f501f90ed82a9ff363a94818d247cdef701/.github/workflows/chain030.yml)
+or download both job logs from [the measured run](https://github.com/Adapton/adapton-reports/actions/runs/51097310822).
+With the same standard tools on PYTHONPATH, run
+
+```sh
+python3 collect_scale.py --large rust-large.log ocaml-large.log
+python3 build.py
+```
+
+The first two edits target pair 4416, 8832 or 17664 respectively.
+The deepest plan has 25,017 edges. Both OCaml executables get the
+same height setting. No samples from the original grid are pooled
+with these jobs. Individual repair medians pool post-setup steps
+across rounds. The cumulative plot sums each prefix within its own
+round before taking the median.
+
+## Same-demand publication comparison
+
+Use the merged endpoint plan at 7d039f7a0b9af1db4b90ab4d57c7727d11c4d3a8.
+The 24 integer points admit two precomputed QuickHull partitions. One
+presence write removes point 0, then one restores it. Repeat that pair
+60 times to test warm branch reuse. There is one external request per state.
+The publisher writes the full clockwise list to a distinct cell. A reader
+loads the cell and returns a singleton. Check the full list plus that
+singleton against the independent oracle, including the first demand.
+Deliberately stale single-pass watch is a negative control. Direct
+forwarding fails the cell-read requirement and has no timing line here.
+
+OCaml 5.2, Incremental v0.17.0, adapton-ml 3478627 in Timing mode.
+Fresh traverses the selected partition, stores a list in a reference
+and reads it back. Adapton uses named publication and a forced reader.
+Incremental uses either an explicit ordering edge and Var.latest_value
+or a watched variable and two stabilizations per external request. Both
+passes count. Start a process per trace, rotate order over 24 rounds,
+charge graph construction at zero, input write and root demand thereafter.
+Exclude plan parsing, process startup and serialization. This is a tiny,
+repeated two-state experiment with no general pivot search or chunk sweep.
+
+Reproduce with the [semantic workflow](https://github.com/Adapton/adapton-reports/blob/a8b69fe0eb711ecc984fe88f8257ca536a86571b/.github/workflows/semantic030.yml).
+Download the same-demand artifact from the run linked in the report,
+save semantic.json in this directory and run `python3 build.py`.
+The publication table uses linear interpolation for the middle half
+of the 24 round totals and sums the two stabilization passes inside
+the measured request.

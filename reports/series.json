@@ -257,6 +257,6 @@
     "subtitle": "Adapton versus Salsa in Rust and Incremental in OCaml",
     "date": "2026-12-21",
     "kind": "Implementation report",
-    "blurb": "Compare the original and optimized OCaml engines with Jane Street Incremental, then compare Rust Adapton with Salsa. Follow the original 137 demands, then compare 38 larger configurations through 120 edits. See where fresh evaluation wins and test what a reader sees during stabilization."
+    "blurb": "When does a graph repay its setup cost? Compare Adapton, Salsa, Jane Street Incremental and fresh evaluation. Follow a sort through 120 edits, check 50,000 definitions and see which reader observes a removed hull vertex."
   }
 ]

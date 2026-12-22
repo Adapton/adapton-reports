@@ -1,5 +1,5 @@
-<h3 id="endpoint">Remove the first vertex</h3>
-<p>The original <a href="https://github.com/Adapton/adapton-consensus/blob/984fe05325cd39cdd5da3b569775e38335e546a7/drivers/ocaml/checkpoints.ml#L21-L25">v8 QuickHull checkpoint</a> removes pivot 6. Vertex 0 stays first, and the root discards the reader’s answer. Here we remove vertex 0 itself, restore it and return the reader’s ID alongside the full clockwise hull.</p>
+<h3 id="endpoint">7 · Does the reader see the new first vertex?</h3>
+<p>The direct edge does. A watched variable lags by one demand. The original <a href="https://github.com/Adapton/adapton-consensus/blob/984fe05325cd39cdd5da3b569775e38335e546a7/drivers/ocaml/checkpoints.ml#L21-L25">v8 QuickHull checkpoint</a> removes pivot 6. Vertex 0 stays first, and the root discards the reader’s answer. Here we remove vertex 0 itself, restore it and return the reader’s ID alongside the full clockwise hull.</p>
 <div class="pair">
 <section>
 <div class="flex ctrl" id="endpoint-steps" role="group" aria-label="QuickHull state"><button>Initial</button><button>Remove 0</button><button>Restore 0</button></div>

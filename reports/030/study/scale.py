@@ -60,6 +60,11 @@ def keys(n):
     return p, answers
 
 
+def chain(n):
+    edits = [(i,x) for i in slots(n,EDITS//3) for x in ('same','new','orig')]
+    return 'typecheck',n*2,0,*manifest(dict(kind='typecheck',shape='small',n=n,edits=edits))
+
+
 def cases():
     src = json.loads((Path(compare.__file__).resolve().parents[1]/'experiments.json').read_text())
     for level in range(3):
@@ -72,8 +77,7 @@ def cases():
                     yield name,n,k,*manifest(dict(e,n=n,k=k,edits=edits))
             elif kind == 'typecheck':
                 n = 64*4**level
-                edits = [(i,x) for i in slots(n,EDITS//3) for x in ('same','new','orig')]
-                yield name,n*2,0,*manifest(dict(e,n=n,edits=edits))
+                yield chain(n)
             elif kind == 'rename':
                 n = 128*4**level
                 yield 'rename-'+str(e['seed']),n,0,*manifest(dict(e,n=n,renames=EDITS))
@@ -97,7 +101,7 @@ def validate(p):
     return max(depths)
 
 
-if __name__ == '__main__':
+def measure(cases):
     language, binary = sys.argv[1:3]
     methods = (['adapton','optimized','incremental','fresh'] if language=='ocaml'
                else ['adapton','salsa','fresh'])
@@ -125,3 +129,7 @@ if __name__ == '__main__':
                 line = json.dumps([name,n,k,len(p.nodes),depth,m,rows],separators=(',',':'))
                 print(line,file=output,flush=True)
                 print('SCALE',line,flush=True)
+
+
+if __name__ == '__main__':
+    measure(cases)

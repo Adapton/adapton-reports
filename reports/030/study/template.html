@@ -13,143 +13,109 @@ button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid v
 .out p{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
 .out .gain{border-top:1px solid var(--line);padding-top:9px;font-weight:600}
 @media(max-width:800px){.keys{min-height:auto}.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:var(--bg)}.scroll tr.selected td:first-child{background:var(--tint)}}
+
+header{gap:9px}nav{gap:12px}h2,h3,section{scroll-margin-top:18px}
+h3{margin-top:30px;line-height:1.25}h2+ h3{margin-top:20px}
+.kicker{font-size:14px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--a);margin:30px 0 0}
+.kicker+h1{margin-top:10px}
+.lead{border-left:3px solid var(--a);padding-left:20px}
+.tour{border-block:1px solid var(--line);padding:14px 0;display:flex;gap:8px 22px;flex-wrap:wrap;font-size:15px}
+details{margin:18px 0}li{margin:.55em 0}
+.contract th,.contract td{white-space:normal;text-align:left;vertical-align:top}
+.contract th:first-child,.contract td:first-child{min-width:120px}
+@media(max-width:650px){.contract{min-width:640px}.contract td:first-child{max-width:135px}.ctrl select{max-width:100%}h1{font-size:44px}}
 </style>
-<header><a href="../">← Adapton implementation notes</a><nav><a href="#explorer">Explorer</a><a href="#results">All traces</a><a href="#methods">Methods</a></nav><span>030 &nbsp; / &nbsp; 21 Dec 2026</span></header>
+<header><a href="../">← Adapton implementation notes</a><nav><a href="#methods">Setup</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#related">Related work</a><a href="#conclusion">Conclusion</a></nav></header>
 <main>
-<!--intro-->
+<p class="kicker">Report 030 · 22 December 2026</p>
 <h1>What does one repair cost?</h1>
-<p><a href="scale.html">Explore the larger runs →</a> &nbsp; 38 configurations · 120 edits · scheduling probe</p>
-<p class="lead">The optimized OCaml version of Adapton took less time on all ten traces. Its largest gain came from tree conversion, which fell from 222 to 80 µs. Jane Street Incremental still had the lowest median among the OCaml incremental engines on every trace.</p>
-<p>The closest result came from list merge sort. The original Adapton took 2.92 ms, the optimized version took 2.57 ms and Incremental took 2.56 ms. The last two medians differ by less than 0.4%. Optimized Adapton beat Incremental in 11 of 24 rounds on that trace. In Rust, Adapton finished ahead of Salsa on all ten traces. Fresh evaluation was fastest overall on nine Rust traces and seven OCaml traces.</p>
-<p>Start with tree merge sort. Remove the first of 300 items, replace the value at slot 107, then continue for 22 more edits. The OCaml plot shows the two versions of Adapton on the same scale. Switch to <b>One demand</b> to separate the cost of each edit from the initial build.</p>
-<!--controls-->
-<h2 id="explorer">Follow the edits</h2>
-<p>Each line uses the same operations within a language. Open the <a href="https://github.com/Adapton/adapton-rs/blob/66f1f794ee0b3c24e88662f197090c728b89cefe/tools/report030/src/main.rs">Rust driver</a> or <a href="https://github.com/Adapton/adapton-ml/blob/9128b9439407a129f1dedaabd902307f4b1c11c2/tools/report030/trial.ml">OCaml driver</a> to follow the code.</p>
+<h2 id="abstract">Abstract</h2>
+<p class="lead">A program that answers a second query can reuse its first computation. How many edits does it take to recover the cost of keeping that computation around? In a balanced sort of 8,192 items, Adapton recovers its setup cost on the first edit in both Rust and OCaml. After 120 edits it takes about a quarter of the time of a fresh Rust evaluation and a sixth of the time in OCaml. Type checking tells a different story. Which dependencies the checker retains matters as much as how many definitions it checks.</p>
+<p>We compare Adapton with Salsa in Rust and Jane Street Incremental in OCaml. Across the original 38 scaling configurations Adapton beats its incremental peer on 38 in Rust and 10 in OCaml. It beats fresh evaluation on 27 and 29 respectively. A separate QuickHull test requires the reader to see a new publication in the same request. Two Incremental implementations meet that requirement. Adapton takes less time than either on the repeated 24-point trace.</p>
+<nav class="tour"><a href="#explorer">Explore the curves</a><a href="#typecheck">Type checking to 50,000</a><a href="#scope">Polished scope results</a><a href="#endpoint">QuickHull replay</a><a href="#same-demand">Reader timings</a><a href="#reproduce">Reproduce</a></nav>
+<h2 id="intro">Introduction</h2>
+<p>Sort a collection once, remove one item, then replace another. The caller wants the complete sorted collection after each change. The simplest implementation sorts again. An incremental implementation remembers partial results, paying for a graph before it knows whether a second request will ever come.</p>
+<p>Now put the same choice in an editor. A user replaces an integer with a float and asks for the type and diagnostics of every definition. If one diagnostic changes, how much of the program must the checker revisit?</p>
+<p>We start with the cost of one more answer. We then lengthen the editing session, change the arrangement of the work and examine two ways to represent dependencies in a checker. Finally, we ask whether two libraries that return the same hull also agree about what a reader sees during repair.</p>
+<h2 id="methods">Experimental setup</h2>
+<h3>What does each method do?</h3>
+<p>We compile each input into an ordered list of operations. A node takes its operands from earlier nodes. All methods in one language share the operations and the required answer. Only the method of retaining and updating results changes. The <a href="https://github.com/Adapton/adapton-rs/blob/66f1f794ee0b3c24e88662f197090c728b89cefe/tools/report030/src/main.rs">Rust driver</a> uses shared vectors. The <a href="https://github.com/Adapton/adapton-ml/blob/3478627001c165b2e32435f6dfe843520942afdf/tools/report030/trial.ml">OCaml driver</a> uses lists.</p>
 <ul>
-<li id="a"><b class="a">adapton-rs</b> and <b class="a">adapton-ml original</b> assign names to input cells and operation thunks. An edit writes the affected cells. Forcing the root repairs the demanded computation.</li>
-<li id="o"><b class="o">adapton-ml optimized</b> runs the same driver with <a href="https://github.com/Adapton/adapton-ml/commit/3478627001c165b2e32435f6dfe843520942afdf">the engine merged in #24</a>. It skips history construction in timing mode, reuses storage for signaling and unchanged traces, and detects recursive forcing in constant time. The rules for signaling and repair are unchanged.</li>
-<li id="b"><b class="b">Salsa</b> stores inputs and graph links on database nodes. A tracked Rust query reads each node and recursively asks for its operands. <b class="b">Incremental</b> watches OCaml variables and maps operations over their dependencies. It stabilizes one observed root and uses structural equality to stop propagation.</li>
-<li id="f"><b class="f">Fresh</b> keeps the current inputs and a scratch array. Each demand evaluates every operation once in dependency order. It uses the same merges and type rules as its peers.</li>
+<li id="a"><b class="a">adapton-rs</b> and <b class="a">adapton-ml</b> name input cells and operation thunks. Each edit writes affected cells. Forcing the same root repairs its computation. Both use Timing mode. The OCaml curves use <a href="https://github.com/Adapton/adapton-ml/commit/3478627001c165b2e32435f6dfe843520942afdf">3478627</a>.</li>
+<li id="b"><b class="b">Salsa</b> stores inputs and graph links in its database. A tracked query reads each operation’s operands and requests their results recursively. <b class="b">Incremental</b> watches variables, maps operations over dependencies and stabilizes one observed root after the writes. It uses structural equality to stop propagation.</li>
+<li id="f"><b class="f">Fresh</b> retains the inputs and a scratch array. It evaluates every operation in dependency order after each edit, including the same merges and type rules. This measures a fresh evaluation of the chosen plan. A specialized library sort or production compiler could make a different choice.</li>
 </ul>
+<h3>What changes, and what does the caller get?</h3>
+<p>The short experiment uses <a href="https://github.com/Adapton/adapton-consensus/blob/v8/experiments.json">eight v8 inputs</a> and <a href="https://github.com/Adapton/adapton-consensus/blob/v8/tools/check_settled.py">two checkpoint examples</a>. The scaling experiment extends the same ten families with synthetic inputs and 120 edit steps. We added three larger type-checking runs to examine the effect of a long dependency chain.</p>
+<div class="scroll"><table class="contract"><thead><tr><th>Family</th><th>Input and edit</th><th>Demand</th></tr></thead><tbody>
+<tr><td>Conversion and merge sort</td><td>300 items at K2, then 1,024, 4,096 and 8,192 at K6. Remove slot 0 then set slot 107 to 753 in the short sort. Larger runs alternate removals and replacements at distinct slots.</td><td>All surviving values, in input order or stably sorted. Combine chunks from right to left or in a balanced tree.</td></tr>
+<tr><td>Type check</td><td>8 pairs initially. Each pair has a literal and a sum using the preceding sum. Change a literal to an integer sum, then a float, then restore it in the long runs. Sizes count definitions, two per pair.</td><td>Every type and diagnostic code in a flat result. The plan reads binding edges directly and uses expression tags. It excludes parsing and trie construction.</td></tr>
+<tr><td>Rename and scope</td><td>Rename used bindings at seeds 27 and 2026, up to 2,048 definitions. For scope, move and shadow bindings in six-slot blocks, up to 256 blocks.</td><td>All derived spellings and diagnostics for rename, or binding identities and diagnostics for scope. The short scope trace begins 104006 → 124006 → 104206.</td></tr>
+<tr><td>QuickHull</td><td>Remove pivot 6 and restore it in the 24-point case. Larger runs remove and restore odd leaf pivots on a parabola of 257, 1,025 or 4,097 points.</td><td>The ordered hull. Timings cover fixed partitions and gate repair. The separate reader test below includes publication.</td></tr>
+<tr><td>Key merge sort</td><td>Change a key from 2 to 6 and back among 23 records. At 256, 1,024 and 4,096 records move one key across partitions and undo it.</td><td>Four ordered ranges covering all records. Original position breaks ties.</td></tr>
+</tbody></table></div>
+<p>Chunk boundaries depend on stable symbol hashes, with a cut at level K or higher. We keep the original boundaries after deletion and supply each replacement chunk ready to write. At K2 the 300 values form 75 chunks with median length 3 and range 1–17. At K6 the 8,192 values form 115 chunks with median length 50 and range 2–330. The 4,096-item sweep also tests K4 and K8.</p>
+<h3>How do we measure a lead?</h3>
+<p><strong>Zero</strong> includes building the graph or scratch storage and obtaining the first answer. Each later point charges the writes and the next root demand. Process launch, input preparation, plan generation, parsing, output formatting and teardown are outside the timer. We check complete answers against independent references before timing. The short suite checks 137 answers per method, the original scaling study 4,598 and the additional chains 363.</p>
+<p>We use fresh processes, rotating method order on GitHub-hosted Linux runners. Short runs have 21 Rust rounds and 24 OCaml rounds. Longer runs have 12 rounds per method. Rust 1.95.0 uses <code>Instant</code> with Salsa 0.28.7. OCaml 5.2.1 uses Mtime 2.2.0 with Incremental v0.17.0. The large-chain jobs used an Intel Xeon Platinum 8573C for Rust and a Xeon 6975P for OCaml. The two languages run on separate machines. Compare times within a language and job.</p>
+<p>For each round we sum times through the selected edit, then take the median across rounds. A speedup above 1 means Adapton took less time than the named comparison. A sustained crossover is the first strict lead that lasts through the measured horizon. The middle half of each sample describes run-to-run variation on these inputs.</p>
+<h2 id="results">Results</h2>
+<h3 id="explorer">1 · When does keeping a sorted tree pay off?</h3>
+<p>At 8,192 items both Adapton implementations pull ahead of Fresh on the first edit and keep the lead. At edit 120, Rust takes 11.58 ms against 46.66 ms for Fresh. OCaml takes 54.28 ms against 329.19 ms. The median individual repair across all edits and rounds takes 88 µs in Rust and 248 µs in OCaml, against 380 and 2,731 µs for Fresh.</p>
 <div class="flex ctrl"><select aria-label="Workload" id="case"></select><div><button id="total" aria-pressed="true">Cumulative</button> <button id="step" aria-pressed="false">One demand</button></div></div>
 <p class="note" id="desc"></p>
 <div class="pair" id="plots"></div>
 <label for="pos" id="poslabel"></label><input id="pos" type="range" min="0" step="1">
-<p class="note">Move across either plot or use the slider. Each chart has its own scale in microseconds. Demand zero includes setup and the first answer. Cumulative points are medians of complete prefixes. Brackets show the middle half of the runs. Ratios divide each time by the original Adapton time in that language. The OCaml speedup divides the original time by the optimized time.</p>
-<!--results-->
-<h2 id="results">All ten traces</h2>
-<p>Select a workload to update both plots. Times are median totals in microseconds. The fastest method within each language appears in <strong>bold</strong>. Wins count rounds faster than Salsa in Rust or Incremental in OCaml. The two OCaml counts are for the original and optimized engines respectively.</p>
-<div class="scroll"><table><thead><tr><th>Trace</th><th colspan="4">Rust · 21 rounds</th><th colspan="6">OCaml · 24 rounds</th></tr><tr><th>Workload</th><th>Adapton</th><th>Salsa</th><th>Fresh</th><th>Wins</th><th class="a">Original</th><th class="o">Optimized</th><th>Incremental</th><th>Fresh</th><th>Speedup</th><th>Wins</th></tr></thead><tbody id="rows"></tbody></table></div>
-<h2>Where the time went</h2>
-<p><b>Tree merge sort.</b> In Rust, Adapton spent a median 177 µs building the graph and 157 µs on all repairs. Fresh evaluation started at 34 µs and spent 330 µs on the edits. The final difference is small. Adapton beat Fresh in 13 of 21 rounds. In OCaml, the two Adapton versions both pass Fresh at edit 4. The optimized engine finishes in 453 µs, compared with 540 µs originally and 268 µs for Incremental. Switch to <b>One demand</b> to see the larger steps at different edits. These measurements alone cannot identify their cause.</p>
-<p><b>Type checking.</b> Changing the first definition to a float makes its client report one error. Restoring the integer clears it. The initial answer took about 16 µs in both OCaml versions of Adapton. The seven subsequent demands together fell from 16.55 to 12.68 µs. Incremental spent 3.80 µs on those same demands. Fresh took 5.51 µs for the entire trace. Medians of separate phases need not add to the median total.</p>
-<p><b>Shape matters.</b> The list plans combine chunks from right to left. The tree plans split the same chunks into balanced halves. A change near the end of the list can rebuild many intermediate results. All the incremental implementations took less total time on the balanced merge than on the list merge. OCaml list concatenation can also share an unchanged tail, whereas the Rust joins copy elements into a new vector.</p>
-<h2 id="methods">What the comparison covers</h2>
-<p>These are small, matched computations over the <a href="https://github.com/Adapton/adapton-consensus/blob/v8/experiments.json">eight v8 manifest cases</a> and two <a href="https://github.com/Adapton/adapton-consensus/blob/v8/tools/check_settled.py">bounded checkpoint examples</a>. We checked every element of 137 answers per method against independent standard oracles before taking timings. The four libraries share the same dependency plans. Only the input and required answer are standardized here. No claim of equal internal histories follows.</p>
-<p>For sorting and conversion, we cut the input at level 2 using stable symbol hashes and keep the initial boundaries, including empty chunks. The 75 initial chunks have lengths from 1 to 17 with a median of 3. Each edit supplies a prepared replacement chunk. The root returns all surviving values. The type cases use direct dependencies, including derived spellings on rename. They omit hash-trie construction, parsing and textual refactoring. QuickHull specializes immutable partitions and skips the publication probe. The full algorithms, alternate trie grids, counter windows and alternating-root control would answer different questions.</p>
-<p>The original Rust job rotated three methods over 21 rounds. The new OCaml job ran four methods on one machine over 24 rounds. Each method led six rounds. Both jobs used the same input plans, starting a new process per trace and method. Timers include graph setup, writes, repair and root retrieval. They exclude process launch, library loading, plan generation, parsing, output formatting and teardown. Rust used immutable shared vectors and <code>Instant</code>. OCaml used lists and Mtime 2.2.0. The two languages ran in separate GitHub-hosted Linux jobs. Compare timings within each language. Neither these short traces nor this particular mapping establishes a general library ranking.</p>
-<p>Rust 1.95.0, adapton-rs 0.3.0 and Salsa 0.28.7 · OCaml 5.2.1, adapton-ml 0.3.0 before and after #24, and Incremental v0.17.0. The <a href="study/README.md">workload card</a> and <a href="study/plans.py">plan compiler</a> record the changes from the standard. The <a href="https://github.com/Adapton/adapton-reports/actions/runs/50941640075">four-way OCaml job</a> verified the two driver sources were identical. Download the <a href="study/ocaml-optimized.json">OCaml measurements</a> and <a href="study/run.py">runner</a>.</p>
-<p>The <a href="original.html">first edition of Report 030</a> preserves the original 21-round plots. The Rust lines still use those <a href="study/runs.json">original measurements</a> from the <a href="https://github.com/Adapton/adapton-reports/actions/runs/50917052556">first jobs</a>. Every OCaml line on this page comes from the new run, including the rerun of the original engine.</p>
-<!--footer-->
+<p class="note">Move across either plot or drag the slider. The axes show microseconds on independent scales. A dotted vertical line marks the sustained lead over Fresh. Use the button below a plot to jump to that edit. Brackets give the middle half of the runs. Each comparison line shows its time divided by Adapton’s. Switch to One demand for an individual step.</p>
+<h3 id="short">2 · Does a win against another library justify keeping a graph?</h3>
+<p>Often it does not. On the ten short traces, adapton-rs beats Salsa ten times but beats Fresh just once. Incremental leads adapton-ml ten times, yet Fresh is fastest on seven OCaml traces. For the 16-definition chain, Fresh finishes all eight demands in 5.51 µs. Adapton spends about 16 µs getting the first answer alone.</p>
+<details><summary>All ten short traces · median total µs</summary><p>Select a row to inspect its edits. Bold marks the lowest time per language.</p><div class="scroll"><table><thead><tr><th>Trace</th><th>Edits</th><th>adapton-rs</th><th>Salsa</th><th>Fresh Rust</th><th>adapton-ml</th><th>Incremental</th><th>Fresh OCaml</th></tr></thead><tbody id="short-rows"></tbody></table></div></details>
+<h3 id="scaling">3 · What changes when the editing session lasts longer?</h3>
+<p>On the original 38 large configurations, Rust Adapton leads Salsa on 28 at the first demand. From edit 16 onward it leads on all 38. On the largest hull its final time is 7.63 ms against Salsa’s 134.61 ms. Fresh takes 36.74 ms. In OCaml, the clearest large wins over Incremental are tree conversion and tree merge sort. Adapton wins all 12 rounds of each at 8,192 items.</p>
+<p>Each cell divides the peer’s median by Adapton’s median. Values above 1 favor Adapton. Select a ratio to inspect the trace. The three sizes use K6 wherever chunking applies. Switch to repairs alone to remove the initial build from every round.</p>
+<div class="flex ctrl"><label>Compare <select id="measure"><option value="all">Build + 120 edits</option><option value="repair">120 edits alone</option><option value="build">Build alone</option></select></label></div>
+<div class="scroll"><table><thead><tr><th></th><th></th><th colspan="3">Salsa / adapton-rs</th><th colspan="3">Incremental / optimized ML</th></tr><tr><th>Workload</th><th>Input sizes</th><th>Small</th><th>Mid</th><th>Large</th><th>Small</th><th>Mid</th><th>Large</th></tr></thead><tbody id="sizes"></tbody></table></div>
+<details><summary>All 41 longer traces · compare prefixes and paired wins</summary>
+<p>Choose a prefix to include setup and exactly that many edits. Select any row to inspect the full trace. A ratio above 1 favors Adapton. Rust divides Salsa by adapton-rs. OCaml divides Incremental by adapton-ml. Wins count faster paired rounds against that peer. “Ahead since” gives the start of the current uninterrupted lead in cumulative median time over that peer through the selected edit. Zero includes the initial build. A dash means the peer is tied or ahead. Bold values mark the lowest median within a language, including Fresh.</p>
+<label>Compare through <select id="horizon">
+<option value="0">initial demand</option><option value="1">1 edit</option><option value="10">10 edits</option><option value="30">30 edits</option><option value="60">60 edits</option><option value="120" selected>120 edits</option></select></label>
+<div class="scroll"><table><thead><tr><th>Median µs</th><th colspan="6">Rust</th><th colspan="6">OCaml</th></tr>
+<tr><th>Workload · size</th><th>Ratio</th><th>Wins</th><th>Ahead since</th><th>Adapton</th><th>Salsa</th><th>Fresh</th><th>Ratio</th><th>Wins</th><th>Ahead since</th><th>adapton-ml</th><th>Incr.</th><th>Fresh</th></tr></thead><tbody id="rows"></tbody></table></div>
+</details>
+<h3>4 · Does the biggest speedup give the shortest wait?</h3>
+<p>No. At 4,096 items K4, K6 and K8 give 267, 60 and 10 chunks respectively. Moving from K4 to K8 in Rust tree merge sort cuts Adapton time from 5.35 to 4.67 ms. Salsa falls from 13.70 to 5.01 ms. The lead shrinks while both programs get faster. At K6 the OCaml programs split the rounds six apiece, with medians of 26.86 ms for Adapton and 26.84 ms for Incremental.</p>
+<!--typecheck-->
+<h3 id="revision">6 · How much did the OCaml repair optimization save?</h3>
+<p>The <a href="https://github.com/Adapton/adapton-ml/pull/24">repair changes</a> lowered median totals on all ten short traces and 36 of the original 38 scaled configurations. It also reduced all three new chain totals, including a drop from 1,042 to 808 ms at 50,000 definitions. Tree conversion on 300 items fell from 222 to 80 µs. The largest fixed-pivot hull went the other way, from 26.18 to 26.31 ms. The paired run used identical driver source. The engine avoids unnecessary history construction, reuses signaling storage and checks recursive forcing in constant time. The signaling rules stayed the same.</p>
+<details><summary>Compare OCaml revisions across all traces</summary><p>Median total µs. Speedup divides the time at <a href="https://github.com/Adapton/adapton-ml/commit/9128b9439407a129f1dedaabd902307f4b1c11c2">9128b94</a> by the time at <a href="https://github.com/Adapton/adapton-ml/commit/3478627001c165b2e32435f6dfe843520942afdf">3478627</a>. Wins count faster paired rounds for the latter.</p><div class="scroll"><table><thead><tr><th>Trace</th><th>Before</th><th>After</th><th>Speedup</th><th>Wins</th></tr></thead><tbody id="revision-rows"></tbody></table></div></details>
+<section id="schedule">
+<!--endpoint-->
+</section>
+<!--same-demand-->
+<h2 id="discussion">Discussion</h2>
+<h3>What does a dependency save?</h3>
+<p>A stable answer can still cost work. In the chain, changing a literal to a float changes its client’s diagnostic. The client still exports an integer type. Downstream sums can keep their answers. A runtime that signals the dependent suffix before checking those answers may nevertheless visit a long path. Measuring signal counts separately from timing would test how much of the gap comes from that traversal.</p>
+<p>Balanced joins put fewer intermediate results between a changed leaf and the root. A right fold can rebuild a long sequence of intermediate lists. Representation changes that cost too. OCaml concatenation can reuse an unchanged tail, while Rust joins copy elements into a new vector. A comparison across languages would confound this difference with the library and the host.</p>
+<h3>Which conclusions depend on the client?</h3>
+<p>The scope checker can stop when another binding shadows the changed one. It also batches work inside chunks. The direct chain changes both dependency structure and output representation. Its curve cannot predict the cost of the polished checker. The next useful control holds the program, edits and demanded diagnostics fixed while varying only the representation of dependencies.</p>
+<p>QuickHull’s original timed gates have both alternatives as inputs. Each operator is a pure function of earlier nodes. Ordering dependencies before consumers suffices for that graph. Returning the publisher’s first vertex adds a separate obligation. A direct edge can deliver the right value while avoiding the named write and read that the Core test exercises.</p>
+<p>Incremental also supports changing dependencies. Its <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L179-L191">bind rules</a> constrain heights and invalidate old computations. A separate issue arises when an operation publishes a value through a side effect. <a href="https://ocaml.org/p/incremental/v0.17.0/doc/incremental/Incremental/Var/index.html">Var.set during stabilization</a> defers visibility to a watched variable.</p>
+<p>In a <a href="study/publication.ml">separate untimed probe</a>, the publisher returns each new input and also writes it to a variable initially holding 0. We observe both paths after one stabilization per input. The direct edge yields <strong>1, 2, 3</strong>. The watched variable yields <strong>0, 1, 2</strong>. Moving the publisher earlier in the queue cannot make a deferred write visible within that stabilization.</p>
+
+<p>Two other v8 examples help separate the issues. <a href="https://github.com/Adapton/adapton-consensus/blob/984fe05325cd39cdd5da3b569775e38335e546a7/standard/general-chunking.md">General scope checking</a> must preserve intermediate bindings, including a lookup that fails before a later definition. Passing successive environments explicitly can preserve that order. Watching only the final binding loses information. The <a href="https://github.com/Adapton/adapton-consensus/blob/984fe05325cd39cdd5da3b569775e38335e546a7/standard/settled-v8.md">alternating-root control</a> leaves a missing cell behind an unused thunk. Here the important question is which computations are necessary. Height only orders the computations that run.</p>
+<h3>Why does the publication test change the ranking?</h3>
+<p>The comparison now includes the work of selecting a branch and making its result visible through a separate read. The engines may retain different work when a branch becomes unnecessary. Switching repeatedly between the same two partitions gives reuse a particularly favorable opportunity. The timings cannot isolate the cost of the extra stabilization from branch management or a different dependency structure. We would need to vary those separately.</p>
+<p>The ordered reader depends on a known producer and reads the latest write. A watched variable without that edge sees the old value during the first pass. These observations establish a difference in write visibility. They leave open which encodings are practical when the producer itself changes. They also give no evidence that height order alone makes a pure dependency graph incorrect.</p>
+<h2 id="related">Related work</h2>
+<p><a href="https://www.cs.umd.edu/~mwh/papers/hammer13adapton.html">Hammer and colleagues’ Adapton paper</a> asks how a demand can reuse work after inputs change. Here we charge for retaining the graph from the first demand onward. <a href="https://docs.rs/salsa/0.28.7/salsa/">Salsa’s tracked queries</a> record reads while computing memoized values. The Rust comparison expresses the same operations as named thunks and as tracked queries. <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml">Jane Street Incremental</a> makes stabilization explicit. Our reader experiment examines the visibility of a write within that boundary.</p>
+<p><a href="../019/#explorer">Report 019</a> separates discovering an edit from repairing a result. Here the changed slot is already known. <a href="../021/">Report 021</a> investigates the work of finding hull pivots. The fixed partitions here isolate repair after those choices. <a href="../026/#paired">Report 026</a> supplies the eight-name scope measurements and their distinct demand contract.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>For the caller sorting 8,192 items, keeping the balanced tree pays for itself after one edit. For an editor, the number of definitions alone is a poor guide. At 50,000 slots the chunked scope checkers repay setup by the second edit. On a direct chain of 50,000 definitions, adapton-ml takes 18 edits to get ahead and adapton-rs has yet to pass Fresh after 120.</p>
+<p>Choose the answer the caller must see before choosing a library. If the reader must observe a newly published value, test that read alongside the returned hull. On our repeated endpoint trace all three incremental variants that read the current cell succeed, and Adapton repays its extra setup over Fresh after 75 edits. A more varied hull sequence remains an open test.</p>
+<h2 id="reproduce">Reproduction and data</h2>
+<p>Start with the <a href="study/README.md">short-run instructions</a>, <a href="study/SCALE.md">scaling workload card</a> and <a href="study/plans.py">plan compiler</a>. The <a href="https://github.com/Adapton/adapton-reports/actions/runs/50917052556">Rust job</a> and <a href="https://github.com/Adapton/adapton-reports/actions/runs/50941640075">OCaml job</a> supply the short traces. The <a href="https://github.com/Adapton/adapton-reports/actions/runs/50966609559">original scale jobs</a> and <a href="https://github.com/Adapton/adapton-reports/actions/runs/51097310822">large chain jobs</a> supply the longer traces. The latter raise Incremental’s height limit from 2,048 to 32,768 for a deepest plan of 25,017 edges.</p>
+<p><a href="study/runs.json">First measurements</a> · <a href="study/ocaml-optimized.json">Paired OCaml sample</a> · <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/030/study/scaled">Long traces</a> · <a href="original.html">Archived first edition</a></p>
 </main><footer><a href="../029/">← 029 · Watch an edit propagate</a> &nbsp; · &nbsp; <a href="../">All reports</a></footer>
-<script>
-/*datasets*/
-const data=/*DATA*/;
-/*selectors*/
-const $=id=>document.getElementById(id),pick=$('case'),pos=$('pos');
-/*workloads*/
-const cases={
-'mergesort-tree':['Merge sort · tree','Stable merge of 75 chunks arranged as a balanced tree. Remove and replace values by original slot.'],
-'mergesort-list':['Merge sort · list','The same chunks and edits, merged from right to left.'],
-'listtree-tree':['Conversion · tree','Concatenate the same chunks in a balanced tree, preserving input order.'],
-'listtree-list':['Conversion · list','Concatenate from right to left, preserving input order.'],
-'typecheck':['Type check','Eight pairs of definitions. Replace an integer, change its type, then restore it.'],
-'typecheck-rename-8':['Rename · 8','Five renames across eight definitions. Demand spellings and diagnostic codes.'],
-'typecheck-rename-17':['Rename · 17','Five renames across seventeen definitions. Demand spellings and diagnostic codes.'],
-'typecheck-scope':['Scope','Move and shadow binders across six slots. Demand identities and diagnostic codes.'],
-'QuickHull':['QuickHull · pivot','Remove pivot 6 and restore it. Demand the complete ordered hull.'],
-'mergeSort-key':['Merge sort · key','Change the second key from 2 to 6 and back. Ties preserve input order.']};
-/*shared*/
-const langs=['rust','ocaml'],names=[['adapton-rs','Salsa','Fresh'],['adapton-ml original','adapton-ml optimized','Incremental','Fresh']];
-const fmt=x=>(x/1000).toLocaleString('en-US',{maximumFractionDigits:2}),sum=a=>a.reduce((v,x)=>v+x,0);
-function stats(rows,i,cum){
- const a=rows.map(r=>cum?sum(r.slice(0,i+1)):r[i]).sort((x,y)=>x-y);
- // Median and quartiles with linear interpolation at fractional ranks.
- const q=p=>{const r=p*(a.length-1),lo=Math.floor(r);return a[lo]+(r-lo)*(a[Math.ceil(r)]-a[lo])};
- return [q(.5),q(.25),q(.75)];
-}
-const styles=['abf','aobf'];
-const methods=(lang,k)=>(lang==='rust'?['adapton','salsa','fresh']:['adapton','optimized','incremental','fresh']).map(key=>data[lang][k][key]);
-const speed=(a,b)=>b?(a/b).toFixed(Math.abs(a/b-1)<.005?4:2)+'×':'—';
-let cum=true,end,series;
-/*summary*/
-for(const [k,[name]] of Object.entries(cases)){
- pick.add(new Option(name,k));
- const row=$('rows').insertRow();row.id='row-'+k;
- row.innerHTML='<td><button>'+name+'</button></td>';
- row.querySelector('button').onclick=()=>{pick.value=k;load();$('explorer').scrollIntoView()};
- for(const l of langs){
-  const ms=methods(l,k),v=ms.map(r=>stats(r,r[0].length-1,true)[0]);
-  for(const x of v)row.insertCell().innerHTML=x===Math.min(...v)?'<strong>'+fmt(x)+'</strong>':fmt(x);
-  const wins=(a,b)=>ms[a].filter((r,i)=>sum(r)<sum(ms[b][i])).length;
-  if(l==='rust')row.insertCell().textContent=wins(0,1)+'/21';
-  else{
-   row.insertCell().textContent=speed(v[0],v[1]);
-   row.insertCell().textContent=wins(0,2)+' · '+wins(1,2);
-  }
- }
-}
-/*charts*/
-function load(reset=true){
- const k=pick.value;
- end=data.rust[k].fresh[0].length-1;
- pos.max=end;if(reset)pos.value=end;
- $('desc').textContent=cases[k][1]+' '+end+' edits.';
- document.querySelectorAll('#rows tr').forEach(r=>r.classList.toggle('selected',r.id==='row-'+k));
- $('total').setAttribute('aria-pressed',cum);$('step').setAttribute('aria-pressed',!cum);
- $('plots').innerHTML='';
- series=langs.map((l,j)=>{
-  const ms=methods(l,k).map(rs=>rs[0].map((_,i)=>stats(rs,i,cum)));
-  const max=Math.max(...ms.flat().map(t=>t[0]))*1.05;
-  const X=i=>73+371*i/end,Y=v=>221-192*v/max;
-  let svg='<text x="4" y="14">µs</text>';
-  for(let i=0;i<=4;i++){
-   const v=max*i/4,y=Y(v);
-   svg+='<path stroke="var(--line)" d="M73 '+y+'H444"/><text x="67" y="'+(y+4)+'" text-anchor="end">'+(v>=100000?Math.round(v/1000):fmt(v))+'</text>';
-  }
-  for(let i=0;i<=end;i++)if(i===end||i%Math.ceil(end/6)===0)
-    svg+='<text x="'+X(i)+'" y="242" text-anchor="middle">'+i+'</text>';
-  svg+='<text x="250" y="261" text-anchor="middle">Edits</text>';
-  let links='';
-  ms.forEach((arr,m)=>{
-    const c=styles[j][m],color='var(--'+c+')';
-    links+='<a href="#'+c+'" class="'+c+'">'+names[j][m]+'</a>';
-    svg+='<polyline fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="2.6" stroke-dasharray="'+({a:'none',o:'11 3 2 3',b:'7 4',f:'2 4'})[c]+'" points="'+arr.map((v,i)=>X(i)+','+Y(v[0])).join(' ')+'"/>';
-    svg+='<circle id="dot'+j+m+'" r="4" fill="'+color+'" stroke="var(--bg)"/>';
-  });
-  const panel=document.createElement('section');
-  panel.innerHTML='<h3>'+['Rust','OCaml'][j]+'</h3><div class="keys">'+links+'</div><svg viewBox="0 0 462 268" role="img" aria-label="'+l+' '+cases[k][0]+', median microseconds by edit">'+svg+'<path stroke="var(--muted)" opacity=".55" id="guide'+j+'"/></svg><div class="out" id="out'+j+'"></div>';
-  $('plots').append(panel);
-  function point(e){const r=e.currentTarget.getBoundingClientRect();pos.value=Math.round(((e.clientX-r.left)*462/r.width-73)*end/371);read()}
-  panel.querySelector('svg').onpointermove=point;panel.querySelector('svg').onclick=point;
-  return {ms,X,Y}
- });
- read()
-}
-function read(){
- const i=+pos.value;
- $('poslabel').textContent=i===0?'Initial build and first demand':(cum?'Through edit ':'Edit ')+i+' of '+end;
- series.forEach(({ms,X,Y},j)=>{
-  $('guide'+j).setAttribute('d','M'+X(i)+' 23V221');
-  $('out'+j).innerHTML='<b>'+(!i?'Initial build':(cum?'Through edit ':'Edit ')+i)+'</b> · median [Q1, Q3] in µs'+ms.map((a,m)=>{
-   const [v,lo,hi]=a[i],dot=$('dot'+j+m);
-   dot.setAttribute('cx',X(i));dot.setAttribute('cy',Y(v));
-   return '<p><span class="'+styles[j][m]+'">'+names[j][m]+'</span><bdi>'+fmt(v)+' ['+fmt(lo)+', '+fmt(hi)+'] '+(m&&ms[0][i][0]?' · '+(v/ms[0][i][0]).toFixed(2)+'×':'')+'</bdi></p>'
-  }).join('');
-  if(j===1)$('out1').insertAdjacentHTML('beforeend','<p class="gain">Original / optimized <b class="o">'+speed(ms[0][i][0],ms[1][i][0])+'</b></p>');
- })
-}
-pick.onchange=()=>load();pos.oninput=read;
-$('total').onclick=()=>{cum=true;load(false)};$('step').onclick=()=>{cum=false;load(false)};
-load();
-</script></html>
+<script>const data=/*DATA*/;</script>
+<!--scripts-->
+<script>/*EXPLORER*/</script></html>
