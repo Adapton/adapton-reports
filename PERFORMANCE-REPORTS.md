@@ -13,7 +13,7 @@ Use these reports for their specific strengths. For a new study use the order be
 
 ## Reusing polished benchmarks in a comparison
 
-Start with the [polish register](reports/022/benchmarks.json) and the [curated examples](reports/029/index.html). Record the exact row, language, source revision, entry point, build recipe, parameters, Fresh implementation and demand that earned the rating. Check the language-specific evidence. Use the published source directly through a pinned dependency, include or build step. Make a changed source fail visibly. Preserve the original algorithm, names, partitioning, data structures, cutoffs, export protocol, output representation and laziness. A similarly named standard fixture or a reconstruction from a diagram cannot stand in for that client.
+Start with the [polish register](reports/022/benchmarks.json) and the [curated examples](reports/029/index.html). Record the exact row, language, source revision, entry point, build recipe, parameters, Fresh implementation and demand that earned the rating. Check the language-specific evidence. Build and run the checked-in client and driver in the corresponding implementation repository at a pinned commit. Make a changed source fail visibly. Preserve the original algorithm, names, partitioning, data structures, cutoffs, export protocol, output representation and laziness. A similarly named standard fixture or a reconstruction from a diagram cannot stand in for that client.
 
 1. **Reproduce the reference first.** Keep its original seeds, sizes, thresholds, distribution, edits and horizon as a separate series. Verify the same answers and compare the initial cost, cumulative curve and sustained crossover against the published evidence. Investigate material differences before interpreting a new comparison. Record host and version changes. Never divide times from different runs on different machines.
 2. **Vary only the outer driver.** A documented experiment may choose valid input programs, sizes, seeds, edit targets or order, and an existing supported demand. Use the same choices for every participant. Precompute indices independently of timings and implementation state. Give the selection rule and retain the ordinary distribution alongside a stress selection. Report a changed demand separately. A new inner computation needs its own validation and polishing before entering a comparison.
@@ -22,6 +22,14 @@ Start with the [polish register](reports/022/benchmarks.json) and the [curated e
 5. **Audit the report.** Trace every plotted series back to a source, driver, revision, check and sample file. Keep synthetic diagnostics outside a polished comparison. A rating for one driver does not automatically extend to a new workload or another port.
 
 For example, use [Report 026](reports/026/multi.ml) for General and Bespoke. Selecting binders whose uses extend across chunks changes the edit schedule. Replacing scope lookup with a chain of arithmetic definitions changes the benchmark.
+
+## Code ownership and the reader’s appendix
+
+Each implementation repository (for example, adapton-ml or adapton-rs) owns its executable benchmarks, Fresh controls, peer adapters, drivers, validation and build instructions. Link each measured series to that repository at the exact commit, including the entry point and driver. A checkout of the port must be enough to reproduce its computation with the documented dependencies. Keep samples, aggregation, plots, narrative and publication code in the reports repository. A historical sample can support a labeled reference curve.
+
+If a client exists only in an earlier study, establish its runnable source in the port first. Verify provenance against the original executable sources and reference behavior. Run the comparison there. When the executable source is missing, document the gap. Never mine an appendix, code block, explorer, rendered page or generated listing to supply an experiment. This applies equally to automated agents and human authors.
+
+Give each benchmark an appendix subsection. Show syntax-highlighted code and margin notes explaining the computation, edit, root demand and observable result. Show the important differences between variants. Readers should be able to understand the report without opening GitHub. Generate excerpts from pinned port sources or maintain checked, clearly labeled excerpts. The dependency goes one way, from runnable port source to readable report. A listing can omit boilerplate and is never an experimental input.
 
 ## Manuscript outline
 
