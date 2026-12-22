@@ -257,6 +257,6 @@
     "subtitle": "Adapton versus Salsa in Rust and Incremental in OCaml",
     "date": "2026-12-21",
     "kind": "Implementation report",
-    "blurb": "Compare two incremental engines and fresh evaluation in each language. Follow the same 137 demands from initial setup through the last edit, including a pivot removal and two seeded renames."
+    "blurb": "Compare the original and optimized OCaml engines with Jane Street Incremental, then compare Rust Adapton with Salsa. Follow all 137 demands and see when fresh evaluation wins."
   }
 ]
