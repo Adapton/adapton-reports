@@ -39,11 +39,9 @@ difference as paired runs. With lazy trimming on distant reads, Masks
 lost to Fixed on all three seeds.
 
 Typed Incremental had the lowest Chrome session median in all six rows.
-Fixed took about 5–18% longer. The most useful next trial would keep
-Fixed's direct edge references and add a dirty summary per thunk. That
-would test cheaper dirty checks separately from indexed field access.
-It would need to account for pending edges and signals arriving during
-nested repairs.
+Fixed took about 5–18% longer. The [follow-up experiment](../signaled/README.md) keeps Fixed's direct
+edge references and tests a per-thunk bitmask of signaled edges. It
+checks for signals arriving during nested repairs.
 
 ### Native OCaml
 

@@ -124,6 +124,13 @@ are client designs. Keep them separate from changes to the standard.
   against Fixed. It beat Fixed on time in one Chrome workload and none
   natively. Count unused positions, owner tables and field selection costs
   before porting this layout.
+* [Per-thunk signaled masks](reports/032/signaled/README.md) retain
+  direct edge references. Clear the mask when the entire trace becomes
+  pending. Preserve new signals during evaluation. After a nested repair,
+  check the current mask and revisit earlier signals after the suffix.
+  Test maintenance separately from reading the mask and skipping edges.
+  On three-to-five-edge scope traces, a constant-time mask check beat
+  Fixed in five of six native session medians and three of six in Chrome.
 
 ### Port checklist for an editor
 
