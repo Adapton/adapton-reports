@@ -142,3 +142,31 @@ def margins(cases):
     for label, ratios in rows:
         out.append('<tr><th>'+escape(label)+'</th>'+''.join(f'<td>{r:.3f}×</td>' for r in ratios)+'</tr>')
     return '\n'.join(out+['</tbody></table></div></details>'])
+
+
+def coverage(cases):
+    """Compare each current system with the field minimum on each measure."""
+    current = [c for c in cases if 'extra' in c]
+    counts = defaultdict(list)
+    for t, b in zip(current[::2], current[1::2], strict=True):
+        language = t['label'].split(' · ')[0]
+        systems = defaultdict(list)
+        for name, curve in t['lines'].items():
+            if name in ('Adapton · General', 'Adapton · before', 'Fresh'):
+                continue
+            systems[name.split(' · ')[0]].append(
+                (curve[-1], b['extra'][name][2], b['lines'][name][-1]))
+        costs = {n: list(map(min, zip(*runs))) for n, runs in systems.items()}
+        best = list(map(min, zip(*costs.values())))
+        for name, values in costs.items():
+            counts[language, name].append([x/y for x,y in zip(values,best)])
+    out = ['<div class="scroll"><table><thead><tr><th>Language</th><th>System</th><th>Time</th><th>Time + live memory</th><th>Time + live memory + allocation</th></tr></thead><tbody>']
+    for lang in ['OCaml', 'Rust']:
+        for (language, name), rows in counts.items():
+            if lang != language:
+                continue
+            cells = [sum(max(r[:k]) <= 1.5 for r in rows) for k in (1,2,3)]
+            out.append(f'<tr><th>{lang}</th><th>{name}</th>'+
+                       ''.join(f'<td>{n} of {len(rows)}</td>' for n in cells)+'</tr>')
+    assert max(r[0] for r in counts['Rust', 'Incremental']) <= 1.1
+    return '\n'.join(out+['</tbody></table></div>'])
