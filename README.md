@@ -23,3 +23,5 @@ Follow the [drawing conventions](https://github.com/Adapton/adapton-consensus/bl
 Follow [Report 019](https://adapton.github.io/adapton-reports/019/#explorer). Before the plot, explain every line under its exact legend name and link to the implementation. Say what each method receives, builds, retains and repeats on an edit. Identify the baseline, what edit zero charges, what later points accumulate and any shared starting measurements. Keep optional lines and alternate selections covered. Link changing legend labels back to the corresponding explanations.
 
 For chunking experiments, follow [Design patterns](https://adapton.github.io/adapton-reports/design-patterns/). Sweep local symbol level thresholds and report the observed chunk sizes. Label any fixed-count controls separately.
+
+See [Porting performance optimizations](OPTIMIZATIONS.md) for reusable techniques, counterexamples and checks across implementations.
