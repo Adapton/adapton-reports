@@ -37,14 +37,26 @@ def thumbnail(number):
         path('M81 96V106H219V96M150 106V123',ink,2)
         card(51,124,198,41,teal,'put + force')
     elif number==31:
-        for k in range(2):
-            x=27+136*k
-            for i in range(4):
-                for j in range(4):
-                    active=(j if k else i)==1
-                    rect(x+28*j,25+28*i,24,24,(violet if k else teal) if active else ink,4,1 if active else .11)
-            text(x+54,161,'Edit B' if k else 'Edit A',16,violet if k else teal)
-        path('M150 30V129',line,2,'3 4')
+        rect(0,0,300,190,'#0d2935',10)
+        mint,amber,ice='#68e2c2','#ffb55d','#dfedf7'
+        text(150,25,'One edit, same wiring',16,ice,700)
+        for i in range(4):
+            for j in range(4):
+                for x,y in [(16,51),(221,51)]:
+                    hot=i==1 and (x==221 or j==2)
+                    rect(x+j*16,y+i*16,13,13,amber if hot else mint,2,1 if hot else .25)
+            y=57+16*i
+            path(f'M79 {y} H91 Q100 {y} 108 81 L126 81',amber if i==1 else mint,2)
+            path(f'M174 81 H182 Q193 81 199 {y} H217',amber if i==1 else mint,2)
+        for i in range(4):
+            path(f'M{132+i*12} 131 V105',mint,2)
+            for j in range(3):
+                rect(127+i*12,131+j*12,10,10,mint,2,.55)
+        rect(125,58,50,47,'#245065',9)
+        text(150,89,'×',28,ice)
+        text(47,139,'Edit A',14,amber)
+        text(252,139,'Repair',14,amber)
+        text(150,182,'Reuse B',12,mint)
     elif number==30:
         rect(0,0,300,190,'#102c36',10)
         for y,label,peer in [(19,'Rust','Salsa'),(105,'OCaml','Incremental')]:

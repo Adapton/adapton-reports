@@ -257,7 +257,7 @@
     "subtitle": "Incremental in Rust and OCaml, Salsa in Rust, and Adapton in both",
     "date": "2026-12-21",
     "kind": "Implementation report",
-    "blurb": "Which library gets the first answer sooner, and which stays ahead through repeated edits? Compare scope checking, reversal, dense matrix multiplication and quadtree construction. Then follow a geometry editor from a correct hull to a stale inspector."
+    "blurb": "Can Adapton beat Incremental or Salsa over an editing session? Compare the cost of demanding a sorted prefix, then see how reusing connections and sharing data affect time and allocation."
   },
   {
     "n": 31,
@@ -266,7 +266,7 @@
     "subtitle": "What predictable client behavior can buy during repair",
     "date": "2026-12-22",
     "kind": "Research proposal",
-    "blurb": "A matrix tile always reads the same inputs. A name lookup can change its target. Can Adapton exploit the first pattern while preserving the second? Explore the distinction and the experiment that could put a price on it."
+    "blurb": "A matrix edit changes values while leaving connections intact. Follow a tile through repair, then see which costs remain when Adapton can reuse the wiring."
   },
   {
     "n": 32,
