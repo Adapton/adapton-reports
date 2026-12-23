@@ -3,11 +3,17 @@ from itertools import product
 from pathlib import Path
 from statistics import median
 import json
+import sys
 
 here = Path(__file__).resolve().parent
+lazy = sys.argv[1:] == ["--lazy"]
+if sys.argv[1:] and not lazy:
+    raise SystemExit("usage: reduce.py [--lazy]")
+if lazy:
+    here = here.parent / "lazy"
 seeds = (17, 42, 73)
 targets = ("chrome", "native")
-methods = [s + "-" + k for k in ("plain", "index", "rebuild")
+methods = [s + "-" + k for k in ("plain", "index", "lazy" if lazy else "rebuild")
            for s in ("adapton", "peer")]
 rows = {}
 for width, kind in product((64, 512), ("near", "far", "uses")):
@@ -30,6 +36,8 @@ for width, kind in product((64, 512), ("near", "far", "uses")):
     assert set(work) == set(product(seeds, methods))
     for seed, method in work:
         baseline = "adapton-plain" if method.endswith("plain") else "adapton-index"
+        if method.endswith("lazy"):
+            baseline = "adapton-lazy"
         assert work[seed, method] == work[seed, baseline]
     operations = "AAARMMRR" if kind == "uses" else "BAARMMRB"
     for target, method in product(targets, methods):

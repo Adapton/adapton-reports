@@ -89,6 +89,12 @@ are client designs. Keep them separate from changes to the standard.
   distant session from 58.75 to 79.15 ms. Incremental showed the same
   reversal. Keep an untrimmed baseline, especially for stable bindings.
   These edits occupy fixed slots and do not shift source positions.
+* [Lazy trimming](reports/032/lazy/README.md) queues decreases until the
+  next binding edit. Deduplicate boundaries and use the latest limit when
+  flushing. Always expand before demand. In Chrome with 512 names and
+  distant uses, Adapton took 58.70 ms against 76.80 ms with immediate
+  trimming and 52.50 ms plain. A use-only session can retain excess
+  bindings indefinitely. Test the following binding edit too.
 
 ### Port checklist for an editor
 
