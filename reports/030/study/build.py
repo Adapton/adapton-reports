@@ -40,4 +40,13 @@ for key,value in dict(BINDING=binding.render(),DEMAND=demand.render(rows),MATRIX
     assert s.count('@@'+key+'@@')==1
     s=s.replace('@@'+key+'@@',value)
 assert '@@' not in s
-(root.parent/'index.html').write_text(s)
+from tour import generate
+top,archive=s.split('<h2 id="abstract">')
+archive='<h2 id="abstract">'+archive
+archive,tail=archive.split('</main>')
+for k in ['abstract','intro','methods','results','discussion','related','conclusion','reproduce']:
+    archive=archive.replace('id="'+k+'"','id="earlier-'+k+'"').replace('href="#'+k+'"','href="#earlier-'+k+'"')
+archive=archive.replace('<h2 id="earlier-results">Results','<h2 id="earlier-results">Earlier comparisons').replace('Appendix · Reading the clients','Reading the clients')
+top=top.replace('22 December','23 December').replace('<a href="#code">Listings','<a href="#earlier">Earlier Results')
+js=(root/'compare.js').read_text().replace('DATASET',json.dumps(generate(),separators=(',',':')))
+(root.parent/'index.html').write_text(top+(root/'brief.html').read_text()+archive+'</div></details></main>'+tail.replace('</body>','').replace('</html>','')+'\n<script>\n'+js+'\n</script>\n</html>\n')
