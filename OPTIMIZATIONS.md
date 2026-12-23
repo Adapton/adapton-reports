@@ -117,6 +117,13 @@ are client designs. Keep them separate from changes to the standard.
   time over binding alone in five of six Chrome trials and all six native
   trials. Specialize signaling separately. The unique parent path helped
   distant reads in Chrome and cost time on the same traces natively.
+* [Spatial inlining](reports/032/inline/README.md) needs a control with
+  identical indexing and separate edge records. Packing beat that control
+  in all six Chrome session medians but lost to ordinary Fixed replay in
+  all six. Packing flags too reduced modeled trace storage by about 29%
+  against Fixed. It beat Fixed on time in one Chrome workload and none
+  natively. Count unused positions, owner tables and field selection costs
+  before porting this layout.
 
 ### Port checklist for an editor
 

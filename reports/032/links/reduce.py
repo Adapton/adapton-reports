@@ -1,5 +1,6 @@
 """Check all six fixed-link jobs and reproduce the session and step tables."""
 import json
+import sys
 from itertools import product
 from pathlib import Path
 from statistics import median
@@ -10,6 +11,17 @@ targets = ('chrome','native')
 names = dict(stock='Equality', bound='Bound', fixed='Fixed', direct='Direct',
              peer='Incremental', typedpeer='Incremental typed')
 steps = [('bound','stock'),('fixed','bound'),('direct','fixed'),('direct','stock')]
+title_text = 'Fixed connections'
+if sys.argv[1:] == ['--inline']:
+    root = root.parent/'inline'
+    title_text = 'Spatial inlining'
+    names = dict(fixed='Fixed', boxed='Boxed', inline='Inline', masks='Masks',
+                 peer='Incremental', typedpeer='Incremental typed')
+    steps = [('boxed','fixed'),('inline','boxed'),('masks','inline'),('masks','fixed')]
+elif sys.argv[1:]:
+    raise SystemExit('usage: reduce.py [--inline]')
+headings = ' | '.join(f'{names[a]} − {names[b]}' for a,b in steps)
+last, first = steps[-1]
 jobs = list(product(('lazy','plain'),('near','far','uses')))
 samples = {}
 checks = {}
@@ -60,11 +72,11 @@ def summarize(data, target):
         t,o,r = [median(paired(m,fn))/1000 for fn in (session,lambda v:v[0],repair)]
         wins = sum(x<0 for x in paired(m,session,'typedpeer'))
         rows.append((t,name,o,r,wins if m!='typedpeer' else '—'))
-    savings = sum(v<0 for v in paired('direct',repair,'stock'))
+    savings = sum(v<0 for v in paired(last,repair,first))
     return sorted(rows), [median(paired(a,repair,b))/1000 for a,b in steps], savings
 
 
-out = ['# Fixed connections through edit 128', '', '[Study and method](README.md)', '',
+out = [f'# {title_text} through edit 128', '', '[Study and method](README.md)', '',
        'All times are ms. Lower is better. Session includes opening and all repairs. '
        'Wins count seeds with a strictly lower median paired session difference than '
        'typed Incremental. Each metric uses the median of six rotations per seed, then '
@@ -73,7 +85,7 @@ for target,title in zip(targets, ('Chrome after js_of_ocaml','Native OCaml')):
     out.extend(['## '+title,'','### Repair time changes','',
                 'Each column subtracts the second client from the first within a rotation. '
                 'Negative means a saving. The last column covers all three steps together.', '',
-                '| Workload | Bound − Equality | Fixed − Bound | Direct − Fixed | Direct − Equality | Seeds saving repair time vs Equality (of 3) |',
+                f'| Workload | {headings} | Seeds saving repair time vs {names[first]} (of 3) |',
                 '|---|---:|---:|---:|---:|---:|'])
     for p,k in jobs:
         _, diff, savings = summarize(samples[p,k],target)
