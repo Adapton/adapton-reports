@@ -1,11 +1,20 @@
 (()=>{
 const cases=DATASET, el=id=>document.getElementById('tour-'+id), menu=el('case'),fresh=el('fresh'),cross=el('cross'),range=el('range'),svg=el('svg'),focus=el('focus');
-for(const [i,d] of cases.entries())menu.add(new Option(d.label+' · '+d.metric,i));
+const recent=cases.findIndex(d=>d.extra);
+for(const [title,start,end] of [['Rust · integrated',recent,recent+8],['OCaml · integrated',recent+8,cases.length],['Earlier experiments',0,recent]]){
+ const group=document.createElement('optgroup');group.label=title;
+ for(let i=start;i<end;i++)group.append(new Option(cases[i].label.replace('Earlier · ','')+' · '+cases[i].metric,i));
+ menu.append(group);
+}
+menu.value=recent;
 function reset(){
  const d=cases[menu.value],names=Object.keys(d.lines).filter(n=>n.startsWith('Adapton'));
  focus.replaceChildren(...names.map(n=>new Option(n,n)));
  focus.disabled=names.length===1;
  fresh.disabled=!d.lines.Fresh;
+ const toggle=el('switch'),other=cases.findIndex(a=>a.label===d.label&&a.metric!==d.metric);
+ toggle.hidden=other<0;toggle.textContent=d.metric==='ms'?'Show MB':'Show ms';
+ toggle.onclick=()=>{const k=range.value,n=focus.value;menu.value=other;reset();range.value=k;focus.value=n;draw()};
  range.max=Object.values(d.lines)[0].length-1;range.value=range.max;
  el('source').href=d.file;
  draw()
@@ -31,10 +40,17 @@ function draw(){
   let first=a.findIndex((v,k)=>v<b[k]),last=a.findLastIndex((v,k)=>v>=b[k])+1;
   function step(k){return n===focus.value?'·':k<0||k>end?'none':'<button data-step="'+k+'">'+k+'</button>'}
   if(cross.checked&&n!==focus.value)for(const k of new Set([first,last]))if(k>=0&&k<=end)marks+='<circle cx="'+x(k)+'" cy="'+y(a[k])+'" r="6" fill="var(--bg)" stroke="'+ink+'" stroke-width="2"><title>'+focus.value+' vs '+n+' · edit '+k+'</title></circle>';
-  rows+='<tr><th style="color:'+ink+'">'+n+'</th><td>'+b[0].toFixed(3)+'</td><td>'+b[i].toFixed(3)+'</td>'+(cross.checked?'<td>'+step(first)+'</td><td>'+step(last)+'</td>':'')+'</tr>'
+  let extra='';
+  if(d.extra){
+   const [repairs,typical,live]=d.extra[n],ref=d.ends[focus.value];
+   const wins=ref.filter((v,j)=>v<d.ends[n][j]).length;
+   extra=d.metric==='ms'?'<td>'+repairs.toFixed(3)+'</td><td>'+typical.toFixed(1)+'</td><td>'+(n===focus.value?'·':wins+'/'+ref.length)+'</td>':'<td>'+live.toFixed(3)+'</td>';
+  }
+  rows+='<tr><th style="color:'+ink+'">'+n+'</th><td>'+b[0].toFixed(3)+'</td><td>'+b[i].toFixed(3)+'</td>'+(cross.checked?'<td>'+step(first)+'</td><td>'+step(last)+'</td>':'')+extra+'</tr>'
  }
  svg.innerHTML=s+marks;
- el('table').innerHTML='<thead><tr><th>'+d.metric+'</th><th>Opening</th><th>Edit '+i+'</th>'+(cross.checked?'<th>First</th><th>Sustained</th>':'')+'</tr></thead><tbody>'+rows+'</tbody>';
+ el('table').innerHTML='<thead><tr><th>'+d.metric+'</th><th>Opening</th><th>Edit '+i+'</th>'+(cross.checked?'<th>First</th><th>Sustained</th>':'')+(d.extra?(d.metric==='ms'?'<th>All repairs (ms)</th><th>Typical edit (µs)</th><th>Tracked wins</th>':'<th>Final live (MB)</th>'):'')+'</tr></thead><tbody>'+rows+'</tbody>';
+ el('detail').textContent=d.extra?(d.metric==='ms'?'Repair columns cover the entire session. Tracked wins count seeds where '+focus.value+' finished sooner than the row.':(d.lang==='rs'?'Rust live measures net outstanding bytes above prepared inputs.':'OCaml live includes prepared inputs and runtime roots after a major collection.')+' The curve measures requests including temporary allocations. Final live is a snapshot.'):'Earlier experiment. See the appendix for the protocol.';
  el('note').textContent=(fresh.disabled?'This job had no Fresh control. ':'')+(cross.checked?'Rings mark the first and sustained strict leads of '+focus.value+' over each row through edit '+end+'. Choose a number to inspect it.':'');
 }
 el('table').onclick=e=>{if(e.target.dataset.step){range.value=e.target.dataset.step;draw()}};
