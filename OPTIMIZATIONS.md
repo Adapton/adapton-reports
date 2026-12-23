@@ -33,6 +33,67 @@ The [integrated OCaml engine](https://github.com/Adapton/adapton-ml/blob/dd04fac
 - A different definition fails repair even when it returns an equal value. For an equal allocation, repair the child, compare the observation, and verify cleanliness and allocation again. A recursive repair can change an earlier dependency.
 - Test cache hits, unchanged and changed results, equal-result body replacement, nested demands and active name conflicts. Compare fast modes against the ordinary answers, and history against canonical fixtures. A smaller trace may cost more checks per signaled record.
 
+## When the graph shape is stable
+
+First check whether the client already builds the graph once. The OCaml
+scope loop does. The next costs to investigate are what crosses each
+boundary, how equality is checked, and how far an edit travels. These
+are client designs. Keep them separate from changes to the standard.
+
+| Opportunity | What to try | What to test before porting |
+|---|---|---|
+| A fixed sorted preview | Wire one thunk per leaf and join, keep sorted arrays, and copy the remaining tail in bulk. | Rebuild for a changed rank or tree shape. Verify a short prefix that triggers fallback, stable ties and repeated edits. Keep the stream if a reader needs its output index. Give peers the same merge loop. |
+| Repeated compound names | Reuse immutable text and compound symbols after checking the constructor and operands. | Charge setup and retained references. Test collisions, eviction, reset and graph lifetime. A bounded symbol cache does not authorize reusing a graph handle in a new graph. |
+| Few exported bindings | Write an immutable integer or short vector at each chunk boundary. | Preserve binder identity and type. Compare the cost of copying and invalidating the entire vector with per-name tracking. Test shadowing, missing bindings and restoration. |
+| Large answer consumed only by the editor | Let the parent force a completion field. Keep the array in the child result for the editor to read after demand. | Keep actual data dependencies on the binding environment. Test a changed answer with identical outgoing bindings. A parent reading array contents needs its own tracked observation. |
+| New binding reaches many chunks | Index the last possible use and drop dead trailing slots at chunk boundaries. | Charge index construction. Check a distant use, a use just across a boundary, undo and newly inserted uses. Preserve the full environment if the caller can observe it. |
+
+### What the OCaml results support
+
+* [Sorting](reports/030/index.html#fixed) used less space in the fixed
+  version. With the faster merge loop, estimated Chrome allocation fell
+  52% at 10% demand and 36% at 25% compared with the stream. Native OCaml
+  still finished sooner with the stream. Test the deployed backend.
+  [Name reuse](https://github.com/Adapton/adapton-ml/blob/739da8047e5befe5ebfc85c52b7254fa5f04210b/tools/report030/prefix-experiments.md)
+  was a separate trial. Do not add its savings to the array result.
+* [Scope](reports/032/index.html#scope) with eight names used an estimated
+  23.77 MB of Chrome allocation for Bespoke, 20.18 MB with compact wiring
+  and 2.38 MB with a value vector. The last client finished the session
+  ahead of Incremental but spent longer repairing edits. Report both.
+* [Scope repair probes](reports/032/repair/README.md) used the same
+  checker and edit trace within each width. With one and eight names
+  in Chrome, tagging the output with the edited position lowered total
+  repairs by 21% and 16%. Projecting completion instead lowered repairs
+  by 24% and 20% relative to the original output cell. All clients
+  scanned the same slots. This implicates publication and comparison,
+  but the probes do not isolate a particular runtime primitive.
+  Incremental still spent about a third less time repairing than projected
+  Adapton. Do not use an opening advantage as evidence of faster repairs.
+* In the [changing-binding trials](reports/032/repair/results.md), a new
+  binding could travel through the entire suffix even after its last use.
+  With 64 base names, last-use trimming cut the projected Chrome session
+  from 66.20 to 14.15 ms, against 13.60 ms for Incremental with trimming.
+  At 512 base names, last-use trimming reduced the median rescan count
+  from 3,232,274 to 539,260 slots. It shortened the projected Adapton
+  session in Chrome from 81.10 to 32.35 ms. Giving Incremental the same
+  optimization reduced its session from 74.35 to 25.45 ms. The larger
+  harness uses a dense environment in both systems. The edit changes the
+  set of active bindings, with one transient name at a time. It does not
+  establish scalability for arbitrary vocabulary growth.
+
+### Port checklist for an editor
+
+1. Compare the same programs and edit positions before comparing costs.
+   Include a binding whose replacement changes identity but keeps its type.
+2. Count rerun chunks and rescanned slots outside the timer. If two versions
+   scan the same slots, inspect publication, equality and graph maintenance.
+   If they differ, identify which observation propagated the change.
+3. Use a separate collection pass with current answers and edit handles
+   still reachable. Compare final live heap with cumulative allocation.
+   Label browser sampling estimates and include temporary objects. The
+   [space protocol](reports/030/paired/fixed.md#space) explains why a
+   noisy preconstruction baseline can distort small heap differences.
+
 ## Choosing the next experiment
 
 Start with the [polish register](reports/022/benchmarks.json) and [DCG explorers](reports/029/index.html). Use a high-coverage client and a negative control. For example, compare quadtree joins with scope loops for memo contraction, or short-prefix demand with full output for edited chunks. Inspect the real path in the target port first. Keep implementation code and executable checks in the port, then publish pinned sources, raw evidence and limitations in the report.
