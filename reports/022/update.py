@@ -5,10 +5,10 @@ p=Path(__file__).parent
 rows=json.loads((p/'benchmarks.json').read_text())
 assert len({r[1] for r in rows})==len(rows)
 for r in rows:
- assert len(r)==11 and all(r)
+ assert len(r)==12 and all(r) and r[11]["status"] in ("Unassessed","Evidence","Polished","Well polished","Constraint")
  assert r[9] in ("Whole benchmark","Component","Stale component","Retired benchmark","Reference","Planned")
  assert r[4]!="Well polished" or r[9]=="Whole benchmark"
- assert r[4] in ('Well polished','Constraint','Evidence','Audit','Planned')
+ assert r[4] in ('Polished','Well polished','Constraint','Evidence','Audit','Planned')
 f=p/'index.html'
 start='<script type="application/json" id="data">'
 a,b=f.read_text().split(start)
