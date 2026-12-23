@@ -31,7 +31,8 @@ function draw(){
   s+='<path stroke="var(--line)" d="M56 '+y(t)+'H'+(width-17)+'"/><text x="50" text-anchor="end" y="'+(y(t)+4)+'">'+Number(t.toPrecision(3))+'</text><text text-anchor="middle" x="'+x(k)+'" y="255">'+k+'</text>'
  }
  s+='<text text-anchor="middle" x="'+x(end/2)+'" y="277">Edits so far</text><path stroke="currentColor" opacity=".45" d="M'+x(i)+' 28V238"/>';
- let rows='',marks='';
+ const rows=[];
+ let marks='';
  for(const [n,b] of pairs){
   const others=Object.keys(d.lines).filter(k=>k!=='Fresh'&&k!==focus.value);
   const color=n==='Fresh'?'f':n===focus.value?'a':['b','o','ink'][others.indexOf(n)];
@@ -46,10 +47,11 @@ function draw(){
    const wins=ref.filter((v,j)=>v<d.ends[n][j]).length;
    extra=d.metric==='ms'?'<td>'+repairs.toFixed(3)+'</td><td>'+typical.toFixed(1)+'</td><td>'+(n===focus.value?'·':wins+'/'+ref.length)+'</td>':'<td>'+live.toFixed(3)+'</td>';
   }
-  rows+='<tr><th style="color:'+ink+'">'+n+'</th><td>'+b[0].toFixed(3)+'</td><td>'+b[i].toFixed(3)+'</td>'+(cross.checked?'<td>'+step(first)+'</td><td>'+step(last)+'</td>':'')+extra+'</tr>'
+  rows.push({value:b[i],html:'<tr><th style="color:'+ink+'">'+n+'</th><td>'+b[0].toFixed(3)+'</td><td>'+b[i].toFixed(3)+'</td>'+(cross.checked?'<td>'+step(first)+'</td><td>'+step(last)+'</td>':'')+extra+'</tr>'});
  }
  svg.innerHTML=s+marks;
- el('table').innerHTML='<thead><tr><th>'+d.metric+'</th><th>Opening</th><th>Edit '+i+'</th>'+(cross.checked?'<th>First</th><th>Sustained</th>':'')+(d.extra?(d.metric==='ms'?'<th>All repairs (ms)</th><th>Typical edit (µs)</th><th>Tracked wins</th>':'<th>Final live (MB)</th>'):'')+'</tr></thead><tbody>'+rows+'</tbody>';
+ rows.sort((a,b)=>a.value-b.value);
+ el('table').innerHTML='<thead><tr><th>'+d.metric+'</th><th>Opening</th><th aria-sort="ascending">Edit '+i+'</th>'+(cross.checked?'<th>First</th><th>Sustained</th>':'')+(d.extra?(d.metric==='ms'?'<th>All repairs (ms)</th><th>Typical edit (µs)</th><th>Tracked wins</th>':'<th>Final live (MB)</th>'):'')+'</tr></thead><tbody>'+rows.map(row=>row.html).join('')+'</tbody>';
  el('detail').textContent=d.extra?(d.metric==='ms'?'Repair columns cover the entire session. Tracked wins count seeds where '+focus.value+' finished sooner than the row.':(d.lang==='rs'?'Rust live measures net outstanding bytes above prepared inputs.':'OCaml live includes prepared inputs and runtime roots after a major collection.')+' The curve measures requests including temporary allocations. Final live is a snapshot.'):'Earlier experiment. See the appendix for the protocol.';
  el('note').textContent=(fresh.disabled?'This job had no Fresh control. ':'')+(cross.checked?'Rings mark the first and sustained strict leads of '+focus.value+' over each row through edit '+end+'. Choose a number to inspect it.':'');
 }
