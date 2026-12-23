@@ -110,6 +110,13 @@ are client designs. Keep them separate from changes to the standard.
   trials. Array reuse helped the combined client on lazy workloads but
   sometimes cost more with plain propagation. Give Incremental the same
   typed cutoff when comparing the two libraries.
+* [Fixed scope connections](reports/032/links/README.md) bind graph-local
+  targets once and replay edges in their original order. Preserve pending
+  edges during nested demands and verify the target and trace length.
+  Reject or rebuild if shape changes. Fixed replay reduced paired repair
+  time over binding alone in five of six Chrome trials and all six native
+  trials. Specialize signaling separately. The unique parent path helped
+  distant reads in Chrome and cost time on the same traces natively.
 
 ### Port checklist for an editor
 
