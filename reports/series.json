@@ -257,7 +257,7 @@
     "subtitle": "Incremental in Rust and OCaml, Salsa in Rust, and Adapton in both",
     "date": "2026-12-21",
     "kind": "Implementation report",
-    "blurb": "Can Adapton beat Incremental or Salsa over an editing session? Compare the cost of demanding a sorted prefix, then see how reusing connections and sharing data affect time and allocation."
+    "blurb": "How much of a sorted list does the editor display? Compare Adapton before and after compacting its data with Incremental, Salsa and Fresh. Follow time and allocation across edits, then inspect the cost of keeping the final answer live."
   },
   {
     "n": 31,

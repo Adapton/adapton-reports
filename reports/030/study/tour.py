@@ -63,7 +63,9 @@ def generate():
     for lang in ('Rust','OCaml'):
         trial='spans' if lang=='Rust' else 'overlay'
         add(lang+' · sort · input '+trial,file,[('Adapton' if v=='base' else 'Adapton · '+trial,s,a) for l,d,s,i,v,a in rows if l==lang and d=='first' and i>=0])
-    return cases
+    from paired import all_cases
+    for d in cases:d['label']='Earlier · '+d['label']
+    return cases+all_cases()
 if __name__=='__main__':
     for c in generate():
         print(c['label'],c['metric'],[(n,round(a[0],3),round(a[-1],3)) for n,a in c['lines'].items()])
