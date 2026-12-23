@@ -40,9 +40,10 @@ for key,value in dict(BINDING=binding.render(),DEMAND=demand.render(rows),MATRIX
     assert s.count('@@'+key+'@@')==1
     s=s.replace('@@'+key+'@@',value)
 assert '@@' not in s
-from tour import generate, endpoints, margins
+from tour import generate, endpoints, margins, coverage
 plots = generate()
 brief = (root/"brief.html").read_text().replace("@@ENDPOINTS@@", endpoints(plots) + margins(plots))
+brief = brief.replace("@@COVERAGE@@", coverage(plots))
 top,archive=s.split('<h2 id="abstract">')
 archive='<h2 id="abstract">'+archive
 archive,tail=archive.split('</main>')
