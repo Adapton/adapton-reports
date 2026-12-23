@@ -21,7 +21,7 @@ def panel(file,variant):
         j,s,i,v,x=json.loads(line)
         assert i not in d[j][v][s]
         d[j][v][s][i]=x
-    assert len(d)==(9 if variant=='combined' else 2)
+    assert len(d)==(2 if variant=='share' else 9)
     rows=''
     for j,vs in d.items():
         def profile(v):
@@ -36,7 +36,7 @@ def panel(file,variant):
         wins=[b<a for a,b in zip(x,y)]
         first=wins.index(True) if any(wins) else 'none'
         sustained=len(wins)-sum(1 for _ in takewhile(bool,reversed(wins))) if wins[-1] else 'none'
-        label='One edge' if variant=='combined' else 'Shared output'
+        label=dict(installed='Installed',combined='One edge',share='Shared output')[variant]
         details.append(f'<tr><th>{names[j]}</th><td>{label}</td><td>{xt} → {yt}</td><td>{xr} → {yr}</td><td>{first}</td><td>{sustained}</td></tr>')
         a,b=[summary(vs[v]) for v in ['stock',variant]]
         rows+='<tr><th>'+names[j]+'</th>'
@@ -89,6 +89,26 @@ def inputs():
         details.append(f'<tr><th>{title}</th><td>Edited input</td><td>{a[4]/1000:g} → {b[4]/1000:g}</td><td>{xr} → {yr}</td><td>{first}</td><td>{sustained}</td></tr>')
     return '<div class="scroll"><table><tr><th>mergeSort</th><th>Allocated MiB</th><th>Opening ms</th><th>Repairs ms</th><th>Session ms</th><th>Typical edit µs</th></tr>'+rows+'</table></div>'
 page=Path('page.in').read_text().replace('@EDGES@',panel('edges.jsonl','combined')).replace('@ARRAYS@',panel('arrays.jsonl','share'))
-page=page.replace('@INPUT@',inputs())
+def confirmation():
+    groups=defaultdict(dict)
+    for line in Path('confirm.jsonl').read_text().splitlines():
+        j,s,i,v,(x,y)=json.loads(line)
+        assert 0<x<=y and (s,i,v) not in groups[j]
+        groups[j][s,i,v]=[x,y-x,y]
+    assert set(groups)==set(names)
+    def med(rows):return list(map(median,zip(*rows)))
+    result=''
+    for j,runs in groups.items():
+        seeds=sorted({k[0] for k in runs})
+        assert len(seeds)==3 and len(runs)==144
+        a,b=[[med([runs[s,i,v] for i in range(24)]) for s in seeds] for v in ('stock','installed')]
+        result+='<tr><th>'+names[j]+'</th>'
+        for x,y in zip(med(a),med(b)):
+            result+=f'<td><b>{100*(y/x-1):+.1f}%</b><small>{x/1000:.3f} → {y/1000:.3f}</small></td>'
+        rates=[100*(y[-1]/x[-1]-1) for x,y in zip(a,b)]
+        wins=sum(runs[s,i,'installed'][-1]<runs[s,i,'stock'][-1] for s in seeds for i in range(24))
+        result+='<td>'+' / '.join(f'{x:+.1f}%' for x in rates)+f'</td><td>{wins}/72</td></tr>'
+    return result
+page=page.replace('@INPUT@',inputs()).replace('@CONFIRM@',confirmation()).replace('@INSTALLED@',panel('installed.jsonl','installed'))
 page=page.replace('@DETAIL@','<div class="scroll"><table><tr><th>Client</th><th>Trial</th><th>Edit µs</th><th>Session range ms</th><th>First</th><th>Sustained</th></tr>'+''.join(details)+'</table></div>')
 Path('index.html').write_text(page)
