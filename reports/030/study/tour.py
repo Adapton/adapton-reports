@@ -122,6 +122,10 @@ def margins(cases):
         best = [min(column) for column in zip(*(values(n) for n in peers))]
         ratios = [a/b for a,b in zip(values(client), best)]
         rows.append((time['label'], ratios))
+    sorting = [r for label, r in rows if label.startswith("OCaml · sort ·")]
+    assert len(sorting) == 5
+    assert [round(max(v), 2) for v in zip(*sorting)] == [1.25, 1.30, 1.11]
+    assert round(max(1/r[0] for r in sorting), 2) == 3.83
     assert len(rows) == 20
     for language, expected in [("OCaml", (16, 15, 11)), ("Rust", (4, 3, 4))]:
         times = [r[0] for label, r in rows if label.startswith(language)]
