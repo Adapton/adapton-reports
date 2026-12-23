@@ -45,7 +45,7 @@ pre .o{color:var(--muted)}.ctrl label{min-width:0}#times td{padding:8px 4px}
 #tour-case,#tour-focus{max-width:100%}#tour-svg{display:block;width:100%;height:auto;font:12px system-ui;fill:currentColor}#tour-range{width:100%;accent-color:var(--a)}#tour-table{width:100%;font-variant-numeric:tabular-nums}#tour-table tr[aria-current]>*{background:color-mix(in srgb,var(--a) 13%,var(--bg))}#tour-table tr[aria-current]>th{box-shadow:inset 3px 0 var(--a);padding-left:12px}#tour-table button{padding:2px 8px}#tour-archive>summary{cursor:pointer;color:var(--a);font-weight:650}#tour-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}#tour-controls label{max-width:100%}#tour-table th:first-child{text-align:left}
 </style>
 <h2 id="abstract">Abstract</h2>
-<p class="lead">Which system finishes first after the last edit? Adapton leads for longer sorted prefixes in OCaml, the first sorted chunk in Rust and both quadtree workloads. Incremental leads for scope checking and matrix updates. A change in what the reader requests can reverse the ranking, even with the same input and edits.</p>
+<p class="lead">Adapton is broadly competitive in cumulative time and final live memory across the polished workloads we tested. Its largest gaps appear in Rust prefix sorting and in cumulative allocation during matrix updates. Adapton leads for longer sorted prefixes in OCaml, the first sorted chunk in Rust and both quadtree workloads. Incremental leads for scope checking and matrix updates. A change in what the reader requests can reverse the ranking, even with the same input and edits.</p>
 <h2 id="intro">Introduction</h2>
 <p>Replace 8 with 7 in [8, 2, 5, 9]. A reader asking for the smallest pair still sees [2, 5]. A reader asking for the complete order needs a new answer. Finding where a change stops takes work even for the first reader. Which system finishes the sequence of edits and reads fastest? Does it also allocate the fewest bytes?</p>
 <h2 id="methods">Techniques and experimental setup</h2>
@@ -56,6 +56,10 @@ pre .o{color:var(--muted)}.ctrl label{min-width:0}#times td{padding:8px 4px}
 <h3>Who leads at the last edit?</h3>
 <p>At the right edge of each plot, compare the lowest median across all systems. An Adapton variant finishes first in 8 of 20 current time plots and 8 of 20 allocation plots. Incremental wins the other 12 time plots. On allocation, Incremental wins 9 and Salsa wins 3. Each plot contributes one result, whether the winning margin is large or small. The seed counts below answer a separate question about consistency.</p>
 <p>Adapton leads on both measures for the Rust first chunk, OCaml sorting at 25%, 50% and 100%, the disk hull and both quadtrees. At <button data-tour="28">10% in OCaml</button> it leads only on time. For <button data-tour="49">Gaussian QuickHull</button> it leads only on allocation. Both Adapton rows finish ahead of Fresh on both measures throughout this selection of polished workloads.</p>
+<h3>How close is Adapton when it trails?</h3>
+<p>Keep the current Adapton client fixed across measures, using Bespoke for the two Rust scope workloads. Compare each measure with the best available incremental peer in the same run, including both Incremental cutoffs where available and Salsa in Rust. Across workloads the median ratios are <b>1.044× for cumulative time, 1.047× for final live memory and 1.093× for cumulative allocation</b>. Each workload counts equally. The Rust General scope client trails Bespoke on all three measures in both cases, reaching 2.56× peer time with eight names.</p>
+<p>On both time and live memory, 11 of 20 workloads use at most 1.25× the best peer value and 17 of 20 use at most 1.5×. Requiring cumulative allocation to stay under the same 1.5× limit gives 15 of 20. The five outside that band are Rust 10% sorting (2.45× time and 2.48× allocation), Rust eight-name scope (1.66× live memory), OCaml reversal (1.69× time) and both matrix edits (about 2.27× allocation despite time and live memory within 5%). These thresholds describe the spread without establishing statistical equivalence.</p>
+<p>Final live memory measures what remains at the last demand. Rust counts outstanding bytes above prepared inputs. OCaml includes inputs and runtime roots after a major collection. Cumulative allocation includes temporary objects. Neither measure gives peak memory.</p>
 <details><summary>Current workloads · winners at the last edit</summary>
 <p>Select a winner to inspect its plot at the last edit. A blank cell means this comparison has no plot for that measure.</p>
 <div class="scroll"><table><thead><tr><th>Workload</th><th>Last edit</th><th>Lowest total (ms)</th><th>Least allocated (MB)</th></tr></thead><tbody>
@@ -98,6 +102,29 @@ pre .o{color:var(--muted)}.ctrl label{min-width:0}#times td{padding:8px 4px}
 <tr><th>Rust · sort · buffers</th><td>128</td><td><button data-tour="14">Incremental · 5.822</button></td><td><button data-tour="15">Incremental · 8.761</button></td></tr>
 <tr><th>Rust · sort · input spans</th><td>128</td><td><button data-tour="16">Adapton · spans · 1.861</button></td><td></td></tr>
 <tr><th>OCaml · sort · input overlay</th><td>128</td><td><button data-tour="17">Adapton · overlay · 5.170</button></td><td></td></tr>
+</tbody></table></div></details><details><summary>Adapton divided by the best incremental peer at the last edit</summary>
+<p>Lower is better. A ratio of 0.80 means Adapton used 20% less. A ratio of 1.50 means it used 50% more. Each column uses the lowest peer value for that measure. Counts use unrounded ratios.</p>
+<div class="scroll"><table><thead><tr><th>Workload</th><th>Cumulative time</th><th>Final live memory</th><th>Cumulative allocation</th></tr></thead><tbody>
+<tr><th>Rust · sort · first chunk</th><td>0.915×</td><td>0.649×</td><td>0.436×</td></tr>
+<tr><th>Rust · sort · 10%</th><td>2.451×</td><td>1.740×</td><td>2.477×</td></tr>
+<tr><th>Rust · scope · 1 name</th><td>1.195×</td><td>1.495×</td><td>1.363×</td></tr>
+<tr><th>Rust · scope · 8 names</th><td>1.390×</td><td>1.659×</td><td>1.556×</td></tr>
+<tr><th>OCaml · sort · first chunk</th><td>1.251×</td><td>1.004×</td><td>1.106×</td></tr>
+<tr><th>OCaml · sort · 10%</th><td>0.819×</td><td>1.053×</td><td>1.114×</td></tr>
+<tr><th>OCaml · sort · 25%</th><td>0.603×</td><td>1.107×</td><td>0.927×</td></tr>
+<tr><th>OCaml · sort · 50%</th><td>0.430×</td><td>1.174×</td><td>0.638×</td></tr>
+<tr><th>OCaml · sort · 100%</th><td>0.261×</td><td>1.300×</td><td>0.620×</td></tr>
+<tr><th>OCaml · General · 1 name</th><td>1.283×</td><td>1.030×</td><td>1.158×</td></tr>
+<tr><th>OCaml · Bespoke · 1 name</th><td>1.207×</td><td>1.002×</td><td>1.033×</td></tr>
+<tr><th>OCaml · General · 8 names</th><td>1.352×</td><td>1.001×</td><td>1.401×</td></tr>
+<tr><th>OCaml · Bespoke · 8 names</th><td>1.359×</td><td>0.994×</td><td>1.080×</td></tr>
+<tr><th>OCaml · reversal</th><td>1.689×</td><td>1.049×</td><td>1.454×</td></tr>
+<tr><th>OCaml · QuickHull · disk</th><td>0.968×</td><td>1.044×</td><td>0.895×</td></tr>
+<tr><th>OCaml · QuickHull · Gaussian</th><td>1.029×</td><td>1.032×</td><td>0.988×</td></tr>
+<tr><th>OCaml · quadtree · uniform</th><td>0.112×</td><td>1.186×</td><td>0.095×</td></tr>
+<tr><th>OCaml · quadtree · clustered</th><td>0.094×</td><td>1.187×</td><td>0.080×</td></tr>
+<tr><th>OCaml · matrix · A</th><td>1.044×</td><td>1.044×</td><td>2.269×</td></tr>
+<tr><th>OCaml · matrix · B</th><td>1.044×</td><td>1.044×</td><td>2.262×</td></tr>
 </tbody></table></div></details>
 <h3>How much of the order will the editor read?</h3>
 <p>On 100,000 keys, the Rust <button data-tour="18">first chunk</button> changed the ranking. Through 128 replacements, Adapton went from 2.102 to 1.695 ms. Incremental took 1.853 ms and Salsa 4.956 ms. The revised client beat Incremental on five of seven seeds. Adapton passed Fresh at edit 4 and stayed ahead.</p>
@@ -130,7 +157,7 @@ pre .o{color:var(--muted)}.ctrl label{min-width:0}#times td{padding:8px 4px}
 <h2 id="related">Related work</h2>
 <p><a href="https://blog.janestreet.com/introducing-incremental/">Jane Street’s Incremental</a> and its <a href="https://docs.rs/incremental/0.2.8/incremental/">Rust port</a> supply the stabilization model. <a href="https://rust-analyzer.github.io/blog/2023/07/24/durable-incrementality.html">Rust-analyzer’s Salsa account</a> motivates tracking queries in editors. Our comparison charges the first answer as well as subsequent requests.</p>
 <h2 id="conclusion">Conclusion</h2>
-<p>For the OCaml editor asking for a substantial sorted prefix, either Adapton version finishes ahead of the alternatives. For the first chunk, structural Incremental leads. In Rust the first chunk is where Adapton leads. Choose the demand the client will actually make, then check time and allocation separately at the end of that session.</p>
+<p>Across these polished workloads, Adapton often finishes close to the best incremental peer in both time and live memory. The larger gaps depend on the workload and on which memory cost matters. For the OCaml editor asking for a substantial sorted prefix, either Adapton version finishes ahead of the alternatives. For the first chunk, structural Incremental leads. In Rust the first chunk is where Adapton leads. Choose the demand the client will actually make, then check time and allocation separately at the end of that session.</p>
 <h2 id="reproduce">Reproduction</h2>
 <p>See the <a href="paired/README.md">matched builds, controls, schedules and raw formats</a>. Run <code>python3 study/build.py</code> in Report 030. The <a href="study/tour.py">curve builder</a> reads the <a href="polished/README.md">original jobs and source pins</a>, <a href="../031/work/README.md">wiring and storage trials</a> and <a href="../032/#sources">input trials</a>. See the appendix for schedules, checks, reader contracts and annotated code. First means the earliest strict lead. Sustained means ahead at every point from that edit through the end. Zero includes startup.</p>
 <details id="integrated-code"><summary>Reading the integrated clients</summary>
@@ -1380,8 +1407,8 @@ function draw(){
  }
  svg.innerHTML=s+marks;
  rows.sort((a,b)=>a.value-b.value);
- el('table').innerHTML='<thead><tr><th>'+d.metric+'</th><th>Opening</th><th aria-sort="ascending">Edit '+i+'</th>'+(cross.checked?'<th>First</th><th>Sustained</th>':'')+(d.extra?(d.metric==='ms'?'<th>All repairs (ms)</th><th>Typical edit (µs)</th><th>Seeds won by '+focus.value+' vs. row at edit '+end+'</th>':'<th>Final live (MB)</th>'):'')+'</tr></thead><tbody>'+rows.map(row=>row.html).join('')+'</tbody>';
- el('detail').textContent=d.extra?(d.metric==='ms'?'Lower is better. Rows rank median time at edit '+i+'. Repairs and seed wins cover the full session. Each win means '+focus.value+' took less time than that row on the same seed. The median for each line can come from a different seed.':(d.lang==='rs'?'Rust live measures net outstanding bytes above prepared inputs.':'OCaml live includes prepared inputs and runtime roots after a major collection.')+' The curve measures requests including temporary allocations. Final live is a snapshot.'):'Earlier experiment. See the appendix for the protocol.';
+ el('table').innerHTML='<thead><tr><th>'+d.metric+'</th><th>Opening</th><th aria-sort="ascending">Cumulative '+d.metric+' through edit '+i+'</th>'+(cross.checked?'<th>First</th><th>Sustained</th>':'')+(d.extra?(d.metric==='ms'?'<th>All repairs (ms)</th><th>Typical edit (µs)</th><th>Seeds won by '+focus.value+' vs. row at edit '+end+'</th>':'<th>Final live (MB)</th>'):'')+'</tr></thead><tbody>'+rows.map(row=>row.html).join('')+'</tbody>';
+ el('detail').textContent=d.extra?(d.metric==='ms'?'Lower is better. Cumulative time includes opening and all repairs through the selected edit. We take the median of totals, so separate medians may not add up. Repairs and seed wins cover the full session. Each win means '+focus.value+' took less time than that row on the same seed. The median for each line can come from a different seed.':(d.lang==='rs'?'Rust live measures net outstanding bytes above prepared inputs.':'OCaml live includes prepared inputs and runtime roots after a major collection.')+' The curve measures requests including temporary allocations. Final live is a snapshot.'):'Earlier experiment. See the appendix for the protocol.';
  el('note').textContent='The highlighted row is the system in focus. A dash marks a comparison with itself. '+(fresh.disabled?'This job had no Fresh control. ':'')+(cross.checked?'Rings mark the first and sustained strict leads of '+focus.value+' over each row through edit '+end+'. Choose a number to inspect it.':'');
 }
 el('table').onclick=e=>{if(e.target.dataset.step){range.value=e.target.dataset.step;draw()}};

@@ -105,3 +105,32 @@ def endpoints(cases):
             out.append(f'<tr><th>{escape(label)}</th><td>{end}</td><td>{cells.get("ms","")}</td><td>{cells.get("MB","")}</td></tr>')
         out.append('</tbody></table></div></details>')
     return '\n'.join(out)
+
+
+def margins(cases):
+    """Keep the Adapton client fixed across measures. Compare within a job."""
+    from html import escape
+    current = [c for c in cases if 'extra' in c]
+    rows = []
+    for time, alloc in zip(current[::2], current[1::2], strict=True):
+        assert time['label'] == alloc['label']
+        assert (time['metric'], alloc['metric']) == ('ms', 'MB')
+        client = 'Adapton' if 'Adapton' in time['lines'] else 'Adapton · Bespoke'
+        peers = [n for n in time['lines'] if n != 'Fresh' and not n.startswith('Adapton')]
+        def values(n):
+            return time['lines'][n][-1], alloc['extra'][n][2], alloc['lines'][n][-1]
+        best = [min(column) for column in zip(*(values(n) for n in peers))]
+        ratios = [a/b for a,b in zip(values(client), best)]
+        rows.append((time['label'], ratios))
+    assert len(rows) == 20
+    assert [sum(r[j] <= 1.5 for _, r in rows) for j in range(3)] == [18, 18, 16]
+    assert sum(max(r[:2]) <= 1.25 for _, r in rows) == 11
+    assert sum(max(r[:2]) <= 1.5 for _, r in rows) == 17
+    assert sum(max(r) <= 1.5 for _, r in rows) == 15
+    assert [round(median(r[j] for _, r in rows), 3) for j in range(3)] == [1.044,1.047,1.093]
+    out = ['<details><summary>Adapton divided by the best incremental peer at the last edit</summary>',
+           '<p>Lower is better. A ratio of 0.80 means Adapton used 20% less. A ratio of 1.50 means it used 50% more. Each column uses the lowest peer value for that measure. Counts use unrounded ratios.</p>',
+           '<div class="scroll"><table><thead><tr><th>Workload</th><th>Cumulative time</th><th>Final live memory</th><th>Cumulative allocation</th></tr></thead><tbody>']
+    for label, ratios in rows:
+        out.append('<tr><th>'+escape(label)+'</th>'+''.join(f'<td>{r:.3f}×</td>' for r in ratios)+'</tr>')
+    return '\n'.join(out+['</tbody></table></div></details>'])
