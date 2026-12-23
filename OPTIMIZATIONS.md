@@ -95,6 +95,13 @@ are client designs. Keep them separate from changes to the standard.
   distant uses, Adapton took 58.70 ms against 76.80 ms with immediate
   trimming and 52.50 ms plain. A use-only session can retain excess
   bindings indefinitely. Test the following binding edit too.
+* [Scope repair costs](reports/032/costs/README.md) show three structural
+  comparisons per source write on these traces. If the editor already
+  knows the input changed, put a version first so comparison can stop
+  before walking the chunk. Verify no-ops separately. Preserve structural
+  equality on outputs that can stay unchanged. Versioning saved 2.10–5.10 ms
+  over 128 Chrome repairs. Moving answers outside thunks alone gave mixed
+  results.
 
 ### Port checklist for an editor
 
