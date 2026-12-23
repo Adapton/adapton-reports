@@ -102,6 +102,14 @@ are client designs. Keep them separate from changes to the standard.
   equality on outputs that can stay unchanged. Versioning saved 2.10–5.10 ms
   over 128 Chrome repairs. Moving answers outside thunks alone gave mixed
   results.
+* [Exact input changes and typed cutoffs](reports/032/equality/README.md)
+  coalesce repeated writes before assigning versions. Compare the edited
+  slots and the final limit. With immutable chunks and a single writer,
+  equal outgoing integer arrays can reuse their previous version and
+  payload. Input versions reduced paired Chrome repair time in all six
+  trials. Array reuse helped the combined client on lazy workloads but
+  sometimes cost more with plain propagation. Give Incremental the same
+  typed cutoff when comparing the two libraries.
 
 ### Port checklist for an editor
 
