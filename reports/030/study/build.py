@@ -48,6 +48,10 @@ import browser_scope
 web = browser_scope.load()
 brief = brief.replace('@@BROWSER@@', browser_scope.render(web, len(plots)))
 plots.extend(web)
+import fixed
+matched = fixed.load()
+brief = brief.replace('@@FIXED@@', fixed.render(matched, len(plots)))
+plots.extend(matched)
 top,archive=s.split('<h2 id="abstract">')
 archive='<h2 id="abstract">'+archive
 archive,tail=archive.split('</main>')
