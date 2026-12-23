@@ -41,9 +41,9 @@ def render(explorer):
         batch=json.loads((root/name).read_text())
         check(batch)
         curves,repairs=aggregate(batch,clients)
-        explorer.append(dict(key=name[:-5],label=f'Cache control · {n:,} · {d}',peer='Incr · identity',
+        explorer.append(dict(key=name[:-5],label=f'Cache control · {n:,} · {d}',peer='Incremental · physical',
                              curves=curves,repairs=repairs,elapsed=True,baseline='peer'))
-        for client,label in zip(clients,['Adapton','Incremental · identity','Incremental · structural']):
+        for client,label in zip(clients,['Adapton','Incremental · physical','Incremental · structural']):
             first,edits,total=metrics(batch,client)
             rows.append(f'<tr><td><button data-case="{name[:-5]}">{n:,} · {d}</button></td><td>{label}</td><td>{first:,.2f}</td><td>{edits:,.2f}</td><td>{total:,.2f}</td><td><a href="polished/{name}">runs</a></td></tr>')
     return ''.join(rows)

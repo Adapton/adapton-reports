@@ -28,7 +28,7 @@ def generate():
         for level in (['10','first'] if lang=='rs' else ['10','first','25','50','100']):
             keys=dict(adapton='Adapton',fresh='Fresh',incremental='Incremental')
             if lang=='rs':keys['salsa']='Salsa'
-            else:keys['structural']='Incremental · structural'
+            else:keys.update(incremental='Incremental · physical',structural='Incremental · structural')
             old(('Rust' if lang=='rs' else 'OCaml')+' · sort · '+('first chunk' if level=='first' else level+'%'),'demand-'+lang+'-'+level,keys)
     for lang in ['rust','original']:
         keys=dict(bespoke='Adapton · Bespoke',general='Adapton · General',fresh='Fresh',peer='Incremental')

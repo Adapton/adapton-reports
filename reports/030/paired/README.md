@@ -20,7 +20,7 @@ The [earlier study](../polished/README.md) gives the reference clients, edits an
 | Quadtree | 100K uniform or clustered K9, omit then restore a point, request the sparse tree. | 12345–12347 | 128 |
 | Matrix | 512 square K3, omit then restore an entry on the indicated side, request the tile tree. | 12345–12347 | 32 |
 
-For sort the seed 12345 replacements begin at positions 32736 and 93632. Input generation and the edit schedule precede the sort timer. The layout, initial cutoff and first demand are charged. Fresh selects and sorts the requested prefix or sorts the complete input. The OCaml structural line tests equal contents instead of physical identity. Rust peers use their original packed runs. Consult [Report 032](../../032/index.html) for the isolated memory trials and their example edits. The original [Report 031](../../031/index.html) experiments with fixed connections and buffer capacity are separate controls. Neither is folded into these timings.
+For sort the seed 12345 replacements begin at positions 32736 and 93632. Input generation and the edit schedule precede the sort timer. The layout, initial cutoff and first demand are charged. Fresh selects and sorts the requested prefix or sorts the complete input. For OCaml sorting, Incremental · physical tests array identity. Incremental · structural compares contents at each leaf and merge. Rust peers use their original packed runs. Consult [Report 032](../../032/index.html) for the isolated memory trials and their example edits. The original [Report 031](../../031/index.html) experiments with fixed connections and buffer capacity are separate controls. Neither is folded into these timings.
 
 ## Raw measurements
 
