@@ -131,6 +131,13 @@ are client designs. Keep them separate from changes to the standard.
   Test maintenance separately from reading the mask and skipping edges.
   On three-to-five-edge scope traces, a constant-time mask check beat
   Fixed in five of six native session medians and three of six in Chrome.
+* [Wide signaled traces](reports/032/wide/README.md) test a summary of
+  30-bit groups while keeping direct edge references. At 512 positions
+  with one signal per row, skipping reduced Chrome repairs from 49.4 to
+  36.9 ms. With eight signals, skipping lost to Fixed at every tested
+  Chrome width. Measure stable answers and full reevaluations separately.
+  The mask can skip validation work while an unchanged reduction body
+  still visits every input when it reruns.
 
 ### Port checklist for an editor
 
