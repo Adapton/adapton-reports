@@ -30,7 +30,13 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==31:
+    if number==32:
+        text(150,31,'memo',20,violet)
+        card(22,53,117,39,teal,'put')
+        card(161,53,117,39,violet,'force')
+        path('M81 96V106H219V96M150 106V123',ink,2)
+        card(51,124,198,41,teal,'put + force')
+    elif number==31:
         for k in range(2):
             x=27+136*k
             for i in range(4):
