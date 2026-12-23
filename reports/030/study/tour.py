@@ -123,6 +123,10 @@ def margins(cases):
         ratios = [a/b for a,b in zip(values(client), best)]
         rows.append((time['label'], ratios))
     assert len(rows) == 20
+    for language, expected in [("OCaml", (16, 15, 11)), ("Rust", (4, 3, 4))]:
+        times = [r[0] for label, r in rows if label.startswith(language)]
+        assert (len(times), sum(x <= 1.5 for x in times),
+                sum(1/x <= 1.5 for x in times)) == expected
     assert [sum(r[j] <= 1.5 for _, r in rows) for j in range(3)] == [18, 18, 16]
     assert sum(max(r[:2]) <= 1.25 for _, r in rows) == 11
     assert sum(max(r[:2]) <= 1.5 for _, r in rows) == 17
