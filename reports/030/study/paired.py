@@ -30,6 +30,7 @@ def aggregate(lang,data):
         else:methods+=['ordinary' if t in ('disk','gaussian') else 'peer']
         assert set(g[t])==set(methods)
         names=dict(current='Adapton',before='Adapton · before',fresh='Fresh',incremental='Incremental',salsa='Salsa',peer='Salsa' if rust else 'Incremental',ordinary='Incremental',structural='Incremental · structural',general='Adapton · General',bespoke='Adapton · Bespoke')
+        if sort and not rust: names['incremental']='Incremental · physical'
         time={};alloc={};details={};ends={}
         for c in methods:
             k=names[c];r=g[t][c]

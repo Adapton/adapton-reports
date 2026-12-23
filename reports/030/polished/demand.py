@@ -63,7 +63,7 @@ def render(rows):
             curves=row['curves']
             a,f=curves['adapton'],curves['fresh']
             old,cross=reference(lang,d)
-            cells=''.join('<td>'+ (f'{curves[c][-1]:.2f}' if c in curves else '—')+'</td>' for c in ['fresh','adapton','incremental','structural','salsa'])
+            cells=''.join('<td>'+ (f'{curves[c][-1]:.2f}' if c in curves else '—')+'</td>' for c in ['fresh','adapton','incremental' if lang=='ml' else None,'structural','incremental' if lang=='rs' else None,'salsa'])
             table.append(f"""<tr><td><button data-case="{row['key']}">{row['label'].replace(' · mergeSort','').replace(' · 100K','')}</button></td>
 {cells}<td>{old:.2f}× / {cross}</td><td>{f[-1]/a[-1]:.2f}× / {lead(a,f)}</td>
 <td><a href="polished/{row['key']}.json">runs</a></td></tr>""")

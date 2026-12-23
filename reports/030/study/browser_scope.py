@@ -12,14 +12,23 @@ seeds = (17, 42, 73)
 targets = {'chrome': 'Chrome · js_of_ocaml', 'native': 'Native OCaml'}
 
 
-def reduce_runs(rows, sort=False):
+prefixes = ('first','10','25','50')
+
+
+def trace(sort, demand):
+    if not sort:
+        return data
+    return data.with_name('browser-sort.json' if demand=='100' else f'browser-prefix-{demand}.json')
+
+
+def reduce_runs(rows, sort=False, demand='100'):
     """Reduce both targets identically, keeping rotations nested in seeds."""
-    methods = {'adapton':'Adapton', 'incremental':'Incremental',
+    methods = {'adapton':'Adapton', 'incremental':'Incremental · physical',
                'structural':'Incremental · structural'} if sort else clients
     widths = [100] if sort else [1,8]
     inputs = range(12345,12348) if sort else seeds
     rotations = range(len(methods))
-    file = 'paired/browser-sort.json' if sort else 'paired/browser.json'
+    file = 'paired/' + trace(sort, demand).name
     by_key = {}
     for row in rows:
         width, seed, rotation, backend, client, values = [100,*row] if sort else row
@@ -43,18 +52,24 @@ def reduce_runs(rows, sort=False):
                 extra[name] = [median(repairs)/1000, median(edits), None]
                 ends[name] = [r[-1]/1000 for r in samples]
             job = 'full sort' if sort else f'scope · {width} '+('name' if width==1 else 'names')
+            if sort and demand!='100':
+                job = 'sort · ' + ('first chunk' if demand=='first' else demand+'%')
             plots.append(dict(label=f'{target} · {job}', metric='ms', file=file,
                               lines=lines, ends=ends, extra=extra, backend=backend))
     return plots
 
 
 def load():
-    return (reduce_runs(json.loads(data.read_text())) +
-            reduce_runs(json.loads(data.with_name('browser-sort.json').read_text()), True))
+    plots = reduce_runs(json.loads(data.read_text()))
+    for demand in ('100', *prefixes):
+        plots.extend(reduce_runs(json.loads(trace(True,demand).read_text()), True, demand))
+    return plots
 
 
-def collect(log, sort):
+def collect(log, sort, demand='100'):
     lines = Path(log).read_text().splitlines()
+    if demand!='100':
+        assert demand in prefixes and [line.split('PREFIX ')[1] for line in lines if 'PREFIX ' in line] == [demand]
     check, sample = ('CHECKSORT ', 'SORTWEB ') if sort else ('CHECK ', 'WEB ')
     schedule = (product(map(str,range(12345,12348)),targets) if sort
                 else product(['1','8'], map(str,seeds), targets))
@@ -62,17 +77,20 @@ def collect(log, sort):
               for line in lines if check in line]
     assert sorted(checks) == sorted(schedule)
     rows = [json.loads(line.split(sample,1)[1]) for line in lines if sample+'[' in line]
-    for plot in reduce_runs(rows,sort):
+    for plot in reduce_runs(rows,sort,demand):
         print(plot['label'])
         for method, curve in plot['lines'].items():
             print(method, curve[-1], plot['ends'][method])
-    destination = data.with_name('browser-sort.json') if sort else data
+    destination = trace(sort,demand)
     destination.write_text(json.dumps(rows,separators=(',',':'))+'\n')
 
 
 if __name__ == '__main__':
-    collect(sys.argv[1],False)
-    collect(sys.argv[2],True)
+    if sys.argv[1]=='--prefix':
+        collect(sys.argv[3],True,sys.argv[2])
+    else:
+        collect(sys.argv[1],False)
+        collect(sys.argv[2],True)
 
 
 def render(plots, offset):
@@ -83,8 +101,8 @@ def render(plots, offset):
             cells = f'<th rowspan="{len(p["lines"])}"><button data-tour="{i}">{p["label"]}</button></th>' if j==0 else ''
             extra = ''.join(f'<td>{v:.3f}</td>' for v in p['ends'][name])
             details.append(f'<tr>{cells}<th>{name}</th><td>{values[-1]:.3f}</td>{extra}</tr>')
-    for j, label in enumerate(['One name','Eight names','Full sort']):
-        start, end = [(0,2),(1,3),(4,5)][j]
+    for label,start,end in [('One name',0,2),('Eight names',1,3),('First chunk',6,7),
+                            ('10%',8,9),('25%',10,11),('50%',12,13),('Full sort',4,5)]:
         for k, name in enumerate(sorted(plots[start]['lines'], key=lambda n: plots[start]['lines'][n][-1])):
             def cell(idx):
                 series = plots[idx]['lines']
@@ -92,7 +110,7 @@ def render(plots, offset):
                 text = f'{value:.3f}'
                 if value==min(v[-1] for v in series.values()):
                     text = '<strong>'+text+'</strong>'
-                return '<td>'+text+'</td>'
+                return f'<td><button data-tour="{offset+idx}" aria-label="{name}, {plots[idx]["label"]}, {value:.3f} ms">{text}</button></td>'
             title = f'<th rowspan="{len(plots[start]["lines"])}">{label}</th>' if k==0 else ''
             result.append(f'<tr>{title}<th>{name}</th>{cell(start)}{cell(end)}</tr>')
     return ('<div class="scroll"><table><thead><tr><th>Workload</th><th>System</th><th>Chrome (ms)</th><th>Native (ms)</th></tr></thead><tbody>'+

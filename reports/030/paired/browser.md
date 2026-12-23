@@ -1,4 +1,4 @@
-# Scope after JavaScript compilation
+# Scope and sorting after JavaScript compilation
 
 The unit is a complete binding and type answer for 50,000 slots. This is
 the isolated scope client from Report 030. The experiment excludes editor
@@ -56,6 +56,54 @@ source. These conditions imply a complete stable permutation.
 This check uses fewer seeds and a different driver around the same
 sorts than the main native suite. Compare backends within this control.
 
+## Partial sorting
+
+The [partial sorting jobs](https://github.com/Adapton/adapton-ml/actions/runs/51361513726)
+use the same three seeds, three rotations and 128 replacements as the full
+sort. Each demand has its own runner with both builds. Compare systems
+within each job. These trials measure elapsed time only.
+
+* [First chunk](browser-prefix-first.json) uses K10 and asks for the first
+  nonempty chunk.
+* [10%](browser-prefix-10.json), [25%](browser-prefix-25.json) and
+  [50%](browser-prefix-50.json) use K9. Return through the chunk containing
+  the requested rank, including any work to recover from a short result.
+
+Incremental · physical uses the default identity cutoff. Incremental · structural
+sets a content comparison at every mapped leaf and merge. Both use the same
+watched input, filter and observed result. The filter bound is independent of
+the propagation cutoff. On both targets the fractional filter encodes a key and
+slot as an exact integer in binary64. The largest value is below 2^53. A
+JavaScript backend OCaml int could overflow here. The original native suite
+uses machine integers, so its timings are a separate comparison.
+
+Before timing, compare the input, symbol levels and edit schedule between
+builds. At each demand check strict order by value and slot, source agreement
+and coverage of the requested rank. Find the next original chunk boundary
+after that rank. Count every source slot below it and check that the returned
+prefix has exactly this length and contains only eligible slots.
+
+## Repeatability
+
+The table in the report uses the complete four-demand workflow above.
+An [earlier workflow](https://github.com/Adapton/adapton-ml/actions/runs/51357910501)
+stalled during OCaml setup for 10%. We added a setup timeout and repeated
+all four demands without changing the driver. Here are the earlier medians
+through edit 128 in ms. Each link points to the separate traces. Each
+demand used a different hosted runner, so compare columns within a row.
+
+| Demand | Target | Adapton | Incremental · physical | Incremental · structural |
+|---|---|---:|---:|---:|
+| [First chunk](browser-prefix-first-initial.json) | Chrome | 18.6 | 19.4 | 13.5 |
+| First chunk | Native | 2.732 | 5.382 | 2.282 |
+| [25%](browser-prefix-25-initial.json) | Chrome | 141.8 | 213.2 | 126.7 |
+| 25% | Native | 40.041 | 162.416 | 78.484 |
+| [50%](browser-prefix-50-initial.json) | Chrome | 541.2 | 711.1 | 638.7 |
+| 50% | Native | 169.254 | 544.934 | 432.633 |
+
+Use the same reducer for either workflow. Subtract the first sample from
+the last within each rotation before taking medians of repair totals.
+
 ## Reproduction
 
 Use OCaml 5.4.1, js_of_ocaml 6.4.1, Incremental v0.17.0, Mtime 2.2.0,
@@ -69,10 +117,24 @@ opam exec -- python3 -u tools/report030/browser.py >scope.log
 opam exec -- python3 -u tools/report030/browser_sort.py >sort.log
 ```
 
+For partial sorting with Chrome 159.0.8154.58 use the [prefix driver](https://github.com/Adapton/adapton-ml/tree/7b23de628dddff6c4864fed97e66ac830e7f4870/tools/report030)
+and the same dependencies. Run each demand in a clean build directory.
+
+```sh
+for demand in first 10 25 50
+do
+  opam exec -- python3 -u tools/report030/browser_prefix.py "$demand" >"prefix-$demand.log"
+done
+```
+
 From reports/030 run the following commands.
 
 ```sh
 python3 study/browser_scope.py /path/to/scope.log /path/to/sort.log
+for demand in first 10 25 50
+do
+  python3 study/browser_scope.py --prefix "$demand" "/path/to/prefix-$demand.log"
+done
 python3 study/build.py
 ```
 
