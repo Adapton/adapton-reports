@@ -18,8 +18,14 @@ if sys.argv[1:] == ['--inline']:
     names = dict(fixed='Fixed', boxed='Boxed', inline='Inline', masks='Masks',
                  peer='Incremental', typedpeer='Incremental typed')
     steps = [('boxed','fixed'),('inline','boxed'),('masks','inline'),('masks','fixed')]
+elif sys.argv[1:] == ['--signaled']:
+    root = root.parent/'signaled'
+    title_text = 'Per-thunk signaled masks'
+    names = dict(fixed='Fixed', maintain='Maintain', mask='Mask', skip='Skip',
+                 peer='Incremental', typedpeer='Incremental typed')
+    steps = [('maintain','fixed'),('mask','maintain'),('skip','mask'),('skip','fixed')]
 elif sys.argv[1:]:
-    raise SystemExit('usage: reduce.py [--inline]')
+    raise SystemExit('usage: reduce.py [--inline | --signaled]')
 headings = ' | '.join(f'{names[a]} − {names[b]}' for a,b in steps)
 last, first = steps[-1]
 jobs = list(product(('lazy','plain'),('near','far','uses')))
@@ -73,7 +79,14 @@ def summarize(data, target):
         wins = sum(x<0 for x in paired(m,session,'typedpeer'))
         rows.append((t,name,o,r,wins if m!='typedpeer' else '—'))
     savings = sum(v<0 for v in paired(last,repair,first))
-    return sorted(rows), [median(paired(a,repair,b))/1000 for a,b in steps], savings
+    comparisons = []
+    if last == 'skip':
+        for client in ('maintain','mask','skip'):
+            diffs = paired(client, repair, first)
+            totals = paired(client,session,first)
+            comparisons.append((client, median(totals)/1000, median(diffs)/1000,
+                                sum(d<0 for d in totals),sum(d<0 for d in diffs)))
+    return sorted(rows), [median(paired(a,repair,b))/1000 for a,b in steps], savings, comparisons
 
 
 out = [f'# {title_text} through edit 128', '', '[Study and method](README.md)', '',
@@ -87,12 +100,23 @@ for target,title in zip(targets, ('Chrome after js_of_ocaml','Native OCaml')):
                 'Negative means a saving. The last column covers all three steps together.', '',
                 f'| Workload | {headings} | Seeds saving repair time vs {names[first]} (of 3) |',
                 '|---|---:|---:|---:|---:|---:|'])
+    summaries = {(p,k):summarize(samples[p,k],target) for p,k in jobs}
     for p,k in jobs:
-        _, diff, savings = summarize(samples[p,k],target)
+        _, diff, savings, _ = summaries[p,k]
         out.append(f'| {p} · {k} | '+' | '.join(f'{x:+.2f}' for x in diff)+f' | {savings} |')
     out.append('')
+    if last == 'skip':
+        out.extend(['### Paired changes from Fixed', '',
+                    'Negative changes favor the variant. Wins count seeds with a strictly '
+                    'lower median paired time than Fixed. Each row has three seeds.', '',
+                    '| Workload | Variant | Session change | Repair change | Session wins | Repair wins |',
+                    '|---|---|---:|---:|---:|---:|'])
+        for p,k in jobs:
+            for client,t,r,sw,rw in summaries[p,k][3]:
+                out.append(f'| {p} · {k} | {names[client]} | {t:+.2f} | {r:+.2f} | {sw} | {rw} |')
+        out.append('')
     for p,k in jobs:
-        rows,_,_ = summarize(samples[p,k],target)
+        rows,_,_,_ = summaries[p,k]
         out.extend([f'### {p.title()} · {k}', '',
                     '| Client | Session | Opening | Repairs | Wins vs typed Incremental (of 3) |',
                     '|---|---:|---:|---:|---:|'])
