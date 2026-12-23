@@ -36,8 +36,8 @@ function draw(){
  let marks='';
  for(const [n,b] of pairs){
   const others=Object.keys(d.lines).filter(k=>k!=='Fresh'&&k!==focus.value);
-  const color=n==='Fresh'?'f':n===focus.value?'a':['b','o','ink','f'][others.indexOf(n)];
-  const ink='var(--'+color+')', dash=({a:'none',b:'8 3',f:'2 4',o:'9 3 2 3',ink:'5 4'})[color];
+  const color=n==='Fresh'?'f':n===focus.value?'a':['b','o','ink','f','scope'][others.indexOf(n)];
+  const ink='var(--'+color+')', dash=({a:'none',b:'8 3',f:'2 4',o:'9 3 2 3',ink:'5 4',scope:'12 3 3 3'})[color];
   s+='<polyline fill="none" stroke="'+ink+'" stroke-width="2.5" stroke-dasharray="'+dash+'" points="'+b.map((v,k)=>x(k)+','+y(v)).join(' ')+'"/><circle fill="'+ink+'" cx="'+x(i)+'" cy="'+y(b[i])+'" r="4"/>';
   let first=a.findIndex((v,k)=>v<b[k]),last=a.findLastIndex((v,k)=>v>=b[k])+1;
   const inFocus=n===focus.value;

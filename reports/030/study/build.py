@@ -52,6 +52,15 @@ import fixed
 matched = fixed.load()
 brief = brief.replace('@@FIXED@@', fixed.render(matched, len(plots)))
 plots.extend(matched)
+scope_methods = {'values':'Adapton · Fixed values','peer':'Incremental',
+                 'general':'Adapton · General','bespoke':'Adapton · Bespoke',
+                 'fixed-general':'Adapton · Fixed General','fixed-bespoke':'Adapton · Fixed Bespoke'}
+scope_files = [f'../032/scope-{w}-time.json' for w in (1,8)]
+scope_rows = [row for f in scope_files for row in json.loads((root.parent/f).read_text())]
+for i,plot in enumerate(browser_scope.reduce_runs(scope_rows,systems=scope_methods)):
+    plot['label'] = plot['label'].replace(' · scope · ',' · fixed scope · ')
+    plot['file'] = scope_files[i%2]
+    plots.append(plot)
 top,archive=s.split('<h2 id="abstract">')
 archive='<h2 id="abstract">'+archive
 archive,tail=archive.split('</main>')
