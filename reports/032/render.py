@@ -111,4 +111,6 @@ def confirmation():
     return result
 page=page.replace('@INPUT@',inputs()).replace('@CONFIRM@',confirmation()).replace('@INSTALLED@',panel('installed.jsonl','installed'))
 page=page.replace('@DETAIL@','<div class="scroll"><table><tr><th>Client</th><th>Trial</th><th>Edit µs</th><th>Session range ms</th><th>First</th><th>Sustained</th></tr>'+''.join(details)+'</table></div>')
+from scope_study import tables
+page=page.replace('@SCOPE@',tables())
 Path('index.html').write_text(page)
