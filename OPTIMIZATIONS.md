@@ -80,6 +80,15 @@ are client designs. Keep them separate from changes to the standard.
   harness uses a dense environment in both systems. The edit changes the
   set of active bindings, with one transient name at a time. It does not
   establish scalability for arbitrary vocabulary growth.
+* [Moving uses](reports/032/dynamic/README.md) change the trade-off.
+  Track ordered positions per name and update intervening chunk limits
+  when the final use changes chunks. Apply a move atomically. Expand
+  limits before demanding a new downstream read, even if the old value
+  was already trimmed. At 512 base names in Chrome, indexing shortened
+  Adapton's nearby session from 53.65 to 44.05 ms but lengthened the
+  distant session from 58.75 to 79.15 ms. Incremental showed the same
+  reversal. Keep an untrimmed baseline, especially for stable bindings.
+  These edits occupy fixed slots and do not shift source positions.
 
 ### Port checklist for an editor
 
