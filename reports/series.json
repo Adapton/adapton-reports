@@ -267,5 +267,14 @@
     "date": "2026-12-22",
     "kind": "Research proposal",
     "blurb": "A matrix tile always reads the same inputs. A name lookup can change its target. Can Adapton exploit the first pattern while preserving the second? Explore the distinction and the experiment that could put a price on it."
+  },
+  {
+    "n": 32,
+    "wip": true,
+    "title": "How much space does a dependency need?",
+    "subtitle": "Sharing data and recording memo with a single edge",
+    "date": "2026-12-23",
+    "kind": "Implementation report",
+    "blurb": "A smaller graph can still leave most allocation untouched. Compare the cost of recording a dependency with the cost of copying the arrays that flow through it, from mergeSort to QuickHull and scope checking."
   }
 ]
