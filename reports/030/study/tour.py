@@ -69,3 +69,39 @@ def generate():
 if __name__=='__main__':
     for c in generate():
         print(c['label'],c['metric'],[(n,round(a[0],3),round(a[-1],3)) for n,a in c['lines'].items()])
+
+
+def endpoints(cases):
+    """Use the same unrounded last observations as the interactive table."""
+    from html import escape
+    from collections import Counter
+    groups = {True: {}, False: {}}
+    totals = Counter()
+    for i, case in enumerate(cases):
+        recent = 'extra' in case
+        metric = case['metric']
+        lines = case['lines']
+        end, = {len(series)-1 for series in lines.values()}
+        best = min(series[-1] for series in lines.values())
+        names = [n for n, series in lines.items() if series[-1] == best]
+        if recent:
+            assert len(names) == 1
+            totals[metric, names[0].split(' · ')[0]] += 1
+            assert all(v[-1] < lines['Fresh'][-1] for n, v in lines.items()
+                       if n.startswith('Adapton'))
+        key = (case['label'].removeprefix('Earlier · '), end)
+        row = groups[recent].setdefault(key, {})
+        assert metric not in row
+        row[metric] = f'<button data-tour="{i}">{escape(" / ".join(names))} · {best:.3f}</button>'
+    assert totals == {('ms','Adapton'):8, ('ms','Incremental'):12,
+                      ('MB','Adapton'):8, ('MB','Incremental'):9, ('MB','Salsa'):3}
+    out = []
+    for recent, rows in groups.items():
+        title = 'Current workloads' if recent else 'Earlier experiments'
+        out.append(f'<details><summary>{title} · winners at the last edit</summary>')
+        out.append('<p>Select a winner to inspect its plot at the last edit. A blank cell means this comparison has no plot for that measure.</p>')
+        out.append('<div class="scroll"><table><thead><tr><th>Workload</th><th>Last edit</th><th>Lowest total (ms)</th><th>Least allocated (MB)</th></tr></thead><tbody>')
+        for (label, end), cells in rows.items():
+            out.append(f'<tr><th>{escape(label)}</th><td>{end}</td><td>{cells.get("ms","")}</td><td>{cells.get("MB","")}</td></tr>')
+        out.append('</tbody></table></div></details>')
+    return '\n'.join(out)
