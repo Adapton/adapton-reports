@@ -35,8 +35,8 @@ The [Hazel package](https://github.com/hazelgrove/hazel/blob/f34c736acd68491ce9a
 sets lower bounds on OCaml and js_of_ocaml. We use the Report 030
 Incremental dependency. The complete Hazel dependency graph is outside
 this test. The separate native build uses a monotonic clock on the same
-runner. Neither build supplies comparable browser allocation or live
-heap counters.
+runner. These timing runs omit allocation and live
+heap counters. The [fixed graph study](fixed.md) measures space separately.
 
 ## Full sorting as a separate control
 

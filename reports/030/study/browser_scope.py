@@ -21,10 +21,12 @@ def trace(sort, demand):
     return data.with_name('browser-sort.json' if demand=='100' else f'browser-prefix-{demand}.json')
 
 
-def reduce_runs(rows, sort=False, demand='100'):
+def reduce_runs(rows, sort=False, demand='100', *, systems=None):
     """Reduce both targets identically, keeping rotations nested in seeds."""
     methods = {'adapton':'Adapton', 'incremental':'Incremental · physical',
                'structural':'Incremental · structural'} if sort else clients
+    if systems is not None:
+        methods = systems
     widths = [100] if sort else [1,8]
     inputs = range(12345,12348) if sort else seeds
     rotations = range(len(methods))

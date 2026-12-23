@@ -257,7 +257,7 @@
     "subtitle": "Incremental in Rust and OCaml, Salsa in Rust, and Adapton in both",
     "date": "2026-12-21",
     "kind": "Implementation report",
-    "blurb": "How much of a sorted list does the editor display? Compare Adapton before and after compacting its data with Incremental, Salsa and Fresh. Follow time and allocation across edits, then inspect the cost of keeping the final answer live."
+    "blurb": "Which native OCaml results carry over to Chrome? Compare Adapton and Incremental on scope and sorting, then see how a fixed preview changes time, allocation and retained memory. Explore the wider native and Rust comparisons separately."
   },
   {
     "n": 31,
