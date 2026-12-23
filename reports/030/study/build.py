@@ -44,6 +44,10 @@ from tour import generate, endpoints, margins, coverage
 plots = generate()
 brief = (root/"brief.html").read_text().replace("@@ENDPOINTS@@", endpoints(plots) + margins(plots))
 brief = brief.replace("@@COVERAGE@@", coverage(plots))
+import browser_scope
+web = browser_scope.load()
+brief = brief.replace('@@BROWSER@@', browser_scope.render(web, len(plots)))
+plots.extend(web)
 top,archive=s.split('<h2 id="abstract">')
 archive='<h2 id="abstract">'+archive
 archive,tail=archive.split('</main>')

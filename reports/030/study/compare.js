@@ -1,12 +1,13 @@
 (()=>{
 const cases=DATASET, el=id=>document.getElementById('tour-'+id), menu=el('case'),fresh=el('fresh'),cross=el('cross'),range=el('range'),svg=el('svg'),focus=el('focus');
 const recent=cases.findIndex(d=>d.extra);
-for(const [title,start,end] of [['Rust · integrated',recent,recent+8],['OCaml · integrated',recent+8,cases.length],['Earlier experiments',0,recent]]){
+const paired=cases.findIndex(d=>d.backend);
+for(const [title,start,end] of [['Browser and matched native',paired,cases.length],['Native OCaml',recent+8,paired],['Rust',recent,recent+8],['Earlier experiments',0,recent]]){
  const group=document.createElement('optgroup');group.label=title;
  for(let i=start;i<end;i++)group.append(new Option(cases[i].label.replace('Earlier · ','')+' · '+cases[i].metric,i));
  menu.append(group);
 }
-menu.value=recent;
+menu.value=paired;
 function reset(){
  const d=cases[menu.value],names=Object.keys(d.lines).filter(n=>n.startsWith('Adapton'));
  focus.replaceChildren(...names.map(n=>new Option(n,n)));
@@ -47,7 +48,7 @@ function draw(){
   if(d.extra){
    const [repairs,typical,live]=d.extra[n],ref=d.ends[focus.value];
    const wins=ref.filter((v,j)=>v<d.ends[n][j]).length;
-   extra=d.metric==='ms'?'<td>'+repairs.toFixed(3)+'</td><td>'+typical.toFixed(1)+'</td><td>'+(inFocus?selfCell:wins+'/'+ref.length)+'</td>':'<td>'+live.toFixed(3)+'</td>';
+   extra=d.metric==='ms'?'<td>'+repairs.toFixed(3)+'</td><td>'+(d.backend==='chrome' && typical===0?'below resolution':typical.toFixed(1))+'</td><td>'+(inFocus?selfCell:wins+'/'+ref.length)+'</td>':'<td>'+live.toFixed(3)+'</td>';
   }
   rows.push({value:b[i],html:(inFocus?'<tr aria-current="true">':'<tr>')+'<th style="color:'+ink+'">'+n+'</th><td>'+b[0].toFixed(3)+'</td><td>'+b[i].toFixed(3)+'</td>'+(cross.checked?'<td>'+step(first)+'</td><td>'+step(last)+'</td>':'')+extra+'</tr>'});
  }
@@ -55,6 +56,7 @@ function draw(){
  rows.sort((a,b)=>a.value-b.value);
  el('table').innerHTML='<thead><tr><th>'+d.metric+'</th><th>Opening</th><th aria-sort="ascending">Cumulative '+d.metric+' through edit '+i+'</th>'+(cross.checked?'<th>First</th><th>Sustained</th>':'')+(d.extra?(d.metric==='ms'?'<th>All repairs (ms)</th><th>Typical edit (µs)</th><th>Seeds won by '+focus.value+' vs. row at edit '+end+'</th>':'<th>Final live (MB)</th>'):'')+'</tr></thead><tbody>'+rows.map(row=>row.html).join('')+'</tbody>';
  el('detail').textContent=d.extra?(d.metric==='ms'?'Lower is better. Cumulative time includes opening and all repairs through the selected edit. We take the median of totals, so separate medians may not add up. Repairs and seed wins cover the full session. Each win means '+focus.value+' took less time than that row on the same seed. The median for each line can come from a different seed.':(d.lang==='rs'?'Rust live measures net outstanding bytes above prepared inputs.':'OCaml live includes prepared inputs and runtime roots after a major collection.')+' The curve measures requests including temporary allocations. Final live is a snapshot.'):'Earlier experiment. See the appendix for the protocol.';
+ if(d.backend)el('detail').textContent='Cumulative wall time includes the first answer and all edits through the cursor. Repairs and seed wins cover the full session. Each win means '+focus.value+' took less time than that row on the same seed. Short edit intervals can fall below the browser clock resolution.';
  el('note').textContent='The highlighted row is the system in focus. A dash marks a comparison with itself. '+(fresh.disabled?'This job had no Fresh control. ':'')+(cross.checked?'Rings mark the first and sustained strict leads of '+focus.value+' over each row through edit '+end+'. Choose a number to inspect it.':'');
 }
 el('table').onclick=e=>{if(e.target.dataset.step){range.value=e.target.dataset.step;draw()}};
