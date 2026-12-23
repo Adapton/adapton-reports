@@ -76,7 +76,7 @@ MATCHES = {'Related · [Points-to][pta]. Seed and copy constraints only.': ['All
                                                                                   'Weighted A* comparisons'],
  'Related · [Dynamic APSP][apsp] maintains all pairs.': ['Demand-driven distances · multiple agents',
                                                          'Two gnomes and all pairs'],
- 'Related · [Point sets][points] dynamic spatial subdivision.': ['Quadtree construction',
+ 'Related · [Point sets][points] dynamic spatial subdivision.': ['Quadtree construction · uniform', 'Quadtree construction · clustered',
                                                                  'Geo19 insert and remove',
                                                                  'Geo19 move, replace and swap'],
  'Open · no verified matching intersection workload.': ['Quadtree hits and intersections'],
@@ -127,7 +127,7 @@ MATCHES = {'Related · [Points-to][pta]. Seed and copy constraints only.': ['All
                                                                                                                 'recursive '
                                                                                                                 'destinations'],
  'Family · [GEMM][gemm] dense product. [Names][names] executes multiplication in IMP.': ['Dense matrix '
-                                                                                         'multiplication'],
+                                                                                         'multiplication · edit A', 'Dense matrix multiplication · edit B'],
  'Family · [SpGEMM][sp] sparse × sparse. Related · [Large data][large] matrix–vector iteration.': ['Sparse '
                                                                                                    'matrix '
                                                                                                    'multiplication']}

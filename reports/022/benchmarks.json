@@ -766,14 +766,31 @@
   ],
   [
     "Spatial",
-    "Quadtree construction",
+    "Quadtree construction · uniform",
     "Study",
     "Study",
     "Well polished",
     "024#fused",
     "Guard + fuse at K9 through 1M. At 1M uniform / clustered, startup was 1.15× / 0.88× and speedup reached 96.26× / 106.09× by edit 128.",
     "One omission at a time. Test accumulating edits and more skewed cluster sizes.",
-    "1M uniform 1 · clustered 0 · sustained",
+    "1 · 1M · sustained",
+    "Whole benchmark",
+    "One indexed omission or restoration. One force publishes the sparse point-region quadtree.",
+    {
+      "status": "Evidence",
+      "study": "quad"
+    }
+  ],
+  [
+    "Spatial",
+    "Quadtree construction · clustered",
+    "Study",
+    "Study",
+    "Well polished",
+    "024#fused",
+    "Guard + fuse at K9 through 1M. At 1M uniform / clustered, startup was 1.15× / 0.88× and speedup reached 96.26× / 106.09× by edit 128.",
+    "One omission at a time. Test accumulating edits and more skewed cluster sizes.",
+    "0 · 1M · sustained",
     "Whole benchmark",
     "One indexed omission or restoration. One force publishes the sparse point-region quadtree.",
     {
@@ -1004,14 +1021,31 @@
   ],
   [
     "Linear algebra",
-    "Dense matrix multiplication",
+    "Dense matrix multiplication · edit A",
     "Study",
     "Deferred",
     "Well polished",
     "022#matrix-scale",
     "K3, 128–512 square. Setup included. At 512 the lead reaches 11.98× / 13.68× at edit 32.",
     "Test direct structural edits and a blocked fresh kernel.",
-    "1 / 1 · A / B",
+    "1 · 512 · sustained",
+    "Whole benchmark",
+    "One entry removed and restored. One root demands a binary tree of all tiles. Fixed dimensions.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Linear algebra",
+    "Dense matrix multiplication · edit B",
+    "Study",
+    "Deferred",
+    "Well polished",
+    "022#matrix-scale",
+    "K3, 128–512 square. Setup included. At 512 the lead reaches 11.98× / 13.68× at edit 32.",
+    "Test direct structural edits and a blocked fresh kernel.",
+    "1 · 512 · sustained",
     "Whole benchmark",
     "One entry removed and restored. One root demands a binary tree of all tiles. Fixed dimensions.",
     {

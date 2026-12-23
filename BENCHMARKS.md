@@ -78,7 +78,8 @@ Follow a workload name for its measurements. Grades apply to a particular implem
 
 | Experiment | Role | OCaml | Rust | Earlier work |
 |---|---|---|---|---|
-| [Quadtree construction](https://adapton.github.io/adapton-reports/024/#fused) | Whole benchmark | Well polished | Evidence | Related · [Point sets][points] dynamic spatial subdivision. |
+| [Quadtree construction · uniform](https://adapton.github.io/adapton-reports/024/#fused) | Whole benchmark | Well polished | Evidence | Related · [Point sets][points] dynamic spatial subdivision. |
+| [Quadtree construction · clustered](https://adapton.github.io/adapton-reports/024/#fused) | Whole benchmark | Well polished | Evidence | Related · [Point sets][points] dynamic spatial subdivision. |
 | [Quadtree hits and intersections](https://adapton.github.io/adapton-reports/018/) | Component | Constraint | Unassessed | Open · no verified matching intersection workload. |
 | [Nearest neighbors and lazy buckets](https://adapton.github.io/adapton-reports/018/) | Component | Evidence | Unassessed | Family · [Distance browsing][near] incremental nearest neighbors. |
 | [Geo19 insert and remove](https://adapton.github.io/adapton-reports/019/) | Component | Evidence | Unassessed | Related · [Point sets][points] dynamic spatial subdivision. |
@@ -102,7 +103,8 @@ Follow a workload name for its measurements. Grades apply to a particular implem
 
 | Experiment | Role | OCaml | Rust | Earlier work |
 |---|---|---|---|---|
-| [Dense matrix multiplication](https://adapton.github.io/adapton-reports/022/#matrix-scale) | Whole benchmark | Well polished | Unassessed | Family · [GEMM][gemm] dense product. [Names][names] executes multiplication in IMP. |
+| [Dense matrix multiplication · edit A](https://adapton.github.io/adapton-reports/022/#matrix-scale) | Whole benchmark | Well polished | Unassessed | Family · [GEMM][gemm] dense product. [Names][names] executes multiplication in IMP. |
+| [Dense matrix multiplication · edit B](https://adapton.github.io/adapton-reports/022/#matrix-scale) | Whole benchmark | Well polished | Unassessed | Family · [GEMM][gemm] dense product. [Names][names] executes multiplication in IMP. |
 | [Sparse matrix multiplication](https://adapton.github.io/adapton-reports/022/#matrix-scale) | Whole benchmark | Evidence | Unassessed | Family · [SpGEMM][sp] sparse × sparse. Related · [Large data][large] matrix–vector iteration. |
 
 ### Browser OCaml (js_of_ocaml)
