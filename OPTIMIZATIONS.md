@@ -28,7 +28,8 @@ Use this guide with the [standard](https://github.com/Adapton/adapton-consensus/
 
 - Restrict eligibility to an unprojected immediate demand of this exact named thunk in the same running parent. Exclude deferred tails, top-level observations and force through a pre-built loop handle.
 - Keep the allocation witness, including naming space and body, and the observed result. Register one reader before running the child. Finish the observation on both a cache hit and a miss. Preserve applicable active-name checks.
-- A replaced allocation fails repair even when it returns an equal value. For an equal allocation, repair the child, compare the observation, and verify cleanliness and allocation again. A recursive repair can change an earlier dependency.
+- Record the node actually installed after a matching put. An equal argument may have arrived in a different object. If the slot still points to that immutable definition, skip structural comparison. Otherwise use full allocation equality. Repeat the guard after recursive repair. See the [OCaml comparison counts](reports/032/index.html#installed).
+- A different definition fails repair even when it returns an equal value. For an equal allocation, repair the child, compare the observation, and verify cleanliness and allocation again. A recursive repair can change an earlier dependency.
 - Test cache hits, unchanged and changed results, equal-result body replacement, nested demands and active name conflicts. Compare fast modes against the ordinary answers, and history against canonical fixtures. A smaller trace may cost more checks per signaled record.
 
 ## Choosing the next experiment

@@ -61,7 +61,8 @@ def generate():
     file='../032/input.jsonl'
     rows=list(map(json.loads,(root/file).read_text().splitlines()))
     for lang in ('Rust','OCaml'):
-        add(lang+' · sort · input overlay',file,[('Adapton' if v=='base' else 'Adapton · overlay',s,a) for l,d,s,i,v,a in rows if l==lang and d=='first' and i>=0])
+        trial='spans' if lang=='Rust' else 'overlay'
+        add(lang+' · sort · input '+trial,file,[('Adapton' if v=='base' else 'Adapton · '+trial,s,a) for l,d,s,i,v,a in rows if l==lang and d=='first' and i>=0])
     return cases
 if __name__=='__main__':
     for c in generate():
