@@ -138,6 +138,14 @@ are client designs. Keep them separate from changes to the standard.
   Chrome width. Measure stable answers and full reevaluations separately.
   The mask can skip validation work while an unchanged reduction body
   still visits every input when it reruns.
+* [Fixed reductions](reports/032/reductions/README.md) can reuse saved
+  observations when children are pure, independent and always demanded
+  in the same order. Settle every signaled child before folding, even
+  after finding a change. Check the observation saved on each live edge.
+  The trial bypasses ordinary replay only at a root without readers.
+  Scanning beat Fixed in all eight Chrome session medians. Indexing
+  helped most on long rows with a single edit. A balanced tree also
+  limits repeated demands but adds signal paths and construction work.
 
 ### Port checklist for an editor
 
