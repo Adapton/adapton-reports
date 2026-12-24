@@ -1,0 +1,20 @@
+name: Rust FAQ
+on:
+  pull_request:
+    paths: ['reports/faq/index.html', 'tools/check_faq_rust.py', '.github/workflows/faq-rust.yml']
+  push:
+    branches: [main]
+    paths: ['reports/faq/index.html', 'tools/check_faq_rust.py', '.github/workflows/faq-rust.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  example:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo --version && rustc --version
+      - run: python3 tools/check_faq_rust.py
