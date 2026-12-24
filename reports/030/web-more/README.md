@@ -26,8 +26,7 @@ Both reversal clients omit one position in an immutable chunk and
 demand the reversed result. Adapton maintains the conversion from a
 list to a level tree, the reversed stream and the output tree.
 Incremental builds a balanced reduction directly over watched chunks.
-The measurement includes those different choices. A useful control
-would hold the reduction shape fixed and compare the same chunk edits.
+The measurement includes those different choices. The [tree shape control](topology/) compares both Incremental shapes with eager Adapton on the same edits.
 
 ## What is compared?
 

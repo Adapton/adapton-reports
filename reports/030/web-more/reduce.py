@@ -79,5 +79,7 @@ for case,(label,size,steps) in cases.items():
         name = 'Incremental physical' if m=='peer' and 'structural' in methods else names[m]
         rows[name] = [median(values(m,lambda v:v[i]))/1e6 for i in range(steps+1)]
     curves.append([label,size,steps,rows])
+for backend,size,steps,rows in json.loads((root/'topology/curves.json').read_text()):
+    curves.append([f'Reversal · {backend} · tree shape',size,steps,rows])
 template = (root/'page.in').read_text()
 (root/'index.html').write_text(template.replace('CURVE_DATA', json.dumps(curves,separators=(',',':'))))
