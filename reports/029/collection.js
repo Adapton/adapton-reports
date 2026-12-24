@@ -24,7 +24,7 @@ for(const width of ['Single','Eight'])for(const client of ['General','Bespoke'])
  add(3,(multi?'':'single-')+client.toLowerCase(),label,label,'026/'+(multi?'multi':'scope')+'.ml',a,b,note,multi?null:client.toLowerCase())
 }
 add(4,'quad','Quadtree construction','Guard + fuse','024/points/fuse.ml',3,14,'Two empty children need no writer. Otherwise the quadrant path names a thunk that finishes the join and publishes the cell. Follow the collapse after removing point 13.','points')
-add(5,'reverse','Reverse chunked list','Chunked list','022/study/reverse.ml',8,19,'The leaf reverses items locally. The fork swaps the two streams. Remove occurrence 16 to see what happens when the last item in a chunk disappears.','replay')
+add(5,'reverse','Reverse chunked list','Chunked list','022/study/reverse.ml',8,19,'This listing shows Original · stream. Choose Eager · reduceUp in the replay to see a single reduction write the mirrored tree directly. Remove occurrence 16 to see what happens when the last item in a chunk disappears.','replay')
 const cache=new Map()
 function source(path){
  if(!cache.has(path))cache.set(path,fetch('../'+path).then(r=>r.text()))

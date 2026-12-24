@@ -2,14 +2,17 @@ import {Vector3} from '../vendor/three.module.min.js';
 import {settled} from '../settled.js';
 const el=document.getElementById('replay'), spatial=el.dataset.mode==='astar';
 const $=q=>el.querySelector(q);
-el.innerHTML=`<div class="toolbar">${spatial?'':'<select aria-label="Occurrence"><option value="6">6 · inside a chunk</option><option value="16">16 · singleton</option></select>'}
+el.innerHTML=`<div class="toolbar">${spatial?'':'<select aria-label="Occurrence"><option value="6">6 · inside a chunk</option><option value="16">16 · singleton</option></select><select id="shape" aria-label="Reversal implementation"><option value="eager">Eager · reduceUp</option><option value="stream">Original · stream</option></select>'}
 <button id="initial">Initial</button><button id="out">${spatial?'Move boulder':'Remove'}</button><button id="back">Restore</button>
 <button id="orbit">Oblique</button><button id="face">${spatial?'Top':'Front'}</button><button id="resetView">Reset</button></div>
 <div class="toolbar"><button id="run">Play</button><button id="replayPrev" aria-label="Previous action">‹</button><input type="range" min="0" value="0" aria-label="Event"><button id="replayNext" aria-label="Next action">›</button><span id="position"></span>
 <button id="sig">First signal</button><button id="repair">Repair</button><button id="end">Settled</button><select id="speed" aria-label="Speed"><option>1×</option><option>3×</option><option>0.5×</option></select></div>
 <div id="caption">Loading history…</div><div class="stage"><svg viewBox="0 0 920 630" aria-label="Drag to orbit the dependency graph"></svg><aside><strong id="answer"></strong><p id="legend"></p><div id="layers"></div><p>Drag to orbit · scroll to zoom · select a site to inspect actions</p><div id="inspect"></div></aside></div>`;
-const svg=$('svg'),slider=$('input'),groups=spatial?['Map cells','Search spans','Distance trie','Demand']:['Source list','Conversion','Input tree','Recursive calls','Append tails','Output demand'];
+const svg=$('svg'),slider=$('input'),originalGroups=spatial?['Map cells','Search spans','Distance trie','Demand']:['Source list','Conversion','Input tree','Recursive calls','Append tails','Output demand'];
+let groups=originalGroups,eager=false,request=0;
+function layers(){
 $('#layers').innerHTML=groups.map((g,i)=>'<label><input checked type="checkbox" value="'+i+'"> '+g+'</label>').join('');
+}
 const pos=new Map(),put=(k,g,x,y,z,label)=>pos.set(k,{g,p:new Vector3(x,y,z),label});
 let links,frames=[],idx=0,timer,selection,az,tilt,zoom,which,trace,boards,edges,sites,limits,values,root;
 function reset(){az=spatial?-.38:.32;tilt=spatial?.56:.54;zoom=spatial?.94:.83}
@@ -32,6 +35,15 @@ function layout(){
   const mid={3:-107,12:-122,16:-30,17:107,22:244},ht={3:4,12:1,16:2,17:3,22:1};
   const forks={3:[-305,107],12:[-183,-61],16:[-122,61],17:[-30,244],22:[183,305]};
   const out={0:[244,1],3:[15,4],17:[-217,3],16:[-130,2],12:[0,1]};
+  if(eager){
+   for(const k of sites.keys()){
+    const a=parseInt(k,10),i=heads.indexOf(a),leaf=k.endsWith('leaf');
+    if(sites.get(k)){put(k,1,mid[a],-66+ht[a]*30,0,'gap '+a);continue}
+    const out=k.includes('output'),dir=out?-1:1;
+    put(k,out?2:0,dir*(leaf?X[i]:mid[a]),(out?76:-260)+(leaf?0:ht[a]*39),dir*121,leaf?String(a):'');
+   }
+   return
+  }
   put('tree',1,-373,57,112,'convert');put('reverse',3,-107,169,-5,'reverse');put('output',5,0,244,-225,'demand');
   for(const k of sites.keys()){
    if(pos.has(k))continue;
@@ -55,10 +67,12 @@ function snapshot(end){
   for(const id of n.node.trace||[]){actions.push(id)}
   for(const id of n.node.trace||[]){visit(edges.get(id).target[0])}
  }
- visit(root);return {nodes,actions}
+ visit(root);
+ if(eager)visit('3-input-gap');
+ return {nodes,actions}
 }
 function playPart(part){
- stop();which=part;selection=spatial?'root':$('select').value==='16'?'input(16-element)':'input(3-element)';
+ stop();which=part;selection=spatial?'root':eager?($('select').value==='16'?'16':'3')+'-input-leaf':$('select').value==='16'?'input(16-element)':'input(3-element)';
  const start=limits[part],end=limits[part+1],before=snapshot(start),after=snapshot(end);
  const active=new Set(before.actions),repair=new Set(),dirty=new Set(),stack=[];
  let signals=0;
@@ -90,7 +104,7 @@ function project(v){
 function draw(){
  const f=frames[idx];if(!f)return;
  const end=!!f.diff,ev=f.e,edge=edges.get(ev.edgeId),phase=which+Number(idx>0),visible=new Set([...el.querySelectorAll('input:checked')].map(c=>+c.value));
- const coords=new Map(),lines=[],shapes=[],labels=[],live=new Set([root]),adj=new Map();
+ const coords=new Map(),lines=[],shapes=[],labels=[],live=new Set(eager?[root,'3-input-gap']:[root]),adj=new Map();
  for(const id of f.actions){const e=edges.get(id),a=e.source[0];if(!adj.has(a))adj.set(a,[]);adj.get(a).push(e.target[0])}
  for(const a of live)for(const b of adj.get(a)||[])live.add(b);
  for(const [k,v]of pos)if(visible.has(v.g)&&(live.has(k)||f.focus.includes(k)||f.repair.has(k)))coords.set(k,project(v.p));
@@ -163,17 +177,22 @@ svg.onpointercancel=()=>drag=null;
 svg.onwheel=e=>{e.preventDefault();zoom=Math.min(3,Math.max(.5,zoom*Math.exp(-e.deltaY*.001)));draw()};
 async function load(){
  stop();
- const id=spatial?'astar':$('select').value,path=spatial?'':'reversal/';
- const get=async name=>(await fetch(path+name)).text();
- trace=JSON.parse(await get(id+'.json'));root=spatial?'root':'output';
- values=(await get(spatial?'values.txt':id+'-values.txt')).trim().split('\n').map(s=>new Set(s.split(' ')));
- if(!spatial)links=(await get(id+'-links.txt')).trim().split('@\n').slice(1).map(x=>x.trim().split('\n').map(y=>y.split(' ')));
- if(spatial)boards=(await get('boards.txt')).trim().split('\n').map(s=>s.split(' '));
- const key=spatial?'2-map':id==='6'?'0':'12';
+ const token=++request,choice=spatial?'':$('select').value;
+ const next=!spatial&&$('#shape').value==='eager';
+ const id=spatial?'astar':(next?'eager-':'')+choice,path=spatial?'':'reversal/';
+ const get=async name=>{const r=await fetch(path+name);if(!r.ok)throw Error(name);return r.text()};
+ const [raw,changes,extra]=await Promise.all([get(id+'.json'),get(spatial?'values.txt':id+'-values.txt'),get(spatial?'boards.txt':id+'-links.txt')]);
+ if(token!==request)return;
+ stop();eager=next;groups=eager?['Input tree','Reduction thunks','Output tree']:originalGroups;layers();
+ trace=JSON.parse(raw);root=spatial?'root':eager?'3':'output';
+ values=changes.trim().split('\n').map(s=>new Set(s.split(' ')));
+ if(!spatial)links=extra.trim().split('@\n').slice(1).map(x=>x.trim().split('\n').map(y=>y.split(' ')));
+ if(spatial)boards=extra.trim().split('\n').map(s=>s.split(' '));
+ const key=spatial?'2-map':eager?(choice==='6'?'3':'16')+'-input-leaf':choice==='6'?'0':'12';
  limits=trace.events.flatMap((e,i)=>e.type==='addNode'&&e.nodeId[0]===key?[i]:[]).slice(1).concat(trace.events.length);
  sites=new Map(trace.nodes.map(v=>[v.nodeId[0],v.node.type==='thunk']));
  edges=new Map(trace.edges.map(v=>[v.edgeId,v.edge]));
  layout();playPart(0)
 }
-if(!spatial)$('select').onchange=load;
+if(!spatial){$('select').onchange=load;$('#shape').onchange=load}
 await load();
