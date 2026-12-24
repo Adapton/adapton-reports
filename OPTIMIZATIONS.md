@@ -161,6 +161,13 @@ are client designs. Keep them separate from changes to the standard.
   because registry walks omit the leaves. Charge preallocation to setup.
   Scanning won all eight Chrome session medians against Incremental at
   batch 128 but only six of 24 paired seeds on repairs alone.
+* [Sole-reader signaling](reports/032/long/README.md) requires an
+  established permanent edge to a root without downstream readers.
+  Use the normal signal setter and preserve coalescing across writes.
+  The shortcut helped both scanning and indexed clients at 8,192
+  batches on both targets. A private slot alone does not imply a sole
+  reader. See [Report 033](reports/033/index.html#discussion) for a
+  proposed way to infer these conditions separately.
 
 ### Port checklist for an editor
 

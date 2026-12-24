@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>033 · Which computations need a name?</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf9f3;--ink:#142e36;--mute:#4c636a;--line:#ccd9d3;--a:#006b59;--b:#6240a1;--tint:#e9f1ec}
+@media(prefers-color-scheme:dark){:root{--bg:#102329;--ink:#edf4ec;--mute:#abc1bb;--line:#385057;--a:#7ce1bf;--b:#c6b4ff;--tint:#1b3539}}
+*{box-sizing:border-box}body{margin:auto;padding:26px 5vw 90px;max-width:1060px;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+a{color:var(--a);text-underline-offset:3px}header,nav{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:space-between;font-size:14px}header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2{font:500 36px/1.08 Georgia,serif;letter-spacing:-.03em;margin:44px 0 14px}h1{font-size:clamp(42px,6vw,73px);margin-top:10px}h3{font-size:21px;line-height:1.3;margin:28px 0 4px}
+p,li{max-width:75ch}.lead{font:23px/1.45 Georgia,serif;border-left:4px solid var(--a);padding-left:18px}.meta{color:var(--a);font-size:14px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;margin-top:34px}
+figure{margin:25px 0;padding:22px 0;border-block:1px solid var(--line)}figcaption,small{font-size:15px;color:var(--mute)}.tiles{display:grid;grid-template-columns:minmax(210px,1fr) minmax(240px,1.3fr);gap:26px;align-items:center}
+#product{display:grid;gap:5px;grid-template-columns:repeat(4,1fr);text-align:center}.tile{background:var(--tint);padding:14px 0;border-radius:5px;font-size:15px}.hit{background:var(--a);color:var(--bg);font-weight:bold}.col .hit{background:var(--b)}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--mute);border-radius:5px;padding:8px 15px;cursor:pointer;margin:3px}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scroll,pre{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:9px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+.listing{display:grid;grid-template-columns:minmax(0,2fr) minmax(170px,1fr);gap:18px;margin-top:18px}pre{background:var(--tint);padding:16px;font-size:15px;margin:0}aside{border-left:2px solid var(--a);padding-left:12px;font:17px/1.5 Georgia,serif}code b{color:var(--b)}code i{color:var(--a);font-style:normal}
+fieldset{border:1px solid var(--line);padding:1em;border-radius:10px}label{display:block;padding:.35em 0}input{accent-color:var(--a)}#choices{background:var(--tint);padding:1em 1em 1em 2.4em;border-radius:8px}li+li{margin-top:.7em}strong{color:var(--a)}
+</style>
+<header><a href="../">← Adapton implementation notes</a><nav><a href="#setup">Setup</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#related">Related work</a><a href="#conclusion">Conclusion</a></nav></header>
+<main>
+<p class="meta">Report 033 · Research proposal · Work in progress · 23 December 2026</p>
+<h1>Which computations need a name?</h1>
+<h2>Abstract</h2>
+<p class="lead">A computation can need a stable identity without needing a name that other computations can look up. We propose a compiler pass that recognizes where ordinary Adapton programs already give enough information to use private storage. Handwritten experiments show why this is worth trying. Generating the optimization remains an open problem.</p>
+<h2>Introduction</h2>
+<p>Imagine a row with two inputs, 8 and 9. Each leaf halves its input and rounds down. Both return 4. Change the first input to 10. Its leaf now returns 5 while its neighbor still returns 4. The editor must reach the right leaf even when the answers happen to agree.</p>
+<p>If the editor holds an array of permanent handles, position zero already identifies the first leaf. What would a second way to find that leaf buy us? It matters if a later computation can reconstruct a name and use it to replace the leaf. That possibility is a property of the program around the leaf.</p>
+<h2 id="setup">Techniques and experimental setup</h2>
+<p>The <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/032/slots">private-slot study</a> compares a named graph with one that keeps the same thunk caches and row edges in private slots. Each of 16 rows reduces weighted integers. The editor changes one or eight positions per row and demands every sum. Seven batches out of eight preserve the derived values. The eighth changes them. We charge construction, first demand and every subsequent edit and demand.</p>
+<p>Both implementations are handwritten. The <a href="https://github.com/Adapton/adapton-ml/blob/0e4562ba8eb3ba06535d9db90940c04d3a6cd855/tools/report030/slots.py">OCaml experiment</a> checks all answers against direct recomputation. It runs natively and in Chrome after js_of_ocaml. This isolated test does not measure an integrated Hazel editor.</p>
+<h2 id="results">Results</h2>
+<p>With 512 leaves per row and one edit per row, the named indexed client took 46.40 ms through batch 128 in Chrome. Private slots retaining unique symbols took 38.10 ms. Omitting those symbols reduced the session to 19.95 ms. Jane Street Incremental took 28.55 ms. The private version still gave every leaf a distinct slot and checked the same edges.</p>
+<p>Across all eight Chrome configurations the private scanning client finished ahead of Incremental through batch 128. It won only six of 24 paired seeds on repair time alone. This distinction motivated a <a href="https://github.com/Adapton/adapton-ml/pull/64">longer experiment</a>.</p>
+<p>The <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/032/long">long-session results</a> separate two decisions. Signaling the sole reader directly helped both scanning and indexed clients on every paired seed at batch 8,192. The indexed version led Incremental in every Chrome session median at batch 1,024 and in six of eight at the end. With eight edits per row at widths 128 and 512, Incremental took its final lead at batches 2,522 and 2,209. These are cumulative comparisons on the same edit streams.</p>
+<h2 id="discussion">Discussion</h2>
+<h3>Can a compiler recover the decisions we made by hand?</h3>
+<p>Start from the ordinary calls that allocate cells and thunks, read inputs and force results. For each allocation site, follow the handles, the names that can be reconstructed elsewhere and the code that may replace a definition. An array built once and retained for a fixed region is a promising case. A name passed to unknown code needs a conservative treatment. Even a name that never escapes can be rebuilt independently.</p>
+<p>Separate the facts needed for each transformation. A second reader can rule out signaling a single edge while leaving the slot private. A branch can change the order of demands without changing how the editor identifies leaves. Try those changes independently below.</p>
+<fieldset><legend>What can the compiler establish?</legend>
+<label><input type="checkbox" checked id="local"> Each leaf keeps its position and nobody can look it up or rebind it by name.</label>
+<label><input type="checkbox" checked id="sole"> Each leaf has one permanent reader, a root with no readers of its own.</label>
+<label><input type="checkbox" checked id="order"> The row always demands the same targets in the same order.</label>
+</fieldset>
+<ol id="choices" aria-live="polite"></ol>
+<small>This is a proposal for deciding which transformations to consider. It assumes pure leaf functions and excludes observable history. It does not analyze a running program.</small>
+<h3>Separate safety from speed</h3>
+<p>The first pass should report why a transformation preserves the observations available to the client. If the analysis cannot establish a fact, retain the ordinary operation or check the assumption before relying on it. A guard must handle the first changed dependency, including a newly reachable reader. Discovering it after dropping a signal is too late.</p>
+<p>A second pass can choose among the legal implementations. A fixed trace can be scanned or indexed. Density of signals, the number of edits and the target runtime influence the choice. A benchmark can guide that decision. It cannot prove that a reader will never appear.</p>
+<h3>A first compiler experiment</h3>
+<p>Recognize one fixed region in an ordinary OCaml client. Generate only the private slots first. Keep names at the boundary where other computations can find the result. Run the original, generated and handwritten versions on identical edits, with an independent answer check after every demand. Include generated setup in the timing. Compare Chrome and native OCaml separately.</p>
+<p>Then introduce a second reader, reconstruct a name outside the region and permute the demand order in separate tests. For each, inspect which optimization the compiler withdraws and check the first edit that exercises the change. A convincing result would preserve the unaffected optimizations without a benchmark-specific rewrite.</p>
+<h2 id="related">Related work</h2>
+<p><a href="../031/">Report 31</a> asks when a client can reuse existing connections. <a href="../032/">Report 32</a> examines their representation. Here the question is whether a compiler can infer the conditions for reuse from the client. <a href="../030/">Report 30</a> provides whole-program comparisons against which to test future generated clients.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>The editor needs to get back to the leaf it changed. A permanent position may already give it that ability. The next test is whether a compiler can recognize that fact in ordinary code while preserving the flexibility of names wherever a program uses them.</p>
+</main>
+<script>
+const box = id => document.getElementById(id);
+function choose(){
+  const options = [
+    box('local').checked ? 'Use distinct private slots for the leaves.' : 'Keep named lookup and replacement available.',
+    box('sole').checked ? 'Signal the sole root edge directly once established, preserving repeated-write coalescing.' : 'Propagate signals to all eligible readers.',
+    box('order').checked ? 'Reuse ordered connections after checking their targets and allocation validity.' : 'Discover dependencies in the order the program demands them.'
+  ];
+  box('choices').replaceChildren(...options.map(text=>{const li=document.createElement('li');li.textContent=text;return li}));
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('change',choose));choose();
+</script></html>

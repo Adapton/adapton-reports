@@ -30,7 +30,15 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==32:
+    if number==33:
+        text(150,26,'Same leaves, different access',16,ink,650)
+        for i in range(3):
+            x=21+89*i
+            card(x,44,80,34,violet,'leaf '+str(i))
+            path(f'M{x+40} 85v19m-5 -6l5 6 5 -6',ink,1.8)
+            card(x,111,80,33,teal,'['+str(i)+']')
+        text(150,171,'Private slots',16,teal,650)
+    elif number==32:
         text(150,31,'memo',20,violet)
         card(22,53,117,39,teal,'put')
         card(161,53,117,39,violet,'force')

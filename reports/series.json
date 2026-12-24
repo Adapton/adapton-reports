@@ -276,5 +276,14 @@
     "date": "2026-12-23",
     "kind": "Implementation report",
     "blurb": "A smaller graph can still leave most allocation untouched. Compare the cost of recording a dependency with the cost of copying the arrays that flow through it, from mergeSort to QuickHull and scope checking."
+  },
+  {
+    "n": 33,
+    "wip": true,
+    "title": "Which computations need a name?",
+    "subtitle": "Compiling fixed regions from ordinary Adapton programs",
+    "date": "2026-12-23",
+    "kind": "Research proposal",
+    "blurb": "A leaf can keep its identity without a name in a lookup table. Change who can reach it, who reads it and in what order. See which optimizations a compiler could justify and which still need a performance test."
   }
 ]
