@@ -8,8 +8,15 @@ import argparse
 root = Path(__file__).resolve().parent
 names = dict(eager='Adapton gaps', leaf='Adapton leaves', level='Incremental')
 parser = argparse.ArgumentParser()
-parser.add_argument('--wired',action='store_true')
-if parser.parse_args().wired:
+group = parser.add_mutually_exclusive_group()
+group.add_argument('--wired',action='store_true')
+group.add_argument('--edges',action='store_true')
+args = parser.parse_args()
+if args.edges:
+    root = root.parent/'edges'
+    names = dict(tree='Adapton fixed tree',bound='Adapton Bound',
+                 fixed='Adapton Fixed',level='Incremental')
+elif args.wired:
     root = root.parent/'wired'
     names = dict(leaf='Adapton memo',wired='Adapton fixed leaves',
                  tree='Adapton fixed tree',level='Incremental')
