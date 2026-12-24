@@ -1,0 +1,16 @@
+name: DCG explorer smoke test
+on:
+  pull_request:
+    paths: ['reports/022/benchmarks.json', 'reports/029/**', 'reports/023/reversal/**', 'tools/check_explorers.py', '.github/workflows/explorers.yml']
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 tools/make_report_site.py _site
+          python3 -m venv /tmp/gallery
+          /tmp/gallery/bin/pip install playwright==1.55.0
+          /tmp/gallery/bin/python tools/check_explorers.py
