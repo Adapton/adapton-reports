@@ -146,6 +146,14 @@ are client designs. Keep them separate from changes to the standard.
   Scanning beat Fixed in all eight Chrome session medians. Indexing
   helped most on long rows with a single edit. A balanced tree also
   limits repeated demands but adds signal paths and construction work.
+* [Compact input connections](reports/032/leaves/README.md) use the
+  same index for a private cell and its only fixed reader. On a changed
+  write invalidate the leaf, signal its consumers and keep the old
+  observation until demand. Check repeated writes, restoration and
+  another change after an equal answer. Preserve ordinary cells for
+  sharing or rebinding. Compact beat Settled in every paired session
+  seed on both targets. Named leaf construction still cost substantial
+  time in Chrome.
 
 ### Port checklist for an editor
 
