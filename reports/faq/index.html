@@ -47,7 +47,9 @@ dt{font-weight:700}dd{margin:0 0 1em}footer{padding-top:1em;border-top:1px solid
 <section id="first-thunk"><a href="#first-thunk" aria-label="Link to question 1">01</a>
 <h2>How do I run my first thunk?</h2>
 <p>A <strong>cell</strong> holds an input. A <strong>thunk</strong> describes a computation that runs when you <strong>force</strong> it. Adapton records which cells it reads and which other thunks it forces. Those dependencies form the demanded computation graph (DCG).</p>
-<p>For OCaml, start in an empty directory with an active opam switch and OCaml 4.14 or later. This example pins the library revision used here. A pin changes the current switch.</p>
+<p><a href="#ocaml">OCaml</a> and <a href="#rust">Rust</a> both print <code>40</code>, <code>40</code>, <code>41</code>.</p>
+<h3 id="ocaml">OCaml</h3>
+<p>Start in an empty directory with an active opam switch and OCaml 4.14 or later. This example pins the library revision used here. A pin changes the current switch.</p>
 <pre><code>opam pin add adapton git+https://github.com/Adapton/adapton-ml.git#c24c2bca4d839cb582a8944488e354c2c66c350b
 printf '(lang dune 3.0)\n' &gt; dune-project
 printf '(executable (name main) (libraries adapton))\n' &gt; dune</code></pre>
@@ -59,6 +61,7 @@ printf '(executable (name main) (libraries adapton))\n' &gt; dune</code></pre>
 
 <b>let</b> () =
   <b>let</b> input = cell (Symbol.text "input") 2 <b>in</b>
+  (* Forcing bit runs parity input when evaluation is needed. *)
   <b>let</b> bit = thunk (Symbol.text "parity") parity input <b>in</b>
   <b>let</b> total = thunk (Symbol.text "score") score bit <b>in</b>
   <b>let</b> show () = Printf.printf "%d\n" (force total) <b>in</b>
@@ -67,19 +70,42 @@ printf '(executable (name main) (libraries adapton))\n' &gt; dune</code></pre>
   show ();
   put input 5;
   show ()</code></pre>
+<h3 id="rust">Rust</h3>
+<p>With Cargo installed, create a project and add the implementation used here.</p>
+<pre><code>cargo new parity-demo
+cd parity-demo
+cargo add adapton-rs --git https://github.com/Adapton/adapton-rs.git --rev ec21afc62015e4f4959d9796c01f47599145b527</code></pre>
+<p>Replace <code>src/main.rs</code> with this program and run <code>cargo run</code>.</p>
+<pre><code><b>use</b> adapton_rs::*;
+
+<b>fn</b> parity(input: &amp;Cell&lt;u64&gt;) -&gt; u64 { get(input) % 2 }
+<b>fn</b> score(bit: &amp;Thunk&lt;u64&gt;) -&gt; u64 { 40 + force(bit) }
+
+<b>fn</b> main() {
+    <b>let</b> input = cell(sym!(input), 2_u64);
+    <b>let</b> bit = thunk(sym!(parity), parity, input.clone());
+    <b>let</b> total = thunk(sym!(score), score, bit);
+    println!("{}", force(&amp;total));
+    put(&amp;input, 4);
+    println!("{}", force(&amp;total));
+    put(&amp;input, 5);
+    println!("{}", force(&amp;total));
+}</code></pre>
+<p>Rust stores the argument and passes a reference to the function when the thunk runs. Cloning the input handle lets the editor keep writing to the same cell.</p>
+<h3>What happens in both programs?</h3>
 <table><thead><tr><th>Input</th><th>Prints</th><th>What ran?</th></tr></thead><tbody>
 <tr><td>2</td><td>40</td><td>The first demand evaluates both thunks.</td></tr>
 <tr><td>4</td><td>40</td><td>Parity runs and still returns zero. The score reuses its answer.</td></tr>
 <tr><td>5</td><td>41</td><td>Parity returns one. The score runs again.</td></tr>
 </tbody></table>
-<p>Using Rust? <a href="https://github.com/Adapton/adapton-rs#try-two-edits">Run the same two edits with Cargo</a>. For other languages, see the <a href="https://github.com/Adapton/adapton-consensus">implementation registry</a>.</p>
+<p>For other languages, see the <a href="https://github.com/Adapton/adapton-consensus">implementation registry</a>.</p>
 </section>
 
 <section id="names"><a href="#names" aria-label="Link to question 2">02</a>
 <h2>What is the difference between nominal and structural memoization?</h2>
 <p>Structural memoization finds an earlier call by the values of its arguments. Nominal memoization gives a computation a stable name so you can find it again when its inputs change. Adapton still has to check whether the old answer holds.</p>
 <p>Suppose you insert a paragraph at the start of a document. Naming each paragraph by its position shifts every later identity. Naming it by a persistent paragraph ID lets it keep its identity even if its text changes. Two identical paragraphs can have different IDs.</p>
-<p>Use <code>within_space</code> in OCaml to scope local names to a document. This keeps “paragraph 7” in two documents distinct. Two different names can still hash to the same bucket. The <a href="https://github.com/Adapton/adapton-ml/blob/c24c2bca4d839cb582a8944488e354c2c66c350b/src/engine.ml">OCaml engine</a> compares symbols during lookup. If you accidentally give two paragraphs the same name in the same space, the table cannot infer that you meant two paragraphs.</p>
+<p>Scope local names to a document with <code>within_space doc (fun () -&gt; ...)</code> in OCaml or <code>within_space(&amp;doc, || ...)</code> in Rust. This keeps “paragraph 7” in two documents distinct. Two different names can still hash to the same bucket. The <a href="https://github.com/Adapton/adapton-ml/blob/c24c2bca4d839cb582a8944488e354c2c66c350b/src/engine.ml">OCaml engine</a> compares symbols during lookup. If you accidentally give two paragraphs the same name in the same space, the table cannot infer that you meant two paragraphs.</p>
 </section>
 
 <section id="edits"><a href="#edits" aria-label="Link to question 3">03</a>
@@ -109,14 +135,17 @@ printf '(executable (name main) (libraries adapton))\n' &gt; dune</code></pre>
 <li>For detail, replay from the beginning with <code>set_mode History</code>. Changing modes resets the graph. Call <code>checkpoint total</code> after each demand, then inspect <code>History.to_json (history ())</code>.</li>
 <li>Find the first dependency whose observed value changed. If it surprises you, check for an unstable name, a newly allocated thunk function or a read of an entire value when only one field mattered.</li>
 </ol>
+<p><strong>In Rust</strong>, choose <code>set_mode(Mode::Performance)</code> before creating the cells and use <code>count_vector_v8()</code> at the same three points. For a separate history run, start with <code>set_mode(Mode::History)</code>, rebuild and add these lines after each <code>force(&amp;total)</code>.</p>
+<pre><code>checkpoint(&amp;total);
+println!("{}", history::into_json(&amp;history()));</code></pre>
 <p><a href="../029/#explore">Step through recorded DCGs in Report 029</a> to see how signals and repair differ. These examples show recorded workloads. To trace your own OCaml run, start it with <code>ADAPTON_LOG=1</code>.</p>
 </section>
 
 <section id="memory"><a href="#memory" aria-label="Link to question 6">06</a>
 <h2>Where do large graphs cost time and memory?</h2>
 <p>Each independent thunk can retain a function, arguments, a result and dependency records. Very small tasks may spend more time maintaining those records than computing. Very large chunks may redo too much work per edit. Try several chunk sizes with the same edits and demands.</p>
-<p>In OCaml, the engine holds named slots. Dropping a client handle alone does not guarantee eviction. Reusing stable names limits growth. When you are done with the entire graph, <code>reset ()</code> starts a fresh engine. Rebuild before using it again. History also retains prior events and versions.</p>
-<p>Measure elapsed time in <code>Timing</code> mode. In a separate run, collect garbage and measure live heap after opening and again after a long session. Track allocation volume and collection pauses separately. A flat live heap can hide substantial copying. Compare equivalent runtimes and keep inputs and edit logs alive in both runs.</p>
+<p>In OCaml, the engine holds named slots. Dropping a client handle alone does not guarantee eviction. Reusing stable names limits growth. When you are done with the entire graph, <code>reset ()</code> starts a fresh engine. Rebuild before using it again. In Rust, <code>reset()</code> resets the current thread’s engine. History also retains prior events and versions.</p>
+<p>Time OCaml with <code>set_mode Timing</code> and Rust with <code>set_mode(Mode::Timing)</code>. In a separate run, measure live heap after opening and again after a long session. Track allocation volume separately. In garbage-collected runtimes, measure collection pauses too. A flat live heap can hide substantial copying. Compare equivalent runtimes and keep inputs and edit logs alive in both runs.</p>
 <p><a href="../032/">Report 032</a> separates dependency storage from allocation costs. <a href="../033/">Report 033</a> explores when the graph can use a simpler private representation.</p>
 </section>
 
