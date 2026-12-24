@@ -11,3 +11,5 @@ Before drafting a comparison, read [the benchmark reuse rules](PERFORMANCE-REPOR
 Keep the abstract, introduction and conclusion qualitative. Reserve numerical evidence for setup and results. In cross-system comparisons, hold the polished benchmark fixed and explain its known behavior. Treat developing and polishing a new client as a distinct research question. Check claims about startup, repair and cumulative performance separately.
 
 For performance work across language ports, consult [the optimization guide](OPTIMIZATIONS.md) for implementation examples, invariants and validation cases.
+
+Before porting a shortcut, check the [implementation pitfalls](PITFALLS.md) and run the relevant counterexamples against the proposed change.
