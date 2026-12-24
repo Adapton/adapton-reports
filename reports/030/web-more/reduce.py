@@ -100,4 +100,5 @@ def comparison(folder,label):
 template = (root/'page.in').read_text()
 template = template.replace('LEAF_TABLES',comparison('leaves','leaf memoization'))
 template = template.replace('WIRE_TABLES',comparison('wired','fixed connections'))
+template = template.replace('EDGE_TABLES',comparison('edges','edge replay'))
 (root/'index.html').write_text(template.replace('CURVE_DATA', json.dumps(curves,separators=(',',':'))))

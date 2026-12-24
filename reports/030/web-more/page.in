@@ -54,6 +54,20 @@ WIRE_TABLES
   join symbol left right <b>in</b></code></pre>
 <aside>Only the fixed tree prebuilds the gaps. These are ordinary thunk handles. The engine still resolves names on force and records dependencies. <a href="https://github.com/Adapton/adapton-ml/blob/1472bbf649f4af0cc151c0a0341124ac4f5ea42b/tools/report030/polished/wired.ml">Full client</a></aside>
 </details></section>
+<section id="edges">
+<h2>What does fixed edge replay add?</h2>
+<p>Start with the fixed tree above. <b>Bound</b> resolves the editable cells, child thunks and output destinations once. <b>Fixed</b> also follows the existing edge array in order on each re-evaluation. Compare Fixed with Bound to isolate that last step. Incremental observes the same level splits.</p>
+<p>Through edit 128, Bound finished ahead of the fixed tree on all three seeds in each runtime. In Chrome it reduced median cumulative time by 3.4% and sampled allocation by 17%. Fixed finished just 0.05 ms ahead of Bound in the Chrome medians, but won only one of three seeds against Bound. Native allocation was identical for these two. The evidence favors resolving handles early. It gives little reason to require fixed edge order here. Incremental finished ahead on every seed in both runtimes.</p>
+<p>All three Adapton clients keep 54 independent leaves, 53 gaps and the eager output tree. The ordinary engine can already keep a trace array if all the entries match. Fixed saves the temporary recording and comparison. Only the changed leaf needs to run again when it returns the same output cell handle.</p>
+EDGE_TABLES
+<small>Median cumulative time through 128 edits of 50,000 items. Live MB includes the input and runtime. Chrome allocation is sampled. This run loads additional experimental engine code for every client. Compare within each table. <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/030/web-more/edges">Measurements and checks</a></small>
+<details><summary>OCaml · replaying a fixed trace</summary>
+<pre><code><b>let</b> x = f.old.(f.opos) <b>in</b>
+<b>if</b> x.target != target || x.hist != pending_hist <b>then</b> fail <span class="best">"fixed target"</span>;
+f.opos &lt;- f.opos + 1;
+x.live &lt;- true;</code></pre>
+<aside>The next access must reach the previous target. Each leaf reads one cell and writes one output. Each gap forces two children and writes one output. Emptying a chunk would change that sequence, so this experiment requires nonempty chunks. <a href="https://github.com/Adapton/adapton-ml/blob/073fec35f3022c5a00e71e043d7bc7811d7eba46/tools/report030/scope_links.py">Engine specialization</a></aside></details>
+</section>
 <h2 id="plot">Cumulative time</h2>
 <label>Workload <select id="pick"></select></label>
 <p id="desc"></p>
@@ -73,7 +87,7 @@ const colors=['var(--a)','var(--b)','var(--ink)','var(--c)'];
 const cells=vs=>vs.map(v=>v==null?'<td>—</td>':'<td class="'+(v===Math.min(...vs.filter(Number.isFinite))?'best':'')+'">'+v.toFixed(2)+'</td>').join('');
 cases.forEach(([label,n,end,rows],i)=>{
  pick.add(new Option(label,i));
- if(rows['Adapton leaves']||rows['Adapton memo'])return;
+ if(rows['Adapton leaves']||rows['Adapton memo']||rows['Adapton Bound'])return;
  if(rows['Incremental level']){
    const vs=['Adapton eager','Incremental level','Incremental balanced'].map(m=>rows[m][end]);
    $('trees').insertAdjacentHTML('beforeend','<tr><th><a href="#plot" data-i="'+i+'">'+label.split(' · ')[1]+'</a></th><td>'+end+'</td>'+cells(vs)+'</tr>');
@@ -101,6 +115,6 @@ function draw(){
  $('rank').innerHTML=all.sort((a,b)=>a[1][i]-b[1][i]).map(([m,v])=>'<tr class="'+(v[i]===min?'best':'')+'"><th>'+m+'</th><td>'+v[0].toFixed(2)+'</td><td>'+v[i].toFixed(2)+'</td></tr>').join('');
 }
 function selectCase(){slider.max=cases[pick.selectedIndex][2];slider.value=slider.max;draw()}
-$('wired').onclick=$('leaves').onclick=$('trees').onclick=$('summary').onclick=e=>{if(e.target.dataset.i!==undefined){pick.selectedIndex=+e.target.dataset.i;selectCase()}};
+$('edges').onclick=$('wired').onclick=$('leaves').onclick=$('trees').onclick=$('summary').onclick=e=>{if(e.target.dataset.i!==undefined){pick.selectedIndex=+e.target.dataset.i;selectCase()}};
 pick.onchange=selectCase;slider.oninput=draw;selectCase();
 </script></html>
