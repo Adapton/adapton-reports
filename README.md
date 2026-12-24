@@ -1,6 +1,6 @@
 # Adapton implementation notes
 
-[Browse the report index](https://adapton.github.io/adapton-reports/) · [Design patterns](https://adapton.github.io/adapton-reports/design-patterns/) · [Benchmarks, papers and backlog](BENCHMARKS.md) · [Related work by year](related-work/README.md)
+[Browse the report index](https://adapton.github.io/adapton-reports/) · [FAQ](https://adapton.github.io/adapton-reports/faq/) · [Design patterns](https://adapton.github.io/adapton-reports/design-patterns/) · [Benchmarks, papers and backlog](BENCHMARKS.md) · [Related work by year](related-work/README.md)
 
 This repository publishes the Adapton report series. Reports compare implementation choices and measure their costs. The [consensus process](https://github.com/Adapton/adapton-consensus/blob/main/WORKFLOW.md) checks whether the ports produce the agreed outputs and computation histories. Timing results do not determine adoption.
 
