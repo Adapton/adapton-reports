@@ -2,8 +2,8 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>030 · More OCaml comparisons in Chrome</title>
 <style>
-:root{color-scheme:light dark;--bg:#faf9f3;--ink:#142e36;--mute:#4c636a;--line:#ccd9d3;--a:#006b59;--b:#6240a1;--tint:#e9f1ec}
-@media(prefers-color-scheme:dark){:root{--bg:#102329;--ink:#edf4ec;--mute:#abc1bb;--line:#385057;--a:#7ce1bf;--b:#c6b4ff;--tint:#1b3539}}
+:root{color-scheme:light dark;--bg:#faf9f3;--ink:#142e36;--mute:#4c636a;--line:#ccd9d3;--c:#ac480c;--a:#006b59;--b:#6240a1;--tint:#e9f1ec}
+@media(prefers-color-scheme:dark){:root{--bg:#102329;--ink:#edf4ec;--mute:#abc1bb;--line:#385057;--c:#ffae75;--a:#7ce1bf;--b:#c6b4ff;--tint:#1b3539}}
 *{box-sizing:border-box}body{margin:auto;padding:26px 5vw 90px;max-width:1060px;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
 a{color:var(--a);text-underline-offset:3px}header,nav{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:space-between;font-size:14px}header{border-bottom:1px solid var(--line);padding-bottom:14px}
 h1,h2{font:500 36px/1.08 Georgia,serif;letter-spacing:-.03em;margin:44px 0 14px}h1{font-size:clamp(42px,6vw,73px);margin-top:10px}h3{font-size:21px;line-height:1.3;margin:28px 0 4px}
@@ -36,6 +36,24 @@ LEAF_TABLES
   <b>fun</b> s b -&gt; <b>memo</b> (Symbol.tag s <span class="best">"reverse-leaf"</span>) run (s,b) <b>in</b></code></pre>
 <aside>The symbol identifies the chunk across edits. The argument includes the omitted position. When that argument stays equal, the leaf can return its cached output cell. <a href="https://github.com/Adapton/adapton-ml/blob/7c9f73a2e82bb338782a7d49e4e5f77cb5073e91/tools/report030/polished/eager.ml">Full reduction</a></aside></details>
 </section>
+<section id="wired">
+<h2>Can we connect each leaf just once?</h2>
+<p>Instead of calling <code>memo</code> each time a gap visits a leaf, build each leaf thunk once and let it read its own input cell. The fixed leaves variant stores the handles in a level tree. The fixed tree variant also gives each gap direct handles to its children. All three Adapton clients still write the reversed tree eagerly. Incremental uses the same splits.</p>
+<p>In Chrome, connecting the leaves once cut median session time by 8% and sampled allocation by 27% relative to memoized leaves. Connecting the gaps too brought the savings to 11% and 36%. The fixed tree led both other Adapton clients on all three Chrome seeds. Incremental still finished first on each seed in both runtimes. The fixed tree took 1.18× its time in Chrome and 1.05× natively, while Chrome sampled allocation was still 1.89× as high. The small differences in total live heap include common input and runtime costs.</p>
+<p>Compare cumulative time through edit 128 within each table. Each client includes setup. We checked the complete answer and one chunk reversal per edit for each Adapton client.</p>
+WIRE_TABLES
+<small>Live MB includes the input and runtime after collection. Chrome allocated MB is sampled. This run uses eight rotations per seed. <a href="https://github.com/Adapton/adapton-reports/tree/main/reports/030/web-more/wired">Driver, checks and raw samples</a></small>
+<details><summary>OCaml · which connections survive?</summary>
+<pre><code><b>let</b> leaf i =
+  <b>let</b> s = fst chunks.(i) <b>in</b>
+  <b>thunk</b> (Symbol.tag s <span class="best">"reverse-leaf"</span>) run (s,inputs.(i)) <b>in</b></code></pre>
+<aside>Each leaf keeps the cell handle. The thunk reads the current omission when demanded. A sibling whose input stays unchanged can reuse its output.</aside>
+<pre><code><b>let</b> combine (symbol,l,r) =
+  <b>let</b> left = <b>force</b> l <b>in</b>
+  <b>let</b> right = <b>force</b> r <b>in</b>
+  join symbol left right <b>in</b></code></pre>
+<aside>Only the fixed tree prebuilds the gaps. These are ordinary thunk handles. The engine still resolves names on force and records dependencies. <a href="https://github.com/Adapton/adapton-ml/blob/1472bbf649f4af0cc151c0a0341124ac4f5ea42b/tools/report030/polished/wired.ml">Full client</a></aside>
+</details></section>
 <h2 id="plot">Cumulative time</h2>
 <label>Workload <select id="pick"></select></label>
 <p id="desc"></p>
@@ -51,11 +69,11 @@ LEAF_TABLES
 <script>
 const cases=CURVE_DATA;
 const $=id=>document.getElementById(id), pick=$('pick'), slider=$('slider');
-const colors=['var(--a)','var(--b)','var(--ink)'];
+const colors=['var(--a)','var(--b)','var(--ink)','var(--c)'];
 const cells=vs=>vs.map(v=>v==null?'<td>—</td>':'<td class="'+(v===Math.min(...vs.filter(Number.isFinite))?'best':'')+'">'+v.toFixed(2)+'</td>').join('');
 cases.forEach(([label,n,end,rows],i)=>{
  pick.add(new Option(label,i));
- if(rows['Adapton leaves'])return;
+ if(rows['Adapton leaves']||rows['Adapton memo'])return;
  if(rows['Incremental level']){
    const vs=['Adapton eager','Incremental level','Incremental balanced'].map(m=>rows[m][end]);
    $('trees').insertAdjacentHTML('beforeend','<tr><th><a href="#plot" data-i="'+i+'">'+label.split(' · ')[1]+'</a></th><td>'+end+'</td>'+cells(vs)+'</tr>');
@@ -70,19 +88,19 @@ function draw(){
  const x=j=>78+j/end*695,y=v=>264-218*v/max;
  $('edit').textContent=i;
  $('desc').textContent=label+' · '+n.toLocaleString('en-US')+(n===256?' × 256':' inputs');
- $('key').innerHTML=all.map(([m],j)=>'<b style="color:'+colors[j]+'">'+['━','┅','···'][j]+' '+m+'</b>').join('');
+ $('key').innerHTML=all.map(([m],j)=>'<b style="color:'+colors[j]+'">'+['━','┅','···','┅·'][j]+' '+m+'</b>').join('');
  let s='<g fill="currentColor" font-size="17"><text x="8" y="20">ms</text>';
  for(let j=0;j<=4;j++){
   const h=y(max*j/4);
   s+='<path d="M78 '+h+'H773" stroke="var(--line)"/><text x="69" y="'+(h+5)+'" text-anchor="end">'+(max*j/4).toFixed(1)+'</text><text y="290" x="'+x(end*j/4)+'" text-anchor="middle">'+end*j/4+'</text>';
  }
  s+='</g><path d="M'+x(i)+' 46V264" stroke="currentColor" opacity=".55"/>';
- all.forEach(([,v],j)=>{s+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="3" stroke-dasharray="'+['none','9 5','3 4'][j]+'" points="'+v.map((t,k)=>x(k)+','+y(t)).join(' ')+'"/><circle cx="'+x(i)+'" cy="'+y(v[i])+'" r="5" fill="'+colors[j]+'"/>';});
+ all.forEach(([,v],j)=>{s+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="3" stroke-dasharray="'+['none','9 5','3 4','11 4 2 4'][j]+'" points="'+v.map((t,k)=>x(k)+','+y(t)).join(' ')+'"/><circle cx="'+x(i)+'" cy="'+y(v[i])+'" r="5" fill="'+colors[j]+'"/>';});
  $('chart').innerHTML=s;
  const min=Math.min(...all.map(([,v])=>v[i]));
  $('rank').innerHTML=all.sort((a,b)=>a[1][i]-b[1][i]).map(([m,v])=>'<tr class="'+(v[i]===min?'best':'')+'"><th>'+m+'</th><td>'+v[0].toFixed(2)+'</td><td>'+v[i].toFixed(2)+'</td></tr>').join('');
 }
 function selectCase(){slider.max=cases[pick.selectedIndex][2];slider.value=slider.max;draw()}
-$('leaves').onclick=$('trees').onclick=$('summary').onclick=e=>{if(e.target.dataset.i!==undefined){pick.selectedIndex=+e.target.dataset.i;selectCase()}};
+$('wired').onclick=$('leaves').onclick=$('trees').onclick=$('summary').onclick=e=>{if(e.target.dataset.i!==undefined){pick.selectedIndex=+e.target.dataset.i;selectCase()}};
 pick.onchange=selectCase;slider.oninput=draw;selectCase();
 </script></html>

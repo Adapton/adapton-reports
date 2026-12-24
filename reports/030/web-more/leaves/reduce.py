@@ -3,9 +3,17 @@ from itertools import product
 from pathlib import Path
 from statistics import median
 import json
+import argparse
 
 root = Path(__file__).resolve().parent
 names = dict(eager='Adapton gaps', leaf='Adapton leaves', level='Incremental')
+parser = argparse.ArgumentParser()
+parser.add_argument('--wired',action='store_true')
+if parser.parse_args().wired:
+    root = root.parent/'wired'
+    names = dict(leaf='Adapton memo',wired='Adapton fixed leaves',
+                 tree='Adapton fixed tree',level='Incremental')
+rotations = range(2*len(names))
 seeds = [12345,12346,12347]
 times, space, checks = {}, {}, {}
 for line in (root/'samples.txt').read_text().splitlines():
@@ -30,7 +38,7 @@ for line in (root/'samples.txt').read_text().splitlines():
         assert (tag,seed,r,m) not in times
         times[tag,seed,r,m]=t
 
-assert set(times)==set(product(['WEB','NATIVE'],seeds,range(6),names))
+assert set(times)==set(product(['WEB','NATIVE'],seeds,rotations,names))
 assert set(space)==set(product(seeds,names))
 for seed in seeds:
     assert checks['CHECK',seed]==checks['NATIVE_CHECK',seed]
@@ -42,7 +50,7 @@ for tag,backend in [('WEB','Chrome'),('NATIVE','Native')]:
     table=[]
     for m,name in names.items():
         def values(f):
-            return [median(f(times[tag,s,r,m]) for r in range(6))/1e6 for s in seeds]
+            return [median(f(times[tag,s,r,m]) for r in rotations)/1e6 for s in seeds]
         curve=[median(values(lambda t:t[i])) for i in range(129)]
         curves[name]=curve
         heap=[median(space[s,m][backend][j] for s in seeds)/1e6 for j in range(3)]

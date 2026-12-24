@@ -81,18 +81,23 @@ for case,(label,size,steps) in cases.items():
     curves.append([label,size,steps,rows])
 for backend,size,steps,rows in json.loads((root/'topology/curves.json').read_text()):
     curves.append([f'Reversal · {backend} · tree shape',size,steps,rows])
-leaves, tables = json.loads((root/'leaves/data.json').read_text())
-blocks = []
-for (backend,size,steps,rows), table in zip(leaves,tables,strict=True):
-    i = len(curves)
-    curves.append([f'Reversal · {backend} · leaf memoization',size,steps,rows])
-    blocks.append(f'<h3><a href="#plot" data-i="{i}">{backend} · inspect all edits</a></h3>'
-                  '<div class="scroll"><table><thead><tr><th>Client</th><th>Total ms</th>'
-                  '<th>Opening ms</th><th>Repairs ms</th><th>Live MB at 0</th>'
-                  '<th>Live MB at 128</th><th>Allocated MB</th></tr></thead><tbody>')
-    for name,*values in table:
-        cells = ''.join(f'<td>{v:.{2 if j<3 else 3}f}</td>' for j,v in enumerate(values))
-        blocks.append(f'<tr><th>{name}</th>{cells}</tr>')
-    blocks.append('</tbody></table></div>')
-template = (root/'page.in').read_text().replace('LEAF_TABLES',''.join(blocks))
+def comparison(folder,label):
+    leaves, tables = json.loads((root/folder/'data.json').read_text())
+    blocks = []
+    for (backend,size,steps,rows), table in zip(leaves,tables,strict=True):
+        i = len(curves)
+        curves.append([f'Reversal · {backend} · {label}',size,steps,rows])
+        blocks.append(f'<h3><a href="#plot" data-i="{i}">{backend} · inspect all edits</a></h3>'
+                      '<div class="scroll"><table><thead><tr><th>Client</th><th>Total ms</th>'
+                      '<th>Opening ms</th><th>Repairs ms</th><th>Live MB at 0</th>'
+                      '<th>Live MB at 128</th><th>Allocated MB</th></tr></thead><tbody>')
+        for name,*values in table:
+            cells = ''.join(f'<td>{v:.{2 if j<3 else 3}f}</td>' for j,v in enumerate(values))
+            blocks.append(f'<tr><th>{name}</th>{cells}</tr>')
+        blocks.append('</tbody></table></div>')
+    return ''.join(blocks)
+
+template = (root/'page.in').read_text()
+template = template.replace('LEAF_TABLES',comparison('leaves','leaf memoization'))
+template = template.replace('WIRE_TABLES',comparison('wired','fixed connections'))
 (root/'index.html').write_text(template.replace('CURVE_DATA', json.dumps(curves,separators=(',',':'))))
