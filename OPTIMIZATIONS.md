@@ -154,6 +154,13 @@ are client designs. Keep them separate from changes to the standard.
   sharing or rebinding. Compact beat Settled in every paired session
   seed on both targets. Named leaf construction still cost substantial
   time in Chrome.
+* [Private leaf slots](reports/032/slots/README.md) retain distinct
+  slots and ordinary edges while omitting per-leaf symbols and registry
+  entries. Use only when position determines identity for the entire
+  graph lifetime. Check reader back-links and saved values explicitly
+  because registry walks omit the leaves. Charge preallocation to setup.
+  Scanning won all eight Chrome session medians against Incremental at
+  batch 128 but only six of 24 paired seeds on repairs alone.
 
 ### Port checklist for an editor
 
