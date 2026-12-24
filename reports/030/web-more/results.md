@@ -2,9 +2,19 @@
 
 [Method and interpretation](README.md)
 
-Lower is better. All times are cumulative wall milliseconds or differences of readings within a run. Session includes opening and every repair. Take a median across rotations for each seed and then across seeds. Independent medians need not sum. Rows rank by session. The last column counts seeds on which Adapton had a strictly lower median session time than that row.
+Lower is better. All times are cumulative wall milliseconds or differences of readings within a run. Session includes opening and every repair. Take a median across rotations for each seed and then across seeds. Independent medians need not sum. Rows rank by session. The last column counts seeds on which the original Adapton client had a strictly lower median session time than that row.
 
-## Reversal
+## Reversal · matched
+
+Size 50,000. For seed 12345 the first removal and restoration affect 11351, then the next pair affects 31566. Indices are zero-based.
+
+| Client | Session at edit 128 | Opening | Repairs | Adapton wins |
+|---|---:|---:|---:|---:|
+| Incremental | 14.400 | 8.000 | 4.950 | 0/3 |
+| Adapton eager | 25.050 | 8.350 | 15.550 | 0/3 |
+| Adapton | 48.350 | 15.000 | 34.500 | — |
+
+## Reversal · original
 
 Size 50,000. For seed 12345 the first removal and restoration affect 11351, then the next pair affects 31566. Indices are zero-based.
 

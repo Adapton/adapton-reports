@@ -6,18 +6,19 @@ from itertools import product
 
 root = Path(__file__).resolve().parent
 seeds = [12345,12346,12347]
-cases = {'reverse':('Reversal',50000,128),'A':('Matrix A',256,32),'B':('Matrix B',256,32),
+cases = {'eager':('Reversal · matched',50000,128),'reverse':('Reversal · original',50000,128),'A':('Matrix A',256,32),'B':('Matrix B',256,32),
          'uniform':('Quadtree uniform',100000,128),'clustered':('Quadtree clustered',100000,128),
          'gaussian':('QuickHull Gaussian',50000,32),'disk':('QuickHull disk',50000,32)}
-names = dict(adapton='Adapton',peer='Incremental',structural='Incremental structural')
+names = dict(eager='Adapton eager',adapton='Adapton',peer='Incremental',structural='Incremental structural')
 out = ['# Chrome after js_of_ocaml', '', '[Method and interpretation](README.md)', '',
        'Lower is better. All times are cumulative wall milliseconds or differences of '
        'readings within a run. Session includes opening and every repair. Take a median '
        'across rotations for each seed and then across seeds. Independent medians need '
-       'not sum. Rows rank by session. The last column counts seeds on which Adapton '
+       'not sum. Rows rank by session. The last column counts seeds on which the original Adapton client '
        'had a strictly lower median session time than that row.', '']
 for case,(label,size,steps) in cases.items():
     methods = ['adapton','peer']+(['structural'] if case in ('uniform','clustered') else [])
+    if case=='eager': methods.append('eager')
     reps = range(2*len(methods))
     traces,checks = {},{}
     for line in (root/f'{case}-{size}.txt').read_text().splitlines():
@@ -25,7 +26,7 @@ for case,(label,size,steps) in cases.items():
         if tag=='Chrome':
             continue
         c,n,seed,*rest = json.loads(body)
-        assert c==case and n==size
+        assert c==('reverse' if case=='eager' else case) and n==size
         if tag=='CHECK':
             ids, = rest
             assert len(ids)==steps//2 and seed not in checks
@@ -71,10 +72,11 @@ for case,(label,size,steps) in cases.items():
             _,_,seed,rep,m,v = json.loads(line[4:])
             traces[seed,rep,m] = v
     methods = ['adapton','peer']+(['structural'] if case in ('uniform','clustered') else [])
+    if case=='eager': methods.append('eager')
     reps = range(2*len(methods))
     rows = {}
     for m in methods:
-        name = 'Incremental physical' if m=='peer' and len(methods)==3 else names[m]
+        name = 'Incremental physical' if m=='peer' and 'structural' in methods else names[m]
         rows[name] = [median(values(m,lambda v:v[i]))/1e6 for i in range(steps+1)]
     curves.append([label,size,steps,rows])
 template = (root/'page.in').read_text()

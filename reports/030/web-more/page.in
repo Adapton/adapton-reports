@@ -16,27 +16,29 @@ input{width:100%;accent-color:var(--a)}.best{color:var(--a);font-weight:bold}svg
 <h1>Beyond sorting and scope</h1>
 <p class="lead">How does the choice of reuse test change the winner? In both quadtrees, Incremental trails Adapton when a join reuses only physically identical operands. It moves ahead when the same join can reuse equal subtrees.</p>
 <p>Compare median cumulative milliseconds through the last measured edit, including construction. Lower is better. Each edit removes one item or restores it. Select a row to inspect its full session.</p>
-<div class="scroll"><table><thead><tr><th>Workload</th><th>Edits</th><th>Adapton</th><th>Incremental</th><th>Incremental structural</th></tr></thead><tbody id="summary"></tbody></table></div>
-<small>The two Incremental columns differ only for quadtrees. The first uses physical identity in the join cache. Other rows have a single Incremental client.</small>
+<div class="scroll"><table><thead><tr><th>Workload</th><th>Edits</th><th>Adapton</th><th>Adapton eager</th><th>Incremental</th><th>Incremental structural</th></tr></thead><tbody id="summary"></tbody></table></div>
+<small>Compare reversal clients within the matched row. The original row preserves an earlier run on a separate runner. The two Incremental columns differ only for quadtrees. The first uses physical identity in the join cache. Other rows have a single Incremental client.</small>
 <h2 id="plot">Cumulative time</h2>
 <label>Workload <select id="pick"></select></label>
 <p id="desc"></p>
 <div id="key"></div><svg viewBox="0 0 800 310" role="img" aria-label="Cumulative time in milliseconds versus edits so far" id="chart"></svg>
 <label>Edits so far <output id="edit"></output><input id="slider" type="range" min="0"></label>
 <div class="scroll"><table><thead><tr><th>System</th><th>Opening (ms)</th><th>Cumulative (ms)</th></tr></thead><tbody id="rank"></tbody></table></div>
+<h2>What does one reduction save?</h2>
+<p>At edit 128, eager reversal cut median cumulative time by 48% from 48.35 to 25.05 ms. Incremental finished in 14.40 ms. The remaining difference shows up mainly in repairs, which took 15.55 ms for eager Adapton and 4.95 ms for Incremental. We take each median independently.</p>
 <h2>What each answer includes</h2>
-<p>Reversal uses 50,000 items. Adapton converts the list into a level tree and maintains a reversed stream and output tree. Incremental reduces watched chunks directly. The comparison includes these representation choices.</p>
+<p>Reversal uses 50,000 items. The original Adapton client converts the list into a level tree and maintains a reversed stream and output tree. The <a href="../../029/#run-reverse">eager client</a> uses one reduceUp over an editable input tree and writes the mirrored tree directly. It assumes fixed input topology and full demand. Incremental reduces watched chunks directly in a balanced tree. The comparison includes these representation choices.</p>
 <p>Matrix multiplication uses the same tiled product for both clients. An edit changes one entry of A or B. The quadtrees consume 100,000 points and return a sparse tree. QuickHull removes and restores pivots among 50,000 points and demands the full closed hull without a separate reader.</p>
 <p>Each client runs in a new Chrome page. For each seed we rotate each client through every starting position twice, then take the median time at each edit. The curves show the median across three seeds. Compare systems within each workload. These are isolated clients without the Hazel editor or the proposed compiler.</p></main>
 <script>
 const cases=CURVE_DATA;
 const $=id=>document.getElementById(id), pick=$('pick'), slider=$('slider');
 const colors=['var(--a)','var(--b)','var(--ink)'];
-const cells=vs=>vs.map(v=>'<td class="'+(v===Math.min(...vs)?'best':'')+'">'+v.toFixed(2)+'</td>').join('');
+const cells=vs=>vs.map(v=>v==null?'<td>—</td>':'<td class="'+(v===Math.min(...vs.filter(Number.isFinite))?'best':'')+'">'+v.toFixed(2)+'</td>').join('');
 cases.forEach(([label,n,end,rows],i)=>{
  pick.add(new Option(label,i));
- const vs=Object.values(rows).map(v=>v[end]);
- $('summary').insertAdjacentHTML('beforeend','<tr><th><a href="#plot" data-i="'+i+'">'+label+'</a></th><td>'+end+'</td>'+cells(vs)+(vs.length===2?'<td>—</td>':'')+'</tr>');
+ const vs=[rows.Adapton,rows['Adapton eager'],rows.Incremental??rows['Incremental physical'],rows['Incremental structural']].map(v=>v?.[end]);
+ $('summary').insertAdjacentHTML('beforeend','<tr><th><a href="#plot" data-i="'+i+'">'+label+'</a></th><td>'+end+'</td>'+cells(vs)+'</tr>');
 });
 function draw(){
  const [label,n,end,rows]=cases[pick.selectedIndex],i=+slider.value;

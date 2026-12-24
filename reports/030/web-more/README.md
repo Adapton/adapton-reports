@@ -76,3 +76,15 @@ imply nanosecond precision. Run `python3 reduce.py` to rebuild the tables.
 The runs measure JavaScript execution in isolation. They omit DOM work,
 the Hazel application, package loading and space measurements. The
 original polish grades are not reassessed at these sizes.
+
+## Matched reversal follow-up
+
+The [three-client run](https://github.com/Adapton/adapton-ml/actions/runs/51482492324)
+uses [browser_eager.py](https://github.com/Adapton/adapton-ml/blob/50a9af89e1cdd272d6c6b3f2ee9efc8536a445d8/tools/report030/browser_eager.py)
+with no arguments. It records six rotations per seed in eager-50000.txt.
+Compare within this run. The original two-client run had four rotations.
+The eager client builds a level tree directly and uses one reduce_up to
+write the mirrored output. It assumes full demand and fixed input topology.
+The check requires one thunk miss per gap and 5n − 3 graph nodes for
+n nonempty chunks at the first answer. Incremental uses a balanced tree,
+so the experiment still includes differences in tree shape.
