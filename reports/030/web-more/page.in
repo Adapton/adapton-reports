@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>030 · More OCaml comparisons in Chrome</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf9f3;--ink:#142e36;--mute:#4c636a;--line:#ccd9d3;--a:#006b59;--b:#6240a1;--tint:#e9f1ec}
+@media(prefers-color-scheme:dark){:root{--bg:#102329;--ink:#edf4ec;--mute:#abc1bb;--line:#385057;--a:#7ce1bf;--b:#c6b4ff;--tint:#1b3539}}
+*{box-sizing:border-box}body{margin:auto;padding:26px 5vw 90px;max-width:1060px;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+a{color:var(--a);text-underline-offset:3px}header,nav{display:flex;gap:8px 20px;flex-wrap:wrap;justify-content:space-between;font-size:14px}header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1,h2{font:500 36px/1.08 Georgia,serif;letter-spacing:-.03em;margin:44px 0 14px}h1{font-size:clamp(42px,6vw,73px);margin-top:10px}h3{font-size:21px;line-height:1.3;margin:28px 0 4px}
+p,li{max-width:75ch}.lead{font:23px/1.45 Georgia,serif;border-left:4px solid var(--a);padding-left:18px}.meta{color:var(--a);font-size:14px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;margin-top:34px}
+.scroll,pre{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:9px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+input{width:100%;accent-color:var(--a)}.best{color:var(--a);font-weight:bold}svg{width:100%}select{font:inherit;padding:.35em}#key{display:flex;gap:1em;flex-wrap:wrap}small{color:var(--mute)}
+</style>
+<header><a href="../#browser">← Report 030</a><a href="https://github.com/Adapton/adapton-reports/tree/main/reports/030/web-more">Methods, checks and samples</a></header>
+<main><p class="meta">Report 030 · Chrome after js_of_ocaml</p>
+<h1>Beyond sorting and scope</h1>
+<p class="lead">How does the choice of reuse test change the winner? In both quadtrees, Incremental trails Adapton when a join reuses only physically identical operands. It moves ahead when the same join can reuse equal subtrees.</p>
+<p>Compare median cumulative milliseconds through the last measured edit, including construction. Lower is better. Each edit removes one item or restores it. Select a row to inspect its full session.</p>
+<div class="scroll"><table><thead><tr><th>Workload</th><th>Edits</th><th>Adapton</th><th>Incremental</th><th>Incremental structural</th></tr></thead><tbody id="summary"></tbody></table></div>
+<small>The two Incremental columns differ only for quadtrees. The first uses physical identity in the join cache. Other rows have a single Incremental client.</small>
+<h2 id="plot">Cumulative time</h2>
+<label>Workload <select id="pick"></select></label>
+<p id="desc"></p>
+<div id="key"></div><svg viewBox="0 0 800 310" role="img" aria-label="Cumulative time in milliseconds versus edits so far" id="chart"></svg>
+<label>Edits so far <output id="edit"></output><input id="slider" type="range" min="0"></label>
+<div class="scroll"><table><thead><tr><th>System</th><th>Opening (ms)</th><th>Cumulative (ms)</th></tr></thead><tbody id="rank"></tbody></table></div>
+<h2>What each answer includes</h2>
+<p>Reversal uses 50,000 items. Adapton converts the list into a level tree and maintains a reversed stream and output tree. Incremental reduces watched chunks directly. The comparison includes these representation choices.</p>
+<p>Matrix multiplication uses the same tiled product for both clients. An edit changes one entry of A or B. The quadtrees consume 100,000 points and return a sparse tree. QuickHull removes and restores pivots among 50,000 points and demands the full closed hull without a separate reader.</p>
+<p>Each client runs in a new Chrome page. For each seed we rotate each client through every starting position twice, then take the median time at each edit. The curves show the median across three seeds. Compare systems within each workload. These are isolated clients without the Hazel editor or the proposed compiler.</p></main>
+<script>
+const cases=CURVE_DATA;
+const $=id=>document.getElementById(id), pick=$('pick'), slider=$('slider');
+const colors=['var(--a)','var(--b)','var(--ink)'];
+const cells=vs=>vs.map(v=>'<td class="'+(v===Math.min(...vs)?'best':'')+'">'+v.toFixed(2)+'</td>').join('');
+cases.forEach(([label,n,end,rows],i)=>{
+ pick.add(new Option(label,i));
+ const vs=Object.values(rows).map(v=>v[end]);
+ $('summary').insertAdjacentHTML('beforeend','<tr><th><a href="#plot" data-i="'+i+'">'+label+'</a></th><td>'+end+'</td>'+cells(vs)+(vs.length===2?'<td>—</td>':'')+'</tr>');
+});
+function draw(){
+ const [label,n,end,rows]=cases[pick.selectedIndex],i=+slider.value;
+ const all=Object.entries(rows),max=Math.max(...all.map(([,v])=>v[end]));
+ const x=j=>78+j/end*695,y=v=>264-218*v/max;
+ $('edit').textContent=i;
+ $('desc').textContent=label+' · '+n.toLocaleString('en-US')+(n===256?' × 256':' inputs');
+ $('key').innerHTML=all.map(([m],j)=>'<b style="color:'+colors[j]+'">'+['━','┅','···'][j]+' '+m+'</b>').join('');
+ let s='<g fill="currentColor" font-size="17"><text x="8" y="20">ms</text>';
+ for(let j=0;j<=4;j++){
+  const h=y(max*j/4);
+  s+='<path d="M78 '+h+'H773" stroke="var(--line)"/><text x="69" y="'+(h+5)+'" text-anchor="end">'+(max*j/4).toFixed(1)+'</text><text y="290" x="'+x(end*j/4)+'" text-anchor="middle">'+end*j/4+'</text>';
+ }
+ s+='</g><path d="M'+x(i)+' 46V264" stroke="currentColor" opacity=".55"/>';
+ all.forEach(([,v],j)=>{s+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="3" stroke-dasharray="'+['none','9 5','3 4'][j]+'" points="'+v.map((t,k)=>x(k)+','+y(t)).join(' ')+'"/><circle cx="'+x(i)+'" cy="'+y(v[i])+'" r="5" fill="'+colors[j]+'"/>';});
+ $('chart').innerHTML=s;
+ const min=Math.min(...all.map(([,v])=>v[i]));
+ $('rank').innerHTML=all.sort((a,b)=>a[1][i]-b[1][i]).map(([m,v])=>'<tr class="'+(v[i]===min?'best':'')+'"><th>'+m+'</th><td>'+v[0].toFixed(2)+'</td><td>'+v[i].toFixed(2)+'</td></tr>').join('');
+}
+function selectCase(){slider.max=cases[pick.selectedIndex][2];slider.value=slider.max;draw()}
+$('summary').onclick=e=>{if(e.target.dataset.i!==undefined){pick.selectedIndex=+e.target.dataset.i;selectCase()}};
+pick.onchange=selectCase;slider.oninput=draw;selectCase();
+</script></html>

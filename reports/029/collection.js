@@ -1,13 +1,42 @@
 import {ocaml} from './ocaml.js'
 import {player} from './player.js'
 const $=s=>document.querySelector(s)
-const rows=(await (await fetch('../022/benchmarks.json')).json()).filter(r=>['Polished','Well polished'].includes(r[4]))
+// The inventory annotates recordings. It must never gate their loading.
+const ratings=new Map()
+const variants={
+ matrix:['Dense matrix multiplication · edit A','Dense matrix multiplication · edit B'],
+ quad:['Quadtree construction · uniform','Quadtree construction · clustered']
+}
+let current
+function links(x){
+ const host=$('.links')
+ host.replaceChildren()
+ const names=variants[x.key]||[x.name]
+ for(const name of names){
+  const row=ratings.get(name)
+  const link=document.createElement('a')
+  link.href='../'+(row?.[5]||'022/#inventory')
+  link.textContent=(names.length>1?name.split(' · ').at(-1):'Measurement and workload')+(row?' · '+row[4]:' · inventory')
+  host.append(link)
+ }
+ const code=document.createElement('a')
+ code.href='#code-'+x.key
+ code.textContent='OCaml and margin notes ↓'
+ host.append(code)
+}
+async function annotate(){
+ try{
+  const response=await fetch('../022/benchmarks.json')
+  if(!response.ok)return
+  const rows=await response.json()
+  for(const row of rows)if(Array.isArray(row)&&typeof row[5]==='string')ratings.set(row[1],row)
+  links(current)
+ }catch(error){console.warn('Benchmark ratings unavailable',error)}
+}
 const groups=['Matrix product','QuickHull','mergeSort','Type checking','Quadtree','Reversal']
 const items=[]
 function add(group,key,name,label,path,lo,hi,note,original){
- const row=rows.find(r=>r[1]===name)
- if(!row)throw Error(name)
- items.push({group,key,row,label,path,lo,hi,note,original})
+ items.push({group,key,name,label,path,lo,hi,note,original})
 }
 add(0,'matrix','Dense matrix multiplication','Dense','022/polish/scaled.ml',81,90,'Follow product down to a tile. The last two reads explain the strip. Every tile on the same block row shares one left cell. Every tile on a block column shares one right cell.')
 for(const [key,label]of [['gaussian','Gaussian'],['disk','uniform disk']])
@@ -24,7 +53,7 @@ for(const width of ['Single','Eight'])for(const client of ['General','Bespoke'])
  add(3,(multi?'':'single-')+client.toLowerCase(),label,label,'026/'+(multi?'multi':'scope')+'.ml',a,b,note,multi?null:client.toLowerCase())
 }
 add(4,'quad','Quadtree construction','Guard + fuse','024/points/fuse.ml',3,14,'Two empty children need no writer. Otherwise the quadrant path names a thunk that finishes the join and publishes the cell. Follow the collapse after removing point 13.','points')
-add(5,'reverse','Reverse chunked list','Chunked list','022/study/reverse.ml',8,19,'The leaf reverses items locally. The fork swaps the two streams. Remove occurrence 16 to see what happens when the last item in a chunk disappears.','replay')
+add(5,'reverse','Reverse chunked list','Chunked list','022/study/reverse.ml',8,19,'This listing shows Original · stream. Choose Eager · reduceUp in the replay to see a single reduction write the mirrored tree directly. Remove occurrence 16 to see what happens when the last item in a chunk disappears.','replay')
 const cache=new Map()
 function source(path){
  if(!cache.has(path))cache.set(path,fetch('../'+path).then(r=>r.text()))
@@ -33,7 +62,7 @@ function source(path){
 for(const [j,x]of items.entries()){
  const el=document.createElement('section')
  el.id='code-'+x.key
- el.innerHTML=`<h3>A${j+1}　${x.row[1]} <a href="#run-${x.key}">Replay ↑</a></h3><div class="listing"><pre></pre><aside>${x.note}<a href="../${x.path}">Source · ${x.path.split('/').pop()}</a></aside></div>`
+ el.innerHTML=`<h3>A${j+1}　${x.name} <a href="#run-${x.key}">Replay ↑</a></h3><div class="listing"><pre></pre><aside>${x.note}<a href="../${x.path}">Source · ${x.path.split('/').pop()}</a></aside></div>`
  $('#entries').append(el)
  source(x.path).then(s=>{
   let code=s.split('\n').slice(x.lo-1,x.hi).join('\n')
@@ -78,7 +107,8 @@ function show(x){
  if(options.length>1)menu('Workload',options.map(y=>[y.key,y.label]),k=>open(items.find(y=>y.key===k))).value=x.key
  const context=['K3 · Omit one entry, then restore it.','Select the circle replay for the geometric explanation. The two rated distributions use the isolated iterator.','Compare the same replacements at different stopping points. The original explorer shows the full merge.','Compare the environment trie with direct exports.','Remove a point to collapse a region, then restore it.','Compare a chunk that shrinks with one that disappears.']
  $('#intro').textContent=context[x.group]
- $('.links').innerHTML=`<span>${x.row[4]}</span><a href="../${x.row[5]}">Measurement and workload</a><a href="#code-${x.key}">OCaml and margin notes ↓</a>`
+ current=x
+ links(x)
  function render(key){
   const host=document.createElement('div');$('#panel').replaceChildren(host)
   if(key==='original')original(host,x.original)
@@ -101,4 +131,5 @@ function route(){
  else if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
 }
 route()
+annotate()
 window.onhashchange=()=>{if(location.hash.startsWith('#run-'))route()}

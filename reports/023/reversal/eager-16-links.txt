@@ -1,0 +1,32 @@
+@
+3-input-gap 0-input-leaf 17-input-gap
+17-input-gap 16-input-gap 22-input-gap
+16-input-gap 12-input-gap 16-input-leaf
+12-input-gap 3-input-leaf 12-input-leaf
+22-input-gap 17-input-leaf 22-input-leaf
+3-output-gap 17-output-gap 0-output-leaf
+17-output-gap 22-output-gap 16-output-gap
+22-output-gap 22-output-leaf 17-output-leaf
+16-output-gap 16-output-leaf 12-output-gap
+12-output-gap 12-output-leaf 3-output-leaf
+@
+3-input-gap 0-input-leaf 17-input-gap
+17-input-gap 16-input-gap 22-input-gap
+16-input-gap 12-input-gap 16-input-leaf
+12-input-gap 3-input-leaf 12-input-leaf
+22-input-gap 17-input-leaf 22-input-leaf
+3-output-gap 17-output-gap 0-output-leaf
+17-output-gap 22-output-gap 12-output-gap
+22-output-gap 22-output-leaf 17-output-leaf
+12-output-gap 12-output-leaf 3-output-leaf
+@
+3-input-gap 0-input-leaf 17-input-gap
+17-input-gap 16-input-gap 22-input-gap
+16-input-gap 12-input-gap 16-input-leaf
+12-input-gap 3-input-leaf 12-input-leaf
+22-input-gap 17-input-leaf 22-input-leaf
+3-output-gap 17-output-gap 0-output-leaf
+17-output-gap 22-output-gap 16-output-gap
+22-output-gap 22-output-leaf 17-output-leaf
+16-output-gap 16-output-leaf 12-output-gap
+12-output-gap 12-output-leaf 3-output-leaf
