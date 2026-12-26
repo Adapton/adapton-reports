@@ -12,7 +12,7 @@
 <tr><td>Empty</td><td><a href="#driver">Outer driver</a></td><td>Use ordinary loops freely. Generate inputs, apply edits, demand answers and inspect completed runs.</td></tr>
 <tr><td>Non-empty</td><td><a href="#inner">Inner algorithm</a>, informally the DCG monad</td><td>The active thunk records dependencies. Use named recursive calls between subproblems and ordinary loops within chunks.</td></tr></tbody></table></div>
 <p>Count running Adapton thunks, not ordinary function calls. A loop in a helper called by a thunk still runs inside that thunk. A driver can hold thousands of cached thunks while the stack is empty. In history mode an outer action may appear under <code>Here</code> even though no thunk is running.</p>
-<nav><a href="#driver">Driver patterns</a> · <a href="#inner">Inner patterns</a> · <a href="#merge">mergeSort walkthrough</a> · <a href="#pitfalls">Pitfalls</a></nav>
+<nav><a href="#driver">Driver patterns</a> · <a href="#standing">Standing demand</a> · <a href="#inner">Inner patterns</a> · <a href="#merge">mergeSort walkthrough</a> · <a href="#pitfalls">Pitfalls</a></nav>
 <h2 id="driver">Outer driver · run the experiment</h2>
 <p>For mergeSort, keep one editable input tree and one output demand root for the run. The driver repeats the experiment’s steps. The inner algorithm decides which work each demand must redo.</p>
 <pre><code><b>let</b> input = buildChunkTree(generate(seed));
@@ -31,6 +31,64 @@ recordInitial(<b>force</b>(root));
 <li><b>Separate measurement from inspection.</b> Replay in performance mode for timings, performance with counts for repair work, and history mode for individual actions. Use a separate correctness run to traverse answers and compare with fresh execution. Inspect the DCG only with an empty thunk stack.</li>
 </ol>
 <p>An outer loop can still dominate a measurement. For example, walking the entire output after every edit measures traversal as well as repair. For a full-demand benchmark, force the cached tree root and preserve the handle. Report any required materialization separately.</p>
+<h2 id="standing">Standing demand · keep an answer current after each batch</h2>
+<p><strong>Ask who needs the answer, and when.</strong> An editor shows an error count after every keystroke. A Problems panel lists diagnostics only when someone opens it. Give both clients the same named diagnostics root. Register it once for the editor. Let the panel force it whenever it needs the list.</p>
+<div style="overflow:auto"><table><thead><tr><th>If the client needs…</th><th>Choose…</th><th>Where repair happens</th></tr></thead><tbody>
+<tr><td>An occasional answer, such as a closed inspector</td><td>Ordinary demand</td><td>Force the root when the inspector opens. Several edits can pass without repair.</td></tr>
+<tr><td>An answer after each committed batch</td><td>Standing demand</td><td>Observe once, apply all the writes, then stabilize the group once.</td></tr>
+<tr><td>Both schedules for the same result</td><td>Hybrid demand</td><td>Share the root. The first reader after a change can do the repair.</td></tr>
+</tbody></table></div>
+<h3>Put the registration in the driver</h3>
+<p>Choose a batch the user would recognize as one change. For a rename, update the declaration and all affected uses before requesting diagnostics. A read in the middle can expose a partially applied rename. If the answer must be available after each individual edit, give each edit its own batch.</p>
+<p>Here <code>root</code> is an existing ordinary named thunk. These examples run in the editor with an empty thunk stack. The caller supplies <code>apply_batch</code> and <code>display</code>.</p>
+<pre><code>(* OCaml · open Adapton *)
+<b>let</b> follow root batches apply_batch display =
+  <b>let</b> group = Standing.group () <b>in</b>
+  <b>let</b> live = Standing.observe group root <b>in</b>
+  display (Standing.value live);
+  Stdlib.List.iter (<b>fun</b> batch -&gt;
+    apply_batch batch;
+    Standing.stabilize group;
+    display (Standing.value live)
+  ) batches;
+  Standing.release live
+
+<b>let</b> open_panel root = force root</code></pre>
+<details><summary>Rust · the same lifecycle with adapton-rs 0.4.0</summary>
+<pre><code><b>use</b> adapton_rs::{force, Data, Thunk, standing::{Error, Group}};
+
+<b>fn</b> follow&lt;T: Data, B&gt;(
+    root: &amp;Thunk&lt;T&gt;,
+    batches: impl IntoIterator&lt;Item = B&gt;,
+    mut apply_batch: impl FnMut(B),
+    mut display: impl FnMut(T),
+) -&gt; Result&lt;(), Error&gt; {
+    <b>let mut</b> group = Group::new()?;
+    <b>let</b> live = group.observe(root)?;
+    display(group.value(&amp;live)?);
+    <b>for</b> batch <b>in</b> batches {
+        apply_batch(batch);
+        group.stabilize()?;
+        display(group.value(&amp;live)?);
+    }
+    group.release(&amp;live)
+}
+
+<b>fn</b> open_panel&lt;T: Data&gt;(root: &amp;Thunk&lt;T&gt;) -&gt; T {
+    force(root)
+}</code></pre></details>
+<p>Observation forces the root immediately. Reading the live handle also forces it, so a single client that already reads its only root after every edit may need just an ordinary force. A group is useful when the driver must keep several answers current together, even on batches where nobody reads them.</p>
+<h3>Trace a rename</h3>
+<ol>
+<li><b>Write.</b> Rename the declaration and its uses. The writes can signal affected computations. Registration alone does not run the checker on each write.</li>
+<li><b>Let the panel go first.</b> If it opens now, its ordinary force must see the completed rename. Stabilization still visits every live registration in insertion order. A clean root can reuse the answer.</li>
+<li><b>Close the editor.</b> Release its handle. The group stops maintaining that registration. The next edit can wait for the panel to ask. The ordinary root remains usable.</li>
+</ol>
+<p>Keep the handle for the lifetime of the subscription. Observing the same root twice creates two registrations. Releasing one leaves the other live. Test both reader orders, a batch with no readers, and an edit after the last release. Compare each demanded answer with fresh execution.</p>
+<h3>When to specialize</h3>
+<p>Start with ordinary roots, especially if edits change which bindings are read. If connections stay fixed, try a <b>fixed region</b>. Create the inputs once, connect pure maps to their declared predecessors, then observe the output. Change inputs through their handles. Use an equality cutoff only when every consumer can interchange the two values. Rebuild the affected region if its connections change. Keep occasional readers connected through the implementation’s supported reader or export.</p>
+<p><a href="#demand">A cached full-demand root</a> determines what work a demand covers. Standing determines when to ask. Undo raises a third question. To revisit an earlier answer cheaply, retain the corresponding version and its dependencies. Stabilizing the current root alone gives no history of earlier answers.</p>
+<aside><a href="https://github.com/Adapton/adapton-consensus/blob/main/standard/standing-v9.md">v9 ordinary-root contract</a> · <a href="https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/standing.mli">OCaml interface</a> · <a href="https://github.com/Adapton/adapton-rs/blob/875a987ba9100bb68887b96dc80e4515f1504ac1/src/standing.rs">Rust interface</a>. In <a href="../036/#crossovers">Report 036</a>, change the panel interval and compare opening, full sessions and late repairs. Those measurements cover fixed regions. Check your own workload before specializing.</aside>
 <h2 id="inner">Inner algorithm · organize reusable work</h2>
 <p>Inside the DCG, a plain loop gives its iterations no independent memoized identity. If that thunk reruns, its loop runs again. Use <a href="#divide">putForce for independent recursive children</a> and <a href="#loop">named continuations for sequential chunks</a>. Keep the inexpensive work inside each chunk local.</p>
 <p style="font-size:1.22em"><strong>Choose a stable local symbol. Cut when its whole level reaches K.</strong> Keep the name of each surviving boundary across edits. Start here whenever an Adapton program groups work into chunks.</p>
@@ -324,7 +382,7 @@ recordInitial(<b>force</b>(root));
 };</code></pre>
 <p>Unlike <a href="#output">offer</a>, this producer suspends <em>before</em> consuming the high occurrence. The saved stack still starts with that item. An empty builder accepts it on resumption. Only the pending tasks and threshold cross the cut. Keep the completed prefix out of the continuation. Memoize expensive segment expansions separately, since many points can be examined between emissions. This is the same resumption rule as <a href="#merge">merge sort</a>.</p>
 <h2 id="demand">11 · Give full demand a cached root</h2>
-<p>Use this pattern when a client repeatedly asks for the whole output to be current. The producer decides which elements share a chunk. The consumer decides which demands can be repaired together. A chunked iterator alone still leaves the caller with a chain of next pointers.</p>
+<p>Use this pattern when a client repeatedly asks for the whole output to be current. If it needs that guarantee after each batch, <a href="#standing">observe the resulting root</a>. The producer decides which elements share a chunk. The consumer decides which demands can be repaired together. A chunked iterator alone still leaves the caller with a chain of next pointers.</p>
 <pre><code><b>func</b> demandAll(name, head) {
   force(<i>`all</i>(name) := <b>thunk</b> {
     chunkStreamTree(force(head))
