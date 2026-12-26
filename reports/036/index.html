@@ -128,6 +128,9 @@ function parentDraw(){
 }
 document.querySelectorAll('#parents select').forEach(el=>el.addEventListener('input',parentDraw));parentDraw();
 </script>
+<h3>First measurement · can fewer queue entries close the gap?</h3>
+<p>In the <a href="https://github.com/Adapton/adapton-ml/actions/runs/51990981124">first fork comparison</a> we kept list storage and compared sole-consumer dispatch with direct dispatch at forks. With the ordinary 100k schedule at seed 42, Standing’s queue insertions fell from 1,592 to 422. It executed 2,156 of 2,578 jobs directly (83.6%). Of those, 1,166 were direct calls at forks. The number of changed values stayed at 1,456.</p>
+<p>For Deferred in Chrome, 1,024 repeated repairs at 100k fell from 18.7 to 17.6 ms against JSI’s 19.1 ms. On Reach, the same change went from 27.6 to 28.0 ms against JSI’s 25.1 ms. The <a href="fanout.log">first run</a> used five cyclic orders, measuring both observer policies with each scheduler and JSI. We repeat these controls when changing queue storage.</p>
 <h2 id="discussion">Discussion</h2>
 <h3>Which interface should an editor use?</h3>
 <p>Keep ordinary Adapton when a computation discovers its dependencies as it runs. If its steps publish only forward, <code>Standing.loop</code> can schedule those steps without changing how they read or publish names. Our <a href="#original">original General and Bespoke comparison</a> found modest gains from that change alone. The faster fixed-graph results require a different environment representation.</p>
