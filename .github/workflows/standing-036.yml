@@ -1,8 +1,6 @@
 name: Report 036 cumulative timings
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['.github/workflows/standing-036.yml']
 permissions:
   contents: read
 jobs:

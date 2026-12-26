@@ -221,6 +221,23 @@ with sync_playwright() as pw:
                     page.locator('#block-seed').select_option(seed)
                     cells=page.locator('#block-rows td').all_text_contents()
                     assert len(cells)==20 and all(float(x)>0 for x in cells)
+        assert page.locator('#mix-totals tr').count()==5
+        assert 'b0 (1)' in page.locator('#mix-answer').inner_text()
+        assert page.locator('#mix-rows tr').nth(1).locator('td').nth(2).inner_text()=='4'
+        page.locator('#mix-mode').select_option('early')
+        assert page.locator('#mix-rows tr').nth(1).locator('td').nth(2).inner_text()=='5'
+        page.locator('#mix-mode').select_option('pause')
+        page.locator('#mix-edit').select_option('5')
+        assert 'released' in page.locator('#mix-status').inner_text()
+        assert 'No errors' in page.locator('#mix-answer').inner_text()
+        page.locator('#mix-next').click()
+        assert 'registered' in page.locator('#mix-status').inner_text()
+        page.locator('#mix-back').click()
+        page.locator('#mix-shape').select_option('1')
+        page.locator('#mix-edit').select_option('12')
+        assert page.locator('#mix-next').is_disabled()
+        page.locator('#mix-mode').select_option('closed')
+        assert 'No panel demand' in page.locator('#mix-status').inner_text()
         assert page.locator('#audit-step').input_value()=='22'
         assert 'Right (14)' in page.locator('#audit-result').inner_text()
         assert page.locator('#audit-rows tr').count()==6

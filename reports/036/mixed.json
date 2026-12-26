@@ -1,0 +1,5503 @@
+[
+  {
+    "program": {
+      "shape": "small",
+      "n": 8,
+      "k": 0,
+      "edits": [
+        [
+          0,
+          "same"
+        ],
+        [
+          0,
+          "new"
+        ],
+        [
+          0,
+          "orig"
+        ],
+        [
+          4,
+          "new"
+        ],
+        [
+          4,
+          "orig"
+        ],
+        [
+          7,
+          "same"
+        ],
+        [
+          7,
+          "new"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        100,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        1
+      ]
+    ],
+    "policies": {
+      "closed": {
+        "steps": [
+          {
+            "edit": 0,
+            "command": "setup",
+            "operations": {
+              "puts": 49,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 0,
+            "command": "observe",
+            "operations": {
+              "puts": 112,
+              "gets": 140,
+              "forces": 48,
+              "misses": 48,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 654,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "edit 0 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 1,
+            "command": "batch",
+            "operations": {
+              "puts": 7,
+              "gets": 5,
+              "forces": 2,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 695,
+            "previous": 654,
+            "changed": 0
+          },
+          {
+            "edit": 2,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 2,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 24,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 13,
+              "edgeSignals": 19,
+              "edgeAlignments": 13,
+              "alignedRepairs": 10,
+              "repairChecks": 17
+            },
+            "eventEnd": 921,
+            "previous": 695,
+            "changed": 6
+          },
+          {
+            "edit": 3,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 24,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 13,
+              "edgeSignals": 18,
+              "edgeAlignments": 13,
+              "alignedRepairs": 10,
+              "repairChecks": 17
+            },
+            "eventEnd": 1146,
+            "previous": 921,
+            "changed": 6
+          },
+          {
+            "edit": 4,
+            "command": "edit 4 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 28,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 12,
+              "edgeSignals": 14,
+              "edgeAlignments": 12,
+              "alignedRepairs": 9,
+              "repairChecks": 16
+            },
+            "eventEnd": 1374,
+            "previous": 1146,
+            "changed": 6
+          },
+          {
+            "edit": 5,
+            "command": "edit 4 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 28,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 12,
+              "edgeSignals": 14,
+              "edgeAlignments": 12,
+              "alignedRepairs": 9,
+              "repairChecks": 16
+            },
+            "eventEnd": 1601,
+            "previous": 1374,
+            "changed": 6
+          },
+          {
+            "edit": 6,
+            "command": "edit 7 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "batch",
+            "operations": {
+              "puts": 7,
+              "gets": 5,
+              "forces": 2,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 1641,
+            "previous": 1601,
+            "changed": 0
+          },
+          {
+            "edit": 7,
+            "command": "edit 7 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 7,
+            "command": "batch",
+            "operations": {
+              "puts": 14,
+              "gets": 18,
+              "forces": 3,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 4,
+              "edgeSignals": 8,
+              "edgeAlignments": 4,
+              "alignedRepairs": 3,
+              "repairChecks": 6
+            },
+            "eventEnd": 1755,
+            "previous": 1641,
+            "changed": 4
+          }
+        ],
+        "totals": {
+          "puts": 308,
+          "gets": 272,
+          "forces": 75,
+          "misses": 62,
+          "reevaluations": 18,
+          "reuses": 58,
+          "edgeSignals": 97,
+          "edgeAlignments": 58,
+          "alignedRepairs": 45,
+          "repairChecks": 76
+        },
+        "events": 1755,
+        "checkpoints": 8
+      },
+      "occasional": {
+        "steps": [
+          {
+            "edit": 0,
+            "command": "setup",
+            "operations": {
+              "puts": 49,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 0,
+            "command": "observe",
+            "operations": {
+              "puts": 112,
+              "gets": 140,
+              "forces": 48,
+              "misses": 48,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 654,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 0,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 1,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 741,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "edit 0 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 1,
+            "command": "batch",
+            "operations": {
+              "puts": 7,
+              "gets": 5,
+              "forces": 2,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 784,
+            "previous": 654,
+            "changed": 0
+          },
+          {
+            "edit": 2,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 2,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 24,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 13,
+              "edgeSignals": 21,
+              "edgeAlignments": 13,
+              "alignedRepairs": 10,
+              "repairChecks": 17
+            },
+            "eventEnd": 1012,
+            "previous": 784,
+            "changed": 6
+          },
+          {
+            "edit": 2,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 1186,
+            "previous": 741,
+            "changed": 7
+          },
+          {
+            "edit": 3,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 24,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 13,
+              "edgeSignals": 20,
+              "edgeAlignments": 13,
+              "alignedRepairs": 10,
+              "repairChecks": 17
+            },
+            "eventEnd": 1415,
+            "previous": 1012,
+            "changed": 7
+          },
+          {
+            "edit": 4,
+            "command": "edit 4 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 28,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 12,
+              "edgeSignals": 16,
+              "edgeAlignments": 12,
+              "alignedRepairs": 9,
+              "repairChecks": 16
+            },
+            "eventEnd": 1645,
+            "previous": 1415,
+            "changed": 6
+          },
+          {
+            "edit": 5,
+            "command": "edit 4 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 28,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 12,
+              "edgeSignals": 14,
+              "edgeAlignments": 12,
+              "alignedRepairs": 9,
+              "repairChecks": 16
+            },
+            "eventEnd": 1872,
+            "previous": 1645,
+            "changed": 6
+          },
+          {
+            "edit": 5,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 2046,
+            "previous": 1186,
+            "changed": 7
+          },
+          {
+            "edit": 6,
+            "command": "edit 7 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "batch",
+            "operations": {
+              "puts": 7,
+              "gets": 5,
+              "forces": 2,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 2088,
+            "previous": 1872,
+            "changed": 1
+          },
+          {
+            "edit": 7,
+            "command": "edit 7 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 7,
+            "command": "batch",
+            "operations": {
+              "puts": 14,
+              "gets": 18,
+              "forces": 3,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 4,
+              "edgeSignals": 10,
+              "edgeAlignments": 4,
+              "alignedRepairs": 3,
+              "repairChecks": 6
+            },
+            "eventEnd": 2204,
+            "previous": 2088,
+            "changed": 4
+          },
+          {
+            "edit": 7,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 2378,
+            "previous": 2046,
+            "changed": 5
+          }
+        ],
+        "totals": {
+          "puts": 308,
+          "gets": 596,
+          "forces": 83,
+          "misses": 63,
+          "reevaluations": 21,
+          "reuses": 65,
+          "edgeSignals": 108,
+          "edgeAlignments": 61,
+          "alignedRepairs": 45,
+          "repairChecks": 82
+        },
+        "events": 2378,
+        "checkpoints": 12
+      },
+      "always": {
+        "steps": [
+          {
+            "edit": 0,
+            "command": "setup",
+            "operations": {
+              "puts": 49,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 0,
+            "command": "observe",
+            "operations": {
+              "puts": 112,
+              "gets": 140,
+              "forces": 48,
+              "misses": 48,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 654,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 0,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 1,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 741,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "edit 0 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 1,
+            "command": "batch",
+            "operations": {
+              "puts": 7,
+              "gets": 5,
+              "forces": 2,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 784,
+            "previous": 654,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 1,
+              "repairChecks": 1
+            },
+            "eventEnd": 791,
+            "previous": 741,
+            "changed": 0
+          },
+          {
+            "edit": 2,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 2,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 24,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 13,
+              "edgeSignals": 21,
+              "edgeAlignments": 13,
+              "alignedRepairs": 10,
+              "repairChecks": 17
+            },
+            "eventEnd": 1021,
+            "previous": 784,
+            "changed": 6
+          },
+          {
+            "edit": 2,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 1195,
+            "previous": 791,
+            "changed": 7
+          },
+          {
+            "edit": 3,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 24,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 13,
+              "edgeSignals": 20,
+              "edgeAlignments": 13,
+              "alignedRepairs": 10,
+              "repairChecks": 17
+            },
+            "eventEnd": 1424,
+            "previous": 1021,
+            "changed": 7
+          },
+          {
+            "edit": 3,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 1598,
+            "previous": 1195,
+            "changed": 7
+          },
+          {
+            "edit": 4,
+            "command": "edit 4 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 6,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 28,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 12,
+              "edgeSignals": 16,
+              "edgeAlignments": 12,
+              "alignedRepairs": 9,
+              "repairChecks": 16
+            },
+            "eventEnd": 1830,
+            "previous": 1424,
+            "changed": 7
+          },
+          {
+            "edit": 4,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 2004,
+            "previous": 1598,
+            "changed": 7
+          },
+          {
+            "edit": 5,
+            "command": "edit 4 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 6,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 28,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 12,
+              "edgeSignals": 16,
+              "edgeAlignments": 12,
+              "alignedRepairs": 9,
+              "repairChecks": 16
+            },
+            "eventEnd": 2235,
+            "previous": 1830,
+            "changed": 7
+          },
+          {
+            "edit": 5,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 2409,
+            "previous": 2004,
+            "changed": 7
+          },
+          {
+            "edit": 6,
+            "command": "edit 7 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "batch",
+            "operations": {
+              "puts": 7,
+              "gets": 5,
+              "forces": 2,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 2451,
+            "previous": 2235,
+            "changed": 1
+          },
+          {
+            "edit": 6,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 1,
+              "repairChecks": 1
+            },
+            "eventEnd": 2458,
+            "previous": 2409,
+            "changed": 0
+          },
+          {
+            "edit": 7,
+            "command": "edit 7 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 7,
+            "command": "batch",
+            "operations": {
+              "puts": 14,
+              "gets": 18,
+              "forces": 3,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 4,
+              "edgeSignals": 10,
+              "edgeAlignments": 4,
+              "alignedRepairs": 3,
+              "repairChecks": 6
+            },
+            "eventEnd": 2576,
+            "previous": 2451,
+            "changed": 4
+          },
+          {
+            "edit": 7,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 2750,
+            "previous": 2458,
+            "changed": 5
+          }
+        ],
+        "totals": {
+          "puts": 308,
+          "gets": 758,
+          "forces": 89,
+          "misses": 63,
+          "reevaluations": 23,
+          "reuses": 73,
+          "edgeSignals": 114,
+          "edgeAlignments": 65,
+          "alignedRepairs": 47,
+          "repairChecks": 88
+        },
+        "events": 2750,
+        "checkpoints": 16
+      },
+      "early": {
+        "steps": [
+          {
+            "edit": 0,
+            "command": "setup",
+            "operations": {
+              "puts": 49,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 0,
+            "command": "observe",
+            "operations": {
+              "puts": 112,
+              "gets": 140,
+              "forces": 48,
+              "misses": 48,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 654,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 0,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 1,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 741,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "edit 0 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 1,
+            "command": "batch",
+            "operations": {
+              "puts": 7,
+              "gets": 5,
+              "forces": 2,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 784,
+            "previous": 654,
+            "changed": 0
+          },
+          {
+            "edit": 2,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 2,
+            "command": "panel",
+            "operations": {
+              "puts": 28,
+              "gets": 105,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 5,
+              "reuses": 14,
+              "edgeSignals": 21,
+              "edgeAlignments": 14,
+              "alignedRepairs": 10,
+              "repairChecks": 19
+            },
+            "eventEnd": 1185,
+            "previous": 741,
+            "changed": 7
+          },
+          {
+            "edit": 2,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 1187,
+            "previous": 784,
+            "changed": 7
+          },
+          {
+            "edit": 3,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 24,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 13,
+              "edgeSignals": 20,
+              "edgeAlignments": 13,
+              "alignedRepairs": 10,
+              "repairChecks": 17
+            },
+            "eventEnd": 1416,
+            "previous": 1187,
+            "changed": 6
+          },
+          {
+            "edit": 4,
+            "command": "edit 4 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 28,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 12,
+              "edgeSignals": 16,
+              "edgeAlignments": 12,
+              "alignedRepairs": 9,
+              "repairChecks": 16
+            },
+            "eventEnd": 1646,
+            "previous": 1416,
+            "changed": 6
+          },
+          {
+            "edit": 5,
+            "command": "edit 4 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "panel",
+            "operations": {
+              "puts": 28,
+              "gets": 109,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 5,
+              "reuses": 13,
+              "edgeSignals": 14,
+              "edgeAlignments": 13,
+              "alignedRepairs": 9,
+              "repairChecks": 18
+            },
+            "eventEnd": 2044,
+            "previous": 1185,
+            "changed": 7
+          },
+          {
+            "edit": 5,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 2046,
+            "previous": 1646,
+            "changed": 7
+          },
+          {
+            "edit": 6,
+            "command": "edit 7 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "batch",
+            "operations": {
+              "puts": 7,
+              "gets": 5,
+              "forces": 2,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 2089,
+            "previous": 2046,
+            "changed": 0
+          },
+          {
+            "edit": 7,
+            "command": "edit 7 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 7,
+            "command": "panel",
+            "operations": {
+              "puts": 14,
+              "gets": 99,
+              "forces": 4,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 5,
+              "edgeSignals": 10,
+              "edgeAlignments": 5,
+              "alignedRepairs": 3,
+              "repairChecks": 8
+            },
+            "eventEnd": 2378,
+            "previous": 2044,
+            "changed": 5
+          },
+          {
+            "edit": 7,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 2380,
+            "previous": 2089,
+            "changed": 5
+          }
+        ],
+        "totals": {
+          "puts": 308,
+          "gets": 596,
+          "forces": 83,
+          "misses": 63,
+          "reevaluations": 21,
+          "reuses": 65,
+          "edgeSignals": 108,
+          "edgeAlignments": 61,
+          "alignedRepairs": 45,
+          "repairChecks": 82
+        },
+        "events": 2380,
+        "checkpoints": 12
+      },
+      "pause": {
+        "steps": [
+          {
+            "edit": 0,
+            "command": "setup",
+            "operations": {
+              "puts": 49,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 0,
+            "command": "observe",
+            "operations": {
+              "puts": 112,
+              "gets": 140,
+              "forces": 48,
+              "misses": 48,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 654,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 0,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 1,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 741,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "edit 0 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 1,
+            "command": "batch",
+            "operations": {
+              "puts": 7,
+              "gets": 5,
+              "forces": 2,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 784,
+            "previous": 654,
+            "changed": 0
+          },
+          {
+            "edit": 2,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 2,
+            "command": "batch",
+            "operations": {
+              "puts": 28,
+              "gets": 24,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 13,
+              "edgeSignals": 21,
+              "edgeAlignments": 13,
+              "alignedRepairs": 10,
+              "repairChecks": 17
+            },
+            "eventEnd": 1012,
+            "previous": 784,
+            "changed": 6
+          },
+          {
+            "edit": 2,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 1186,
+            "previous": 741,
+            "changed": 7
+          },
+          {
+            "edit": 3,
+            "command": "release",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "edit 4 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "edit 4 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "panel",
+            "operations": {
+              "puts": 35,
+              "gets": 110,
+              "forces": 7,
+              "misses": 3,
+              "reevaluations": 5,
+              "reuses": 15,
+              "edgeSignals": 17,
+              "edgeAlignments": 15,
+              "alignedRepairs": 10,
+              "repairChecks": 20
+            },
+            "eventEnd": 1615,
+            "previous": 1186,
+            "changed": 7
+          },
+          {
+            "edit": 6,
+            "command": "edit 7 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "observe",
+            "operations": {
+              "puts": 7,
+              "gets": 5,
+              "forces": 2,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 1657,
+            "previous": 1012,
+            "changed": 6
+          },
+          {
+            "edit": 7,
+            "command": "edit 7 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 7,
+            "command": "batch",
+            "operations": {
+              "puts": 14,
+              "gets": 18,
+              "forces": 3,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 4,
+              "edgeSignals": 10,
+              "edgeAlignments": 4,
+              "alignedRepairs": 3,
+              "repairChecks": 6
+            },
+            "eventEnd": 1773,
+            "previous": 1657,
+            "changed": 4
+          },
+          {
+            "edit": 7,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 81,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 1947,
+            "previous": 1615,
+            "changed": 5
+          }
+        ],
+        "totals": {
+          "puts": 259,
+          "gets": 545,
+          "forces": 73,
+          "misses": 60,
+          "reevaluations": 13,
+          "reuses": 41,
+          "edgeSignals": 69,
+          "edgeAlignments": 38,
+          "alignedRepairs": 27,
+          "repairChecks": 51
+        },
+        "events": 1947,
+        "checkpoints": 9
+      }
+    }
+  },
+  {
+    "program": {
+      "shape": "large",
+      "n": 16,
+      "k": 2,
+      "edits": [
+        [
+          0,
+          "same"
+        ],
+        [
+          0,
+          "new"
+        ],
+        [
+          0,
+          "orig"
+        ],
+        [
+          4,
+          "new"
+        ],
+        [
+          4,
+          "orig"
+        ],
+        [
+          7,
+          "same"
+        ],
+        [
+          7,
+          "new"
+        ],
+        [
+          15,
+          "new"
+        ],
+        [
+          0,
+          "new"
+        ],
+        [
+          15,
+          "orig"
+        ],
+        [
+          0,
+          "orig"
+        ],
+        [
+          7,
+          "orig"
+        ]
+      ]
+    },
+    "expected": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        100,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        12
+      ],
+      [
+        100,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        12
+      ],
+      [
+        100,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        100,
+        12,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "policies": {
+      "closed": {
+        "steps": [
+          {
+            "edit": 0,
+            "command": "setup",
+            "operations": {
+              "puts": 57,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 0,
+            "command": "observe",
+            "operations": {
+              "puts": 256,
+              "gets": 347,
+              "forces": 56,
+              "misses": 56,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 1197,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "edit 0 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 1,
+            "command": "batch",
+            "operations": {
+              "puts": 80,
+              "gets": 60,
+              "forces": 11,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 11,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 1384,
+            "previous": 1197,
+            "changed": 0
+          },
+          {
+            "edit": 2,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 2,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 25,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 1723,
+            "previous": 1384,
+            "changed": 7
+          },
+          {
+            "edit": 3,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 18,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 2054,
+            "previous": 1723,
+            "changed": 7
+          },
+          {
+            "edit": 4,
+            "command": "edit 4 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "batch",
+            "operations": {
+              "puts": 120,
+              "gets": 100,
+              "forces": 16,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 22,
+              "edgeSignals": 32,
+              "edgeAlignments": 11,
+              "alignedRepairs": 9,
+              "repairChecks": 14
+            },
+            "eventEnd": 2511,
+            "previous": 2054,
+            "changed": 6
+          },
+          {
+            "edit": 5,
+            "command": "edit 4 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "batch",
+            "operations": {
+              "puts": 120,
+              "gets": 100,
+              "forces": 16,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 22,
+              "edgeSignals": 17,
+              "edgeAlignments": 11,
+              "alignedRepairs": 9,
+              "repairChecks": 14
+            },
+            "eventEnd": 2953,
+            "previous": 2511,
+            "changed": 6
+          },
+          {
+            "edit": 6,
+            "command": "edit 7 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "batch",
+            "operations": {
+              "puts": 16,
+              "gets": 12,
+              "forces": 3,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 5,
+              "edgeSignals": 2,
+              "edgeAlignments": 4,
+              "alignedRepairs": 4,
+              "repairChecks": 4
+            },
+            "eventEnd": 3023,
+            "previous": 2953,
+            "changed": 0
+          },
+          {
+            "edit": 7,
+            "command": "edit 7 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 7,
+            "command": "batch",
+            "operations": {
+              "puts": 40,
+              "gets": 40,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 11,
+              "edgeSignals": 15,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 3260,
+            "previous": 3023,
+            "changed": 5
+          },
+          {
+            "edit": 8,
+            "command": "edit 15 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 8,
+            "command": "batch",
+            "operations": {
+              "puts": 24,
+              "gets": 28,
+              "forces": 4,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 6,
+              "edgeSignals": 6,
+              "edgeAlignments": 5,
+              "alignedRepairs": 4,
+              "repairChecks": 7
+            },
+            "eventEnd": 3405,
+            "previous": 3260,
+            "changed": 4
+          },
+          {
+            "edit": 9,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 9,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 36,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 3755,
+            "previous": 3405,
+            "changed": 7
+          },
+          {
+            "edit": 10,
+            "command": "edit 15 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 10,
+            "command": "batch",
+            "operations": {
+              "puts": 24,
+              "gets": 28,
+              "forces": 4,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 6,
+              "edgeSignals": 6,
+              "edgeAlignments": 5,
+              "alignedRepairs": 4,
+              "repairChecks": 7
+            },
+            "eventEnd": 3899,
+            "previous": 3755,
+            "changed": 4
+          },
+          {
+            "edit": 11,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 11,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 18,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 4231,
+            "previous": 3899,
+            "changed": 7
+          },
+          {
+            "edit": 12,
+            "command": "edit 7 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 12,
+            "command": "batch",
+            "operations": {
+              "puts": 40,
+              "gets": 40,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 11,
+              "edgeSignals": 12,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 4464,
+            "previous": 4231,
+            "changed": 5
+          }
+        ],
+        "totals": {
+          "puts": 1173,
+          "gets": 1063,
+          "forces": 174,
+          "misses": 80,
+          "reevaluations": 22,
+          "reuses": 166,
+          "edgeSignals": 223,
+          "edgeAlignments": 92,
+          "alignedRepairs": 80,
+          "repairChecks": 114
+        },
+        "events": 4464,
+        "checkpoints": 13
+      },
+      "occasional": {
+        "steps": [
+          {
+            "edit": 0,
+            "command": "setup",
+            "operations": {
+              "puts": 57,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 0,
+            "command": "observe",
+            "operations": {
+              "puts": 256,
+              "gets": 347,
+              "forces": 56,
+              "misses": 56,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 1197,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 0,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 1,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 1396,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "edit 0 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 1,
+            "command": "batch",
+            "operations": {
+              "puts": 80,
+              "gets": 60,
+              "forces": 11,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 11,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 1585,
+            "previous": 1197,
+            "changed": 0
+          },
+          {
+            "edit": 2,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 2,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 27,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 1926,
+            "previous": 1585,
+            "changed": 7
+          },
+          {
+            "edit": 2,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 2324,
+            "previous": 1396,
+            "changed": 8
+          },
+          {
+            "edit": 3,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 20,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 2659,
+            "previous": 1926,
+            "changed": 8
+          },
+          {
+            "edit": 4,
+            "command": "edit 4 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "batch",
+            "operations": {
+              "puts": 120,
+              "gets": 100,
+              "forces": 16,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 22,
+              "edgeSignals": 34,
+              "edgeAlignments": 11,
+              "alignedRepairs": 9,
+              "repairChecks": 14
+            },
+            "eventEnd": 3118,
+            "previous": 2659,
+            "changed": 6
+          },
+          {
+            "edit": 5,
+            "command": "edit 4 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "batch",
+            "operations": {
+              "puts": 120,
+              "gets": 100,
+              "forces": 16,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 22,
+              "edgeSignals": 17,
+              "edgeAlignments": 11,
+              "alignedRepairs": 9,
+              "repairChecks": 14
+            },
+            "eventEnd": 3560,
+            "previous": 3118,
+            "changed": 6
+          },
+          {
+            "edit": 5,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 3958,
+            "previous": 2324,
+            "changed": 8
+          },
+          {
+            "edit": 6,
+            "command": "edit 7 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "batch",
+            "operations": {
+              "puts": 16,
+              "gets": 12,
+              "forces": 3,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 5,
+              "edgeSignals": 2,
+              "edgeAlignments": 4,
+              "alignedRepairs": 4,
+              "repairChecks": 4
+            },
+            "eventEnd": 4030,
+            "previous": 3560,
+            "changed": 1
+          },
+          {
+            "edit": 7,
+            "command": "edit 7 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 7,
+            "command": "batch",
+            "operations": {
+              "puts": 40,
+              "gets": 40,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 11,
+              "edgeSignals": 17,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 4269,
+            "previous": 4030,
+            "changed": 5
+          },
+          {
+            "edit": 7,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 4667,
+            "previous": 3958,
+            "changed": 6
+          },
+          {
+            "edit": 8,
+            "command": "edit 15 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 8,
+            "command": "batch",
+            "operations": {
+              "puts": 24,
+              "gets": 28,
+              "forces": 4,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 6,
+              "edgeSignals": 8,
+              "edgeAlignments": 5,
+              "alignedRepairs": 4,
+              "repairChecks": 7
+            },
+            "eventEnd": 4816,
+            "previous": 4269,
+            "changed": 5
+          },
+          {
+            "edit": 9,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 9,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 38,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 5168,
+            "previous": 4816,
+            "changed": 7
+          },
+          {
+            "edit": 10,
+            "command": "edit 15 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 10,
+            "command": "batch",
+            "operations": {
+              "puts": 24,
+              "gets": 28,
+              "forces": 4,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 6,
+              "edgeSignals": 6,
+              "edgeAlignments": 5,
+              "alignedRepairs": 4,
+              "repairChecks": 7
+            },
+            "eventEnd": 5312,
+            "previous": 5168,
+            "changed": 4
+          },
+          {
+            "edit": 10,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 5710,
+            "previous": 4667,
+            "changed": 8
+          },
+          {
+            "edit": 11,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 11,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 20,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 6046,
+            "previous": 5312,
+            "changed": 8
+          },
+          {
+            "edit": 12,
+            "command": "edit 7 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 12,
+            "command": "batch",
+            "operations": {
+              "puts": 40,
+              "gets": 40,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 11,
+              "edgeSignals": 14,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 6281,
+            "previous": 6046,
+            "changed": 5
+          }
+        ],
+        "totals": {
+          "puts": 1173,
+          "gets": 2028,
+          "forces": 184,
+          "misses": 81,
+          "reevaluations": 26,
+          "reuses": 175,
+          "edgeSignals": 244,
+          "edgeAlignments": 96,
+          "alignedRepairs": 80,
+          "repairChecks": 122
+        },
+        "events": 6281,
+        "checkpoints": 18
+      },
+      "always": {
+        "steps": [
+          {
+            "edit": 0,
+            "command": "setup",
+            "operations": {
+              "puts": 57,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 0,
+            "command": "observe",
+            "operations": {
+              "puts": 256,
+              "gets": 347,
+              "forces": 56,
+              "misses": 56,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 1197,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 0,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 1,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 1396,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "edit 0 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 1,
+            "command": "batch",
+            "operations": {
+              "puts": 80,
+              "gets": 60,
+              "forces": 11,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 11,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 1585,
+            "previous": 1197,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 1,
+              "repairChecks": 1
+            },
+            "eventEnd": 1592,
+            "previous": 1396,
+            "changed": 0
+          },
+          {
+            "edit": 2,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 2,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 27,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 1935,
+            "previous": 1585,
+            "changed": 7
+          },
+          {
+            "edit": 2,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 2333,
+            "previous": 1592,
+            "changed": 8
+          },
+          {
+            "edit": 3,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 20,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 2668,
+            "previous": 1935,
+            "changed": 8
+          },
+          {
+            "edit": 3,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 3066,
+            "previous": 2333,
+            "changed": 8
+          },
+          {
+            "edit": 4,
+            "command": "edit 4 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "batch",
+            "operations": {
+              "puts": 120,
+              "gets": 100,
+              "forces": 16,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 22,
+              "edgeSignals": 34,
+              "edgeAlignments": 11,
+              "alignedRepairs": 9,
+              "repairChecks": 14
+            },
+            "eventEnd": 3527,
+            "previous": 2668,
+            "changed": 7
+          },
+          {
+            "edit": 4,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 3925,
+            "previous": 3066,
+            "changed": 7
+          },
+          {
+            "edit": 5,
+            "command": "edit 4 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "batch",
+            "operations": {
+              "puts": 120,
+              "gets": 100,
+              "forces": 16,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 22,
+              "edgeSignals": 19,
+              "edgeAlignments": 11,
+              "alignedRepairs": 9,
+              "repairChecks": 14
+            },
+            "eventEnd": 4371,
+            "previous": 3527,
+            "changed": 7
+          },
+          {
+            "edit": 5,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 4769,
+            "previous": 3925,
+            "changed": 7
+          },
+          {
+            "edit": 6,
+            "command": "edit 7 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "batch",
+            "operations": {
+              "puts": 16,
+              "gets": 12,
+              "forces": 3,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 5,
+              "edgeSignals": 2,
+              "edgeAlignments": 4,
+              "alignedRepairs": 4,
+              "repairChecks": 4
+            },
+            "eventEnd": 4841,
+            "previous": 4371,
+            "changed": 1
+          },
+          {
+            "edit": 6,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 1,
+              "repairChecks": 1
+            },
+            "eventEnd": 4848,
+            "previous": 4769,
+            "changed": 0
+          },
+          {
+            "edit": 7,
+            "command": "edit 7 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 7,
+            "command": "batch",
+            "operations": {
+              "puts": 40,
+              "gets": 40,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 11,
+              "edgeSignals": 17,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 5089,
+            "previous": 4841,
+            "changed": 5
+          },
+          {
+            "edit": 7,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 5487,
+            "previous": 4848,
+            "changed": 6
+          },
+          {
+            "edit": 8,
+            "command": "edit 15 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 8,
+            "command": "batch",
+            "operations": {
+              "puts": 24,
+              "gets": 28,
+              "forces": 4,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 6,
+              "edgeSignals": 8,
+              "edgeAlignments": 5,
+              "alignedRepairs": 4,
+              "repairChecks": 7
+            },
+            "eventEnd": 5636,
+            "previous": 5089,
+            "changed": 5
+          },
+          {
+            "edit": 8,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 6034,
+            "previous": 5487,
+            "changed": 5
+          },
+          {
+            "edit": 9,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 9,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 38,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 6388,
+            "previous": 5636,
+            "changed": 8
+          },
+          {
+            "edit": 9,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 6786,
+            "previous": 6034,
+            "changed": 8
+          },
+          {
+            "edit": 10,
+            "command": "edit 15 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 10,
+            "command": "batch",
+            "operations": {
+              "puts": 24,
+              "gets": 28,
+              "forces": 4,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 6,
+              "edgeSignals": 8,
+              "edgeAlignments": 5,
+              "alignedRepairs": 4,
+              "repairChecks": 7
+            },
+            "eventEnd": 6934,
+            "previous": 6388,
+            "changed": 5
+          },
+          {
+            "edit": 10,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 7332,
+            "previous": 6786,
+            "changed": 5
+          },
+          {
+            "edit": 11,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 11,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 20,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 7668,
+            "previous": 6934,
+            "changed": 8
+          },
+          {
+            "edit": 11,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 8066,
+            "previous": 7332,
+            "changed": 8
+          },
+          {
+            "edit": 12,
+            "command": "edit 7 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 12,
+            "command": "batch",
+            "operations": {
+              "puts": 40,
+              "gets": 40,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 11,
+              "edgeSignals": 14,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 8303,
+            "previous": 7668,
+            "changed": 6
+          },
+          {
+            "edit": 12,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 8701,
+            "previous": 8066,
+            "changed": 6
+          }
+        ],
+        "totals": {
+          "puts": 1173,
+          "gets": 3186,
+          "forces": 198,
+          "misses": 81,
+          "reevaluations": 32,
+          "reuses": 191,
+          "edgeSignals": 255,
+          "edgeAlignments": 104,
+          "alignedRepairs": 82,
+          "repairChecks": 136
+        },
+        "events": 8701,
+        "checkpoints": 26
+      },
+      "early": {
+        "steps": [
+          {
+            "edit": 0,
+            "command": "setup",
+            "operations": {
+              "puts": 57,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 0,
+            "command": "observe",
+            "operations": {
+              "puts": 256,
+              "gets": 347,
+              "forces": 56,
+              "misses": 56,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 1197,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 0,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 1,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 1396,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "edit 0 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 1,
+            "command": "batch",
+            "operations": {
+              "puts": 80,
+              "gets": 60,
+              "forces": 11,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 11,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 1585,
+            "previous": 1197,
+            "changed": 0
+          },
+          {
+            "edit": 2,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 2,
+            "command": "panel",
+            "operations": {
+              "puts": 96,
+              "gets": 270,
+              "forces": 14,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 19,
+              "edgeSignals": 27,
+              "edgeAlignments": 10,
+              "alignedRepairs": 8,
+              "repairChecks": 13
+            },
+            "eventEnd": 2322,
+            "previous": 1396,
+            "changed": 8
+          },
+          {
+            "edit": 2,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 2324,
+            "previous": 1585,
+            "changed": 8
+          },
+          {
+            "edit": 3,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 20,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 2660,
+            "previous": 2324,
+            "changed": 7
+          },
+          {
+            "edit": 4,
+            "command": "edit 4 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "batch",
+            "operations": {
+              "puts": 120,
+              "gets": 100,
+              "forces": 16,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 22,
+              "edgeSignals": 34,
+              "edgeAlignments": 11,
+              "alignedRepairs": 9,
+              "repairChecks": 14
+            },
+            "eventEnd": 3119,
+            "previous": 2660,
+            "changed": 6
+          },
+          {
+            "edit": 5,
+            "command": "edit 4 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "panel",
+            "operations": {
+              "puts": 120,
+              "gets": 293,
+              "forces": 17,
+              "misses": 2,
+              "reevaluations": 4,
+              "reuses": 23,
+              "edgeSignals": 17,
+              "edgeAlignments": 12,
+              "alignedRepairs": 9,
+              "repairChecks": 16
+            },
+            "eventEnd": 3956,
+            "previous": 2322,
+            "changed": 8
+          },
+          {
+            "edit": 5,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 3958,
+            "previous": 3119,
+            "changed": 7
+          },
+          {
+            "edit": 6,
+            "command": "edit 7 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "batch",
+            "operations": {
+              "puts": 16,
+              "gets": 12,
+              "forces": 3,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 5,
+              "edgeSignals": 2,
+              "edgeAlignments": 4,
+              "alignedRepairs": 4,
+              "repairChecks": 4
+            },
+            "eventEnd": 4031,
+            "previous": 3958,
+            "changed": 0
+          },
+          {
+            "edit": 7,
+            "command": "edit 7 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 7,
+            "command": "panel",
+            "operations": {
+              "puts": 40,
+              "gets": 233,
+              "forces": 7,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 12,
+              "edgeSignals": 17,
+              "edgeAlignments": 10,
+              "alignedRepairs": 8,
+              "repairChecks": 13
+            },
+            "eventEnd": 4667,
+            "previous": 3956,
+            "changed": 6
+          },
+          {
+            "edit": 7,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 4669,
+            "previous": 4031,
+            "changed": 6
+          },
+          {
+            "edit": 8,
+            "command": "edit 15 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 8,
+            "command": "batch",
+            "operations": {
+              "puts": 24,
+              "gets": 28,
+              "forces": 4,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 6,
+              "edgeSignals": 8,
+              "edgeAlignments": 5,
+              "alignedRepairs": 4,
+              "repairChecks": 7
+            },
+            "eventEnd": 4818,
+            "previous": 4669,
+            "changed": 4
+          },
+          {
+            "edit": 9,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 9,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 38,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 5170,
+            "previous": 4818,
+            "changed": 7
+          },
+          {
+            "edit": 10,
+            "command": "edit 15 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 10,
+            "command": "panel",
+            "operations": {
+              "puts": 24,
+              "gets": 221,
+              "forces": 5,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 7,
+              "edgeSignals": 6,
+              "edgeAlignments": 6,
+              "alignedRepairs": 4,
+              "repairChecks": 9
+            },
+            "eventEnd": 5710,
+            "previous": 4667,
+            "changed": 8
+          },
+          {
+            "edit": 10,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 1,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 5712,
+            "previous": 5170,
+            "changed": 5
+          },
+          {
+            "edit": 11,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 11,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 20,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 6048,
+            "previous": 5712,
+            "changed": 7
+          },
+          {
+            "edit": 12,
+            "command": "edit 7 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 12,
+            "command": "batch",
+            "operations": {
+              "puts": 40,
+              "gets": 40,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 11,
+              "edgeSignals": 14,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 6283,
+            "previous": 6048,
+            "changed": 5
+          }
+        ],
+        "totals": {
+          "puts": 1173,
+          "gets": 2028,
+          "forces": 184,
+          "misses": 81,
+          "reevaluations": 26,
+          "reuses": 175,
+          "edgeSignals": 244,
+          "edgeAlignments": 96,
+          "alignedRepairs": 80,
+          "repairChecks": 122
+        },
+        "events": 6283,
+        "checkpoints": 18
+      },
+      "pause": {
+        "steps": [
+          {
+            "edit": 0,
+            "command": "setup",
+            "operations": {
+              "puts": 57,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 0,
+            "command": "observe",
+            "operations": {
+              "puts": 256,
+              "gets": 347,
+              "forces": 56,
+              "misses": 56,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 1197,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 0,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 1,
+              "reevaluations": 0,
+              "reuses": 1,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            },
+            "eventEnd": 1396,
+            "previous": null,
+            "changed": 0
+          },
+          {
+            "edit": 1,
+            "command": "edit 0 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 1,
+            "command": "batch",
+            "operations": {
+              "puts": 80,
+              "gets": 60,
+              "forces": 11,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 11,
+              "edgeSignals": 2,
+              "edgeAlignments": 2,
+              "alignedRepairs": 2,
+              "repairChecks": 2
+            },
+            "eventEnd": 1585,
+            "previous": 1197,
+            "changed": 0
+          },
+          {
+            "edit": 2,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 2,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 27,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 1926,
+            "previous": 1585,
+            "changed": 7
+          },
+          {
+            "edit": 2,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 2324,
+            "previous": 1396,
+            "changed": 8
+          },
+          {
+            "edit": 3,
+            "command": "release",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 3,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "edit 4 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 4,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "edit 4 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 5,
+            "command": "panel",
+            "operations": {
+              "puts": 96,
+              "gets": 270,
+              "forces": 14,
+              "misses": 2,
+              "reevaluations": 3,
+              "reuses": 19,
+              "edgeSignals": 20,
+              "edgeAlignments": 10,
+              "alignedRepairs": 8,
+              "repairChecks": 13
+            },
+            "eventEnd": 3063,
+            "previous": 2324,
+            "changed": 8
+          },
+          {
+            "edit": 6,
+            "command": "edit 7 same",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "batch",
+            "operations": {
+              "puts": 0,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 0,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 6,
+            "command": "observe",
+            "operations": {
+              "puts": 16,
+              "gets": 12,
+              "forces": 3,
+              "misses": 2,
+              "reevaluations": 0,
+              "reuses": 5,
+              "edgeSignals": 2,
+              "edgeAlignments": 4,
+              "alignedRepairs": 4,
+              "repairChecks": 4
+            },
+            "eventEnd": 3135,
+            "previous": 1926,
+            "changed": 7
+          },
+          {
+            "edit": 7,
+            "command": "edit 7 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 7,
+            "command": "batch",
+            "operations": {
+              "puts": 40,
+              "gets": 40,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 11,
+              "edgeSignals": 17,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 3374,
+            "previous": 3135,
+            "changed": 5
+          },
+          {
+            "edit": 7,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 3772,
+            "previous": 3063,
+            "changed": 6
+          },
+          {
+            "edit": 8,
+            "command": "edit 15 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 5,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 8,
+            "command": "batch",
+            "operations": {
+              "puts": 24,
+              "gets": 28,
+              "forces": 4,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 6,
+              "edgeSignals": 8,
+              "edgeAlignments": 5,
+              "alignedRepairs": 4,
+              "repairChecks": 7
+            },
+            "eventEnd": 3921,
+            "previous": 3374,
+            "changed": 5
+          },
+          {
+            "edit": 9,
+            "command": "edit 0 new",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 2,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 9,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 20,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 4255,
+            "previous": 3921,
+            "changed": 7
+          },
+          {
+            "edit": 10,
+            "command": "edit 15 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 10,
+            "command": "batch",
+            "operations": {
+              "puts": 24,
+              "gets": 28,
+              "forces": 4,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 6,
+              "edgeSignals": 6,
+              "edgeAlignments": 5,
+              "alignedRepairs": 4,
+              "repairChecks": 7
+            },
+            "eventEnd": 4399,
+            "previous": 4255,
+            "changed": 4
+          },
+          {
+            "edit": 10,
+            "command": "panel",
+            "operations": {
+              "puts": 0,
+              "gets": 193,
+              "forces": 2,
+              "misses": 0,
+              "reevaluations": 1,
+              "reuses": 2,
+              "edgeSignals": 0,
+              "edgeAlignments": 1,
+              "alignedRepairs": 0,
+              "repairChecks": 2
+            },
+            "eventEnd": 4797,
+            "previous": 3772,
+            "changed": 8
+          },
+          {
+            "edit": 11,
+            "command": "edit 0 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 3,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 11,
+            "command": "batch",
+            "operations": {
+              "puts": 96,
+              "gets": 77,
+              "forces": 13,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 18,
+              "edgeSignals": 20,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 5133,
+            "previous": 4399,
+            "changed": 8
+          },
+          {
+            "edit": 12,
+            "command": "edit 7 orig",
+            "operations": {
+              "puts": 1,
+              "gets": 0,
+              "forces": 0,
+              "misses": 0,
+              "reevaluations": 0,
+              "reuses": 0,
+              "edgeSignals": 4,
+              "edgeAlignments": 0,
+              "alignedRepairs": 0,
+              "repairChecks": 0
+            }
+          },
+          {
+            "edit": 12,
+            "command": "batch",
+            "operations": {
+              "puts": 40,
+              "gets": 40,
+              "forces": 6,
+              "misses": 2,
+              "reevaluations": 2,
+              "reuses": 11,
+              "edgeSignals": 14,
+              "edgeAlignments": 9,
+              "alignedRepairs": 8,
+              "repairChecks": 11
+            },
+            "eventEnd": 5368,
+            "previous": 5133,
+            "changed": 5
+          }
+        ],
+        "totals": {
+          "puts": 933,
+          "gets": 1828,
+          "forces": 151,
+          "misses": 77,
+          "reevaluations": 20,
+          "reuses": 130,
+          "edgeSignals": 171,
+          "edgeAlignments": 74,
+          "alignedRepairs": 62,
+          "repairChecks": 94
+        },
+        "events": 5368,
+        "checkpoints": 15
+      }
+    }
+  }
+]
