@@ -191,6 +191,7 @@ with sync_playwright() as pw:
         page.locator('#clear-crossings').click()
         assert page.locator('#crossings tbody tr:visible').count()==87
         page.goto(Path('reports/036/index.html').resolve().as_uri())
+        page.locator('#historyBox36 > summary').click()
         assert page.locator('#sessions tr').count()==8
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         def at(i):
