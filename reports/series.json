@@ -311,6 +311,6 @@
     "subtitle": "Ordinary Adapton, hybrid programs and Jane Street Incremental",
     "date": "2026-12-26",
     "kind": "Implementation report",
-    "blurb": "How many jobs actually wait together during type checking? Compare a small queue per region with two bucket queues and Jane Street Incremental on ordinary edits and edits with many distant uses."
+    "blurb": "Does fast repair carry over to different binders? Compare Standing and Incremental in Chrome, then try the proposed observer contract against an explicit sequence of ordinary demands."
   }
 ]
