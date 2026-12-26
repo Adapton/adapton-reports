@@ -58,6 +58,16 @@ with sync_playwright() as pw:
             if key != 'sort':
                 check(page, key, True)
             print(width, key, 'passed')
+        proof = page.locator('#witness')
+        assert proof.inner_text() == 'Facts 1 → 3 → 5'
+        for fact, answer in [(1, 'Facts 2 → 4 → 5'), (5, 'No grounded proof'),
+                             (5, 'Facts 2 → 4 → 5'), (1, 'Facts 1 → 3 → 5')]:
+            page.locator(f'[data-fact="{fact}"]').click()
+            assert proof.inner_text() == answer
+            assert page.locator('#truth').inner_text() == ('false' if answer.startswith('No') else 'true')
+        for order in ['add', 'drop']:
+            page.locator(f'[data-order="{order}"]').click()
+            assert ('cycle' in page.locator('#middle').inner_text()) == (order == 'add')
         assert not errors, errors
         page.close()
     browser.close()
