@@ -303,5 +303,14 @@
     "date": "2026-12-26",
     "kind": "Implementation report",
     "blurb": "Two legal graphs differ by one reversed dependency. Follow one reversal through named Adapton thunks and Jane Street Incremental selectors. See when a transition fails, when coordination is cheap and when a snapshot costs a full scan. A tabled Datalog client tests what happens when goals share work."
+  },
+  {
+    "n": 36,
+    "wip": true,
+    "title": "Where should Adapton use standing demand?",
+    "subtitle": "Ordinary Adapton, hybrid programs and Jane Street Incremental",
+    "date": "2026-12-26",
+    "kind": "Implementation report",
+    "blurb": "Keep the type checker and change its schedule. Compare opening and repair costs, then change the graph itself. Follow two observers as they share work and separate. Which parts of Incremental can a hybrid recover, and which guarantees still need experiments?"
   }
 ]
