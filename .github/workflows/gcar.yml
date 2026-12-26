@@ -1,7 +1,7 @@
 name: GCAR replays
 on:
   pull_request:
-    paths: ['reports/034/**', 'tools/check_gcar.py', '.github/workflows/gcar.yml']
+    paths: ['reports/034/**', 'reports/035/**', 'tools/check_gcar.py', '.github/workflows/gcar.yml']
 permissions:
   contents: read
 jobs:

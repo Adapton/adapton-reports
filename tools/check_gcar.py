@@ -68,6 +68,48 @@ with sync_playwright() as pw:
         for order in ['add', 'drop']:
             page.locator(f'[data-order="{order}"]').click()
             assert ('cycle' in page.locator('#middle').inner_text()) == (order == 'add')
+        scene = page.locator('#reversal')
+        for start in range(2):
+            scene.locator('#revstart').select_option(str(start))
+            for first in range(2):
+                scene.locator('#revfirst').select_option(str(first))
+                for step in range(9):
+                    scene.locator('input').fill(str(step))
+                    labels = scene.locator('.tag').all_text_contents()
+                    assert len(labels) == 3 and labels[0] == labels[2]
+                    if step in (4, 8):
+                        failed = first != start
+                        assert labels[1] == (('Cycle exception' if failed else labels[0])
+                            if step == 4 else ('Not reached' if failed else 'Cycle exception'))
+        scene.locator('.play').click()
+        scene.locator('.play').click()
+        scene.locator('.jump').click()
+        assert scene.locator('input').input_value() == '5'
+        page.goto(Path('reports/035/index.html').resolve().as_uri())
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.evaluate("""() => {
+          function set(id,value){
+            const el=document.getElementById(id)
+            el.value=value
+            el.dispatchEvent(new Event('change'))
+          }
+          for(const env of ['native','chrome']){
+            set('build',env)
+            for(const i of [0,1])for(const r of [0,1])for(const o of [0,1]){
+              set('start',i);set('make',r);set('observe',o)
+              if(document.querySelectorAll('#outcomes tr').length!==7)throw Error('missing trial')
+            }
+            set('env',env)
+            for(const p of ['flip','coarse','switch','hidden','share','swap']){
+              set('pattern',p)
+              for(const opt of document.querySelectorAll('#size option')){
+                set('size',opt.value)
+                for(const e of [0,1,4,12,48,120])set('edit',e)
+                if(document.querySelectorAll('#bars>div').length<3)throw Error('missing comparison')
+              }
+            }
+          }
+        }""")
         assert not errors, errors
         page.close()
     browser.close()
