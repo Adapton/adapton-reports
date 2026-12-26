@@ -9,6 +9,7 @@
   const med=x=>[...x].sort((a,b)=>a-b)[1];
   const key=()=>controls.map(el=>el.value).join('-');
   const set=k=>k.split('-').forEach((v,i)=>controls[i].value=v);
+  const rival=()=>controls[1].value==='rust'?'Rust Incremental':'JSI';
   const current=()=>data[key()];
   const limit=()=>Number($('range').value);
   const otherLead=d=>{
@@ -23,7 +24,7 @@
     const [p,r,f]=k.split('-'), row=document.createElement('tr');
     const label=Array.from(controls[0].options).find(o=>o.value===p).text;
     const [a,b]=d.repair[2].map(med);
-    row.innerHTML='<td><a href="#crossovers" aria-label="'+label+' '+r+' every '+f+' edits">'+label+'</a></td><td>'+(r==='native'?'Native':'Chrome')+
+    row.innerHTML='<td><a href="#crossovers" aria-label="'+label+' '+r+' every '+f+' edits">'+label+'</a></td><td>'+(r==='native'?'OCaml':r==='rust'?'Rust':'Chrome')+
       '</td><td>'+f+'</td><td>'+fmt(d.lead[0])+'</td><td>'+fmt(d.lead[1])+'</td>'+
       pick(d.a[3200],d.b[3200])+pick(a,b);
     row.querySelector('a').onclick=()=>{set(k);$('range').value='3200';draw(true)};
@@ -70,11 +71,14 @@
   let markers=[];
   function inspect(){
     const i=+$('cursor').value, {a,b}=current();
-    $('value').textContent='Edit '+fmt(i)+'  ·  Standing '+ms(a[i])+' ms  ·  JSI '+ms(b[i])+' ms  ·  '+sign(pct(a[i],b[i]));
+    $('value').textContent='Edit '+fmt(i)+'  ·  Standing '+ms(a[i])+' ms  ·  '+rival()+' '+ms(b[i])+' ms  ·  '+sign(pct(a[i],b[i]));
     markers.forEach(mark=>mark(i));
   }
   function draw(reset){
     const d=current(),peer=otherLead(d);
+    $('legend').textContent=rival()+' · dashed';
+    $('legend').href=controls[1].value==='rust'?'#rust36':'#peer36';
+    $('baseline').textContent=rival();
     $('cursor').max=limit();
     if(reset)$('cursor').value=limit();
     markers=[chart($('times'),false),chart($('gap'),true)];
@@ -82,17 +86,18 @@
     const pairs=d.repair.map(vals=>vals.map(med));
     const delta=d.final[0].map((x,i)=>sign(pct(x,d.final[1][i])));
     $('outcome').innerHTML='<h4>Through edit 3,200 · full session</h4><p>First / sustained lead &nbsp; <b>Standing</b> '+
-      d.lead.map(fmt).join(' / ')+' &nbsp; <b>JSI</b> '+peer.map(fmt).join(' / ')+
+      d.lead.map(fmt).join(' / ')+' &nbsp; <b>'+rival()+'</b> '+peer.map(fmt).join(' / ')+
       '</p><p>First / sustained inside ±5% &nbsp; <b>'+d.band.map(fmt).join(' / ')+
       '</b> &nbsp; Within the +5% ceiling from edit &nbsp; <b>'+fmt(d.ceiling)+'</b></p>'+
-      '<div class="scroll"><table><thead><tr><th>Interval</th><th>Standing (ms)</th><th>JSI (ms)</th><th>Gap</th></tr></thead><tbody>'+
+      '<div class="scroll"><table><thead><tr><th>Interval</th><th>Standing (ms)</th><th>'+rival()+' (ms)</th><th>Gap</th></tr></thead><tbody>'+
       [[d.a[0],d.b[0]],...pairs,[d.a[3200],d.b[3200]]].map(([a,b],i)=>'<tr><td>'+
       ['Opening','Edits 1–128','129–1,152','1,153–3,200','Whole session'][i]+'</td><td>'+ms(a)+'</td><td>'+ms(b)+'</td>'+pick(a,b)+'</tr>').join('')+
       '</tbody></table></div><p>Full-session gaps by seed (17, 42, 73) &nbsp; '+delta.join(' · ')+
-      '. Median individual repair in microseconds (Standing / JSI) &nbsp; '+d.single.map(x=>med(x).toFixed(1)).join(' / ')+
+      '. Median individual repair in microseconds (Standing / '+rival()+') &nbsp; '+d.single.map(x=>med(x).toFixed(1)).join(' / ')+
       '. A zero reflects timer resolution. Interval medians need not sum to the median total.</p>';
   }
-  set('scope-native-9');
+  set(location.hash==='#rustplots'?'scope-rust-9':'scope-native-9');
+  $('rustlink').onclick=()=>{set('scope-rust-9');draw(true)};
   for(const el of [...controls,$('range')])el.onchange=()=>draw(true);
   $('cursor').oninput=inspect;
   window.addEventListener('resize',()=>draw(false));

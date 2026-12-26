@@ -2,7 +2,7 @@
 import csv, gzip, json
 from statistics import median
 from pathlib import Path
-from itertools import product
+from itertools import product, accumulate
 
 here = Path(__file__).resolve().parent
 cases = ['scope100','reach','scope','single']
@@ -25,11 +25,22 @@ for case in cases:
             assert name==case and k not in rows and len(t)==3201 and t==sorted(t) and t[0]>0
             rows[k]=t
 assert len(rows)==1200 and len(observed)==24
+# Lossless deltas in nanoseconds, converted to microseconds for both plots.
+for case in cases:
+    with gzip.open(here/f'rust-{case}.gz','rt') as f:
+        for line in f:
+            seed,period,trial,engine,checksum,dt=json.loads(line)
+            assert engine in ('standing','peer') and 0 <= trial < 10
+            assert observed[case,seed,str(period)]==checksum
+            k=(case,'rust',seed,trial,'direct' if engine=='standing' else 'peer',str(period))
+            assert k not in rows and len(dt)==3201 and dt[0]>0 and min(dt)>=0
+            rows[k]=[n/1000 for n in accumulate(dt)]
+assert len(rows)==1680
 def curve(c,r,p,e,seed):
-    runs=[rows[c,r,seed,i,e,p] for i in range(5)]
+    runs=[rows[c,r,seed,i,e,p] for i in range(10 if r=='rust' else 5)]
     return [median(xs) for xs in zip(*runs)]
 def stat(c,r,p,e,fn):
-    return [median(fn(rows[c,r,s,i,e,p]) for i in range(5)) for s in seeds]
+    return [median(fn(rows[c,r,s,i,e,p]) for i in range(10 if r=='rust' else 5)) for s in seeds]
 def first_last(flags):
     return [next((i for i,v in enumerate(flags) if v),None),
             len(flags)-next((i for i,v in enumerate(reversed(flags)) if not v),len(flags)) if flags[-1] else None]
@@ -39,7 +50,7 @@ out={}
 with (here/'crossovers.csv').open('w',newline='') as f:
     w=csv.writer(f)
     w.writerow('case runtime period first_lead sustained_lead first_within_5 sustained_within_5 sustained_ceiling open_pct edit128_pct edit1152_pct edit3200_pct repair129_1152_pct repair1153_3200_pct final_seed17_pct final_seed42_pct final_seed73_pct'.split())
-    for c,r,p in product(cases,['native','chrome'],['9','33']):
+    for c,r,p in product(cases,['native','chrome','rust'],['9','33']):
         def pair(fn):
             return [stat(c,r,p,e,fn) for e in ('direct','peer')]
         a,b=[[median(v) for v in zip(*(curve(c,r,p,e,s) for s in seeds))] for e in ('direct','peer')]
