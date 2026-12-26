@@ -307,10 +307,10 @@
   {
     "n": 36,
     "wip": true,
-    "title": "Where should Adapton use standing demand?",
-    "subtitle": "Ordinary Adapton, hybrid programs and Jane Street Incremental",
+    "title": "v9 — Hybrid Adapton",
+    "subtitle": "Standing within 5% of Jane Street Incremental",
     "date": "2026-12-26",
     "kind": "Implementation report",
-    "blurb": "A standing editor and an ordinary Problems panel share a type checker in OCaml, Rust and Lean. Step through who repairs it first, and see when fixed-region Standing comes close to Incremental."
+    "blurb": "An editor and a Problems panel share a type checker. Compare cumulative times from opening through 3,200 edits, find sustained leads and see which native and browser runs meet the 5% target."
   }
 ]

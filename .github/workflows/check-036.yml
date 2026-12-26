@@ -1,0 +1,59 @@
+name: Report 036 replay and layout
+on:
+  pull_request:
+    paths: ['reports/036/**', '.github/workflows/check-036.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Rebuild measured curves
+        run: |
+          python3 reports/036/crossovers.py
+          git diff --exit-code -- reports/036/curves.js reports/036/crossovers.csv
+          python3 tools/make_report_site.py _site
+      - name: Check the index, crossover controls and historical links
+        run: |
+          python3 -m venv /tmp/layout
+          /tmp/layout/bin/pip install playwright==1.55.0
+          /tmp/layout/bin/python - <<'PY'
+          from pathlib import Path
+          import shutil
+          from playwright.sync_api import sync_playwright
+          site = Path('_site').resolve()
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+              for width, theme in [(390,'dark'), (1366,'light')]:
+                  page = browser.new_page(viewport={'width':width, 'height':900}, color_scheme=theme)
+                  errors = []
+                  page.on('pageerror', lambda e: errors.append(str(e)))
+                  page.goto((site/'index.html').as_uri())
+                  assert 'Hybrid Adapton' in page.locator('body').inner_text()
+                  page.goto((site/'036/index.html').as_uri())
+                  assert page.locator('#all36 tbody tr').count() == 16
+                  assert page.locator('#times36 path').count()==2 and page.locator('#gap36 path').count()==1
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+                  for runtime in ['native','chrome']:
+                      page.select_option('#runtime36', runtime)
+                      for case in ['single','scope','scope100','reach']:
+                          page.select_option('#program36',case)
+                          for period in ['9','33']:
+                              page.select_option('#period36',period)
+                              for n in ['128','1152','3200']:
+                                  page.select_option('#range36',n)
+                                  assert page.locator('#cursor36').input_value()==n
+                                  assert 'NaN' not in page.locator('#session36').inner_text()
+                  page.locator('#cursor36').press('Home')
+                  assert 'Edit 0 ' in page.locator('#value36').inner_text()
+                  page.locator('#all36 a').first.click()
+                  assert page.locator('#cursor36').input_value()=='3200'
+                  page.goto((site/'036/index.html').as_uri()+'#mixed')
+                  page.wait_for_selector('#mixed',state='visible')
+                  assert not errors, errors
+                  page.close()
+              browser.close()
+          PY

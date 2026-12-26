@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>036 · Where should Adapton use standing demand? | Adapton</title>
+<title>036 · v9 — Hybrid Adapton | Adapton</title>
 <style>
 :root{color-scheme:light dark;--bg:#f9f8f3;--ink:#132f37;--paper:#fffefa;--line:#c5d4d2;--soft:#e6efea;--mute:#496068;--green:#006957;--violet:#7050a0;--alert:#ab266e}
 @media(prefers-color-scheme:dark){:root{--bg:#0e2026;--paper:#152c33;--ink:#eaf2ed;--soft:#1d3a40;--line:#39555b;--mute:#b5c7c6;--green:#80dbbe;--violet:#c1a5ed;--alert:#fa93cd}}
@@ -13,21 +13,102 @@ select,button{background:var(--paper);border:1px solid var(--line);color:inherit
 #repair-panel h4{margin:22px 0 8px}#repair-panel details{margin:12px 0}.rp-row{display:grid;grid-template-columns:125px 1fr 156px;align-items:center;gap:10px;font-size:15px;min-height:36px;font-variant-numeric:tabular-nums}.rp-track{height:15px;background:var(--soft);position:relative}.rp-track span{position:absolute;height:100%;left:0;top:0}.rp-track i{position:absolute;top:-4px;height:23px;border-right:2px solid var(--ink)}.rp-num{text-align:right}#rp-counts p{margin:8px 0;font-size:16px}@media(max-width:610px){.rp-row{grid-template-columns:1fr auto;gap:4px;margin:12px 0}.rp-track{grid-column:1/3;grid-row:2}}
 
 #mixed-panel label{flex-wrap:wrap;max-width:100%}#mixed-panel select{min-width:0;max-width:100%}#mixed-panel button:disabled{opacity:.5}#mix-rows th{min-width:140px}#mix-rows td{min-width:64px}
-#audit-panel label{flex-wrap:wrap;max-width:100%}#audit-panel select{min-width:0;max-width:100%}#audit-panel [hidden]{display:none}#audit-panel button:disabled{opacity:.5}#audit-panel td:first-child{min-width:85px}</style></head><body>
-<header><a href="../">← Adapton implementation notes</a><nav><a href="#setup">Setup</a><a href="#results">Results</a><a href="#buf-detail">Compare</a><a href="#blocks">First pass</a><a href="#readiness">Standard readiness</a><a href="#observer-audit">Checkpoints</a><a href="#initial">Appendices</a><a href="#appendix">Code</a></nav></header>
-<main><p class="meta">Report 036 · Implementation report · Work in progress · 26 December 2026</p>
-<h1>Where should Adapton use standing demand?</h1>
-<div class="lead">Who repairs a shared type checker when the Problems panel opens?</div>
-
+#audit-panel label{flex-wrap:wrap;max-width:100%}#audit-panel select{min-width:0;max-width:100%}#audit-panel [hidden]{display:none}#audit-panel button:disabled{opacity:.5}#audit-panel td:first-child{min-width:85px}
+#session36{margin:2rem 0;padding:18px clamp(10px,2vw,24px);background:var(--paper);border:1px solid var(--line);border-radius:10px}
+#session36 .controls label{flex-direction:column;align-items:flex-start;gap:3px;font-size:14px}
+#session36 select{color:var(--ink);max-width:100%}
+#session36 figure{margin:16px 0 20px}
+#session36 svg{touch-action:pan-y;cursor:crosshair}
+#session36 figcaption{margin:0}
+#session36 input{display:block;margin:10px 0 20px}
+#value36{font-size:16px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums;display:block}
+#session36 td,#all36 td{font-variant-numeric:tabular-nums;white-space:nowrap}
+#all36 td:nth-child(n+3),#all36 th:nth-child(n+3),#session36 td:not(:first-child),#session36 th:not(:first-child){text-align:right}
+.band36{background:var(--soft);color:var(--green)}
+.miss36{color:var(--alert);font-weight:700}
+.fast36{color:var(--green);font-weight:700}
+#historyBox36>summary{padding:14px;background:var(--soft);font-weight:600}
+#historyBox36 h2{font-size:29px}
+@media(max-width:560px){#session36 .controls{gap:8px}#session36 .controls label{width:100%}#session36 select{width:100%}#session36 .legend{gap:6px 14px}#session36 figcaption{font-size:13px}}
+</style></head><body>
+<header><a href="../">← Adapton implementation notes</a><nav><a href="#setup">Setup</a><a href="#results">Results</a><a href="#crossovers">Crossovers</a><a href="#scores">All runs</a><a href="#evidence36">Reproduce</a><a href="#history36">Appendices</a></nav></header>
+<main>
+<p class="meta">Report 036 · Implementation report · Work in progress · 26 December 2026</p>
+<h1>v9 — Hybrid Adapton</h1>
+<div class="lead">Standing within 5% of Jane Street Incremental</div>
+<p class="note" id="headline36"><b>At the end of 3,200 edits, Standing was no more than 5% slower than JSI across all 16 comparisons.</b> Fourteen median session totals were within ±5%. Standing was faster by more than 5% in the other two. For the last 2,048 repairs alone, two Chrome comparisons exceeded the ceiling. <a href="#crossovers">Explore the crossovers</a> · <a href="#scores">Check every case</a></p>
 <h2 id="abstract">Abstract</h2>
+<p>An editor needs current diagnostics after each edit. A Problems panel wants them only when it opens. Hybrid Adapton lets the editor keep a standing demand while the panel asks for the same computation on demand. We compare a fixed graph in OCaml with Jane Street Incremental (JSI), measuring the entire session and the cost of later edits separately. Standing often opens faster. Incremental can recover that cost over many edits, and changing the panel schedule can change which system stays ahead. The results support an editor trial. Actual Hazel latency remains an open question.</p>
+<h2 id="introduction">Introduction</h2>
+<p>Consider a program that binds <code>x</code> to an integer, shadows it with a Boolean, and then uses <code>x</code>. Removing the second binding changes the type at the use. Restoring it changes the type back. A later binding can stop the change from propagating. A use far away can also keep it relevant across many chunks of source.</p>
+<p>The editor pays once to open the program and repeatedly to repair it. If Standing opens faster but repairs more slowly, when does JSI catch up? How often do the two stay close when a second reader asks for diagnostics?</p>
+<h2 id="setup">Techniques and experimental setup</h2>
+<h3>What does v9 guarantee?</h3>
+<p>Observing a named root forces it immediately. At the end of a batch the editor forces live registrations in order. A panel can force that same root before the batch ends, or after the editor releases it. If the panel goes first it can do the repair. <a href="https://github.com/Adapton/adapton-consensus/blob/v9/standard/standing-v9.md">Standard v9</a> specifies those observations. The <a href="#mixed">shared checker replay</a> checks this behavior separately from timing. The fixed graph and direct reader below are experimental OCaml optimizations.</p>
+<h3>What do the two lines measure?</h3>
+<p>Both clients keep the same fixed dependency structure. A chunk receives the visible bindings, checks its slots, and passes the resulting bindings forward. A balanced tree joins the output arrays. Each use records the nearest binder’s one-based position, positive for integer and negative for Boolean. A definition or omitted slot contributes zero. The editor requests the complete tree after every edit. Flattening and oracle checks happen outside the timed trials.</p>
+<ul>
+<li id="standing36"><a href="https://github.com/Adapton/adapton-ml/blob/573f9b449a911494a4cc68fc8f18abf9b9ac596d/tools/standing/boundary.py"><b>Standing Adapton</b></a> builds a fixed region with owned inputs, registers its result and stabilizes the group after every change. A named panel uses <a href="https://github.com/Adapton/adapton-ml/blob/573f9b449a911494a4cc68fc8f18abf9b9ac596d/src/standing.ml"><code>Standing.observe_reader</code></a> to read the result directly. A write can invalidate that reader even when the resulting value compares equal.</li>
+<li id="peer36"><a href="https://github.com/Adapton/adapton-ml/blob/573f9b449a911494a4cc68fc8f18abf9b9ac596d/tools/report030/polished/scope.ml"><b>JSI</b></a> builds the same graph with Incremental variables and map nodes. It stabilizes and reads its observer after each edit. The panel reads the same observer. Both panels count negative entries in the edited chunk, starting with the first target chunk at opening. This comparison measures two incremental clients. It does not establish a crossover against fresh execution.</li>
+</ul>
+<h3>Which edits and costs count?</h3>
+<p>The <a href="https://github.com/Adapton/adapton-ml/blob/573f9b449a911494a4cc68fc8f18abf9b9ac596d/tools/report030/polished/single.ml">one-name</a> and <a href="https://github.com/Adapton/adapton-ml/blob/573f9b449a911494a4cc68fc8f18abf9b9ac596d/tools/report030/polished/scope.ml">eight-name</a> programs have 50,000 slots. Two more use 100,000 slots and eight names. After one initial binding per name, each slot has a 1 in 8 chance of binding. Stable line symbols at level 9 or higher start chunks. The 50k and 100k programs have 97 and 201 chunks respectively.</p>
+<p>For each of seeds 17, 42 and 73, ordinary edits sample 64 eligible binders with replacement. Reach selects the 64 with the most uses in later chunks. Edit 1 omits a binder and edit 2 restores it. For seed 42 at 100k these both target slot 28,678 in the ordinary program or 50,028 in Reach, counting from zero. The same 128-edit sequence repeats 25 times. A panel opens at edit zero and every 9 or 33 edits. Later passes revisit the same addresses.</p>
+<p>After generating inputs and cuts, the timer starts before graph construction. Edit zero charges opening and the first answer. Each later timestamp includes everything since that start, including edits, stabilization, reads and scheduled panel work. The <a href="https://github.com/Adapton/adapton-ml/blob/573f9b449a911494a4cc68fc8f18abf9b9ac596d/tools/standing/observer.py">driver</a> runs five trials per seed, rotating five routes and alternating panel schedules. We plot <code>direct</code> and <code>peer</code>. Three controls remain in the logs. We take the median at each edit across trials, then across seeds. Thus each point uses measured cumulative times. For individual repairs, take the median of 3,200 adjacent timestamp differences per trial, then over trials and seeds. A median curve can change which seed supplies the middle value.</p>
+<details><summary>Environment, controls and checks</summary>
+<p>GitHub-hosted Ubuntu runners used OCaml 5.4.1, Incremental v0.17.0, js_of_ocaml 6.4.1 and release builds. Each timing sample runs in a new native process or Chrome page. <a href="https://github.com/Adapton/adapton-ml/blob/573f9b449a911494a4cc68fc8f18abf9b9ac596d/tools/report030/browser.py">Mtime and performance.now()</a> record elapsed times, exported as integer microseconds. Cases ran on separate machines. Chrome’s timer can give identical timestamps for neighboring edits.</p>
+<p>The remaining routes measure the current editor without the ordinary panel thunk and two earlier variants. Untimed checks verify each complete answer against a sequential scan, compare schedules and panel checksums, and compare recomputation counts across the final 3,072 edits. The <a href="https://github.com/Adapton/adapton-ml/blob/573f9b449a911494a4cc68fc8f18abf9b9ac596d/tools/standing/occasional.py">panel driver</a> and <a href="https://github.com/Adapton/adapton-ml/blob/573f9b449a911494a4cc68fc8f18abf9b9ac596d/tools/standing/run.py">build script</a> reuse the implementation sources. See the <a href="work.csv">address and chunk audit</a> for the same generator.</p></details>
+<h2 id="results">Results</h2>
+<h3 id="crossovers">When does the lead change?</h3>
+<p><b>Standing opens faster and JSI takes the lasting lead at edit 923 in the default comparison.</b> Choose 50k eight names, native OCaml and a panel every 9 edits. Standing opens in 0.699 ms against 0.882 ms. JSI first moves ahead at edit 487, loses that lead, then holds it from 923 onward. At edit 3,200 the totals are 46.661 ms for Standing and 45.601 ms for JSI, a 2.32% gap. With the same panel schedule in Chrome, JSI first leads at edit 2,417 and stays ahead from 2,427. Change the Chrome interval to 33 and Standing holds the lead from opening through the end.</p>
+<p>A <b>first lead</b> is the first timestamp strictly below the other client. A <b>sustained lead</b> must persist through edit 3,200. A tie breaks the streak. Opening can win at edit zero. A dash means no qualifying edit. All comparisons use the unrounded times.</p>
+<section id="session36" class="lab">
+<div class="controls">
+<label>Program <select id="program36"><option value="scope100">100k · eight names</option><option value="reach">100k · Reach</option><option value="scope">50k · eight names</option><option value="single">50k · one name</option></select></label>
+<label>Runtime <select id="runtime36"><option value="native">Native OCaml</option><option value="chrome">Chrome</option></select></label>
+<label>Panel <select id="period36"><option value="9">Every 9 edits</option><option value="33">Every 33 edits</option></select></label>
+<label>Show <select id="range36"><option value="3200">Full session</option><option value="1152">First 1,152 edits</option><option value="128">First 128 edits</option></select></label>
+</div>
+<div class="legend"><a href="#standing36" style="color:var(--green)">Standing Adapton</a><a href="#peer36" style="color:var(--violet)">JSI · dashed</a></div>
+<figure><svg id="times36" role="img" aria-label="Measured cumulative milliseconds by edit"></svg>
+<figcaption>Elapsed time since opening, in milliseconds. Lower wins. Use the slider or point at either plot to inspect an edit.</figcaption></figure>
+<label for="cursor36" id="value36"></label><input type="range" min="0" max="3200" value="3200" id="cursor36" step="1">
+<figure><svg id="gap36" role="img" aria-label="Signed time difference relative to JSI with a five percent band"></svg>
+<figcaption>Gap = 100 × (Standing time ÷ JSI time − 1). Below zero favors Standing. The shaded band runs from −5% to +5%. Standing more than 5% faster beats the overhead target and lies outside the band.</figcaption></figure>
+<div id="outcome36" aria-live="polite"></div>
+</section>
+<h3 id="scores">How often does Standing stay within 5%?</h3>
+<p><b>Every full-session median met the +5% ceiling.</b> Native OCaml ranged from 2.52% faster to 2.32% slower. In Chrome the range was 9.49% faster to 2.20% slower. The two session results outside the symmetric band both favored Standing, with a panel every 33 edits at 50k. These are medians. For example, the 100k eight-name Chrome run with a panel every 9 edits finished about 1% ahead overall, but seed 73 alone finished 5.95% behind.</p>
+<p>Each row is a measured comparison. Select a program to load that row above. Green shading marks the ±5% band. Bold green means Standing is faster by more than 5%. Magenta marks a miss above +5%. The last two columns separate the full session from repairs alone. The repair window subtracts edit 1,152 from edit 3,200 within each trial before taking medians.</p>
+<div class="scroll"><table id="all36"><thead><tr><th>Program</th><th>Runtime</th><th>Panel interval</th><th>First Standing lead</th><th>Sustained Standing lead</th><th>Full session</th><th>Last 2,048 repairs</th></tr></thead><tbody></tbody></table></div>
+<h3>Does opening explain the result?</h3><p><b>Opening can mask slower repair.</b> In Chrome at 100k with the panel every 9 edits, Standing opened in 8.5 ms against JSI’s 10.3 ms. It finished at 69.4 ms against 70.1 ms. But the final 2,048 repairs took 37.8 ms against 35.7 ms, or 5.88% longer. Reach under the same conditions cost 5.63% more for those repairs. The remaining 14 late windows met the ceiling, including all eight native comparisons.</p>
+<h2 id="discussion">Discussion</h2>
+<p>The 50k eight-name native session with frequent panel reads starts with a 0.183 ms saving and ends with a 1.060 ms deficit. Both systems fix graph connections ahead of time. These timings cannot isolate scheduling costs from allocation, clock invalidation or the runtime’s optimizer.</p>
+<h3>What could we tell the Hazel team?</h3>
+<p>The shared checker replay demonstrates a concrete integration choice. Keep the editor’s root current and let a Problems panel demand it independently, even while observation is paused. For a Hazel pilot, replay actual edits, verify identical diagnostics and measure opening, cumulative cost and slow individual edits in the browser. This benchmark isolates shadowing and name resolution. It omits parsing, the full Hazel statics and rendering.</p>
+<p>Our broader criterion is per benchmark. Compare Adapton with Jane Street Incremental in OCaml and with its <a href="https://docs.rs/incremental/">Rust port</a> in Rust, keeping input, edits, cutoffs and demand equivalent. Check full-session and late-repair costs separately. A win in one language cannot compensate for a miss in another. The Chrome runs use compiled OCaml. Rust timing remains unmeasured here.</p>
+<p>Only a fixed topology with owned inputs was timed. The panel always follows the editor in this measurement. Opening the panel first, changing the graph’s shape or reading an exported thunk can change who does the work. The <a href="#boundary">earlier route comparison</a> isolates that last distinction. Repeated addresses, runner variability and browser timer resolution limit claims about small differences. The shaded band is a practical target, not a confidence interval.</p>
+<h2 id="related">Related work</h2>
+<p><a href="https://adapton.org/">Adapton</a> supplies demand-driven repair. <a href="https://github.com/janestreet/incremental">Jane Street Incremental</a> supplies the observed graph and stabilization baseline. <a href="../026/">Report 026</a> develops the scope checker and <a href="../030/">Report 030</a> compares incremental systems. Here the editor and an occasional second reader share one answer.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>An editor can keep diagnostics current while an occasional panel shares the work. On these fixed graphs, Standing can be close enough to Incremental that the ability to mix demand styles matters to the choice. A browser client should check the actual panel schedule and session length. The next tests are a matched Rust engine and real Hazel traces.</p>
+<h2 id="evidence36">Reproduction and evidence</h2>
+<p><a href="https://github.com/Adapton/adapton-reports/actions/runs/52015927129">Measurement run</a> · <a href="https://github.com/Adapton/adapton-ml/tree/573f9b449a911494a4cc68fc8f18abf9b9ac596d">OCaml revision</a> · <a href="crossovers.py">Analysis script</a> · <a href="crossovers.csv">Crossover table</a> · <a href="#appendix">Annotated code</a></p>
+<p>Download the compressed logs for <a href="single.log.gz">one name</a>, <a href="scope.log.gz">50k eight names</a>, <a href="scope100.log.gz">100k eight names</a> and <a href="reach.log.gz">Reach</a>. Run <code>python3 crossovers.py</code> beside the four files to regenerate the table and plot data. The <a href="https://github.com/Adapton/adapton-reports/blob/6f05993fb88e90bfd78c256817159e6c8bfb9b0d/.github/workflows/standing-036.yml">measurement workflow</a> changes only the post-run printout to retain every timestamp.</p>
+<script src="curves.js"></script><script src="session.js"></script>
+<h2 id="history36">Appendices · Earlier experiments</h2>
+<p>These archived studies use earlier revisions, different reader paths or shorter sessions. Their figures document the experiments that led to the current comparison. The main results above use one revision throughout.</p>
+
+<details id="historyBox36"><summary>Earlier report, explorer, code listings and appendices A–H</summary>
+<h2 id="old-abstract">Abstract</h2>
 <p>An editor can keep a type checker current while an ordinary Adapton thunk asks for the diagnostics only occasionally. If that thunk asks first, it can perform the repair itself. Experimental observer APIs in OCaml, Rust and Lean agree on graph history, operation counts and settled checkpoints as an editor observes, releases and revisits shared roots. The force history tells us which roots ran. We also need the editor commands to know which roots are still registered. The cost of keeping a result current depends on how the editor observes it.</p>
 <p>Standing Demand and Jane Street Incremental (JSI) can maintain the same type-checking graph with the same number of evaluations. Even when a change reaches many distant uses, few jobs wait at once. A small reusable queue per region brings repeated browser repair close to JSI while preserving the gains on ordinary edits. Switching to previously unedited binders exposes a larger gap in the browser on edits with distant uses. The observer still matters. Giving an ordinary view occasional access through a named export opens a substantial browser gap. Letting an ordinary thunk read the region directly closes much of that gap. Native OCaml meets the target on both schedules. Some browser workloads still miss it even with the editor alone handling both requests.</p>
-<h2 id="introduction">Introduction</h2>
+<h2 id="old-introduction">Introduction</h2>
 <p>An editor keeps diagnostics up to date as you type. Another view occasionally asks for those diagnostics. Should the editor pay on every keystroke to maintain the connection to that view?</p>
 <p><a href="../034/">Report 034</a> calls the decisions about recording dependencies, signaling changes and restoring answers <em>graph construction and repair</em> (GCAR). Ordinary Adapton records the reads a thunk makes and revisits them when it is forced. JSI lets observers identify results to maintain and stabilizes the necessary graph in dependency order. A <strong>standing demand</strong> in Adapton commits to asking again at the end of each batch.</p>
 <p>For the <a href="#mixed">mixed-program agreement test</a> we observe the traversal root of the existing consensus checker and let an ordinary Problems panel force that same root. The <a href="#claim">performance study</a> asks a separate question about scheduling scope checks. The <a href="#gcar-comparison">comparison of repair strategies</a> separates the demand policy from the shape of the graph. There are two ways to use the commitment here. We can keep General and Bespoke, the original Adapton type checkers, and schedule their steps in source order. Or we can give Standing and JSI the same fixed graph. The first experiment tells us what a change of schedule buys an existing program. The second lets us ask why engines doing the same work take different amounts of time.</p>
 <p>The <a href="#occasional">second-view experiment</a> asks what happens when an ordinary reader actually uses the connection. The editor can keep its answer current and still offer a named thunk to other views. While that ordinary connection waits for its first use, the editor continues to repair the graph. A single definition can supply many consumers. Which can run now? How much should it cost to store the ones that must wait?</p>
-<h2 id="setup">Techniques and experimental setup</h2>
+<h2 id="old-setup">Techniques and experimental setup</h2>
 <h3 id="mixed-setup">Can a Problems panel share the editor’s type checker?</h3>
 <p>We use the <a href="https://github.com/Adapton/adapton-consensus/blob/1354e3d75d182228445b7a75675d62e9bbcd48b7/experiments.json">consensus typecheck experiment</a> for this agreement test. Its checker stores the typing environment in a hash trie. A traversal tree called <code>Loop</code> checks definitions in source order and leaves each result in a named destination. We register the traversal root with a Standing group. The Problems panel is a separate ordinary named thunk. When asked, it forces that same root, looks up each definition’s type and reads its error count. When closed, the panel stays allocated and receives no demands.</p>
 <p>In the standard input, eight pairs of definitions make sixteen definitions in all. Each <code>aᵢ</code> starts as an integer. Each <code>bᵢ</code> adds <code>aᵢ</code> to the preceding <code>b</code>, using zero for the first one. The first edit replaces <code>a₀ = 0</code> with <code>a₀ = 0 + 1000</code>. Its type stays the same. The next edit changes it to <code>1.5</code>. The Float is legal on its own, but using it in the integer addition gives <code>b₀</code> an error. The third edit restores the original.</p>
@@ -121,7 +202,7 @@ select,button{background:var(--paper);border:1px solid var(--line);color:inherit
 <tr><th>Direct read</th><td>Force an ordinary thunk that reads the region clock and obtains the result itself.</td><td>The panel’s own clock read.</td></tr>
 </tbody></table></div>
 <p>Only Nested and Direct read keep the panel as a separate ordinary Adapton thunk. The experimental <a href="https://github.com/Adapton/adapton-ml/blob/704f8df89d41eaabf06328a29cf3dfe2510432d3/src/standing.ml">Standing.observe_reader</a> requires owned inputs. It returns the cached result when the queue is empty and settles pending work if the panel asks first. A <a href="https://github.com/Adapton/adapton-ml/blob/704f8df89d41eaabf06328a29cf3dfe2510432d3/test/standing_region.ml">separate test</a> exercises two ordinary readers across multiple edits, undo, observer release and engine reset.</p>
-<h2 id="results">Results</h2>
+<h2 id="old-results">Results</h2>
 <h3 id="claim">How close is Standing to JSI?</h3>
 <p><strong>The 5% result depended on how clients read the answer.</strong> In the original buffer and capacity runs, fixed-region Standing with an unused export stayed within our 5% overhead target on all four scope workloads in native OCaml and Chrome. With an <a href="#occasional">ordinary panel reading the export</a>, all eight browser medians missed that target. A <a href="#boundary">direct read from the ordinary thunk</a> recovered four of eight Chrome cases and met the target in every native case. The measurement covers the later 1,024 repairs, separately from opening and the first 128 edits.</p>
 <div class="scroll"><table class="numbers"><thead><tr><th>Which program?</th><th>Measured interval</th><th>Difference from JSI</th><th>Evidence</th></tr></thead><tbody>
@@ -313,7 +394,7 @@ document.querySelectorAll('#block-panel select').forEach(el=>el.addEventListener
 <h3>What does a single force save?</h3>
 <p>Across the later 1,024 repeated Chrome edits, Force once cut Reach from 36.10 to 32.95 ms and ordinary repair from 29.55 to 27.70 ms. JSI took 29.45 and 26.05 ms. Dropping group traversal and the second force together helps, but leaves 11.9% and 6.3% overhead. Deferred took 30.05 and 24.30 ms.</p>
 <p>One force still pays for signaling and repairing a named thunk. It also gives up automatic group delivery. On the final Reach block after B, regular Export actually had the lowest Standing median at 3.80 ms. The measurements give us no reason to remove the group API or promise a speedup from skipping it.</p>
-<h2 id="discussion">Discussion</h2>
+<h2 id="old-discussion">Discussion</h2>
 <h3 id="gcar-comparison">Who promises to keep which answers current?</h3>
 <p>Calling an entire engine lazy or eager hides two independent choices. When does a client promise to ask again? How much of the dependency graph can the runtime know in advance? The standard’s <a href="https://github.com/Adapton/adapton-consensus/blob/main/standard/standing-demand.md">Standing Demand vocabulary</a> lets one program give different answers for different subgraphs. It leaves v8 conformance unchanged. In the editor, the checker has a standing demand. The panel remains an ordinary consumer even when it asks first.</p>
 <div class="scroll"><table><thead><tr><th>System or mode</th><th>What identifies reusable work?</th><th>How does the graph change?</th><th>What triggers repair?</th></tr></thead><tbody>
@@ -425,12 +506,12 @@ document.querySelectorAll('#block-panel select').forEach(el=>el.addEventListener
 <li><b>Repeat the broader study when the program can express something new.</b> After selective imports, recheck the original General and Bespoke clients. After independent necessity or switching changes, replay the shared-root and reversal cases. Before a standard proposal, revisit mergeSort, reversal and graph search with the same three engines and explicit demand contracts.</li>
 <li><b>Rewrite the main account when the recommendation changes.</b> A newly supported kind of dependency, a reproducible reversal of the performance ordering or a change in what an ordinary consumer observes deserves a new explanation. Keep old measurements, drivers and assumptions in dated appendices. A timing fluctuation alone should update the evidence without changing the claim.</li>
 </ul>
-<h2 id="related">Related work</h2>
+<h2 id="old-related">Related work</h2>
 <p><a href="../017/">Report 017</a> explains the General and Bespoke distinction. <a href="../022/">Report 022</a> tracks polished workloads. The new schedules here have no independent polish rating. <a href="../034/">Report 034’s illustrations</a> inspired the <a href="https://github.com/Adapton/adapton-consensus/pull/53">standing demand proposal</a>. Incremental’s interface describes <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L97-L132">necessity, height and cutoff</a>, <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L217-L230">observer lifetime</a> and <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L295-L310">transient cycles</a>.</p>
-<h2 id="conclusion">Conclusion</h2>
+<h2 id="old-conclusion">Conclusion</h2>
 <p>The Problems panel and the standing editor can both initiate repair on the same graph. Releasing the observer leaves ordinary demand available. To size a repair queue, count the jobs waiting together. Even edits with many distant uses leave a small set of pending jobs in this checker. Running ready consumers directly and buffering the rest puts repeated repair close to JSI with a deferred observer. An ordinary reader can depend directly on the region and recover much of the cost of a nested force. Some browser workloads still miss the target even when both views read the editor’s observer. The observer APIs agree on the tested forces. A record of editor commands explains what future demands remain live. The ports also agree on the measured work and settled comparisons. Error handling and the lifetime of observer handles still need a portable contract before adoption.</p>
 <h2 id="initial">Appendix A · Initial discussion, 26 December 2026</h2>
-<p>This was the argument and research agenda when we first compared the hybrid with ordinary Adapton and JSI. It predates the queue and export experiments. See the <a href="#discussion">current discussion</a> for what those experiments changed.</p>
+<p>This was the argument and research agenda when we first compared the hybrid with ordinary Adapton and JSI. It predates the queue and export experiments. See the <a href="#old-discussion">current discussion</a> for what those experiments changed.</p>
 <h3>In what sense could a hybrid subsume both?</h3>
 <p><strong>Ordinary Adapton is the easy case.</strong> With no standing demands the program can keep using the ordinary API. That is a claim about which programs we can write. Even a dormant scheduling hook may have a cost.</p>
 <p><strong>For a fixed pure JSI graph there is a useful argument about values.</strong> Start with matching inputs, the same observed roots, identical batch boundaries and cutoffs that preserve every consumer’s observations. Assume deterministic total functions and an acyclic graph of inputs, constants and maps. After a batch, necessary inputs match. At each increasing height, a map sees matching child values, or retains a result interchangeable with the recomputed one. Induction gives matching root values. The argument says nothing about callback order, physical identity of fresh allocations, graph lifetime or time. Arbitrary user cutoffs can invalidate the premise.</p>
@@ -484,7 +565,7 @@ by('back').onclick=()=>{step--;replay()};by('next').onclick=()=>{step++;replay()
 <p>Start with an experimental extension. Give <code>observe</code>, <code>release</code> and <code>stabilize</code> a portable meaning in terms of live root demands at batch boundaries. For the prototype, registration forces immediately and stabilization asks in registration order. Release drops future automatic demands while ordinary force remains available. Keep queue representation, heights and counters private.</p>
 <p>Before adoption, decide whether histories need explicit records of registration, release and batch completion. Compare histories for ordinary and mixed demands, shared roots, changed imports, equal exports and failed batches in OCaml, Rust and Lean under the <a href="https://github.com/Adapton/adapton-consensus/blob/main/WORKFLOW.md">consensus process</a>. Passing existing checks establishes compatibility on the existing fixtures. The new behavior still needs its own agreement.</p>
 <h2 id="original">Appendix B · Original type-checker study, 26 December 2026</h2>
-<p>This study held the two Adapton algorithms fixed and then varied the graph. <a href="#setup">The setup</a> defines every client. This explorer preserves the original measured curves. Its Standing fixed line uses the original scan and a named export.</p>
+<p>This study held the two Adapton algorithms fixed and then varied the graph. <a href="#old-setup">The setup</a> defines every client. This explorer preserves the original measured curves. Its Standing fixed line uses the original scan and a named export.</p>
 <h3>What did the clock include?</h3>
 <p><a href="https://github.com/Adapton/adapton-ml/blob/35f3f408a3088967dfb36dbe8556ef499889ff8e/.github/workflows/standing.yml">GitHub Actions on Ubuntu</a> ran release builds with OCaml 5.4.1, Incremental v0.17.0, and js_of_ocaml 6.4.1 in Chrome 159.0.8154.58. Native uses Mtime, Chrome uses <code>performance.now()</code>. Point 0 includes opening and first demand after input preparation. Each later timestamp includes everything since opening through the edit and demand. The harness rotates seven clients through all seven starting orders per seed, using a fresh process or page per sample.</p>
 <p>The check runs compared every position to an independent sequential scan at all 129 demands, across 168 client sessions. They also compared the ordered sequence of evaluated chunk steps at each demand for each original checker and its Standing loop. Timing runs omit the oracle and trace collection. Each curve shows the median across seeds of each seed’s seven-run median cumulative time at that point. Opening, repair total and session are aggregated separately. Their medians need not add. Three seeds on a shared runner give descriptive comparisons, especially for small differences.</p>
@@ -501,7 +582,17 @@ by('back').onclick=()=>{step--;replay()};by('next').onclick=()=>{step++;replay()
 <tr><td>100k · reach</td><td>native</td><td>8.322</td><td>8.113</td><td>8.026</td><td>6.567</td><td>4.137</td><td>4.052</td><td>153.426</td></tr></tbody></table></div>
 <figcaption>Measured milliseconds from opening through edit 128. Reach uses eight names. Read the first two pairs across for the scheduling experiment. Compare the next two columns to hold the graph layout fixed.</figcaption></figure>
 <h3 id="explorer">When does the choice pay off?</h3>
-<p>Start with General and switch to Bespoke. Only the Adapton pair changes. Add Standing fixed to see the cost of choosing a different graph. Add Fresh to see how many edits pay for the initial graph.</p>
+<p><strong>Against Fresh, at once in native code and within about 10–19 edits in Chrome. Against JSI, never for a sustained stretch.</strong> Moving the Adapton checker onto the Standing loop overtakes Fresh at edit 1 in all eight native selections (two checkers × four programs). In Chrome the Standing loop overtakes Fresh between edits 10 and 19. No Adapton or Standing loop line stays below JSI through edit 128. Only the optional Standing fixed control, which uses JSI’s graph, stays ahead of JSI, in all four Chrome programs and in native reach.</p>
+<ul>
+<li><b>Lines.</b> The plot always shows three lines; the setup explains each under its legend name.
+<a href="#ordinary">Adapton</a> is the selected checker forced through its traversal tree.
+<a href="#hybrid">Standing loop</a> is the same checker, its steps scheduled in source order by <code>Standing.loop</code>.
+<a href="#jsi">JSI</a> is the one measured peer for the selected program; it does not change with the checker.
+Two optional lines: <a href="#fixed">Standing fixed</a> puts Standing inputs and maps into JSI’s graph, and <a href="#fresh">Fresh</a> rescans every chunk at every demand. Each legend entry links to its explanation.</li>
+<li><b>Toggles.</b> <i>Checker</i> switches General and Bespoke; it changes the Adapton and Standing loop lines and nothing else. <i>Program</i> picks 50k with one or eight names, 100k with eight names, or 100k with the Reach edit schedule (eight names). <i>Runtime</i> picks Chrome or native OCaml. The two checkboxes add the optional lines.</li>
+<li><b>What a point means.</b> Edit 0 charges construction and the first demand. Each later point adds one edit and its demand: odd edits omit a slot, even edits restore it, through edit 128. Every line uses the same source, chunk cuts and schedule, prepared outside the timer. Points are medians over seeds 17, 42 and 73 of per-run cumulative times. These samples come from <a href="https://github.com/Adapton/adapton-reports/pull/71">#71</a> and adapton-ml <a href="https://github.com/Adapton/adapton-ml/tree/35f3f408a3088967dfb36dbe8556ef499889ff8e">35f3f40</a>; see <a href="#stale">Appendix H</a> for what changed in Standing since.</li>
+<li><b>Table.</b> <i>At cursor</i> follows the slider; <i>Open</i> is edit 0; <i>All repairs</i> is edits 1–128; <i>Session by seed</i> is each seed’s total; <i>Edit p50/p95</i> pools individual repair times. A lead gives the first edit with a strictly lower cumulative median, then the edit from which it stays lower through 128.</li>
+</ul>
 <div class="lab">
 <div class="controls">
 <label>Checker <select id="algo"><option value="general">General</option><option value="bespoke">Bespoke</option></select></label>
@@ -544,7 +635,13 @@ function draw(){
 }
 document.querySelectorAll('#edit,#algo,#case,#env,#includeFixed,#includeFresh').forEach(el=>el.addEventListener('input',draw));window.addEventListener('resize',draw);draw();
 </script>
-<p>Against Fresh, both Standing loops establish a sustained lead at edit 1 in every native case and between edits 10 and 19 in Chrome. Against JSI neither sustains a lead. The native one-name curves briefly cross JSI at edit 105. This is why the horizon matters.</p>
+<p>What the explorer shows, recomputed from its embedded samples:</p>
+<ul>
+<li><b>Fresh is overtaken quickly.</b> Native: the Standing loop leads Fresh from edit 1 and stays ahead in all eight selections. Chrome: sustained leads begin at edit 19, 18, 10 and 11 (General: one name, eight names, 100k, Reach) and 13, 18, 10 and 11 (Bespoke). Plain Adapton overtakes Fresh at the same edit or up to four edits later in Chrome, and one edit later in three native selections.</li>
+<li><b>JSI stays ahead.</b> Neither checker’s Standing loop leads JSI through edit 128. In native 50k with one name, both Standing loop curves and plain Bespoke first dip below JSI at edit 105 but end behind (2.912 vs 2.519 ms for Bespoke on the Standing loop). A shorter horizon would have hidden that this is not a lead.</li>
+<li><b>The schedule is worth a little.</b> At edit 128 the Standing loop finishes ahead of plain Adapton in 15 of 16 selections; the exception is Bespoke at 50k with eight names in Chrome (35.9 vs 34.3 ms).</li>
+<li><b>JSI’s graph matters more than the schedule.</b> Standing fixed leads JSI from edit 0 to 128 in all four Chrome programs and in native Reach. In the other three native programs it starts ahead and finishes behind.</li>
+</ul>
 <h3>Did we skip any checker work?</h3>
 <p><strong>No.</strong> At 100k the original and scheduled General checker both ran 201 steps at opening, then 134, 142 and 156 steps across the respective ordinary edit streams. Reach raised those totals to 314, 308 and 306. Bespoke went from 134, 142 and 152 to 310, 306 and 304. Each paired trace agreed on which chunks ran and in what order. Even reach needed at most five steps per edit. It tests propagation across cuts, not an unbounded cascade.</p>
 <p>The queue replaces a traversal. It still pays for validation, named lookup and publishing results. That comparison did not isolate their individual costs. In Chrome on reach, Bespoke opened faster with Standing (19.6 vs 23.6 ms) but spent longer in repairs (29.2 vs 27.4 ms). Reporting only the session would conceal that trade.</p>
@@ -943,4 +1040,31 @@ _build/default/tools/standing/generated/nativescope.exe check 100000 9 17 genera
   <b>if</b> r.dense <b>then</b> (
     drain_buckets r;
     r.dense &lt;- false)</pre><p><a href="https://github.com/Adapton/adapton-ml/blob/ddade86157f11e289fc52fd17d4c8c030f2510af/src/standing.ml#L222-L236">standing.ml · 222–236</a><br>Remove the next job before dispatch. A spill empties the buffer and switches the rest of the batch to buckets. The next batch starts small again.</p></div>
-</main></body></html>
+<h2 id="stale">Appendix H · Suspected stale evidence</h2>
+<p>These items may no longer describe the current code or data. Each is kept where it was, with the reason it is suspect. The measured code lives in adapton-ml on <code>experiment/standing-fixed-regions</code>; between the original study’s revision (35f3f40, 10:25) and the latest one this report cites (1a23508, 12:27), <code>src/standing.ml</code> changed in eight commits. <code>tools/report030/polished/scope.ml</code> (Adapton, JSI, Fresh) and <code>tools/standing/adapters.ml</code> did not change, and <code>Standing.loop</code>’s body is identical.</p>
+<ul>
+<li><b><a href="#explorer">Standing fixed</a> in the original study (Appendix B explorer and tables).</b> Measured at 35f3f40. Standing fixed builds on Standing’s region queue, which later gained a height index (<a href="https://github.com/Adapton/adapton-ml/commit/110fa3d">110fa3d</a>), an on-demand clock edge (<a href="https://github.com/Adapton/adapton-ml/commit/165e409">165e409</a>), the sole-parent bypass (<a href="https://github.com/Adapton/adapton-ml/commit/c9b544a">c9b544a</a>), fork dispatch (<a href="https://github.com/Adapton/adapton-ml/commit/1ba40d6">1ba40d6</a>), reusable links (<a href="https://github.com/Adapton/adapton-ml/commit/bcc60c1">bcc60c1</a>) and small buffers (<a href="https://github.com/Adapton/adapton-ml/commit/ddade86">ddade86</a>). Its line therefore shows the earlier queue, not current Standing. The Adapton, Standing loop, JSI and Fresh lines run code that has not changed since.</li>
+<li><b><a href="#explorer">Old explorer prose</a>.</b> The earlier text said that switching checkers changes “only the Adapton pair” and referred to “both Standing loops”. The checker toggle changes both the Adapton and Standing loop lines, and the legend shows one Standing loop line at a time. Replaced in this revision; its numbers (edits 10–19, edit 105, every native case) did check out against the samples.</li>
+<li><b>“First test · most height checks find nothing” and the pilot.</b> Measured at <a href="https://github.com/Adapton/adapton-ml/commit/4447444">4447444</a>, before the height index. Its 30-height mask and empty-bucket counts describe a scheduler that no longer exists.</li>
+<li><b><a href="#boundaries">Appendix C</a> queue and observer experiments.</b> Run at 58d4d2d and 165e409, before the sole-parent bypass, fork dispatch, link reuse and buffers. The Scan/Index and Export/Local/Deferred/Periodic contrasts are comparisons within each run; their absolute values do not describe current Standing.</li>
+<li><b><a href="#sole-study">Appendix D</a> and <a href="#fork-study">Appendix E</a>.</b> Run at c9b544a and at 1ba40d6/bcc60c1, before small buffers (ddade86) changed the dispatch path they measure.</li>
+<li><b>Other engines.</b> The agreement sections cite OCaml revision 1a23508. Rust and Lean observer revisions from #77–#79 were not rechecked against later commits in their repositories.</li>
+</ul>
+<p>At the time of this earlier review, the sections on buffers (ddade86), first pass and ordinary forces (a8dc3ac) and observer agreement (1a23508) described the then-current implementation.</p>
+
+</details>
+<script>
+(() => {
+  const box=document.getElementById('historyBox36');
+  function reveal(){
+    const target=document.getElementById(location.hash.slice(1));
+    if(target && box.contains(target)){
+      box.open=true;
+      requestAnimationFrame(()=>target.scrollIntoView());
+    }
+  }
+  box.addEventListener('toggle',()=>{if(box.open)window.dispatchEvent(new Event('resize'))});
+  addEventListener('hashchange',reveal);
+  reveal();
+})();
+</script></main></body></html>

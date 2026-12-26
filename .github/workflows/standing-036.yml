@@ -1,0 +1,44 @@
+name: Report 036 cumulative timings
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [scope100, reach, scope, single]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Adapton/adapton-ml
+          ref: 573f9b449a911494a4cc68fc8f18abf9b9ac596d
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.4.1"
+      - run: opam install -y dune incremental.v0.17.0 js_of_ocaml.6.4.1 mtime.2.2.0
+      - name: Retain the full cumulative vector after each timed session
+        shell: bash
+        run: |
+          python3 -m venv /tmp/standing
+          /tmp/standing/bin/pip install playwright==1.55.0
+          google-chrome --version
+          lscpu
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('tools/standing/observer.py')
+          src = p.read_text()
+          old = 't[0],t[128]-t[0],t[1152]-t[128],t[-1]-t[1152]'
+          assert src.count(old) == 1
+          p.write_text(src.replace(old,'t'))
+          PY
+          opam exec -- /tmp/standing/bin/python -u tools/standing/observer.py ${{ matrix.case }} > ${{ matrix.case }}.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.case }}
+          path: ${{ matrix.case }}.log
+          if-no-files-found: error
