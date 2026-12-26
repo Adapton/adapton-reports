@@ -221,6 +221,23 @@ with sync_playwright() as pw:
                     page.locator('#block-seed').select_option(seed)
                     cells=page.locator('#block-rows td').all_text_contents()
                     assert len(cells)==20 and all(float(x)>0 for x in cells)
+        assert page.locator('#audit-step').input_value()=='22'
+        assert 'Right (14)' in page.locator('#audit-result').inner_text()
+        assert page.locator('#audit-rows tr').count()==6
+        page.locator('#audit-back').click()
+        assert page.locator('#audit-sites').is_hidden()
+        page.locator('#audit-next').click()
+        page.locator('#audit-order').select_option('1')
+        assert page.locator('#audit-result').inner_text().startswith('Left (8)')
+        assert 'Right' in page.locator('#audit-baseline').inner_text()
+        page.locator('#audit-step').select_option('20')
+        assert 'Rejected' in page.locator('#audit-result').inner_text()
+        assert page.locator('#audit-ops td').all_text_contents()==['0']*6
+        assert page.locator('#audit-repair td').all_text_contents()==['0']*4
+        page.locator('#audit-step').select_option('0')
+        assert page.locator('#audit-back').is_disabled()
+        page.locator('#audit-step').select_option('35')
+        assert page.locator('#audit-next').is_disabled()
         assert page.locator('#buf-rows tr').count()==8
         assert page.locator('#size-rows tr').count()==8
         assert page.locator('#buf-work tr').count()==3
