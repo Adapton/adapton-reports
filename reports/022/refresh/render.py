@@ -1,4 +1,5 @@
 """Run after run.py. Pass the raw directory once to package completed grids."""
+from comparison import comparison
 import base64,json,sys,zlib
 from pathlib import Path
 from statistics import median
@@ -68,4 +69,4 @@ assert len(rows)==43
 print(len(rows),changes)
 page=root.parent/'index.html'
 before,after=page.read_text().split('<!-- replay -->')
-page.write_text(before+'<!-- replay -->\n'+(root/'panel.html').read_text().replace('ROWS','\n'.join(rows)).replace('CHANGED',str(len(changes))).replace('TOTAL',str(len(rows)))+'<!-- end replay -->'+after.split('<!-- end replay -->')[1])
+page.write_text(before+'<!-- replay -->\n'+(root/'panel.html').read_text().replace('ROWS',comparison(rows)).replace('CHANGED',str(len(changes))).replace('TOTAL',str(len(rows)))+'<!-- end replay -->'+after.split('<!-- end replay -->')[1])

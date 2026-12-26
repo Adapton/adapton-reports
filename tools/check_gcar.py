@@ -173,7 +173,16 @@ with sync_playwright() as pw:
         page.goto(Path('reports/022/index.html').resolve().as_uri())
         page.locator('#family').select_option('Logic and dependencies')
         assert page.locator('#rows tr').count()==7
-        assert page.locator('#gcar tbody tr').count()==7
+        assert '10.8×' in page.locator('#rows').inner_text()
+        assert page.locator('#crossings tbody tr').count()==83
+        page.locator('#client-filter').fill('forest')
+        assert page.locator('#crossings tbody tr:visible').count()==24
+        page.locator('#runtime-filter').select_option('OCaml · Chrome')
+        assert page.locator('#crossings tbody tr:visible').count()==12
+        page.locator('#client-filter').fill('Datalog')
+        assert page.locator('#crossings tbody tr:visible').count()==8
+        page.locator('#clear-crossings').click()
+        assert page.locator('#crossings tbody tr:visible').count()==83
         assert not errors, errors
         page.close()
     browser.close()
