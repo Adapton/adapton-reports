@@ -150,7 +150,7 @@ with sync_playwright() as pw:
                   if(!document.querySelector('#frows').innerText.includes('JSI '))throw Error('unlabeled client')
                   if(+w.value===-10){
                     if(rows[2].cells[0].textContent!=='Adapton Compact'||rows[5].cells[0].textContent!=='JSI Patch')throw Error('wrong clients')
-                    if(env==='chrome'&&rows[2].cells[4].textContent!==(n===100000?'7.250':'28.900'))throw Error('wrong Compact time')
+                    if(env==='chrome'&&rows[2].cells[3].textContent!==(n===100000?'7.250':'28.900'))throw Error('wrong Compact time')
                   }
                   const count=+w.value<=-9?6:+w.value < -1 ? 3 : +w.value<0?9:8
                   if(bars.length!==count||rows.length!==count||/NaN|undefined|Infinity/.test(
