@@ -285,5 +285,14 @@
     "date": "2026-12-23",
     "kind": "Research proposal",
     "blurb": "A leaf can keep its identity without a name in a lookup table. Change who can reach it, who reads it and in what order. See which optimizations a compiler could justify and which still need a performance test."
+  },
+  {
+    "n": 34,
+    "wip": true,
+    "title": "Who decides what runs again?",
+    "subtitle": "Graph construction and repair in Salsa, Jane Street Incremental and Adapton",
+    "date": "2026-12-26",
+    "kind": "Research note",
+    "blurb": "Remove a key and put it back. Follow mergeSort through two synchronized animations, then ask which parts of Incremental’s schedule Adapton can adopt while preserving the meaning of names and demands."
   }
 ]

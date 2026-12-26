@@ -30,7 +30,22 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==33:
+    if number==34:
+        add(defs('repair34'))
+        for x in (78,222):
+            text(x,25,'Force' if x==78 else 'Stabilize',16)
+            for i in (-1,1):
+                u=x+i*32
+                if x==78:
+                    add(edge('repair34',x+i*6,65,u-i*5,101,'force','signaled' if i<0 else None))
+                    add(thunk(u,112))
+                else:
+                    path(f'M{u} 100L{x+i*5} 65',violet,2)
+                    rect(u-12,101,24,22,gold if i<0 else violet)
+            if x==78: add(thunk(x,54,state='repair'))
+            else: rect(x-12,43,24,22,violet)
+            text(x,158,'1  2  3  4  6  7  8',15,teal)
+    elif number==33:
         text(150,26,'Same leaves, different access',16,ink,650)
         for i in range(3):
             x=21+89*i
