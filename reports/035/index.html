@@ -135,6 +135,30 @@ const stages=[
  'A second stabilization computes the path in the new direction.',
  'The driver reads the settled path values. Intermediate results stayed private.',
  'The same answer required an extra stabilization. The client chose a safe intermediate forest.']
+function hidden(i,k){
+ const b=k===2||k===5,keep=i===2,edit=k===1||k===4
+ const c=colors[i===0?0:1],mute='var(--mute)'
+ let svg=''
+ for(let j=0;j<2;j++){
+   const hot=keep||Boolean(j)===b,x=j?266:54
+   svg+=`<path d="M${x} 41V78 M${x} 41L160 78" stroke="${hot?c:mute}" stroke-width="${hot?2.5:1.25}" fill="none" ${hot?'':'stroke-dasharray="5 4"'}/><circle cx="${x}" cy="24" r="17" stroke="${hot?c:mute}" stroke-width="2" fill="${Boolean(j)===b?'var(--soft)':'var(--paper)'}"/><text x="${x}" y="29">${j?'b':'a'}</text>`
+ }
+ const scan=keep?edit||!k:b
+ const off=k>=1&&k<=3
+ const state=scan?'scan':!keep&&edit?'pending':!k?'cold':off?'gate off':'gate on'
+ for(let j=0;j<3;j++){
+   const x=54+j*106,read=keep||j===1||(b?j===2:j===0)
+   svg+=`<rect x="${x-47}" y="78" width="94" height="44" rx="6" stroke="${j===2&&scan?'var(--alert)':read?c:mute}" stroke-width="${j===2&&scan?3:1.5}" fill="${read?'var(--soft)':'var(--paper)'}"/><text x="${x}" y="96">${['Left','Common','Right'][j]}</text><text x="${x}" y="114" style="font-weight:400">${j===2?state:k===0?'scan':'reuse'}</text>`
+ }
+ const msg=keep?(k===0?'Compute both goals at opening. The right table is ready even though a is selected.':edit?'The right side remains necessary. Update one chunk while a stays visible.':'Both tables are current. Selecting an answer changes only the result at the top.'):
+  k===0?'Open a and the common table. No right-hand rows have been scanned.':
+  edit?(i?'The right goal is unnecessary. The change can wait until it becomes necessary again.':'The right input changes. Demanding a does not force the affected chunk.'):
+  k===2?'First demand for b. Scan its whole private partition, including the missing gate.':
+  k===5?'Demand b again. One changed chunk needs another scan.':
+  i?'Make a necessary again and retire the need for b. No fact scan is needed.':'The left answer is available. Follow the stored name without rescanning facts.'
+ return card(['Adapton · demand','Incremental · Select','Incremental · Keep'][i],svg,'Return '+(b?'b':'a')+' · '+(k===0?(keep?'scan all':'scan left + common'):scan?(k===2?'scan right':'scan one chunk'):'no scan'),msg)
+}
+document.addEventListener('DOMContentLoaded',()=>play('logicLab',['Open goal a','Remove a gate on the right','First visit to b','Return to a','Restore the hidden gate','Visit b again','Return to a'],hidden))
 function path(i,k){
  const bad=i===1&&k>=2, done=i===0?Math.max(0,k-1):i===2&&k>=4?4:0
  const old=[2,7,8,12],now=[12,10,5,4],base=[2,5,1,4]
@@ -336,6 +360,14 @@ I.<i>bind</i> flag ~f:(fun m →
 <li><b>Share</b> always requests both answers. Alternate gate removal and restoration with redundant-edge removal and restoration in the common partition.</li>
 <li><b>Swap</b> exchanges the order of both answers. This should require no scanning of the underlying facts.</li></ul>
 <p><b>Fresh</b> scans just the requested partitions, computing the common relation once and using flat output bitmaps. <b>Adapton</b> installs thunks for all chunks and demands only the selected goals. <b>Select</b> uses Incremental’s conditional to change necessity. <b>Keep</b> makes both goals necessary and chooses the output afterward. For Share and Swap both are needed anyway, so the single Incremental line is called <b>Pair</b>. Adapton and Incremental can both stop when the recomputed leaf bitmap equals its predecessor.</p>
+<h3 id="hidden-replay">When should a hidden edit cost anything?</h3>
+<p>Changing goals creates another choice about graph construction and repair. Goal a needs the left and common tables. Goal b needs the right and common tables. Remove the gate on the right while displaying a. Follow the moment each client scans the affected chunk.</p>
+<section class="lab" id="logicLab">
+<div class="controls"><button class="play">Play</button><button class="back">Back</button><button class="next">Step</button><input type="range" min="0" max="6" value="0" aria-label="Hidden edit frame"><output></output></div>
+<div class="event" aria-live="polite"></div>
+<div class="lanes"></div>
+<small>Conceptual table dependencies on the Hidden schedule. Solid lines show the paths used to keep answers current. Dashed lines show the other goal. A highlighted “scan” marks application work. One box represents a partition with many chunks.</small>
+</section>
 <h3 id="logic-status">Which logic experiments are closest?</h3>
 <p>The <a href="https://github.com/Adapton/adapton-ml/pull/81">merged Datalog client</a> answers a finite reachability query over acyclic groups. Every one of these variations met the early timing goals. The choice of what to standardize first depends on which reuse claim we want a small example to test.</p>
 <div class="scroll"><table><thead><tr><th>Large · K5</th><th>Native lead</th><th>Chrome lead</th><th>Chrome gain at 120</th><th>What a witness would establish</th></tr></thead><tbody>

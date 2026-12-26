@@ -153,6 +153,7 @@ with sync_playwright() as pw:
           }
         }""")
         for widget, last, labels in [
+            ('logicLab', 6, ['Return a · no scan']*3),
             ('pivot', 6, ['Forest total 66','Cycle exception','Forest total 66']),
             ('scopeLab', 5, ['2 of 32 slots visited','32 of 32 slots visited','2 of 32 slots visited'])
         ]:
