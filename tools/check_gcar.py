@@ -147,6 +147,7 @@ with sync_playwright() as pw:
                   choose('fmetric',i)
                   const bars=document.querySelectorAll('#forestBars>div')
                   const rows=document.querySelectorAll('#frows tr')
+                  if(!document.querySelector('#frows').innerText.includes('JSI '))throw Error('unlabeled client')
                   const count=+w.value===-9?6:+w.value < -1 ? 3 : +w.value<0?9:8
                   if(bars.length!==count||rows.length!==count||/NaN|undefined|Infinity/.test(
                     document.querySelector('#forestResults').innerText))throw Error('incomplete forest results')
