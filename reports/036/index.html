@@ -44,10 +44,10 @@ select,button{background:var(--paper);border:1px solid var(--line);color:inherit
 
 <h3 id="repair-setup">Follow-up · where does repair time go?</h3>
 <p>In the fixed graph a definition near the end can be many hundreds of heights from the input, even when only a few nodes need work. The input always has height zero. Its checker can be much higher because it also depends on earlier environments. The original Standing scheduler walks from zero through the highest ready rank, testing even the empty buckets.</p>
-<p>We hold the scanner, fixed graph, input variables, result tree, cutoffs and edits constant. This is a separate study of <a href="#fixed">Standing fixed</a>. We do not change General or Bespoke. The <a href="https://github.com/Adapton/adapton-ml/blob/110fa3d447630f3abea97711038924679befab83/tools/standing/probe.py">follow-up driver</a> crosses two queue policies with two observation policies and reruns JSI alongside them.</p>
+<p>We hold the scanner, fixed graph, input variables, result tree, cutoffs and edits constant. This is a separate study of <a href="#fixed">Standing fixed</a>. We do not change General or Bespoke. The <a href="https://github.com/Adapton/adapton-ml/blob/58d4d2d829a4cdf175e4bfc07d9c0b0a3eb7c1bd/tools/standing/probe.py">follow-up driver</a> crosses two queue policies with two observation policies and reruns JSI alongside them.</p>
 <ul>
-<li><b>Scan</b> reconstructs the original dense bucket walk in the new binary. <b>Index</b> uses a <a href="https://github.com/Adapton/adapton-ml/blob/110fa3d447630f3abea97711038924679befab83/src/standing.ml">16-bit mask</a> for each group of 16 heights. The lowest set bit identifies the next occupied height. A job can add parents in the same word or a later one. We read the mask again after each bucket. A completed word stays empty because every parent has strictly greater height than its children.</li>
-<li><b>Export</b> uses the ordinary named thunk. Each edit writes the region clock, stabilization forces the export, and reading the observer forces it again. <b>Local</b> uses <a href="https://github.com/Adapton/adapton-ml/blob/110fa3d447630f3abea97711038924679befab83/src/standing.mli">Standing.observe_local</a> at an editor endpoint with no imported reads and no ordinary thunk consumer. Every input change already queues work. The observer can drain that queue directly and return the cached result when clean. It still creates a clock at opening. Local measures the combined cost of the boundary it omits, not the cost of any individual operation.</li>
+<li><b>Scan</b> reconstructs the original dense bucket walk in the new binary. <b>Index</b> uses a <a href="https://github.com/Adapton/adapton-ml/blob/58d4d2d829a4cdf175e4bfc07d9c0b0a3eb7c1bd/src/standing.ml">16-bit mask</a> for each group of 16 heights. The lowest set bit identifies the next occupied height. A job can add parents in the same word or a later one. We read the mask again after each bucket. A completed word stays empty because every parent has strictly greater height than its children.</li>
+<li><b>Export</b> uses the ordinary named thunk. Each edit writes the region clock, stabilization forces the export, and reading the observer forces it again. <b>Local</b> uses <a href="https://github.com/Adapton/adapton-ml/blob/58d4d2d829a4cdf175e4bfc07d9c0b0a3eb7c1bd/src/standing.mli">Standing.observe_local</a> at an editor endpoint with no imported reads and no ordinary thunk consumer. Every input change already queues work. The observer can drain that queue directly and return the cached result when clean. It still creates a clock at opening. Local measures the combined cost of the boundary it omits, not the cost of any individual operation.</li>
 <li><b>JSI</b> runs the <a href="#jsi">same peer implementation</a> as before. Its built-in state counters distinguish recomputations from changes of value and report when it can recompute a parent directly.</li>
 </ul>
 <p>One untimed pass checks every answer for the original 128 edits. Instrumented copies count queue operations separately from timing and require equal job counts and equal numbers of occupied heights for Scan and Index. The driver also checks the edit addresses, chunk cuts and generated programs. Timing uses five cyclic orders of the five clients per seed. Each run records opening, the first 128 repairs and a further 1,024 repairs repeating the same stream eight times without rebuilding. The latter is a repeated workload, not a sample of new edits. We check the first cycle against Fresh’s sequential specification. Later cycles are timed without an oracle. Each interval is measured within a run before taking medians over rotations and then seeds.</p>
@@ -116,6 +116,10 @@ document.querySelectorAll('.lab input,.lab select').forEach(el=>el.addEventListe
 
 <h3 id="repair">Can a different queue close the repair gap?</h3>
 <p>Our <a href="https://github.com/Adapton/adapton-ml/actions/runs/51984246757">independent repeat</a> on acf9f82 reproduced the direction of the original gap. At 100k with ordinary edits in Chrome, the first 128 repairs took 5.8 ms for Standing fixed and 4.2 ms for JSI. The <a href="#repair-setup">controlled comparison</a> below measures both on the same runner as the candidate changes.</p>
+<h4>First test · most height checks find nothing</h4>
+<p>In the <a href="https://github.com/Adapton/adapton-ml/actions/runs/51985896574">initial experiment</a> the ordinary 100k schedule triggered 78,336 height checks in 128 repairs. For seed 42, 76,906 checks (98.2%) found an empty bucket. The graph had 201 chunks, but the scheduler still tested 612 heights per edit. There were only 2,578 input and map evaluations across the whole pass.</p>
+<p>We first tried <a href="https://github.com/Adapton/adapton-ml/blob/4447444f9d19749b05f4811538795493b9cbade5/tools/standing/probe.py">30 heights per mask</a>. In Chrome the ordinary named export went from 5.4 to 5.1 ms for the first pass. Keeping the scan and switching to Local brought that to 3.8 ms against JSI’s 3.9 ms. In native OCaml the scan cost 1.739 ms and the indexed queue 1.472 ms. Local with the scan took 1.744 ms. A large count of empty buckets did not predict which change would matter most in each runtime.</p>
+<p>Local with the scan still averaged 3.075 ms per later pass in Chrome versus 2.825 ms for JSI. We therefore kept both horizons and ran a separate follow-up with a 16-height index and a fixed number of bit tests to locate the first occupied height. The <a href="pilot.log">pilot log</a> labels Scan with Export as <code>standing</code>, indexed Export as <code>skip</code>, Scan with Local as <code>local</code>, indexed Local as <code>both</code> and JSI as <code>peer</code>.</p>
 <!-- probe-start -->
 <p>Measurements are in progress. We will report the named export separately because an improvement confined to Local would still leave a gap for ordinary consumers.</p>
 <!-- probe-end -->
@@ -270,4 +274,15 @@ _build/default/tools/standing/generated/nativescope.exe check 100000 9 17 genera
           pending := Pending.remove i !pending;
           <i>run</i> i
         <b>done</b>;</pre><p><a href="https://github.com/Adapton/adapton-ml/blob/acf9f82ee6122c3a3d68a439d9e4571f18d998ef/src/standing.ml#L251-L260">standing.ml · 251–260</a><br>The Standing loop orders steps by source position. A newly signaled later reader can enter the set during this very pass.</p></div>
-</main></body></html>
+<div class="listing"><pre><b>let</b> drain r =
+  <b>let</b> word = ref 0 <b>in</b>
+  <b>while</b> !word lsl 4 &lt;= r.high <b>do</b>
+    <b>let</b> bits = r.ready.(!word) <b>in</b>
+    <b>if</b> bits = 0 <b>then</b> incr word <b>else</b> (
+      <b>let</b> i = (!word lsl 4) + <i>first_bit</i> bits <b>in</b>
+      r.ready.(!word) &lt;- bits land (bits-1);
+      <b>let</b> jobs = r.buckets.(i) <b>in</b>
+      r.buckets.(i) &lt;- [];
+      Stdlib.List.iter <i>run_job</i> jobs)
+  <b>done</b>;
+  r.high &lt;- -1</pre><p><a href="https://github.com/Adapton/adapton-ml/blob/58d4d2d829a4cdf175e4bfc07d9c0b0a3eb7c1bd/src/standing.ml#L131-L152">standing.ml · 131–152</a><br>Clear the lowest set bit before running a bucket. The next iteration reads the mask again, so a newly woken parent in that word can run before a parent in a later word.</p></div></main></body></html>
