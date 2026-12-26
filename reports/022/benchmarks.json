@@ -1180,10 +1180,27 @@
     "Well polished",
     "035#forest-submission",
     "Large · 120 edits. Native 57.8×, Chrome 10.8× vs Fresh. 1M linked, 261 leaves. Opening 1.09× native, 3.76× Chrome. Native median repair 3.74 µs. Chrome led by edits 4, 5 and 5.",
-    "Specific to the additive answer and explicit path slots. Investigate the largest Chrome repair and longer traces.",
+    "The follow-up traced the recurring Chrome peaks to minor collections. The Indexed rows retain the first submission run at all four sizes.",
     "1 native · 5 Chrome",
     "Whole benchmark",
     "One bounded command and one stable root producing a scalar and the next snapshot handle. A persistent map updates each changed leaf.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Logic and dependencies",
+    "Moving forest · Compact K3",
+    "Study",
+    "Deferred",
+    "Well polished",
+    "035#forest-compact",
+    "Medium and large · 120 linked edits. Native 55.49× and 61.08× vs Fresh. Chrome 8.15× and 21.34×. Chrome opening 2.94× and 3.41×. All seeds led by edit 7 at medium and 4 at large.",
+    "Like JSI Patch, requires complete replacement paths, ordered delivery and an additive sum. Compact retains a path snapshot where Patch keeps scores. The grade covers only these two sizes and this demand.",
+    "0 / 1 native · 7 / 4 Chrome",
+    "Whole benchmark",
+    "One command cell and one stable root. Copy an affected branch and adjust the total by the score difference. Demand after every command.",
     {
       "status": "Unassessed",
       "study": null

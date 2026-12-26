@@ -140,7 +140,7 @@ with sync_playwright() as pw:
             for(const n of [10000,50000,100000,1000000]){
               choose('fn',n)
               const layouts=document.querySelectorAll('#flayout option')
-              if(layouts.length!==8)throw Error('missing forest layout')
+              if(layouts.length!==(n>=100000?9:8))throw Error('missing forest layout')
               for(const w of layouts){
                 choose('flayout',w.value)
                 for(let i=0;i<8;i++){
@@ -148,7 +148,11 @@ with sync_playwright() as pw:
                   const bars=document.querySelectorAll('#forestBars>div')
                   const rows=document.querySelectorAll('#frows tr')
                   if(!document.querySelector('#frows').innerText.includes('JSI '))throw Error('unlabeled client')
-                  const count=+w.value===-9?6:+w.value < -1 ? 3 : +w.value<0?9:8
+                  if(+w.value===-10){
+                    if(rows[2].cells[0].textContent!=='Adapton Compact'||rows[5].cells[0].textContent!=='JSI Patch')throw Error('wrong clients')
+                    if(env==='chrome'&&rows[2].cells[4].textContent!==(n===100000?'7.250':'28.900'))throw Error('wrong Compact time')
+                  }
+                  const count=+w.value<=-9?6:+w.value < -1 ? 3 : +w.value<0?9:8
                   if(bars.length!==count||rows.length!==count||/NaN|undefined|Infinity/.test(
                     document.querySelector('#forestResults').innerText))throw Error('incomplete forest results')
                 }
@@ -172,17 +176,20 @@ with sync_playwright() as pw:
             assert panel.locator('.play').inner_text()=='Play'
         page.goto(Path('reports/022/index.html').resolve().as_uri())
         page.locator('#family').select_option('Logic and dependencies')
-        assert page.locator('#rows tr').count()==7
+        assert page.locator('#rows tr').count()==8
         assert '10.8×' in page.locator('#rows').inner_text()
-        assert page.locator('#crossings tbody tr').count()==83
+        assert page.locator('#crossings tbody tr').count()==87
         page.locator('#client-filter').fill('forest')
-        assert page.locator('#crossings tbody tr:visible').count()==24
+        assert page.locator('#crossings tbody tr:visible').count()==28
         page.locator('#runtime-filter').select_option('OCaml · Chrome')
-        assert page.locator('#crossings tbody tr:visible').count()==12
+        assert page.locator('#crossings tbody tr:visible').count()==14
+        page.locator('#client-filter').fill('Compact')
+        assert page.locator('#crossings tbody tr:visible').count()==2
+        assert '21.34×' in page.locator('#crossings tbody').inner_text()
         page.locator('#client-filter').fill('Datalog')
         assert page.locator('#crossings tbody tr:visible').count()==8
         page.locator('#clear-crossings').click()
-        assert page.locator('#crossings tbody tr:visible').count()==83
+        assert page.locator('#crossings tbody tr:visible').count()==87
         assert not errors, errors
         page.close()
     browser.close()
