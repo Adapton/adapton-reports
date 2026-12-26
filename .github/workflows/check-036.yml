@@ -34,11 +34,15 @@ jobs:
                   page.goto((site/'index.html').as_uri())
                   assert 'Hybrid Adapton' in page.locator('body').inner_text()
                   page.goto((site/'036/index.html').as_uri())
-                  assert page.locator('#all36 tbody tr').count() == 16
+                  assert page.locator('#all36 tbody tr').count() == 24
                   assert page.locator('#times36 path').count()==2 and page.locator('#gap36 path').count()==1
                   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
-                  for runtime in ['native','chrome']:
+                  for runtime in ['native','chrome','rust']:
                       page.select_option('#runtime36', runtime)
+                      peer = 'Rust Incremental' if runtime == 'rust' else 'JSI'
+                      assert peer in page.locator('#value36').inner_text()
+                      assert peer in page.locator('#legend36').inner_text()
+                      assert peer in page.locator('#outcome36').inner_text()
                       for case in ['single','scope','scope100','reach']:
                           page.select_option('#program36',case)
                           for period in ['9','33']:
