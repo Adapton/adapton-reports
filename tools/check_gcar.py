@@ -213,6 +213,19 @@ with sync_playwright() as pw:
             assert f'{n} total' in page.locator('#explain').inner_text()
         page.locator('#restart').click()
         assert '3 total' in page.locator('#explain').inner_text()
+        assert page.locator('#fork-rows tr').count()==8
+        assert '2578' in page.locator('#fk-counter').inner_text()
+        for env in ('native','chrome'):
+            page.locator('#fk-env').select_option(env)
+            for case in ('scope100','reach','scope','single'):
+                page.locator('#fk-case').select_option(case)
+                for mode in ('export','deferred'):
+                    page.locator('#fk-mode').select_option(mode)
+                    for phase in ('0','1','2','3','4'):
+                        page.locator('#fk-phase').select_option(phase)
+                        assert page.locator('#fk-times tr').count()==4
+                        assert page.locator('#fk-bars .rp-num').last.inner_text().endswith('1.00×')
+                        assert 'NaN' not in page.locator('#fork-panel').inner_text()
         assert page.locator('#parent-rows tr').count()==8
         assert '2578' in page.locator('#pa-chart').inner_text()
         for env in ('native','chrome'):
