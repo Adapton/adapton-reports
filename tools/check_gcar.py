@@ -213,6 +213,21 @@ with sync_playwright() as pw:
             assert f'{n} total' in page.locator('#explain').inner_text()
         page.locator('#restart').click()
         assert '3 total' in page.locator('#explain').inner_text()
+        assert page.locator('#buf-rows tr').count()==8
+        assert page.locator('#size-rows tr').count()==8
+        assert page.locator('#buf-work tr').count()==3
+        assert '1846' in page.locator('#buf-work').inner_text()
+        for env in ('native','chrome'):
+            page.locator('#buf-env').select_option(env)
+            for case in ('scope100','reach','scope','single'):
+                page.locator('#buf-case').select_option(case)
+                for mode in ('export','deferred','sizes'):
+                    page.locator('#buf-mode').select_option(mode)
+                    for phase in ('0','1','2','3','4'):
+                        page.locator('#buf-phase').select_option(phase)
+                        assert page.locator('#buf-times tr').count()==(5 if mode=='sizes' else 4)
+                        assert page.locator('#buf-bars .rp-num').last.inner_text().endswith('1.00×')
+                        assert 'NaN' not in page.locator('#buf-panel').inner_text()
         assert page.locator('#fork-rows tr').count()==8
         assert '2578' in page.locator('#fk-counter').inner_text()
         for env in ('native','chrome'):
