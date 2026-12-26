@@ -4,8 +4,10 @@ from shutil import which
 from playwright.sync_api import sync_playwright
 
 
-def check(page, key):
+def check(page, key, proposed=False):
     player = page.locator('#' + key)
+    if proposed:
+        player.locator('select').select_option('model')
     slider = player.locator('input[type=range]')
     last = int(slider.get_attribute('max'))
 
@@ -21,7 +23,7 @@ def check(page, key):
         if step in (0, last // 2, last):
             assert values('R') == [deleted if step == last // 2 else original] * 2
             assert player.locator('.sig').count() == 0
-            if key == 'bespoke':
+            if key == 'bespoke' and proposed:
                 edges = player.locator('[data-e="PA"]')
                 assert all(e.is_visible() == (step == last // 2) for e in edges.all())
         if key == 'sort':
@@ -53,6 +55,8 @@ with sync_playwright() as pw:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         for key in ('sort', 'general', 'bespoke'):
             check(page, key)
+            if key != 'sort':
+                check(page, key, True)
             print(width, key, 'passed')
         assert not errors, errors
         page.close()
