@@ -311,6 +311,6 @@
     "subtitle": "Ordinary Adapton, hybrid programs and Jane Street Incremental",
     "date": "2026-12-26",
     "kind": "Implementation report",
-    "blurb": "When a value changes, can its consumer run immediately? Follow a join through a batch, count the queue entries Standing avoids and compare short and long editing sessions with Jane Street Incremental."
+    "blurb": "One edit can wake many consumers. See which can run immediately, when a join must wait, and why removing queue allocations does not always make repair faster in Chrome."
   }
 ]
