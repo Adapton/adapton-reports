@@ -13,7 +13,7 @@ select,button{background:var(--paper);border:1px solid var(--line);color:inherit
 #repair-panel h4{margin:22px 0 8px}#repair-panel details{margin:12px 0}.rp-row{display:grid;grid-template-columns:125px 1fr 156px;align-items:center;gap:10px;font-size:15px;min-height:36px;font-variant-numeric:tabular-nums}.rp-track{height:15px;background:var(--soft);position:relative}.rp-track span{position:absolute;height:100%;left:0;top:0}.rp-track i{position:absolute;top:-4px;height:23px;border-right:2px solid var(--ink)}.rp-num{text-align:right}#rp-counts p{margin:8px 0;font-size:16px}@media(max-width:610px){.rp-row{grid-template-columns:1fr auto;gap:4px;margin:12px 0}.rp-track{grid-column:1/3;grid-row:2}}
 
 #audit-panel label{flex-wrap:wrap;max-width:100%}#audit-panel select{min-width:0;max-width:100%}#audit-panel [hidden]{display:none}#audit-panel button:disabled{opacity:.5}#audit-panel td:first-child{min-width:85px}</style></head><body>
-<header><a href="../">← Adapton implementation notes</a><nav><a href="#setup">Setup</a><a href="#results">Results</a><a href="#buf-detail">Compare</a><a href="#blocks">First pass</a><a href="#readiness">Standard readiness</a><a href="#observer-audit">Checkpoints</a><a href="#initial">Appendices</a><a href="#appendix">Code</a></nav></header>
+<header><a href="../">← Adapton implementation notes</a><nav><a href="#setup">Setup</a><a href="#results">Results</a><a href="#buf-detail">Compare</a><a href="#blocks">First pass</a><a href="#readiness">Standard readiness</a><a href="#observer-audit">Checkpoints</a><a href="#initial">Appendices</a><a href="#stale">Stale</a><a href="#appendix">Code</a></nav></header>
 <main><p class="meta">Report 036 · Implementation report · Work in progress · 26 December 2026</p>
 <h1>Where should Adapton use standing demand?</h1>
 <div class="lead">Which parts of standing demand can three engines already express?</div>
@@ -360,7 +360,17 @@ by('back').onclick=()=>{step--;replay()};by('next').onclick=()=>{step++;replay()
 <tr><td>100k · reach</td><td>native</td><td>8.322</td><td>8.113</td><td>8.026</td><td>6.567</td><td>4.137</td><td>4.052</td><td>153.426</td></tr></tbody></table></div>
 <figcaption>Measured milliseconds from opening through edit 128. Reach uses eight names. Read the first two pairs across for the scheduling experiment. Compare the next two columns to hold the graph layout fixed.</figcaption></figure>
 <h3 id="explorer">When does the choice pay off?</h3>
-<p>Start with General and switch to Bespoke. Only the Adapton pair changes. Add Standing fixed to see the cost of choosing a different graph. Add Fresh to see how many edits pay for the initial graph.</p>
+<p><strong>Against Fresh, at once in native code and within about 10–19 edits in Chrome. Against JSI, never for a sustained stretch.</strong> Moving the Adapton checker onto the Standing loop overtakes Fresh at edit 1 in all eight native selections (two checkers × four programs). In Chrome the Standing loop overtakes Fresh between edits 10 and 19. No Adapton or Standing loop line stays below JSI through edit 128. Only the optional Standing fixed control, which uses JSI’s graph, stays ahead of JSI, in all four Chrome programs and in native reach.</p>
+<ul>
+<li><b>Lines.</b> The plot always shows three lines; the setup explains each under its legend name.
+<a href="#ordinary">Adapton</a> is the selected checker forced through its traversal tree.
+<a href="#hybrid">Standing loop</a> is the same checker, its steps scheduled in source order by <code>Standing.loop</code>.
+<a href="#jsi">JSI</a> is the one measured peer for the selected program; it does not change with the checker.
+Two optional lines: <a href="#fixed">Standing fixed</a> puts Standing inputs and maps into JSI’s graph, and <a href="#fresh">Fresh</a> rescans every chunk at every demand. Each legend entry links to its explanation.</li>
+<li><b>Toggles.</b> <i>Checker</i> switches General and Bespoke; it changes the Adapton and Standing loop lines and nothing else. <i>Program</i> picks 50k with one or eight names, 100k with eight names, or 100k with the Reach edit schedule (eight names). <i>Runtime</i> picks Chrome or native OCaml. The two checkboxes add the optional lines.</li>
+<li><b>What a point means.</b> Edit 0 charges construction and the first demand. Each later point adds one edit and its demand: odd edits omit a slot, even edits restore it, through edit 128. Every line uses the same source, chunk cuts and schedule, prepared outside the timer. Points are medians over seeds 17, 42 and 73 of per-run cumulative times. These samples come from <a href="https://github.com/Adapton/adapton-reports/pull/71">#71</a> and adapton-ml <a href="https://github.com/Adapton/adapton-ml/tree/35f3f408a3088967dfb36dbe8556ef499889ff8e">35f3f40</a>; see <a href="#stale">Appendix H</a> for what changed in Standing since.</li>
+<li><b>Table.</b> <i>At cursor</i> follows the slider; <i>Open</i> is edit 0; <i>All repairs</i> is edits 1–128; <i>Session by seed</i> is each seed’s total; <i>Edit p50/p95</i> pools individual repair times. A lead gives the first edit with a strictly lower cumulative median, then the edit from which it stays lower through 128.</li>
+</ul>
 <div class="lab">
 <div class="controls">
 <label>Checker <select id="algo"><option value="general">General</option><option value="bespoke">Bespoke</option></select></label>
@@ -403,7 +413,13 @@ function draw(){
 }
 document.querySelectorAll('#edit,#algo,#case,#env,#includeFixed,#includeFresh').forEach(el=>el.addEventListener('input',draw));window.addEventListener('resize',draw);draw();
 </script>
-<p>Against Fresh, both Standing loops establish a sustained lead at edit 1 in every native case and between edits 10 and 19 in Chrome. Against JSI neither sustains a lead. The native one-name curves briefly cross JSI at edit 105. This is why the horizon matters.</p>
+<p>What the explorer shows, recomputed from its embedded samples:</p>
+<ul>
+<li><b>Fresh is overtaken quickly.</b> Native: the Standing loop leads Fresh from edit 1 and stays ahead in all eight selections. Chrome: sustained leads begin at edit 19, 18, 10 and 11 (General: one name, eight names, 100k, Reach) and 13, 18, 10 and 11 (Bespoke). Plain Adapton overtakes Fresh at the same edit or up to four edits later in Chrome, and one edit later in three native selections.</li>
+<li><b>JSI stays ahead.</b> Neither checker’s Standing loop leads JSI through edit 128. In native 50k with one name, both Standing loop curves and plain Bespoke first dip below JSI at edit 105 but end behind (2.912 vs 2.519 ms for Bespoke on the Standing loop). A shorter horizon would have hidden that this is not a lead.</li>
+<li><b>The schedule is worth a little.</b> At edit 128 the Standing loop finishes ahead of plain Adapton in 15 of 16 selections; the exception is Bespoke at 50k with eight names in Chrome (35.9 vs 34.3 ms).</li>
+<li><b>JSI’s graph matters more than the schedule.</b> Standing fixed leads JSI from edit 0 to 128 in all four Chrome programs and in native Reach. In the other three native programs it starts ahead and finishes behind.</li>
+</ul>
 <h3>Did we skip any checker work?</h3>
 <p><strong>No.</strong> At 100k the original and scheduled General checker both ran 201 steps at opening, then 134, 142 and 156 steps across the respective ordinary edit streams. Reach raised those totals to 314, 308 and 306. Bespoke went from 134, 142 and 152 to 310, 306 and 304. Each paired trace agreed on which chunks ran and in what order. Even reach needed at most five steps per edit. It tests propagation across cuts, not an unbounded cascade.</p>
 <p>The queue replaces a traversal. It still pays for validation, named lookup and publishing results. That comparison did not isolate their individual costs. In Chrome on reach, Bespoke opened faster with Standing (19.6 vs 23.6 ms) but spent longer in repairs (29.2 vs 27.4 ms). Reporting only the session would conceal that trade.</p>
@@ -799,4 +815,15 @@ _build/default/tools/standing/generated/nativescope.exe check 100000 9 17 genera
   <b>if</b> r.dense <b>then</b> (
     drain_buckets r;
     r.dense &lt;- false)</pre><p><a href="https://github.com/Adapton/adapton-ml/blob/ddade86157f11e289fc52fd17d4c8c030f2510af/src/standing.ml#L222-L236">standing.ml · 222–236</a><br>Remove the next job before dispatch. A spill empties the buffer and switches the rest of the batch to buckets. The next batch starts small again.</p></div>
+<h2 id="stale">Appendix H · Suspected stale evidence</h2>
+<p>These items may no longer describe the current code or data. Each is kept where it was, with the reason it is suspect. The measured code lives in adapton-ml on <code>experiment/standing-fixed-regions</code>; between the original study’s revision (35f3f40, 10:25) and the latest one this report cites (1a23508, 12:27), <code>src/standing.ml</code> changed in eight commits. <code>tools/report030/polished/scope.ml</code> (Adapton, JSI, Fresh) and <code>tools/standing/adapters.ml</code> did not change, and <code>Standing.loop</code>’s body is identical.</p>
+<ul>
+<li><b><a href="#explorer">Standing fixed</a> in the original study (Appendix B explorer and tables).</b> Measured at 35f3f40. Standing fixed builds on Standing’s region queue, which later gained a height index (<a href="https://github.com/Adapton/adapton-ml/commit/110fa3d">110fa3d</a>), an on-demand clock edge (<a href="https://github.com/Adapton/adapton-ml/commit/165e409">165e409</a>), the sole-parent bypass (<a href="https://github.com/Adapton/adapton-ml/commit/c9b544a">c9b544a</a>), fork dispatch (<a href="https://github.com/Adapton/adapton-ml/commit/1ba40d6">1ba40d6</a>), reusable links (<a href="https://github.com/Adapton/adapton-ml/commit/bcc60c1">bcc60c1</a>) and small buffers (<a href="https://github.com/Adapton/adapton-ml/commit/ddade86">ddade86</a>). Its line therefore shows the earlier queue, not current Standing. The Adapton, Standing loop, JSI and Fresh lines run code that has not changed since.</li>
+<li><b><a href="#explorer">Old explorer prose</a>.</b> The earlier text said that switching checkers changes “only the Adapton pair” and referred to “both Standing loops”. The checker toggle changes both the Adapton and Standing loop lines, and the legend shows one Standing loop line at a time. Replaced in this revision; its numbers (edits 10–19, edit 105, every native case) did check out against the samples.</li>
+<li><b>“First test · most height checks find nothing” and the pilot.</b> Measured at <a href="https://github.com/Adapton/adapton-ml/commit/4447444">4447444</a>, before the height index. Its 30-height mask and empty-bucket counts describe a scheduler that no longer exists.</li>
+<li><b><a href="#boundaries">Appendix C</a> queue and observer experiments.</b> Run at 58d4d2d and 165e409, before the sole-parent bypass, fork dispatch, link reuse and buffers. The Scan/Index and Export/Local/Deferred/Periodic contrasts are comparisons within each run; their absolute values do not describe current Standing.</li>
+<li><b><a href="#sole-study">Appendix D</a> and <a href="#fork-study">Appendix E</a>.</b> Run at c9b544a and at 1ba40d6/bcc60c1, before small buffers (ddade86) changed the dispatch path they measure.</li>
+<li><b>Other engines.</b> The agreement sections cite OCaml revision 1a23508. Rust and Lean observer revisions from #77–#79 were not rechecked against later commits in their repositories.</li>
+</ul>
+<p>Not suspect: the main-text sections on buffers (ddade86), first pass and ordinary forces (a8dc3ac) and observer agreement (1a23508) measure the latest Standing queue cited here.</p>
 </main></body></html>
