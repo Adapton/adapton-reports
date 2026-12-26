@@ -132,6 +132,11 @@ MATCHES = {'Related · [Points-to][pta]. Seed and copy constraints only.': ['All
                                                                                                    'matrix '
                                                                                                    'multiplication']}
 
+MATCHES['Related · [Dynamic closure][closure]. Acyclic tabled queries.'] = [
+    'Tabled Datalog · ' + case for case in ('Share', 'Swap', 'Hidden', 'Switch')]
+MATCHES['Related · [Names][names]. Dynamic predecessors.'] = [
+    'Moving forest · named sites', 'Moving forest · stable tree']
+
 def inventory():
     rows = json.loads((REPORT / "benchmarks.json").read_text())
     html = (REPORT / "index.html").read_text()

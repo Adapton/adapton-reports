@@ -110,6 +110,65 @@ with sync_playwright() as pw:
             }
           }
         }""")
+        walk = page.locator('#walk')
+        original = page.locator('#labelF').inner_text()
+        for i in range(7):
+            if i:
+                page.locator('#nextF').click()
+            order = ('ABCDEFGH','DCBAEFGH','DCBHEFGA','DCBHAGFE')[min(i,6-i)]
+            values = [2,5,1,4,3,6,2,1]
+            x = total = 0
+            for j,c in enumerate(order):
+                k = ord(c)-65
+                x = (x if j%4 else 0)+values[k]
+                total += x
+                assert walk.locator(f'#dotF{k} .result').text_content() == str(x)
+            assert page.locator('#labelF').inner_text().endswith('total '+str(total))
+        page.locator('#nextF').click()
+        assert page.locator('#labelF').inner_text() == original
+        page.evaluate("""() => {
+          function choose(id,value){
+            const el=document.getElementById(id)
+            el.value=value
+            el.dispatchEvent(new Event('change'))
+          }
+          for(const env of ['chrome','native']){
+            choose('frun',env)
+            for(const n of [10000,50000,100000,1000000]){
+              choose('fn',n)
+              const layouts=document.querySelectorAll('#flayout option')
+              if(layouts.length!==6)throw Error('missing forest layout')
+              for(const w of layouts){
+                choose('flayout',w.value)
+                for(let i=0;i<8;i++){
+                  choose('fmetric',i)
+                  const bars=document.querySelectorAll('#forestBars>div')
+                  const rows=document.querySelectorAll('#frows tr')
+                  const count=+w.value < -1 ? 3 : +w.value<0?9:8
+                  if(bars.length!==count||rows.length!==count||/NaN|undefined|Infinity/.test(
+                    document.querySelector('#forestResults').innerText))throw Error('incomplete forest results')
+                }
+              }
+            }
+          }
+        }""")
+        for widget, last, labels in [
+            ('pivot', 6, ['Forest total 66','Cycle exception','Forest total 66']),
+            ('scopeLab', 5, ['2 of 32 slots visited','32 of 32 slots visited','2 of 32 slots visited'])
+        ]:
+            panel=page.locator('#'+widget)
+            for k in range(last+1):
+                panel.locator('input').fill(str(k))
+                assert panel.locator('svg').count()==3
+            assert panel.locator('.sub').all_text_contents()==labels
+            panel.locator('.next').click()
+            panel.locator('.play').click()
+            panel.locator('.play').click()
+            assert panel.locator('.play').inner_text()=='Play'
+        page.goto(Path('reports/022/index.html').resolve().as_uri())
+        page.locator('#family').select_option('Logic and dependencies')
+        assert page.locator('#rows tr').count()==6
+        assert page.locator('#gcar tbody tr').count()==6
         assert not errors, errors
         page.close()
     browser.close()

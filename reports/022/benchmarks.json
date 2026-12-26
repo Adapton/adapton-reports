@@ -1069,5 +1069,107 @@
       "status": "Unassessed",
       "study": null
     }
+  ],
+  [
+    "Logic and dependencies",
+    "Tabled Datalog · Share",
+    "Merged",
+    "Deferred",
+    "Evidence",
+    "035#logic-status",
+    "68.6× native cumulative gain at edit 120. All three seeds led by edit one at large.",
+    "Inspect the physical input chunks and preserve the shared table.",
+    "1 · large K5",
+    "Whole benchmark",
+    "Change a gate or a redundant proof in a shared table. One indexed edit and one root.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Logic and dependencies",
+    "Tabled Datalog · Swap",
+    "Merged",
+    "Deferred",
+    "Evidence",
+    "035#logic-status",
+    "93.5× native cumulative gain at edit 120. All three seeds led by edit one at large.",
+    "Audit input layout and confirm zero fact rescans on longer traces.",
+    "1 · large K5",
+    "Whole benchmark",
+    "Exchange the order of two complete answers. One indexed edit and one root.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Logic and dependencies",
+    "Tabled Datalog · Hidden",
+    "Merged",
+    "Deferred",
+    "Evidence",
+    "035#logic-status",
+    "58.4× native cumulative gain at edit 120. All three seeds led by edit one at large.",
+    "Audit input layout and extend the inactive interval.",
+    "1 · large K5",
+    "Whole benchmark",
+    "Edit a hidden goal, demand it and return. One indexed edit and one root.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Logic and dependencies",
+    "Tabled Datalog · Switch",
+    "Merged",
+    "Deferred",
+    "Evidence",
+    "035#logic-status",
+    "61.9× native cumulative gain at edit 120. All three seeds led by edit one at large.",
+    "Audit input layout and isolate the cold partition scan.",
+    "1 · large K5",
+    "Whole benchmark",
+    "Alternate overlapping goals. One indexed edit and one root.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Logic and dependencies",
+    "Moving forest · named sites",
+    "Merged",
+    "Deferred",
+    "Evidence",
+    "035#forest-replay",
+    "98.6× at 120 linked edits. The driver keeps the total.",
+    "Use this to isolate repair when dependencies reverse.",
+    "0 · large",
+    "Component",
+    "Demand the edited paths after a reversal or a tail exchange.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Logic and dependencies",
+    "Moving forest · stable tree",
+    "Merged",
+    "Deferred",
+    "Evidence",
+    "035#forest-root",
+    "26.1× at 120 linked edits. Chrome led at edit 5.",
+    "Move the tree descent from the editor under demand.",
+    "1 · large K3",
+    "Whole benchmark",
+    "One named snapshot and one stable scalar root. The editor copies affected branches.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
   ]
 ]
