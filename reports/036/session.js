@@ -97,7 +97,7 @@
       '. A zero reflects timer resolution. Interval medians need not sum to the median total.</p>';
   }
   set(location.hash==='#rustplots'?'scope-rust-9':'scope-native-9');
-  $('rustlink').onclick=()=>{set('scope-rust-9');draw(true)};
+  document.getElementById('rustlink').onclick=()=>{set('scope-rust-9');draw(true)};
   for(const el of [...controls,$('range')])el.onchange=()=>draw(true);
   $('cursor').oninput=inspect;
   window.addEventListener('resize',()=>draw(false));
