@@ -1,6 +1,39 @@
-<section id="refresh"><h2>Which crossovers moved?</h2>
-<p>In this December 23 replay, CHANGED of TOTAL matched cases changed sustained crossover relative to <a href="../030/#earlier">Report 030</a> on the same seeds. Each row compares Adapton with its own Fresh. The original studies and their ratings follow below.</p>
-<p>Compared with the original register, OCaml 10% sorting moved from edit 4 to 3 and full sorting stayed at 4. Rust first-chunk demand moved from 8 to 7. Rust 10% stayed at 19. At one million points, both quadtree distributions led from edit 1. The clustered input had previously led from opening in the grading study. These are separate runs on a shared host, so a one-edit shift is weak evidence for an implementation change.</p>
-<details><summary>Matched cases · separate rows for each matrix side and point distribution</summary>
-<div style="overflow:auto"><table><thead><tr><th>Client</th><th>Size</th><th>Edits</th><th>Register</th><th>030 sustained</th><th>First</th><th>Now sustained</th><th>Startup</th><th>Final speedup</th></tr></thead><tbody>ROWS</tbody></table></div></details>
-<p>First is the earliest strict cumulative lead. Sustained requires a lead through the last demand. The register quotes earlier sustained leads where listed (· elsewhere). Bold marks changes from 030. Zero means opening. Startup is Adapton ÷ Fresh. Final speedup is Fresh ÷ Adapton. Rust scope remains evidence only. See <a href="refresh/README.md">methods and limitations</a> and <a href="refresh/samples.zlib.b64">compressed traces</a>.</p></section>
+<section id="refresh"><h2>When does each benchmark pull ahead?</h2>
+<p>Each row compares Adapton with Fresh for the same workload and size. <a href="#inventory">See ratings and limitations</a> or compare the <a href="../035/#setup">Report 035 experiments</a>. OCaml runs natively unless marked Chrome. Only the December 23 replay has matching Report 030 results.</p>
+<div class="bar"><label>Find a client<input type="search" id="client-filter" placeholder="Sort, forest, Datalog…"></label><label>Runtime<select id="runtime-filter"><option value="">All runtimes</option><option>OCaml</option><option>OCaml · Chrome</option><option>Rust</option></select></label><button id="clear-crossings">Reset comparison</button><span id="crossing-count" role="status"></span></div>
+<div class="wrap" tabindex="0" aria-label="Crossover measurements"><table id="crossings"><thead><tr><th>Client</th><th>Size</th><th>Edits</th><th>Register</th><th>030 sustained</th><th>First</th><th>Now sustained</th><th>Startup</th><th>Final speedup</th></tr></thead><tbody>ROWS</tbody></table></div>
+<p>First is the earliest strict cumulative lead. Sustained requires a lead through the last demand. Zero means opening. A dash means no lead, and a dot means no comparable prior measurement. Startup is Adapton ÷ Fresh. Final speedup is Fresh ÷ Adapton, including opening. The forest uses linked edits. The named-sites driver is a component. Datalog uses K5.</p>
+<details><summary>December 23 replay · CHANGED of TOTAL matched cases changed sustained crossover</summary>
+<p>Bold marks changes from <a href="../030/#earlier">Report 030</a> on the same seeds. Compared with the original register, OCaml 10% sorting moved from edit 4 to 3 and full sorting stayed at 4. Rust first-chunk demand moved from 8 to 7. Rust 10% stayed at 19. At one million points, both quadtree distributions led from edit 1. The clustered input had previously led from opening in the grading study. These are separate runs on a shared host, so a one-edit shift is weak evidence for an implementation change. Rust scope remains evidence only. See <a href="refresh/README.md">methods and limitations</a> and <a href="refresh/samples.zlib.b64">compressed traces</a>.</p></details>
+<style>
+#refresh .wrap{max-height:58vh;margin-top:1em}
+#crossings tr[hidden]{display:none}
+#crossings td{width:auto;font-variant-numeric:tabular-nums}
+#crossings tbody th{position:static;background:transparent}
+@media(max-width:720px){#crossings tbody th{display:block}#crossings td{display:flex;justify-content:space-between}#crossings tr[hidden]{display:none}}
+</style>
+<script>
+(()=>{
+ const table=document.querySelector('#crossings'),client=document.querySelector('#client-filter'),runtime=document.querySelector('#runtime-filter')
+ const fields=Array.from(table.tHead.rows[0].cells,c=>c.textContent)
+ const rows=Array.from(table.tBodies[0].rows,row=>{
+   Array.from(row.cells).slice(1).forEach((cell,i)=>cell.dataset.label=fields[i+1])
+   const label=row.cells[0].textContent
+   return {row,label:label.toLowerCase(),engine:label.startsWith('OCaml · Chrome')?'OCaml · Chrome':label.split(' · ')[0]}
+ })
+ function filter(){
+   const q=client.value.trim().toLowerCase()
+   let shown=0
+   for(const {row,label,engine} of rows){
+     row.hidden=!label.includes(q)||(runtime.value!==''&&runtime.value!==engine)
+     if(!row.hidden)shown++
+   }
+   document.querySelector('#crossing-count').textContent=shown+' of '+rows.length+' measurements'
+   document.querySelector('#refresh .wrap').scrollTop=0
+ }
+ client.oninput=runtime.onchange=filter
+ document.querySelector('#clear-crossings').onclick=()=>{client.value=runtime.value='';filter()}
+ filter()
+})()
+</script>
+</section>

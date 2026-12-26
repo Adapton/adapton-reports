@@ -23,3 +23,16 @@ Use the port-owned [Report 030 clients](../../030/polished/README.md). Each setu
 Run check mode for both participants before three alternating timing pairs per seed. Seeds are 12345–12347 except OCaml scope (17, 42, 73). Take pointwise medians within seed, then across seeds. The first lead is strict. Sustained begins just after the final tie or loss, provided the client finishes ahead. Compute the Report 030 column on the intersection of seeds, retaining its own rotations. For sorting this means three of the original seven seeds. The register column quotes the earlier published grades' crossover summaries where available. Differences in hardware, timing mode, order, rotation count and workload contention can move a crossing. These are replications, not isolated optimization effects.
 
 The shared measurement host ran up to four OCaml workers and two Rust workers. Memory pressure interrupted some million-point checks. Only complete trials are retained. Retry those cases with fewer workers. A single worker is recommended above. Do not pool partial or different-size trials.
+
+## Additional measurements in the same table
+
+The table also includes 40 Report 035 results. The 43-case replay and its
+count of changes use only the historical cases with a Report 030 baseline.
+The extra rows have no earlier register or Report 030 value. Each is a
+separate within-run comparison to Fresh. Use the runtime filter to
+distinguish native OCaml and Chrome after js_of_ocaml compilation.
+
+The renderer reads the [logic audit](../../035/logic-audit.csv) for K5,
+[forest measurements](../../035/forest.csv) for linked named sites and the
+K3 stable tree, and [submission comparison](../../035/submission.csv) for
+K3 Indexed. Other levels and edit schedules remain in Report 035.
