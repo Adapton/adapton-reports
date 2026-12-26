@@ -190,6 +190,29 @@ with sync_playwright() as pw:
         assert page.locator('#crossings tbody tr:visible').count()==8
         page.locator('#clear-crossings').click()
         assert page.locator('#crossings tbody tr:visible').count()==87
+        page.goto(Path('reports/036/index.html').resolve().as_uri())
+        assert page.locator('#sessions tr').count()==8
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        def at(i):
+            page.locator('#edit').fill(str(i))
+            return page.locator('#trace tr').first.locator('td').first.inner_text()
+        assert at(0)=='17.8' and at(128)=='37.8'
+        page.locator('#includeFresh').check()
+        page.locator('#includeFixed').check()
+        assert page.locator('#trace tr').count()==5
+        for i in (19,20):
+            t=float(at(i))
+            fresh=float(page.locator('#trace tr').last.locator('td').first.inner_text())
+            assert (t<fresh)==(i==20)
+        page.locator('#case').select_option('reach')
+        page.locator('#algo').select_option('bespoke')
+        page.locator('#env').select_option('native')
+        assert at(128)=='8.026'
+        for n in [5,9,9,12,14,14,17,18]:
+            page.locator('#next').click()
+            assert f'{n} total' in page.locator('#explain').inner_text()
+        page.locator('#restart').click()
+        assert '3 total' in page.locator('#explain').inner_text()
         assert not errors, errors
         page.close()
     browser.close()

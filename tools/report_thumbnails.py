@@ -30,7 +30,15 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==35:
+    if number==36:
+        text(150,31,'Source order',16)
+        for j in range(4):
+            x=39+60*j
+            card(x,49,42,36,teal if j in (0,2) else line,'ABCD'[j])
+        path('M60 92V111H180V92',violet,2.5)
+        path('M170 102L180 92L190 102',violet,2.5)
+        text(150,152,'Force A, then C',16,violet)
+    elif number==35:
         for j,(a,b,c) in enumerate([('Y','X',teal),('X','Y',violet)]):
             y=31+89*j
             card(31,y,54,38,c,a)
