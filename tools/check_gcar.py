@@ -137,7 +137,7 @@ with sync_playwright() as pw:
             for(const n of [10000,50000,100000,1000000]){
               choose('fn',n)
               const layouts=document.querySelectorAll('#flayout option')
-              if(layouts.length!==6)throw Error('missing forest layout')
+              if(layouts.length!==7)throw Error('missing forest layout')
               for(const w of layouts){
                 choose('flayout',w.value)
                 for(let i=0;i<8;i++){
