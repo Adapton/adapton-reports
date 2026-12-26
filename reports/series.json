@@ -311,6 +311,6 @@
     "subtitle": "Ordinary Adapton, hybrid programs and Jane Street Incremental",
     "date": "2026-12-26",
     "kind": "Implementation report",
-    "blurb": "OCaml, Rust and Lean replay the same observer commands. See how shared roots, release and failure shape a portable contract, and where Standing approaches Incremental on type checking."
+    "blurb": "Native observer APIs in OCaml, Rust and Lean agree on ordinary forces. See which editor actions leave no graph events and where Standing approaches Incremental on type checking."
   }
 ]

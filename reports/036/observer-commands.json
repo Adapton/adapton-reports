@@ -1,0 +1,998 @@
+[
+  [
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 12,
+      "eventEnd": 12
+    },
+    {
+      "command": [
+        "observe",
+        "g",
+        "first",
+        "left-root"
+      ],
+      "demands": [
+        [
+          "left-root",
+          3
+        ]
+      ],
+      "error": null,
+      "eventBegin": 12,
+      "eventEnd": 22
+    },
+    {
+      "command": [
+        "observe",
+        "g",
+        "second",
+        "right-root"
+      ],
+      "demands": [
+        [
+          "right-root",
+          4
+        ]
+      ],
+      "error": null,
+      "eventBegin": 22,
+      "eventEnd": 28
+    },
+    {
+      "command": [
+        "observe",
+        "g",
+        "duplicate",
+        "left-root"
+      ],
+      "demands": [
+        [
+          "left-root",
+          3
+        ]
+      ],
+      "error": null,
+      "eventBegin": 28,
+      "eventEnd": 30
+    },
+    {
+      "command": [
+        "observe",
+        "h",
+        "other",
+        "right-root"
+      ],
+      "demands": [
+        [
+          "right-root",
+          4
+        ]
+      ],
+      "error": null,
+      "eventBegin": 30,
+      "eventEnd": 32
+    },
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [
+        [
+          "left-root",
+          3
+        ],
+        [
+          "right-root",
+          4
+        ],
+        [
+          "left-root",
+          3
+        ]
+      ],
+      "error": null,
+      "eventBegin": 32,
+      "eventEnd": 38
+    },
+    {
+      "command": [
+        "put",
+        "left-input",
+        4
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 38,
+      "eventEnd": 52
+    },
+    {
+      "command": [
+        "put",
+        "left-input",
+        2
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 52,
+      "eventEnd": 56
+    },
+    {
+      "command": [
+        "put",
+        "branch",
+        false
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 56,
+      "eventEnd": 61
+    },
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [
+        [
+          "left-root",
+          3
+        ],
+        [
+          "right-root",
+          4
+        ],
+        [
+          "left-root",
+          3
+        ]
+      ],
+      "error": null,
+      "eventBegin": 61,
+      "eventEnd": 85
+    },
+    {
+      "command": [
+        "value",
+        "first"
+      ],
+      "demands": [
+        [
+          "left-root",
+          3
+        ]
+      ],
+      "error": null,
+      "eventBegin": 85,
+      "eventEnd": 87
+    },
+    {
+      "command": [
+        "value",
+        "second"
+      ],
+      "demands": [
+        [
+          "right-root",
+          4
+        ]
+      ],
+      "error": null,
+      "eventBegin": 87,
+      "eventEnd": 89
+    },
+    {
+      "command": [
+        "put",
+        "left-input",
+        9
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 89,
+      "eventEnd": 91
+    },
+    {
+      "command": [
+        "stabilize",
+        "h"
+      ],
+      "demands": [
+        [
+          "right-root",
+          4
+        ]
+      ],
+      "error": null,
+      "eventBegin": 91,
+      "eventEnd": 93
+    },
+    {
+      "command": [
+        "put",
+        "right-input",
+        5
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 93,
+      "eventEnd": 106
+    },
+    {
+      "command": [
+        "value",
+        "duplicate"
+      ],
+      "demands": [
+        [
+          "left-root",
+          6
+        ]
+      ],
+      "error": null,
+      "eventBegin": 106,
+      "eventEnd": 125
+    },
+    {
+      "command": [
+        "force",
+        "right-root"
+      ],
+      "demands": [
+        [
+          "right-root",
+          10
+        ]
+      ],
+      "error": null,
+      "eventBegin": 125,
+      "eventEnd": 136
+    },
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [
+        [
+          "left-root",
+          6
+        ],
+        [
+          "right-root",
+          10
+        ],
+        [
+          "left-root",
+          6
+        ]
+      ],
+      "error": null,
+      "eventBegin": 136,
+      "eventEnd": 142
+    },
+    {
+      "command": [
+        "release",
+        "first"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 142,
+      "eventEnd": 142
+    },
+    {
+      "command": [
+        "release",
+        "first"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 142,
+      "eventEnd": 142
+    },
+    {
+      "command": [
+        "value",
+        "first"
+      ],
+      "demands": [],
+      "error": "released",
+      "eventBegin": 142,
+      "eventEnd": 142
+    },
+    {
+      "command": [
+        "put",
+        "right-input",
+        7
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 142,
+      "eventEnd": 154
+    },
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [
+        [
+          "right-root",
+          14
+        ],
+        [
+          "left-root",
+          8
+        ]
+      ],
+      "error": null,
+      "eventBegin": 154,
+      "eventEnd": 184
+    },
+    {
+      "command": [
+        "release",
+        "second"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 184,
+      "eventEnd": 184
+    },
+    {
+      "command": [
+        "release",
+        "duplicate"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 184,
+      "eventEnd": 184
+    },
+    {
+      "command": [
+        "put",
+        "right-input",
+        8
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 184,
+      "eventEnd": 193
+    },
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 193,
+      "eventEnd": 193
+    },
+    {
+      "command": [
+        "stabilize",
+        "h"
+      ],
+      "demands": [
+        [
+          "right-root",
+          16
+        ]
+      ],
+      "error": null,
+      "eventBegin": 193,
+      "eventEnd": 212
+    },
+    {
+      "command": [
+        "value",
+        "other"
+      ],
+      "demands": [
+        [
+          "right-root",
+          16
+        ]
+      ],
+      "error": null,
+      "eventBegin": 212,
+      "eventEnd": 214
+    },
+    {
+      "command": [
+        "release",
+        "other"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 214,
+      "eventEnd": 214
+    },
+    {
+      "command": [
+        "put",
+        "right-input",
+        10
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 214,
+      "eventEnd": 222
+    },
+    {
+      "command": [
+        "stabilize",
+        "h"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 222,
+      "eventEnd": 222
+    },
+    {
+      "command": [
+        "force",
+        "left-root"
+      ],
+      "demands": [
+        [
+          "left-root",
+          11
+        ]
+      ],
+      "error": null,
+      "eventBegin": 222,
+      "eventEnd": 241
+    },
+    {
+      "command": [
+        "observe",
+        "g",
+        "again",
+        "left-root"
+      ],
+      "demands": [
+        [
+          "left-root",
+          11
+        ]
+      ],
+      "error": null,
+      "eventBegin": 241,
+      "eventEnd": 243
+    },
+    {
+      "command": [
+        "value",
+        "again"
+      ],
+      "demands": [
+        [
+          "left-root",
+          11
+        ]
+      ],
+      "error": null,
+      "eventBegin": 243,
+      "eventEnd": 245
+    },
+    {
+      "command": [
+        "release",
+        "again"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 245,
+      "eventEnd": 245
+    }
+  ],
+  [
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 12,
+      "eventEnd": 12
+    },
+    {
+      "command": [
+        "observe",
+        "g",
+        "first",
+        "right-root"
+      ],
+      "demands": [
+        [
+          "right-root",
+          4
+        ]
+      ],
+      "error": null,
+      "eventBegin": 12,
+      "eventEnd": 22
+    },
+    {
+      "command": [
+        "observe",
+        "g",
+        "second",
+        "left-root"
+      ],
+      "demands": [
+        [
+          "left-root",
+          3
+        ]
+      ],
+      "error": null,
+      "eventBegin": 22,
+      "eventEnd": 28
+    },
+    {
+      "command": [
+        "observe",
+        "g",
+        "duplicate",
+        "right-root"
+      ],
+      "demands": [
+        [
+          "right-root",
+          4
+        ]
+      ],
+      "error": null,
+      "eventBegin": 28,
+      "eventEnd": 30
+    },
+    {
+      "command": [
+        "observe",
+        "h",
+        "other",
+        "left-root"
+      ],
+      "demands": [
+        [
+          "left-root",
+          3
+        ]
+      ],
+      "error": null,
+      "eventBegin": 30,
+      "eventEnd": 32
+    },
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [
+        [
+          "right-root",
+          4
+        ],
+        [
+          "left-root",
+          3
+        ],
+        [
+          "right-root",
+          4
+        ]
+      ],
+      "error": null,
+      "eventBegin": 32,
+      "eventEnd": 38
+    },
+    {
+      "command": [
+        "put",
+        "left-input",
+        4
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 38,
+      "eventEnd": 52
+    },
+    {
+      "command": [
+        "put",
+        "left-input",
+        2
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 52,
+      "eventEnd": 56
+    },
+    {
+      "command": [
+        "put",
+        "branch",
+        false
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 56,
+      "eventEnd": 61
+    },
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [
+        [
+          "right-root",
+          4
+        ],
+        [
+          "left-root",
+          3
+        ],
+        [
+          "right-root",
+          4
+        ]
+      ],
+      "error": null,
+      "eventBegin": 61,
+      "eventEnd": 85
+    },
+    {
+      "command": [
+        "value",
+        "first"
+      ],
+      "demands": [
+        [
+          "right-root",
+          4
+        ]
+      ],
+      "error": null,
+      "eventBegin": 85,
+      "eventEnd": 87
+    },
+    {
+      "command": [
+        "value",
+        "second"
+      ],
+      "demands": [
+        [
+          "left-root",
+          3
+        ]
+      ],
+      "error": null,
+      "eventBegin": 87,
+      "eventEnd": 89
+    },
+    {
+      "command": [
+        "put",
+        "left-input",
+        9
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 89,
+      "eventEnd": 91
+    },
+    {
+      "command": [
+        "stabilize",
+        "h"
+      ],
+      "demands": [
+        [
+          "left-root",
+          3
+        ]
+      ],
+      "error": null,
+      "eventBegin": 91,
+      "eventEnd": 93
+    },
+    {
+      "command": [
+        "put",
+        "right-input",
+        5
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 93,
+      "eventEnd": 106
+    },
+    {
+      "command": [
+        "value",
+        "duplicate"
+      ],
+      "demands": [
+        [
+          "right-root",
+          10
+        ]
+      ],
+      "error": null,
+      "eventBegin": 106,
+      "eventEnd": 125
+    },
+    {
+      "command": [
+        "force",
+        "left-root"
+      ],
+      "demands": [
+        [
+          "left-root",
+          6
+        ]
+      ],
+      "error": null,
+      "eventBegin": 125,
+      "eventEnd": 136
+    },
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [
+        [
+          "right-root",
+          10
+        ],
+        [
+          "left-root",
+          6
+        ],
+        [
+          "right-root",
+          10
+        ]
+      ],
+      "error": null,
+      "eventBegin": 136,
+      "eventEnd": 142
+    },
+    {
+      "command": [
+        "release",
+        "first"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 142,
+      "eventEnd": 142
+    },
+    {
+      "command": [
+        "release",
+        "first"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 142,
+      "eventEnd": 142
+    },
+    {
+      "command": [
+        "value",
+        "first"
+      ],
+      "demands": [],
+      "error": "released",
+      "eventBegin": 142,
+      "eventEnd": 142
+    },
+    {
+      "command": [
+        "put",
+        "right-input",
+        7
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 142,
+      "eventEnd": 154
+    },
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [
+        [
+          "left-root",
+          8
+        ],
+        [
+          "right-root",
+          14
+        ]
+      ],
+      "error": null,
+      "eventBegin": 154,
+      "eventEnd": 184
+    },
+    {
+      "command": [
+        "release",
+        "second"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 184,
+      "eventEnd": 184
+    },
+    {
+      "command": [
+        "release",
+        "duplicate"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 184,
+      "eventEnd": 184
+    },
+    {
+      "command": [
+        "put",
+        "right-input",
+        8
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 184,
+      "eventEnd": 193
+    },
+    {
+      "command": [
+        "stabilize",
+        "g"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 193,
+      "eventEnd": 193
+    },
+    {
+      "command": [
+        "stabilize",
+        "h"
+      ],
+      "demands": [
+        [
+          "left-root",
+          9
+        ]
+      ],
+      "error": null,
+      "eventBegin": 193,
+      "eventEnd": 212
+    },
+    {
+      "command": [
+        "value",
+        "other"
+      ],
+      "demands": [
+        [
+          "left-root",
+          9
+        ]
+      ],
+      "error": null,
+      "eventBegin": 212,
+      "eventEnd": 214
+    },
+    {
+      "command": [
+        "release",
+        "other"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 214,
+      "eventEnd": 214
+    },
+    {
+      "command": [
+        "put",
+        "right-input",
+        10
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 214,
+      "eventEnd": 222
+    },
+    {
+      "command": [
+        "stabilize",
+        "h"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 222,
+      "eventEnd": 222
+    },
+    {
+      "command": [
+        "force",
+        "right-root"
+      ],
+      "demands": [
+        [
+          "right-root",
+          20
+        ]
+      ],
+      "error": null,
+      "eventBegin": 222,
+      "eventEnd": 241
+    },
+    {
+      "command": [
+        "observe",
+        "g",
+        "again",
+        "right-root"
+      ],
+      "demands": [
+        [
+          "right-root",
+          20
+        ]
+      ],
+      "error": null,
+      "eventBegin": 241,
+      "eventEnd": 243
+    },
+    {
+      "command": [
+        "value",
+        "again"
+      ],
+      "demands": [
+        [
+          "right-root",
+          20
+        ]
+      ],
+      "error": null,
+      "eventBegin": 243,
+      "eventEnd": 245
+    },
+    {
+      "command": [
+        "release",
+        "again"
+      ],
+      "demands": [],
+      "error": null,
+      "eventBegin": 245,
+      "eventEnd": 245
+    }
+  ]
+]
