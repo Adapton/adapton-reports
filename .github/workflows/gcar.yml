@@ -1,0 +1,17 @@
+name: GCAR replays
+on:
+  pull_request:
+    paths: ['reports/034/**', 'tools/check_gcar.py', '.github/workflows/gcar.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv /tmp/replay
+          /tmp/replay/bin/pip install playwright==1.55.0
+          /tmp/replay/bin/python tools/check_gcar.py
