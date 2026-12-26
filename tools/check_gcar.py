@@ -100,7 +100,7 @@ with sync_playwright() as pw:
               if(document.querySelectorAll('#outcomes tr').length!==7)throw Error('missing trial')
             }
             set('env',env)
-            for(const p of ['flip','switch','hidden','share','swap']){
+            for(const p of ['flip','coarse','switch','hidden','share','swap']){
               set('pattern',p)
               for(const opt of document.querySelectorAll('#size option')){
                 set('size',opt.value)
