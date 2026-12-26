@@ -135,7 +135,7 @@ MATCHES = {'Related · [Points-to][pta]. Seed and copy constraints only.': ['All
 MATCHES['Related · [Dynamic closure][closure]. Acyclic tabled queries.'] = [
     'Tabled Datalog · ' + case for case in ('Share', 'Swap', 'Hidden', 'Switch')]
 MATCHES['Related · [Names][names]. Dynamic predecessors.'] = [
-    'Moving forest · named sites', 'Moving forest · stable tree']
+    'Moving forest · named sites', 'Moving forest · stable tree', 'Moving forest · Indexed K3']
 
 def inventory():
     rows = json.loads((REPORT / "benchmarks.json").read_text())
@@ -163,6 +163,7 @@ def inventory():
     yield "| Experiment | Browser grade | Earlier work |"
     yield "|---|---|---|"
     links = re.findall(r'href="../028/#([^"]+)">([^<]+)</a>', browser)
+    yield f"| [Moving forest · Indexed K3, large]({SITE}035/#forest-submission) | Well polished | Related · [Names][names]. Dynamic predecessors. |"
     if not links:
         raise SystemExit("Review browser workloads")
     for anchor, name in links:

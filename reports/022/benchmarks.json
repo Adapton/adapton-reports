@@ -1111,7 +1111,7 @@
     "Deferred",
     "Evidence",
     "035#logic-status",
-    "58.4× native cumulative gain at edit 120. All three seeds led by edit one at large.",
+    "55.1× native cumulative gain at edit 120. All three seeds led by edit one at large.",
     "Audit input layout and extend the inactive interval.",
     "1 · large K5",
     "Whole benchmark",
@@ -1167,6 +1167,23 @@
     "1 · large K3",
     "Whole benchmark",
     "One named snapshot and one stable scalar root. The editor copies affected branches.",
+    {
+      "status": "Unassessed",
+      "study": null
+    }
+  ],
+  [
+    "Logic and dependencies",
+    "Moving forest · Indexed K3",
+    "Study",
+    "Deferred",
+    "Well polished",
+    "035#forest-submission",
+    "1M linked edits. Native opens at 1.09× Fresh and leads from edit 1 on every seed. Gain reaches 57.8× at 120 edits.",
+    "Specific to the additive answer and explicit path slots. Investigate the largest Chrome repair and longer traces.",
+    "1 · large K3",
+    "Whole benchmark",
+    "One bounded command and one stable root producing a scalar and the next snapshot handle. A persistent map updates each changed leaf.",
     {
       "status": "Unassessed",
       "study": null

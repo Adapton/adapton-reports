@@ -110,6 +110,9 @@ with sync_playwright() as pw:
             }
           }
         }""")
+        assert page.locator('main > h2').all_text_contents()==[
+            'Abstract','Introduction','Techniques and experimental setup','Results',
+            'Discussion','Related work','Conclusion','Reproduction and appendices']
         walk = page.locator('#walk')
         original = page.locator('#labelF').inner_text()
         for i in range(7):
@@ -137,14 +140,14 @@ with sync_playwright() as pw:
             for(const n of [10000,50000,100000,1000000]){
               choose('fn',n)
               const layouts=document.querySelectorAll('#flayout option')
-              if(layouts.length!==7)throw Error('missing forest layout')
+              if(layouts.length!==8)throw Error('missing forest layout')
               for(const w of layouts){
                 choose('flayout',w.value)
                 for(let i=0;i<8;i++){
                   choose('fmetric',i)
                   const bars=document.querySelectorAll('#forestBars>div')
                   const rows=document.querySelectorAll('#frows tr')
-                  const count=+w.value < -1 ? 3 : +w.value<0?9:8
+                  const count=+w.value===-9?6:+w.value < -1 ? 3 : +w.value<0?9:8
                   if(bars.length!==count||rows.length!==count||/NaN|undefined|Infinity/.test(
                     document.querySelector('#forestResults').innerText))throw Error('incomplete forest results')
                 }
@@ -168,8 +171,8 @@ with sync_playwright() as pw:
             assert panel.locator('.play').inner_text()=='Play'
         page.goto(Path('reports/022/index.html').resolve().as_uri())
         page.locator('#family').select_option('Logic and dependencies')
-        assert page.locator('#rows tr').count()==6
-        assert page.locator('#gcar tbody tr').count()==6
+        assert page.locator('#rows tr').count()==7
+        assert page.locator('#gcar tbody tr').count()==7
         assert not errors, errors
         page.close()
     browser.close()
