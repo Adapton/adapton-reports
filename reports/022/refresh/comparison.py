@@ -9,7 +9,7 @@ study = root.parents[1] / '035'
 
 
 def measurements():
-    for source in ('logic-audit', 'forest', 'submission'):
+    for source in ('logic-audit', 'forest', 'submission', 'compact'):
         with (study / (source + '.csv')).open() as file:
             samples = list(csv.DictReader(file))
         if source == 'logic-audit':
@@ -22,7 +22,8 @@ def measurements():
         clients = {
             ('linked', 'named', ''): ('Forest · named sites', 'forest-replay'),
             ('tree', 'tree', '3'): ('Forest · stable tree · K3', 'forest-root'),
-            ('submission', 'indexed', '3'): ('Forest · Indexed · K3', 'forest-submission')
+            ('submission', 'indexed', '3'): ('Forest · Indexed · K3', 'forest-submission'),
+            ('compact', 'compact', '3'): ('Forest · Compact · K3', 'forest-compact')
         }
         def key(r):
             return r['runtime'], r['sites'], r['schedule'], r['level']
@@ -48,6 +49,6 @@ def comparison(replay):
                f'<td>{first or "—"}</td><td>{lead or "—"}</td>'
                f'<td>{startup:.2f}×</td><td>{gain:.2f}×</td></tr>')
         combined.append(((label.lower(), size, lang), row))
-    assert len(combined) == len(replay) + 40
+    assert len(combined) == len(replay) + 44
     assert len({key for key, row in combined}) == len(combined)
     return '\n'.join(row for key, row in sorted(combined))
