@@ -30,7 +30,15 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==34:
+    if number==35:
+        for j,(a,b,c) in enumerate([('Y','X',teal),('X','Y',violet)]):
+            y=31+89*j
+            card(31,y,54,38,c,a)
+            card(215,y,54,38,c,b)
+            path(f'M94 {y+19}H203m-10 -7l10 7 -10 7',c,3)
+            text(150,y+10,'reads',13,c)
+        text(150,99,'flip',15,ink)
+    elif number==34:
         add(defs('repair34'))
         for x in (78,222):
             text(x,25,'Force' if x==78 else 'Stabilize',16)

@@ -120,7 +120,7 @@ a{color:var(--green);text-underline-offset:3px}h1,h2,h3,h4,.lead{font:normal 38p
 <p>For the fixed reductions, give Incremental a symbolic directory, reserve capacity on both sides and vary when names are materialized. If most of the opening gap survives removing table growth, time symbol construction and lookup separately. If the gap moves into the first edit that exposes a name, report that latency alongside the session total.</p>
 <h2 id="future">Future benchmark comparisons</h2>
 <p>The <a href="https://www.cs.umd.edu/~mwh/papers/adapton-submit.pdf">original Adapton paper</a> used switching, sharing and swapping to expose the cost of fitting reusable computations into an execution order. Two evaluations might still be useful after trading places. Jane Street Incremental already supports shared dependencies and dynamic selection. Its heights constrain dependencies, not the order of every independent action. Simply exchanging two independent arguments makes a good negative control.</p>
-<p><strong>Try changing the lifetime of a useful computation while keeping its identity.</strong> A shared proof can lose its last current consumer, change while hidden and return under another caller. Should it remain necessary, disappear with a selector or survive as a dormant computation? A second question is whether a legal change of dependencies can pass through an illegal intermediate graph. These are proposals. No performance ranking or runtime failure has been established below.</p>
+<p><strong>Try changing the lifetime of a useful computation while keeping its identity.</strong> A shared proof can lose its last current consumer, change while hidden and return under another caller. Should it remain necessary, disappear with a selector or survive as a dormant computation? A second question is whether a legal change of dependencies can pass through an illegal intermediate graph. The proposals below motivated the <a href="#flip-replay">measured reversal replay</a> and <a href="../035/#logic">Datalog comparison</a>. The other workloads remain proposals.</p>
 <h3 id="proofs">First choice · a tabled logic query with two proofs</h3>
 <p>Start with a finite positive Datalog program, also expressible as tabled Prolog. Treat each fact as a stable, editable occurrence. A path from a to d has two possible first steps and a shared suffix. A client asks whether d is reachable and, separately, for a shortest proof with ties broken by fact ID. Removing a fact can leave the truth unchanged while changing the proof. An editor displaying the proof must notice.</p>
 <div class="listing"><pre><code><b>path</b>(X,Y) :- edge(X,Y).
@@ -155,6 +155,97 @@ a{color:var(--green);text-underline-offset:3px}h1,h2,h3,h4,.lead{font:normal 38p
 </section>
 <p>The <a href="https://github.com/janestreet/incremental/blob/v0.17.0/src/incremental_intf.ml#L294-L318">Incremental interface</a> documents cycle detection at edge insertion. A later deletion may have eliminated a cycle. Test two independently selected dependencies under one mode input, varying construction and observer order. Compare with a single selector returning the whole pair, and with switching between two prebuilt acyclic graphs. A rejected transition, a stale answer and a correct but expensive rebuild are three distinct outcomes.</p>
 <p>In Adapton, have each named thunk read the mode before forcing the other site conditionally. A changed guard can invalidate its old trace before the obsolete force is followed. Test both root orders and undo. Do not assume that naming makes cycles safe. Compare the ordered pair with fresh evaluation after every flip. Scale by attaching large unchanged subexpressions to each side. If one selector solves the problem cheaply for both engines, the small example remains a diagnostic rather than evidence for a speed advantage.</p>
+<h3 id="flip-replay">What happened when we ran the reversal?</h3>
+<p><strong>The independent selectors failed during stabilization.</strong> In each runtime, 12 of 24 configurations stopped on the first flip. The other 12 stopped on undo. The diagnostic was “adding edge made graph cyclic.” These cases raised an exception. They did not return a bad pair on the failing demand. Adapton, a single Incremental selector and prebuilt alternatives completed all 12 flips in every tested configuration.</p>
+<p>Try changing <em>Observe first</em> while leaving the starting direction fixed. The test varied construction order and added a map before either selector as well. Neither changed the failure step in this sample. The player shows equal selector depths with X built first. Native OCaml and Chrome agreed.</p>
+<style>
+#reversal .tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+#reversal .tracks article{padding:14px 10px}
+#reversal h4{font-size:16px}
+#reversal .scene{min-height:78px}
+#reversal .caption{font-size:15px;line-height:1.5}
+#reversal .tag{font-size:14px;font-weight:650;color:var(--green);border-block:1px solid var(--line);padding:7px 0}
+#reversal .halt .tag{color:var(--alert)}
+#reversal .formula{font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+#reversal svg .dark{fill:var(--ink)}
+#reversal .link{animation:appear .58s ease-out}
+#reversal .old{opacity:.58}
+@keyframes appear{from{opacity:.15;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#reversal .link{animation:none}}
+@media(max-width:810px){#reversal .tracks{grid-template-columns:1fr}#reversal .scene{max-width:320px;margin:auto}}
+</style>
+<section class="lab" id="reversal" aria-label="Paired reversal replay">
+<div class="controls">
+<label>Initial dependency <select id="revstart"><option value="0">Y reads X</option><option value="1">X reads Y</option></select></label>
+<label>Observe first <select id="revfirst"><option value="1">Y</option><option value="0">X</option></select></label>
+</div>
+<div class="controls"><button class="play">▶ Play</button><button class="back" aria-label="Previous reversal step">←</button><button class="next" aria-label="Next reversal step">→</button><input type="range" min="0" max="8" value="0" aria-label="Reversal step"><output></output><button class="jump">Undo</button></div>
+<div class="event" aria-live="polite"></div>
+<div class="tracks"></div>
+<small>Recorded endpoints and failure steps from <a href="https://github.com/Adapton/adapton-ml/actions/runs/51962737852">the reversal experiment</a>. Intermediate diagrams illustrate the dependency constraints. They are not runtime traces. Arrows here always mean “reads.” A faded arrow is the previous relation. Only completed answers are printed.</small>
+</section>
+<script>
+(()=>{
+ const host=document.getElementById('reversal'), q=s=>host.querySelector(s)
+ const titles=['Adapton · guard first','Incremental · two binds','Incremental · one selector']
+ const names=['X','Y']
+ const observed=[[2, 1], [1, 2]]
+ let timer,t=0
+ const pair=m=>m?'(2, 1)':'(1, 2)'
+ function graph(dir,kind){
+  const color=kind===0?'#4488aa':'var(--violet)'
+  if(kind===2)return '<svg viewBox="0 0 300 123" aria-hidden="true"><rect x="46" y="13" width="208" height="44" rx="10" fill="var(--soft)"/><text class="dark" x="150" y="40">pair = f(mode, L, R)</text><path d="M150 57V72H62V85M150 72H238V85" fill="none" stroke="var(--violet)" stroke-width="2"/><text x="62" y="105" class="dark">X</text><text x="238" y="105" class="dark">Y</text></svg>'
+  const node=(x,id)=>'<g transform="translate('+x+' 62)">'+(kind?'<rect x="-23" y="-20" width="46" height="40" rx="9"':'<circle r="21"')+' fill="'+color+'"/><text y="5">'+id+'</text></g>'
+  function arrow(m,cycle){
+    const c=cycle?'var(--alert)':kind?'var(--violet)':'#0088aa'
+    return '<g class="link"><g transform="'+(m?'':'translate(300 124) rotate(180)')+'"><path d="M86 62 Q150 8 213 62 M193 62 L213 62 L207 43" fill="none" stroke="'+c+'" stroke-width="3.4" stroke-linejoin="round"/></g></g>'
+  }
+  return '<svg viewBox="0 0 300 123" aria-hidden="true">'+node(62,'X')+node(238,'Y')+
+    (dir==='cycle'?arrow(0,true)+arrow(1,true):dir==='clear'?'<text class="dark" x="150" y="67">guard</text>':dir==='stop'?'<text class="dark" x="150" y="67">stopped</text>':arrow(dir,false))+'</svg>'
+ }
+ function stop(){clearInterval(timer);timer=null;q('.play').textContent=t===8?'↻ Replay':'▶ Play'}
+ function show(i){
+  t=i
+  const start=+q('#revstart').value,first=+q('#revfirst').value
+  const fail=observed[start][first]
+  const turn=i===0?0:i<=4?1:2,phase=i===0?0:(i-1)%4+1
+  const m=start^(turn%2),old=1-m
+  q('input').value=i;q('output').textContent=(i+1)+' / 9'
+  q('.back').disabled=!i;q('.next').disabled=i===8
+  q('.event').textContent=(turn?turn===1?'Flip':'Undo':'Opening')+' · '+['settled','change the guard','inspect the old route','choose a dependency','read the answer'][phase]+'　·　expected '+pair(m)
+  const stopped=turn>fail,cycle=turn===fail&&phase>=3
+  const a=['Read the mode before following the conditional force.',
+    'The mode changes. Both named formulas have a reason to check their traces.',
+    'Demand '+names[first]+' first. Its old guard fails before the obsolete child force can be followed.',
+    names[1-m]+' needs '+names[m]+'. The independent formula can run without forcing its former supplier.',
+    'Both names survive. The direction of the conditional force has changed.']
+  const b=['Both binds are observed. The current dependency is acyclic.',
+    'Both selectors see the same edited variable at the next stabilization.',
+    'The old read is still relevant to the transition. The two selectors can change separately.',
+    'The direction changes successfully in this configuration.',
+    'Both observers can now be read. Watch what happens on undo.']
+  const c=['The two outputs are projections of one pair.',
+    'One watched mode changes.',
+    'The sums are already available. No formula needs to select the other.',
+    'Compute both outputs from the same mode and sums.',
+    'Read the pair from the stabilized observer.']
+  const lines=[a[phase],stopped?'The previous stabilization raised. No further demand was attempted in this run.':cycle?'Adding the opposite dependency can close a cycle before the previous one is removed. Stabilization raised.':b[phase],c[phase]]
+  q('.tracks').innerHTML=titles.map((name,j)=>{
+   const halt=j===1&&(stopped||cycle),done=phase===0||phase===4
+   const dir=halt?(stopped?'stop':'cycle'):phase===2&&j===0?'clear':phase===1||phase===2?old:m
+   return '<article class="'+(halt?'halt':'')+'"><h4>'+name+'</h4><div class="scene '+(!halt&&phase===1?'old':'')+'">'+graph(dir,j)+'</div><div class="tag">'+(halt?(stopped?'Not reached':'Cycle exception'):done?'Returned '+pair(m):'Pending demand')+'</div><p class="caption">'+lines[j]+'</p></article>'
+  }).join('')
+  if(!timer||i===8)stop()
+ }
+ q('.play').onclick=()=>{if(timer)return stop();if(t===8)show(0);timer=setInterval(()=>show(t+1),3200);q('.play').textContent='Ⅱ Pause';show(t+1)}
+ function seek(i){stop();show(i)}
+ q('.next').onclick=()=>seek(t+1);q('.back').onclick=()=>seek(t-1)
+ q('.jump').onclick=()=>seek(5);q('input').oninput=()=>seek(+q('input').value)
+ q('#revstart').onchange=q('#revfirst').onchange=()=>seek(t)
+ show(0)
+})()
+</script>
+<p><strong>What a standing demand would have to preserve.</strong> Both cells remain wanted throughout. The force between them does not. An eager Adapton mode could use a standing demand to start work during signaling, but it must still honor the guard that can retire a force. See the <a href="https://github.com/Adapton/adapton-consensus/pull/53">design sketch</a> and <a href="../035/#probe">Report 035’s configuration explorer</a>.</p>
 <h3 id="switch-sort">A bridge from mergeSort · switch between sorted views</h3>
 <p>Alternate ascending and descending views, with stable identities for equal keys. Keep a shared filter and independently demand the first chunk of the selected order. Update a key near the hidden end while viewing the other end. Then switch back and undo. Compare a graph constructed inside a selector, two externally retained roots, two continuously observed roots and one bidirectional ordered index. The latter is a different algorithm and deserves its own line. Measure nodes becoming necessary or unnecessary, hidden work, copied entries, reactivation latency and heap. A warm return with few changed keys is the opportunity. Paying for unused structure on every edit is the risk.</p>
 <h3>How a candidate earns a place in the polished suite</h3>

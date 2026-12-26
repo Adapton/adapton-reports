@@ -294,5 +294,14 @@
     "date": "2026-12-26",
     "kind": "Research note",
     "blurb": "Remove a key and put it back. Follow mergeSort through two synchronized animations, then ask which parts of Incremental’s schedule Adapton can adopt while preserving the meaning of names and demands."
+  },
+  {
+    "n": 35,
+    "wip": true,
+    "title": "Can a dependency change direction?",
+    "subtitle": "Transient cycles, shared tables and the cost of switching goals",
+    "date": "2026-12-26",
+    "kind": "Implementation report",
+    "blurb": "Two legal graphs differ by one reversed dependency. Try the transition, then compare the cost of selecting, rebuilding and keeping both answers ready. A tabled Datalog client tests what happens when goals share work."
   }
 ]
