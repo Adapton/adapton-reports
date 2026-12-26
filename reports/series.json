@@ -311,6 +311,6 @@
     "subtitle": "Ordinary Adapton, hybrid programs and Jane Street Incremental",
     "date": "2026-12-26",
     "kind": "Implementation report",
-    "blurb": "One edit can wake many consumers. See which can run immediately, when a join must wait, and why removing queue allocations does not always make repair faster in Chrome."
+    "blurb": "How many jobs actually wait together during type checking? Compare a small queue per region with two bucket queues and Jane Street Incremental on ordinary edits and edits with many distant uses."
   }
 ]
