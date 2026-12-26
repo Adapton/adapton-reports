@@ -213,6 +213,19 @@ with sync_playwright() as pw:
             assert f'{n} total' in page.locator('#explain').inner_text()
         page.locator('#restart').click()
         assert '3 total' in page.locator('#explain').inner_text()
+        assert page.locator('#repair-rows tr').count()==8
+        assert page.locator('#rp-bars .rp-row').count()==5
+        for env in ('chrome','native'):
+            page.locator('#rp-env').select_option(env)
+            for case in ('scope100','reach','scope','single'):
+                page.locator('#rp-case').select_option(case)
+                assert 'empty buckets' in page.locator('#rp-counts').inner_text()
+                for phase in ('0','1','2','3','4'):
+                    page.locator('#rp-phase').select_option(phase)
+                    values=page.locator('#rp-bars .rp-num').all_text_contents()
+                    assert values[-1].endswith('1.00×')
+                    assert all('NaN' not in v for v in values)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors, errors
         page.close()
     browser.close()

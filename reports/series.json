@@ -311,6 +311,6 @@
     "subtitle": "Ordinary Adapton, hybrid programs and Jane Street Incremental",
     "date": "2026-12-26",
     "kind": "Implementation report",
-    "blurb": "Keep the type checker and change its schedule. Compare opening and repair costs, then change the graph itself. Follow two observers as they share work and separate. Which parts of Incremental can a hybrid recover, and which guarantees still need experiments?"
+    "blurb": "Standing and Jane Street Incremental recompute the same number of nodes on a fixed type-checking graph. Why do repairs cost different amounts? Compare queue and observer designs, then see how the answer changes when an editor stays open."
   }
 ]
