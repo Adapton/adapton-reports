@@ -213,6 +213,14 @@ with sync_playwright() as pw:
             assert f'{n} total' in page.locator('#explain').inner_text()
         page.locator('#restart').click()
         assert '3 total' in page.locator('#explain').inner_text()
+        for runtime in ('native','chrome'):
+            page.locator('#block-env').select_option(runtime)
+            for program in ('scope100','reach'):
+                page.locator('#block-case').select_option(program)
+                for seed in ('0','1','2','3'):
+                    page.locator('#block-seed').select_option(seed)
+                    cells=page.locator('#block-rows td').all_text_contents()
+                    assert len(cells)==20 and all(float(x)>0 for x in cells)
         assert page.locator('#buf-rows tr').count()==8
         assert page.locator('#size-rows tr').count()==8
         assert page.locator('#buf-work tr').count()==3
