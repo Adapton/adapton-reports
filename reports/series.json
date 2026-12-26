@@ -308,9 +308,9 @@
     "n": 36,
     "wip": true,
     "title": "v9 — Hybrid Adapton",
-    "subtitle": "Standing within 5% of Jane Street Incremental",
+    "subtitle": "Standing meets the 5% full-session target in OCaml and Rust",
     "date": "2026-12-26",
     "kind": "Implementation report",
-    "blurb": "An editor and a Problems panel share a type checker. Compare cumulative times from opening through 3,200 edits, find sustained leads and see which native and browser runs meet the 5% target."
+    "blurb": "An editor and a Problems panel share a type checker. Compare Standing with Jane Street Incremental in OCaml and Rust Incremental in Rust. Explore all 3,200 edits and check the last 2,048 repairs separately."
   }
 ]
