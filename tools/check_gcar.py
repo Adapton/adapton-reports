@@ -213,6 +213,17 @@ with sync_playwright() as pw:
             assert f'{n} total' in page.locator('#explain').inner_text()
         page.locator('#restart').click()
         assert '3 total' in page.locator('#explain').inner_text()
+        assert page.locator('#parent-rows tr').count()==8
+        assert '2578' in page.locator('#pa-chart').inner_text()
+        for env in ('native','chrome'):
+            page.locator('#pa-env').select_option(env)
+            for case in ('scope100','reach','scope','single'):
+                page.locator('#pa-case').select_option(case)
+                for seed in ('17','42','73'):
+                    page.locator('#pa-seed').select_option(seed)
+                    assert page.locator('#pa-times tr').count()==5
+                    assert '1.00×' in page.locator('#pa-times tr').last.inner_text()
+                    assert 'NaN' not in page.locator('#parents').inner_text()
         assert page.locator('#repair-rows tr').count()==8
         assert page.locator('#rp-bars .rp-row').count()==5
         for env in ('chrome','native'):
