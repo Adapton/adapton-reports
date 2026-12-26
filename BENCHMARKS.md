@@ -107,10 +107,23 @@ Follow a workload name for its measurements. Grades apply to a particular implem
 | [Dense matrix multiplication · edit B](https://adapton.github.io/adapton-reports/022/#matrix-scale) | Whole benchmark | Well polished | Unassessed | Family · [GEMM][gemm] dense product. [Names][names] executes multiplication in IMP. |
 | [Sparse matrix multiplication](https://adapton.github.io/adapton-reports/022/#matrix-scale) | Whole benchmark | Evidence | Unassessed | Family · [SpGEMM][sp] sparse × sparse. Related · [Large data][large] matrix–vector iteration. |
 
+### Logic and dependencies
+
+| Experiment | Role | OCaml | Rust | Earlier work |
+|---|---|---|---|---|
+| [Tabled Datalog · Share](https://adapton.github.io/adapton-reports/035/#logic-status) | Whole benchmark | Evidence | Unassessed | Related · [Dynamic closure][closure]. Acyclic tabled queries. |
+| [Tabled Datalog · Swap](https://adapton.github.io/adapton-reports/035/#logic-status) | Whole benchmark | Evidence | Unassessed | Related · [Dynamic closure][closure]. Acyclic tabled queries. |
+| [Tabled Datalog · Hidden](https://adapton.github.io/adapton-reports/035/#logic-status) | Whole benchmark | Evidence | Unassessed | Related · [Dynamic closure][closure]. Acyclic tabled queries. |
+| [Tabled Datalog · Switch](https://adapton.github.io/adapton-reports/035/#logic-status) | Whole benchmark | Evidence | Unassessed | Related · [Dynamic closure][closure]. Acyclic tabled queries. |
+| [Moving forest · named sites](https://adapton.github.io/adapton-reports/035/#forest-replay) | Component | Evidence | Unassessed | Related · [Names][names]. Dynamic predecessors. |
+| [Moving forest · stable tree](https://adapton.github.io/adapton-reports/035/#forest-root) | Whole benchmark | Evidence | Unassessed | Related · [Names][names]. Dynamic predecessors. |
+| [Moving forest · Indexed K3](https://adapton.github.io/adapton-reports/035/#forest-submission) | Whole benchmark | Well polished | Unassessed | Related · [Names][names]. Dynamic predecessors. |
+
 ### Browser OCaml (js_of_ocaml)
 
 | Experiment | Browser grade | Earlier work |
 |---|---|---|
+| [Moving forest · Indexed K3, large](https://adapton.github.io/adapton-reports/035/#forest-submission) | Well polished | Related · [Names][names]. Dynamic predecessors. |
 | [Reversal](https://adapton.github.io/adapton-reports/028/#reverse) | Evidence | Family · [Names][names] |
 | [mergeSort · full](https://adapton.github.io/adapton-reports/028/#sort) | Evidence | Family · [Adapton][adapton] |
 | [Quadtree · uniform](https://adapton.github.io/adapton-reports/028/#quad) | Evidence | Related · [Point sets][points] |

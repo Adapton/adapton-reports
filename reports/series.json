@@ -299,9 +299,9 @@
     "n": 35,
     "wip": true,
     "title": "Can a dependency change direction?",
-    "subtitle": "Transient cycles, shared tables and the cost of switching goals",
+    "subtitle": "Adapton versus Jane Street Incremental on graph construction and repair",
     "date": "2026-12-26",
     "kind": "Implementation report",
-    "blurb": "Two legal graphs differ by one reversed dependency. Try the transition, then compare the cost of selecting, rebuilding and keeping both answers ready. A tabled Datalog client tests what happens when goals share work."
+    "blurb": "Two legal graphs differ by one reversed dependency. Follow one reversal through named Adapton thunks and Jane Street Incremental selectors. See when a transition fails, when coordination is cheap and when a snapshot costs a full scan. A tabled Datalog client tests what happens when goals share work."
   }
 ]
