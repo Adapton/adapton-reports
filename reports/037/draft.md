@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. In a separate fixed-order replay, Standing reduced setup time, with mixed effects on later repairs. With the editor and timer held fixed, DefStatics retained a clear advantage in statics work. Mixed-session times were close across the incremental modes. Neither prefix reuse nor Standing materially improved them. We recommend testing each change independently.
+How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Validated undo saved time on the examples we tried. The small browser programs tell us where the editor spends time, but cannot establish how the checkers scale.
 
 ## Introduction
 
@@ -28,6 +28,8 @@ Each scripted session starts in a fresh headless Chrome context. It includes a t
 **Reading the measurements.** Whole-burst latency starts at the first keydown. Last-key latency starts at the last keydown. Both stop after two animation callbacks following the final forced tutorial refresh, a proxy for visible diagnostics. Active time sums these first-key intervals across actions, including typing gaps. It excludes app startup, paste, idle guards and explicit collection. CPU sums Chrome process CPU deltas through a 300 ms quiet guard after each action. Multiple cores can contribute. A refresh completed before the final key is counted as superseded, even when it gave useful intermediate feedback. A repeat is an extra completion after the last key. Neither counter proves an entire check was wasted.
 
 ## Results
+
+@@SCOPE@@
 
 ### What did Adapton itself save?
 
@@ -67,6 +69,8 @@ At 50 ms, actual median key spacing grew from 68 to 133 ms. At 100 ms, the ADT p
 
 [Modular Editors #2469](https://github.com/hazelgrove/hazel/pull/2469) is a serious alternative. [DefStatics](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re) tracks which items use changed bindings, can analyze individual module members and maintains a merged editor result. Its specialized invalidation logic is valuable when an early edit leaves many later definitions independent. Adapton offers a reusable engine for dependency tracking, but the integration still has to choose safe names, inputs and output boundaries.
 
+@@MISSES@@
+
 @@PREFIX@@
 
 @@MOD@@
@@ -79,7 +83,7 @@ At 50 ms, actual median key spacing grew from 68 to 133 ms. At 100 ms, the ADT p
 
 ## Discussion and recommendation {#decision}
 
-**For the Hazel team, the strongest near-term case is validated history reuse.** Keep a fallback for every uncertain hit. Keep the current typing delay by default. Evaluate a burst-aware alternative independently. The narrow case for Adapton today is reducing repeated analysis when the unchanged prefix is expensive. The value of a general dependency engine grows if other clients can share that work. We have yet to measure that benefit in the editor.
+**Keep validated history reuse independently reviewable.** Retain a fallback for uncertain hits and test timer changes separately. For forward editing, require a comparison on large inputs with the same editor outputs before choosing a checker. A faster scope lookup is useful only to the extent that it reduces work on the path to a visible answer.
 
 The costs include an OCaml dependency, retained maps and environments, equality decisions, invalidation rules and an additional lifetime to manage when documents close. A three-entry history bound does not bound the definition graph. A short post-collection heap measurement cannot rule out long-session growth. The next acceptance test should compare complete diagnostic identities and locations, types and elaborations after renames, shadowing, moved definitions, changes to module exports and probes. Include project switches and cold open, then measure time and retained memory through long sessions.
 
@@ -91,7 +95,7 @@ The costs include an OCaml dependency, retained maps and environments, equality 
 
 ## Conclusion
 
-Keep the history fast path and the checker experiment independently reviewable. Keep DefStatics as the leading checker for these workloads. For Adapton, identify which binding misses still consume the most time before investing further in scheduling. An editor adoption decision needs evidence that the same answers arrive sooner without unacceptable CPU or memory costs.
+The editor and the scope benchmark answer different questions. We can measure the cost of scheduling the same computation and identify expensive misses in the editor. Choosing a checker for Hazel still requires complete diagnostics and elaboration on large programs, including edits that change which definitions are visible.
 
 ## Reproduction and implementation notes {#reproduction}
 

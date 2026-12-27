@@ -40,7 +40,7 @@ Across 30 bursts per mode, Prefix had the lowest median first-key-to-frame time 
 
 Entry timing covers traversal into the value-let rule. Lookup is the request interval minus the nested analysis interval. Completion starts when the body returns and includes binder information and construction of the enclosing result. The remainder includes other traversal, type aliases, auxiliary checks and instrumentation. Individual intervals are short relative to clock precision. These are aggregate estimates, and the residual cannot be assigned to any single cause.
 
-Even removing every measured memo-dispatch cost could save only a fraction of the roughly 6.5 ms gap on the repository examples. The next useful measurement is to identify the expensive misses by binding and tutorial cell, particularly where the hidden tests wrap a changing implementation. The current profile cannot identify which binding dominates.
+Even removing every measured memo-dispatch cost could save only a fraction of the roughly 6.5 ms gap on the repository examples. That observation prompted the wrapper measurements above.
 
 ### Does the long prefix change the answer?
 

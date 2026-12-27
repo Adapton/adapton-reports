@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. In a separate fixed-order replay, Standing reduced setup time, with mixed effects on later repairs. With the editor and timer held fixed, DefStatics retained a clear advantage in statics work. Mixed-session times were close across the incremental modes. Neither prefix reuse nor Standing materially improved them. We recommend testing each change independently.
+How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Validated undo saved time on the examples we tried. The small browser programs tell us where the editor spends time, but cannot establish how the checkers scale.
 
 ## Introduction
 
@@ -28,6 +28,66 @@ Each scripted session starts in a fresh headless Chrome context. It includes a t
 **Reading the measurements.** Whole-burst latency starts at the first keydown. Last-key latency starts at the last keydown. Both stop after two animation callbacks following the final forced tutorial refresh, a proxy for visible diagnostics. Active time sums these first-key intervals across actions, including typing gaps. It excludes app startup, paste, idle guards and explicit collection. CPU sums Chrome process CPU deltas through a 300 ms quiet guard after each action. Multiple cores can contribute. A refresh completed before the final key is counted as superseded, even when it gave useful intermediate feedback. A repeat is an extra completion after the last key. Neither counter proves an entire check was wasted.
 
 ## Results
+
+### Does Standing improve a known polished type-checking workload?
+
+**The published input is a sequence of bindings and variable uses.** [Report 026](https://adapton.github.io/adapton-reports/026/) established the Polished result for a fixed vocabulary and random shadowing edits. [Report 022](https://adapton.github.io/adapton-reports/022/) records native OCaml crossovers within three edits for both implementations at the sizes below. That evidence applies to the published driver. A new JavaScript build and the full Hazel checker each need their own measurements.
+
+We reused the [pinned OCaml generator and checker](https://github.com/Adapton/adapton-ml/blob/7bcc1088bfa0c0fdfca3dd7dee7b0adeecf154b3/tools/report030/polished/scope.ml). Each slot binds an integer or Boolean, or uses the closest preceding binding of a name. The first eight slots bind integers. Each later slot has a one-in-eight chance to bind. The one-name control draws the same random numbers as the eight-name program. Seeds 17, 42 and 73 each select 64 binders with replacement, excluding the initial eight. We remove and restore each selected binder, checking the nearest binder identity and type at **every use** initially and after all 128 edits. The checker’s answer includes identity even if the newly visible binder has the same type.
+
+| Slots | Binders 17 | Binders 42 | Binders 73 | Chunks |
+|:---|---:|---:|---:|---:|
+| 10,000 | 1,272 | 1,215 | 1,259 | 21 |
+| 50,000 | 6,256 | 6,173 | 6,218 | 97 |
+| 100,000 | 12,617 | 12,386 | 12,460 | 201 |
+
+**One scheduling change.** At K = 9 the same symbol boundaries determine the chunks. General publishes the environment through a hash trie. Bespoke uses a cell per spelling. Ordinary demand forces a loop root. Standing registers the ordered steps once and drains signaled steps in source order. Both keep dynamic reads within each step. Registration counts toward opening. Fresh recomputes the scope answer each time.
+
+**Standing can reduce opening cost without reducing repair cost.** The [CI trace](https://github.com/hazelgrove/hazel/actions/runs/52129208387) shows milliseconds for **full session / sum of repairs**, each a separate median across three seeds. Each client starts in its own process in fixed order. At 50k and 100k every incremental median beats Fresh over the session. At 10k with eight names even that crossover is uncertain. The native crossover does not transfer automatically to this build.
+
+| Slots / names | Fresh | General | Standing G | Bespoke | Standing B |
+|:---|---:|---:|---:|---:|---:|
+| 10k / 1 | 26.3 / 24.8 | 22.3 / 14.1 | 20.6 / 13.5 | 16.9 / 10.2 | 17.1 / 10.1 |
+| 10k / 8 | 27.2 / 25.9 | 27.9 / 18.5 | 28.2 / 18.7 | 28.3 / 19.7 | 27.4 / 19.3 |
+| 50k / 1 | 123.3 / 118.5 | 34.2 / 15.7 | 36.3 / 15.0 | 30.6 / 13.3 | 30.3 / 11.7 |
+| 50k / 8 | 128.7 / 121.4 | 46.5 / 21.6 | 38.7 / 20.4 | 47.7 / 24.1 | 43.3 / 22.1 |
+| 100k / 1 | 241.6 / 237.2 | 40.5 / 14.7 | 37.8 / 14.0 | 36.3 / 12.0 | 32.0 / 11.2 |
+| 100k / 8 | 245.3 / 240.8 | 54.3 / 22.3 | 47.2 / 19.1 | 56.5 / 20.8 | 53.7 / 21.9 |
+
+**Did the difference repeat?** We ran the same compiled artifact separately on Node 24.24.0, rotating client order over three repetitions per seed. Each entry is the median of nine paired percentage changes from ordinary demand to Standing. Negative means faster. These processes ran on a different host, so the two experiments stay separate.
+
+
+
+| Slots / names | General full | General repair | Bespoke full | Bespoke repair |
+|:---|---:|---:|---:|---:|
+| 10k / 1 | +10.4% | +0.7% | -9.7% | +3.7% |
+| 10k / 8 | -6.7% | -2.0% | -23.7% | -5.8% |
+| 50k / 1 | -3.0% | -11.6% | -18.7% | -9.8% |
+| 50k / 8 | -20.7% | -6.7% | -1.3% | +13.4% |
+| 100k / 1 | +4.6% | +0.4% | -7.0% | -11.4% |
+| 100k / 8 | +5.8% | +4.7% | -15.1% | +2.1% |
+
+At 100k with eight names, General’s apparent CI gain reversed in the repeated run. Only two of nine Standing runs were faster overall. Bespoke finished sooner in six of nine, while just four of nine repair sums improved. The 50k one-name condition is more promising, with lower median repair sums for both clients in both experiments. Keep both schedules in the polishing suite and require repeatable gains before switching defaults.
+
+**What does DefStatics do on those inputs?** We translate binders into Hazel lets and uses into sequence expressions ending in a constant. We preserve the syntax IDs of unchanged nodes, share the suffix and construct the edited term before timing. DefStatics receives the previous result. We check its merged map at each use, including the ID from the local context and the type. A separate linear scan supplies the expected answers. Source generation, oracle checks and output are outside the timers. The checks between demands can still affect caching and collection.
+
+The [DefStatics replay](https://github.com/hazelgrove/hazel/actions/runs/52128724061) measures the initial calculation, median repair and median item counter per seed, then takes medians across seeds. The counter tracks analysis calls, excluding work such as assembling the final map.
+
+| Slots / names | Initial ms | Typical repair ms | Items analyzed per repair |
+|:---|---:|---:|---:|
+| 10k / 1 | 567.3 | 93.2 | 6.0 |
+| 10k / 8 | 456.3 | 83.3 | 4.0 |
+| 50k / 1 | 2,350.9 | 531.5 | 5.0 |
+| 50k / 8 | 1,752.2 | 423.7 | 5.0 |
+| 100k / 1 | 4,307.6 | 1,212.3 | 5.0 |
+| 100k / 8 | 4,083.5 | 1,217.7 | 5.0 |
+
+With eight names, the typical repair rose from 83 ms at 10k slots to 1.22 seconds at 100k, even though the median number of analyzed items grew only from four to five. All 2,322 DefStatics states passed the use-by-use checks. Measure the scan, context maintenance, merging and elaboration separately before attributing that time to dependency tracking.
+
+These are Node measurements of OCaml compiled to JavaScript in Hazel’s test profile. They exclude Chrome, parsing, debounce and painting. DefStatics maintains the editor’s merged information and elaboration. The scope kernels publish compact arrays of answers. An identical edit trace and a shared correctness test let us compare the work each performs as inputs grow. **Dividing their times would misrepresent the gain available to Hazel.** A fair replacement test must preserve the editor outputs.
+
+[DefStatics adapter](https://github.com/hazelgrove/hazel/blob/2dfc57f9846b0d2838dcc6b85eae9e5502b35b31/.browser17/defscope.re) · [Scheduling adapter](https://github.com/hazelgrove/hazel/blob/a66d06f4922ed47e0ae773be99af66064a72dda0/.browser17/defscope.py) · [CI data](ci-scope.json) · [DefStatics data](defscope.json) · [Rotated data](rotated.json). Run [scope.py](scope.py) on each root containing the unpacked scope logs, redirecting stdout to the corresponding JSON file. Run [repeat.py](repeat.py) beside the Standing binary and stub, then summarize each trial directory separately. Combine the three arrays in trial order, omitting duplicate binder counts. [Table generation](results.py) checks every omitted index across runs.
+
 
 ### What did Adapton itself save?
 
@@ -137,6 +197,53 @@ The [Gnome World run](https://github.com/hazelgrove/hazel/actions/runs/520709933
 
 [Modular Editors #2469](https://github.com/hazelgrove/hazel/pull/2469) is a serious alternative. [DefStatics](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re) tracks which items use changed bindings, can analyze individual module members and maintains a merged editor result. Its specialized invalidation logic is valuable when an early edit leaves many later definitions independent. Adapton offers a reusable engine for dependency tracking, but the integration still has to choose safe names, inputs and output boundaries.
 
+### Why did the hidden tests keep missing?
+
+Hazel stitches the user program into `let answer = … in …` for the hidden tests. The wrapper received 18 different IDs in each 18-action session. A miss at that boundary could check the entire user program twice, once to probe recursion and again to check the definition. The original memo disabled nested reuse while processing the binding.
+
+We tagged the actual wrapper by ID and timed executions by binding and tutorial cell. Across 54 forward actions on the evaluator, dot product and grouping examples, **the wrapper occupied 13.42 of 13.45 ms of measured top-level misses per action**. The probe alone took 7.16 ms. Two changes isolate that work.
+
+- **Prune** skips the wrapper’s recursion probe only when the existing function-count test already rules out recursion.
+- **Nested** keeps the synthetic IDs stable within a single tutorial context, rebuilds the wrapper with the current program and gives its probe and main pass distinct memo namespaces. The outer calculation still runs. This prototype assumes one tutorial per browser context.
+- **Combined** does both. The 54 wrapper executions now took **1.04 ms per action** including any children. The probe ran zero times. On the 100-definition chain the same change reduced wrapper time from 7.92 to 3.41 ms. Nested times overlap the parent and must not be added to it.
+
+### How much reached the editor?
+
+The [Chrome replay](https://github.com/hazelgrove/hazel/actions/runs/52126101847) used the same Modular Editors base, debounce and history for all six timed modes. We rotated six trials per program, plus two separate profiling trials per instrumented mode. Each row below covers 162 forward actions and 18 mixed sessions on the three repository examples. The final column is mean forward statics time on the separate chain. Last key measures through the frame callbacks. CPU is approximate because one DefStatics process disappeared between samples. Heap is the median after collection.
+
+| Mode | Statics ms | Last key ms | Mixed s | CPU s | Heap MiB | Chain ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Whole | 25.72 | 330.86 | 6.280 | 5.36 | 75.59 | 20.69 |
+| DefStatics | 15.71 | 319.62 | 6.116 | 4.93 | 75.32 | 11.83 |
+| Binding memos | 20.66 | 326.61 | 6.193 | 5.08 | 76.78 | 18.84 |
+| Prune | 14.82 | 320.46 | 6.116 | 4.90 | 76.74 | 16.41 |
+| Nested | 8.42 | 311.34 | 5.992 | 4.63 | 71.37 | 17.62 |
+| Combined | 7.96 | 311.56 | 5.990 | 4.60 | 71.09 | 15.64 |
+
+Combined finished sooner than DefStatics in 18 of 18 paired repository sessions and two of six chain sessions. The examples saved about half the statics time and 2.1% of mixed time. No intermediate or repeated refresh was recorded during the repository bursts. Most of the improvement came from exposing the nested dependencies. The separate chain changes the ranking.
+
+The programs are small. In the evaluator (1,016 characters) the final argument changes from `0` to `12345` to `12367`. Dot product (1,100) extends `result` to `resultvalue` and deletes the suffix. Grouping (1,488) changes `name` to `age` to `quiz1`. The chain (1,861) replaces the final `5` with the same digits as the evaluator. Each replay includes slower edits and branching history. At all 2,880 checkpoints in 160 sessions the source hashes, action kinds, keys and diagnostic counts matched the reference. Six additional mutation sessions checked an error from changing the middle definition to a Boolean, its correction, undo and redo. These checks cannot certify all type information or elaborations.
+
+[Integration](https://github.com/hazelgrove/hazel/blob/52b24f014a367e2e94451d0491f24465d54d66d4/.browser17/misses.py) · [Browser driver](https://github.com/hazelgrove/hazel/blob/52b24f014a367e2e94451d0491f24465d54d66d4/.browser17/miss_sessions.py) · [Summary](misses.py) · [Results by program and binding](misses.json). Run `python3 misses.py rows > misses.json` on the five unpacked artifacts.
+
+### What happens at the beginning of a longer chain?
+
+The [size sweep](https://github.com/hazelgrove/hazel/actions/runs/52128363869) uses a 4 MiB V8 stack. In each position we append 2 and 3, undo, redo and append 4. The final expression comes first, then the initial `a0 = 1`. These edits preserve the type. Wide programs put six conditionals into each second definition. Each entry gives **mean statics / last-key milliseconds** for nine forward actions at that position, excluding history actions. These generated chains are a stress test separate from the published scope workload.
+
+| Definitions | Position | DefStatics | Binding memos | Combined |
+|---|---|---:|---:|---:|
+| 100 | Final | 12.6 / 346 | 20.2 / 356 | 13.9 / 355 |
+| 100 | First | 8.8 / 342 | 95.2 / 426 | 165.5 / 499 |
+| 400 | Final | 39.4 / 413 | 65.3 / 494 | 45.6 / 420 |
+| 400 | First | 31.9 / 382 | 3,419 / 3,802 | 6,804 / 7,194 |
+| 100 wide | Final | 50.0 / 446 | 112.9 / 540 | 74.4 / 486 |
+| 100 wide | First | 36.2 / 376 | 1,468 / 1,838 | 2,893 / 3,263 |
+
+The first definition is a serious regression for the full-context memo design. A changed early input can affect the accumulated environment and map passed into later memos. To separate invalidation from comparison cost we need to time equality and count actually changed bindings. A timing difference alone cannot identify the cause.
+
+The 1,000- and 2,500-definition chains timed out waiting for a refresh during the first binding-memo trial. The 400- and 1,000-definition wide programs completed the final-expression sequence, then timed out during the first-definition sequence in that same mode. The driver stops a case on failure. The other modes therefore have no paired result at those sizes. The 90-second wait limit is a harness setting, not a measured latency. [Driver](https://github.com/hazelgrove/hazel/blob/9093e1734e495f56104c5edbc8554885dd9d0ea4/.browser17/scale.py) · [Summary](scale.py) · [Data](scale.json). Run `python3 scale.py rows > scale.json` on the seven unpacked artifacts.
+
+
 ### How close did prefix reuse and Standing get?
 
 **On the three repository programs, Adapton finished a mixed session within 2.1% of DefStatics in all three configurations. The statics calculation itself took 31–33% longer.** Holding the editor and delay fixed makes both observations possible. The browser spends much of each action outside statics. A small end-to-end difference does not establish checker parity.
@@ -179,7 +286,7 @@ Across 30 bursts per mode, Prefix had the lowest median first-key-to-frame time 
 
 Entry timing covers traversal into the value-let rule. Lookup is the request interval minus the nested analysis interval. Completion starts when the body returns and includes binder information and construction of the enclosing result. The remainder includes other traversal, type aliases, auxiliary checks and instrumentation. Individual intervals are short relative to clock precision. These are aggregate estimates, and the residual cannot be assigned to any single cause.
 
-Even removing every measured memo-dispatch cost could save only a fraction of the roughly 6.5 ms gap on the repository examples. The next useful measurement is to identify the expensive misses by binding and tutorial cell, particularly where the hidden tests wrap a changing implementation. The current profile cannot identify which binding dominates.
+Even removing every measured memo-dispatch cost could save only a fraction of the roughly 6.5 ms gap on the repository examples. That observation prompted the wrapper measurements above.
 
 ### Does the long prefix change the answer?
 
@@ -199,6 +306,7 @@ Prefix reduced chain statics time by 6.7% against Binding memos. It remained 50.
 A [separate Chrome check](https://github.com/hazelgrove/hazel/actions/runs/52123241656) exercised a middle edit in `let a = 1 in let b = 2 in let c = a + b in c`. Changing `b` to `true` produced a user error. Replacing it with `3` cleared the error. Undo restored a hole and redo restored `3`. All five modes agreed on the source and diagnostic counts at each checkpoint. Both schedules recorded three evaluations out of four requests at every change across the tutorial cells. This exercises invalidation on a fixed shape. Insertions, moves and complete type and diagnostic equivalence remain open.
 
 All 108 benchmark sessions, including the profiling passes, matched their per-program reference on the source, action kind, keys and both cells’ diagnostic counts at all 1,944 checkpoints. [Integration](https://github.com/hazelgrove/hazel/blob/afebdbdb72eddeb41da9f2798f55a34b8cc3d5ea/.browser17/prefix.py) · [Driver](https://github.com/hazelgrove/hazel/blob/afebdbdb72eddeb41da9f2798f55a34b8cc3d5ea/.browser17/spines.py) · [Mutation test](https://github.com/hazelgrove/hazel/blob/2ea6ad4a33dc8b6ad6e089f8de8ca1b2eb1ff06c/.browser17/mutation.py) · [Summary code](spines.py) · [Per-trial data](spines.json). Unpack the four timing artifacts into separate folders under `rows` and run `python3 spines.py rows > spines.json`. The next section preserves the earlier three-mode control run.
+
 
 ### Earlier control with the same editor and timer
 
@@ -293,7 +401,7 @@ Run `python3 schedules.py schedules > schedules.json` on the unzipped schedules 
 
 ## Discussion and recommendation
 
-**For the Hazel team, the strongest near-term case is validated history reuse.** Keep a fallback for every uncertain hit. Keep the current typing delay by default. Evaluate a burst-aware alternative independently. The narrow case for Adapton today is reducing repeated analysis when the unchanged prefix is expensive. The value of a general dependency engine grows if other clients can share that work. We have yet to measure that benefit in the editor.
+**Keep validated history reuse independently reviewable.** Retain a fallback for uncertain hits and test timer changes separately. For forward editing, require a comparison on large inputs with the same editor outputs before choosing a checker. A faster scope lookup is useful only to the extent that it reduces work on the path to a visible answer.
 
 The costs include an OCaml dependency, retained maps and environments, equality decisions, invalidation rules and an additional lifetime to manage when documents close. A three-entry history bound does not bound the definition graph. A short post-collection heap measurement cannot rule out long-session growth. The next acceptance test should compare complete diagnostic identities and locations, types and elaborations after renames, shadowing, moved definitions, changes to module exports and probes. Include project switches and cold open, then measure time and retained memory through long sessions.
 
@@ -305,7 +413,7 @@ The costs include an OCaml dependency, retained maps and environments, equality 
 
 ## Conclusion
 
-Keep the history fast path and the checker experiment independently reviewable. Keep DefStatics as the leading checker for these workloads. For Adapton, identify which binding misses still consume the most time before investing further in scheduling. An editor adoption decision needs evidence that the same answers arrive sooner without unacceptable CPU or memory costs.
+The editor and the scope benchmark answer different questions. We can measure the cost of scheduling the same computation and identify expensive misses in the editor. Choosing a checker for Hazel still requires complete diagnostics and elaboration on large programs, including edits that change which definitions are visible.
 
 ## Reproduction and implementation notes
 

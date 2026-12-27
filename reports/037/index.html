@@ -21,7 +21,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p><strong>Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026</strong></p>
 <p><a href="#results">Results</a> · <a href="#modular">DefStatics</a> · <a href="#standing">Standing</a> · <a href="#decision">Recommendation</a> · <a href="#reproduction">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
-<p>Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. In a separate fixed-order replay, Standing reduced setup time, with mixed effects on later repairs. With the editor and timer held fixed, DefStatics retained a clear advantage in statics work. Mixed-session times were close across the incremental modes. Neither prefix reuse nor Standing materially improved them. We recommend testing each change independently.</p>
+<p>How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Validated undo saved time on the examples we tried. The small browser programs tell us where the editor spends time, but cannot establish how the checkers scale.</p>
 <h2 id="introduction">Introduction</h2>
 <p>Imagine finishing an example about algebraic data types. You type <code>response</code> into the final hole, erase it, and type <code>true</code>. Earlier type declarations still mean the same thing. Rechecking them takes time, but changing their checker cannot remove the pause before Hazel starts. Now undo the edit. Hazel may already have everything it needs to show the previous diagnostics.</p>
 <p>What does reuse save inside the checker? How much reaches the editor? Does a faster response to the last key come at the expense of the keys before it? And when the editor keeps asking for the same result, is there a cheaper way to schedule repairs?</p>
@@ -36,6 +36,229 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>Each scripted session starts in a fresh headless Chrome context. It includes a typing burst, a correction burst, an edit immediately undone, five spaced changes, undo beyond the cache, redo and edits that fork history. We compare source hashes and counts of errors and warnings in both cells at each of 18 checkpoints. Matching counts can hide different messages, locations, types or elaborations.</p>
 <p><strong>Reading the measurements.</strong> Whole-burst latency starts at the first keydown. Last-key latency starts at the last keydown. Both stop after two animation callbacks following the final forced tutorial refresh, a proxy for visible diagnostics. Active time sums these first-key intervals across actions, including typing gaps. It excludes app startup, paste, idle guards and explicit collection. CPU sums Chrome process CPU deltas through a 300 ms quiet guard after each action. Multiple cores can contribute. A refresh completed before the final key is counted as superseded, even when it gave useful intermediate feedback. A repeat is an extra completion after the last key. Neither counter proves an entire check was wasted.</p>
 <h2 id="results">Results</h2>
+<h3 id="does-standing-improve-a-known-polished-type-checking-workload">Does Standing improve a known polished type-checking workload?</h3>
+<p><strong>The published input is a sequence of bindings and variable uses.</strong> <a href="https://adapton.github.io/adapton-reports/026/">Report 026</a> established the Polished result for a fixed vocabulary and random shadowing edits. <a href="https://adapton.github.io/adapton-reports/022/">Report 022</a> records native OCaml crossovers within three edits for both implementations at the sizes below. That evidence applies to the published driver. A new JavaScript build and the full Hazel checker each need their own measurements.</p>
+<p>We reused the <a href="https://github.com/Adapton/adapton-ml/blob/7bcc1088bfa0c0fdfca3dd7dee7b0adeecf154b3/tools/report030/polished/scope.ml">pinned OCaml generator and checker</a>. Each slot binds an integer or Boolean, or uses the closest preceding binding of a name. The first eight slots bind integers. Each later slot has a one-in-eight chance to bind. The one-name control draws the same random numbers as the eight-name program. Seeds 17, 42 and 73 each select 64 binders with replacement, excluding the initial eight. We remove and restore each selected binder, checking the nearest binder identity and type at <strong>every use</strong> initially and after all 128 edits. The checker’s answer includes identity even if the newly visible binder has the same type.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Slots</th>
+<th style="text-align: right;">Binders 17</th>
+<th style="text-align: right;">Binders 42</th>
+<th style="text-align: right;">Binders 73</th>
+<th style="text-align: right;">Chunks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">10,000</td>
+<td style="text-align: right;">1,272</td>
+<td style="text-align: right;">1,215</td>
+<td style="text-align: right;">1,259</td>
+<td style="text-align: right;">21</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">50,000</td>
+<td style="text-align: right;">6,256</td>
+<td style="text-align: right;">6,173</td>
+<td style="text-align: right;">6,218</td>
+<td style="text-align: right;">97</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">100,000</td>
+<td style="text-align: right;">12,617</td>
+<td style="text-align: right;">12,386</td>
+<td style="text-align: right;">12,460</td>
+<td style="text-align: right;">201</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>One scheduling change.</strong> At K = 9 the same symbol boundaries determine the chunks. General publishes the environment through a hash trie. Bespoke uses a cell per spelling. Ordinary demand forces a loop root. Standing registers the ordered steps once and drains signaled steps in source order. Both keep dynamic reads within each step. Registration counts toward opening. Fresh recomputes the scope answer each time.</p>
+<p><strong>Standing can reduce opening cost without reducing repair cost.</strong> The <a href="https://github.com/hazelgrove/hazel/actions/runs/52129208387">CI trace</a> shows milliseconds for <strong>full session / sum of repairs</strong>, each a separate median across three seeds. Each client starts in its own process in fixed order. At 50k and 100k every incremental median beats Fresh over the session. At 10k with eight names even that crossover is uncertain. The native crossover does not transfer automatically to this build.</p>
+<table style="width:100%;">
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Slots / names</th>
+<th style="text-align: right;">Fresh</th>
+<th style="text-align: right;">General</th>
+<th style="text-align: right;">Standing G</th>
+<th style="text-align: right;">Bespoke</th>
+<th style="text-align: right;">Standing B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">10k / 1</td>
+<td style="text-align: right;">26.3 / 24.8</td>
+<td style="text-align: right;">22.3 / 14.1</td>
+<td style="text-align: right;">20.6 / 13.5</td>
+<td style="text-align: right;">16.9 / 10.2</td>
+<td style="text-align: right;">17.1 / 10.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10k / 8</td>
+<td style="text-align: right;">27.2 / 25.9</td>
+<td style="text-align: right;">27.9 / 18.5</td>
+<td style="text-align: right;">28.2 / 18.7</td>
+<td style="text-align: right;">28.3 / 19.7</td>
+<td style="text-align: right;">27.4 / 19.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">50k / 1</td>
+<td style="text-align: right;">123.3 / 118.5</td>
+<td style="text-align: right;">34.2 / 15.7</td>
+<td style="text-align: right;">36.3 / 15.0</td>
+<td style="text-align: right;">30.6 / 13.3</td>
+<td style="text-align: right;">30.3 / 11.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">50k / 8</td>
+<td style="text-align: right;">128.7 / 121.4</td>
+<td style="text-align: right;">46.5 / 21.6</td>
+<td style="text-align: right;">38.7 / 20.4</td>
+<td style="text-align: right;">47.7 / 24.1</td>
+<td style="text-align: right;">43.3 / 22.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">100k / 1</td>
+<td style="text-align: right;">241.6 / 237.2</td>
+<td style="text-align: right;">40.5 / 14.7</td>
+<td style="text-align: right;">37.8 / 14.0</td>
+<td style="text-align: right;">36.3 / 12.0</td>
+<td style="text-align: right;">32.0 / 11.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">100k / 8</td>
+<td style="text-align: right;">245.3 / 240.8</td>
+<td style="text-align: right;">54.3 / 22.3</td>
+<td style="text-align: right;">47.2 / 19.1</td>
+<td style="text-align: right;">56.5 / 20.8</td>
+<td style="text-align: right;">53.7 / 21.9</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Did the difference repeat?</strong> We ran the same compiled artifact separately on Node 24.24.0, rotating client order over three repetitions per seed. Each entry is the median of nine paired percentage changes from ordinary demand to Standing. Negative means faster. These processes ran on a different host, so the two experiments stay separate.</p>
+<div class="charts">
+<svg viewBox="0 0 470 300" role="img" aria-label="General">
+<text x="10" y="23" font-weight="bold">General</text><path d="M270 43V262" stroke="currentColor"/><text x="8" y="64">10k / 1</text><rect x="270" y="47" width="62.45229237917722" height="10" fill="#21978b"/><text x="336.4522923791772" y="56" text-anchor="start">+10.4%</text><rect x="270" y="61" width="4.070393337771139" height="10" fill="#d8843c"/><text x="278.0703933377711" y="70" text-anchor="start">+0.7%</text><text x="8" y="100">10k / 8</text><rect x="229.87880234242468" y="83" width="40.12119765757533" height="10" fill="#21978b"/><text x="225.87880234242468" y="92" text-anchor="end">-6.7%</text><rect x="258.2176442075596" y="97" width="11.782355792440374" height="10" fill="#d8843c"/><text x="254.2176442075596" y="106" text-anchor="end">-2.0%</text><text x="8" y="136">50k / 1</text><rect x="252.0706922661409" y="119" width="17.929307733859098" height="10" fill="#21978b"/><text x="248.0706922661409" y="128" text-anchor="end">-3.0%</text><rect x="199.79850828992932" y="133" width="70.20149171007068" height="10" fill="#d8843c"/><text x="195.79850828992932" y="142" text-anchor="end">-11.6%</text><text x="8" y="172">50k / 8</text><rect x="145.0" y="155" width="125.0" height="10" fill="#21978b"/><text x="141.0" y="164" text-anchor="end">-20.7%</text><rect x="229.6865935447537" y="169" width="40.313406455246316" height="10" fill="#d8843c"/><text x="225.6865935447537" y="178" text-anchor="end">-6.7%</text><text x="8" y="208">100k / 1</text><rect x="270" y="191" width="27.622889055068292" height="10" fill="#21978b"/><text x="301.6228890550683" y="200" text-anchor="start">+4.6%</text><rect x="270" y="205" width="2.2890928375787936" height="10" fill="#d8843c"/><text x="276.2890928375788" y="214" text-anchor="start">+0.4%</text><text x="8" y="244">100k / 8</text><rect x="270" y="227" width="34.8521766040417" height="10" fill="#21978b"/><text x="308.8521766040417" y="236" text-anchor="start">+5.8%</text><rect x="270" y="241" width="28.056956017584262" height="10" fill="#d8843c"/><text x="302.05695601758424" y="250" text-anchor="start">+4.7%</text><text x="260" y="284">0%</text>
+</svg>
+<svg viewBox="0 0 470 300" role="img" aria-label="Bespoke">
+<text x="10" y="23" font-weight="bold">Bespoke</text><path d="M270 43V262" stroke="currentColor"/><text x="8" y="64">10k / 1</text><rect x="218.885150187751" y="47" width="51.114849812248984" height="10" fill="#21978b"/><text x="214.885150187751" y="56" text-anchor="end">-9.7%</text><rect x="270" y="61" width="19.569270126887055" height="10" fill="#d8843c"/><text x="293.56927012688703" y="70" text-anchor="start">+3.7%</text><text x="8" y="100">10k / 8</text><rect x="145.0" y="83" width="124.99999999999999" height="10" fill="#21978b"/><text x="141.0" y="92" text-anchor="end">-23.7%</text><rect x="239.51745691984405" y="97" width="30.482543080155942" height="10" fill="#d8843c"/><text x="235.51745691984405" y="106" text-anchor="end">-5.8%</text><text x="8" y="136">50k / 1</text><rect x="171.4809875786473" y="119" width="98.5190124213527" height="10" fill="#21978b"/><text x="167.4809875786473" y="128" text-anchor="end">-18.7%</text><rect x="218.29639480906047" y="133" width="51.70360519093951" height="10" fill="#d8843c"/><text x="214.29639480906047" y="142" text-anchor="end">-9.8%</text><text x="8" y="172">50k / 8</text><rect x="263.1300360350683" y="155" width="6.869963964931708" height="10" fill="#21978b"/><text x="259.1300360350683" y="164" text-anchor="end">-1.3%</text><rect x="270" y="169" width="70.60397974323554" height="10" fill="#d8843c"/><text x="344.6039797432355" y="178" text-anchor="start">+13.4%</text><text x="8" y="208">100k / 1</text><rect x="232.8627425278066" y="191" width="37.1372574721934" height="10" fill="#21978b"/><text x="228.8627425278066" y="200" text-anchor="end">-7.0%</text><rect x="209.73958686331486" y="205" width="60.26041313668513" height="10" fill="#d8843c"/><text x="205.73958686331486" y="214" text-anchor="end">-11.4%</text><text x="8" y="244">100k / 8</text><rect x="190.58223533942822" y="227" width="79.41776466057176" height="10" fill="#21978b"/><text x="186.58223533942822" y="236" text-anchor="end">-15.1%</text><rect x="270" y="241" width="10.9193383309044" height="10" fill="#d8843c"/><text x="284.9193383309044" y="250" text-anchor="start">+2.1%</text><text x="260" y="284">0%</text>
+</svg>
+</div>
+<p><em>Each bar shows a paired median change. Teal shows full sessions and orange shows repairs. Left of zero is faster. The panels have independent scales.</em></p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Slots / names</th>
+<th style="text-align: right;">General full</th>
+<th style="text-align: right;">General repair</th>
+<th style="text-align: right;">Bespoke full</th>
+<th style="text-align: right;">Bespoke repair</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">10k / 1</td>
+<td style="text-align: right;">+10.4%</td>
+<td style="text-align: right;">+0.7%</td>
+<td style="text-align: right;">-9.7%</td>
+<td style="text-align: right;">+3.7%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10k / 8</td>
+<td style="text-align: right;">-6.7%</td>
+<td style="text-align: right;">-2.0%</td>
+<td style="text-align: right;">-23.7%</td>
+<td style="text-align: right;">-5.8%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">50k / 1</td>
+<td style="text-align: right;">-3.0%</td>
+<td style="text-align: right;">-11.6%</td>
+<td style="text-align: right;">-18.7%</td>
+<td style="text-align: right;">-9.8%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">50k / 8</td>
+<td style="text-align: right;">-20.7%</td>
+<td style="text-align: right;">-6.7%</td>
+<td style="text-align: right;">-1.3%</td>
+<td style="text-align: right;">+13.4%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">100k / 1</td>
+<td style="text-align: right;">+4.6%</td>
+<td style="text-align: right;">+0.4%</td>
+<td style="text-align: right;">-7.0%</td>
+<td style="text-align: right;">-11.4%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">100k / 8</td>
+<td style="text-align: right;">+5.8%</td>
+<td style="text-align: right;">+4.7%</td>
+<td style="text-align: right;">-15.1%</td>
+<td style="text-align: right;">+2.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 100k with eight names, General’s apparent CI gain reversed in the repeated run. Only two of nine Standing runs were faster overall. Bespoke finished sooner in six of nine, while just four of nine repair sums improved. The 50k one-name condition is more promising, with lower median repair sums for both clients in both experiments. Keep both schedules in the polishing suite and require repeatable gains before switching defaults.</p>
+<p><strong>What does DefStatics do on those inputs?</strong> We translate binders into Hazel lets and uses into sequence expressions ending in a constant. We preserve the syntax IDs of unchanged nodes, share the suffix and construct the edited term before timing. DefStatics receives the previous result. We check its merged map at each use, including the ID from the local context and the type. A separate linear scan supplies the expected answers. Source generation, oracle checks and output are outside the timers. The checks between demands can still affect caching and collection.</p>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52128724061">DefStatics replay</a> measures the initial calculation, median repair and median item counter per seed, then takes medians across seeds. The counter tracks analysis calls, excluding work such as assembling the final map.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Slots / names</th>
+<th style="text-align: right;">Initial ms</th>
+<th style="text-align: right;">Typical repair ms</th>
+<th style="text-align: right;">Items analyzed per repair</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">10k / 1</td>
+<td style="text-align: right;">567.3</td>
+<td style="text-align: right;">93.2</td>
+<td style="text-align: right;">6.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10k / 8</td>
+<td style="text-align: right;">456.3</td>
+<td style="text-align: right;">83.3</td>
+<td style="text-align: right;">4.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">50k / 1</td>
+<td style="text-align: right;">2,350.9</td>
+<td style="text-align: right;">531.5</td>
+<td style="text-align: right;">5.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">50k / 8</td>
+<td style="text-align: right;">1,752.2</td>
+<td style="text-align: right;">423.7</td>
+<td style="text-align: right;">5.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">100k / 1</td>
+<td style="text-align: right;">4,307.6</td>
+<td style="text-align: right;">1,212.3</td>
+<td style="text-align: right;">5.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">100k / 8</td>
+<td style="text-align: right;">4,083.5</td>
+<td style="text-align: right;">1,217.7</td>
+<td style="text-align: right;">5.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>With eight names, the typical repair rose from 83 ms at 10k slots to 1.22 seconds at 100k, even though the median number of analyzed items grew only from four to five. All 2,322 DefStatics states passed the use-by-use checks. Measure the scan, context maintenance, merging and elaboration separately before attributing that time to dependency tracking.</p>
+<p>These are Node measurements of OCaml compiled to JavaScript in Hazel’s test profile. They exclude Chrome, parsing, debounce and painting. DefStatics maintains the editor’s merged information and elaboration. The scope kernels publish compact arrays of answers. An identical edit trace and a shared correctness test let us compare the work each performs as inputs grow. <strong>Dividing their times would misrepresent the gain available to Hazel.</strong> A fair replacement test must preserve the editor outputs.</p>
+<p><a href="https://github.com/hazelgrove/hazel/blob/2dfc57f9846b0d2838dcc6b85eae9e5502b35b31/.browser17/defscope.re">DefStatics adapter</a> · <a href="https://github.com/hazelgrove/hazel/blob/a66d06f4922ed47e0ae773be99af66064a72dda0/.browser17/defscope.py">Scheduling adapter</a> · <a href="ci-scope.json">CI data</a> · <a href="defscope.json">DefStatics data</a> · <a href="rotated.json">Rotated data</a>. Run <a href="scope.py">scope.py</a> on each root containing the unpacked scope logs, redirecting stdout to the corresponding JSON file. Run <a href="repeat.py">repeat.py</a> beside the Standing binary and stub, then summarize each trial directory separately. Combine the three arrays in trial order, omitting duplicate binder counts. <a href="results.py">Table generation</a> checks every omitted index across runs.</p>
 <h3 id="what-did-adapton-itself-save">What did Adapton itself save?</h3>
 <p><strong>About four milliseconds of checker work per forward action compared with History.</strong> The fixed-delay experiment replayed an evaluator, dot product, grouping and algebraic data types. Four trials per program gave 144 forward actions per arm, excluding history navigation and immediate undo. These are means in milliseconds.</p>
 <div class="scroll"><table>
@@ -493,6 +716,148 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52070993302">Gnome World run</a> saved all 128 sessions. The Folk 25 ms job was cancelled after writing its 16 rows. We validated all eight artifacts locally with the same summary script. <a href="gnome.json">Aggregates</a> · <a href="https://github.com/hazelgrove/hazel/blob/07385013575eff63f98fbc630c704646675f7931/.browser17/debounce_sessions.py">Input driver</a>. No game performance claim follows from these timings.</p>
 <h2 id="modular">Modular Editors and DefStatics</h2>
 <p><a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors #2469</a> is a serious alternative. <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re">DefStatics</a> tracks which items use changed bindings, can analyze individual module members and maintains a merged editor result. Its specialized invalidation logic is valuable when an early edit leaves many later definitions independent. Adapton offers a reusable engine for dependency tracking, but the integration still has to choose safe names, inputs and output boundaries.</p>
+<h3 id="why-did-the-hidden-tests-keep-missing">Why did the hidden tests keep missing?</h3>
+<p>Hazel stitches the user program into <code>let answer = … in …</code> for the hidden tests. The wrapper received 18 different IDs in each 18-action session. A miss at that boundary could check the entire user program twice, once to probe recursion and again to check the definition. The original memo disabled nested reuse while processing the binding.</p>
+<p>We tagged the actual wrapper by ID and timed executions by binding and tutorial cell. Across 54 forward actions on the evaluator, dot product and grouping examples, <strong>the wrapper occupied 13.42 of 13.45 ms of measured top-level misses per action</strong>. The probe alone took 7.16 ms. Two changes isolate that work.</p>
+<ul>
+<li><strong>Prune</strong> skips the wrapper’s recursion probe only when the existing function-count test already rules out recursion.</li>
+<li><strong>Nested</strong> keeps the synthetic IDs stable within a single tutorial context, rebuilds the wrapper with the current program and gives its probe and main pass distinct memo namespaces. The outer calculation still runs. This prototype assumes one tutorial per browser context.</li>
+<li><strong>Combined</strong> does both. The 54 wrapper executions now took <strong>1.04 ms per action</strong> including any children. The probe ran zero times. On the 100-definition chain the same change reduced wrapper time from 7.92 to 3.41 ms. Nested times overlap the parent and must not be added to it.</li>
+</ul>
+<h3 id="how-much-reached-the-editor">How much reached the editor?</h3>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52126101847">Chrome replay</a> used the same Modular Editors base, debounce and history for all six timed modes. We rotated six trials per program, plus two separate profiling trials per instrumented mode. Each row below covers 162 forward actions and 18 mixed sessions on the three repository examples. The final column is mean forward statics time on the separate chain. Last key measures through the frame callbacks. CPU is approximate because one DefStatics process disappeared between samples. Heap is the median after collection.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Mode</th>
+<th style="text-align: right;">Statics ms</th>
+<th style="text-align: right;">Last key ms</th>
+<th style="text-align: right;">Mixed s</th>
+<th style="text-align: right;">CPU s</th>
+<th style="text-align: right;">Heap MiB</th>
+<th style="text-align: right;">Chain ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Whole</td>
+<td style="text-align: right;">25.72</td>
+<td style="text-align: right;">330.86</td>
+<td style="text-align: right;">6.280</td>
+<td style="text-align: right;">5.36</td>
+<td style="text-align: right;">75.59</td>
+<td style="text-align: right;">20.69</td>
+</tr>
+<tr class="even">
+<td>DefStatics</td>
+<td style="text-align: right;">15.71</td>
+<td style="text-align: right;">319.62</td>
+<td style="text-align: right;">6.116</td>
+<td style="text-align: right;">4.93</td>
+<td style="text-align: right;">75.32</td>
+<td style="text-align: right;">11.83</td>
+</tr>
+<tr class="odd">
+<td>Binding memos</td>
+<td style="text-align: right;">20.66</td>
+<td style="text-align: right;">326.61</td>
+<td style="text-align: right;">6.193</td>
+<td style="text-align: right;">5.08</td>
+<td style="text-align: right;">76.78</td>
+<td style="text-align: right;">18.84</td>
+</tr>
+<tr class="even">
+<td>Prune</td>
+<td style="text-align: right;">14.82</td>
+<td style="text-align: right;">320.46</td>
+<td style="text-align: right;">6.116</td>
+<td style="text-align: right;">4.90</td>
+<td style="text-align: right;">76.74</td>
+<td style="text-align: right;">16.41</td>
+</tr>
+<tr class="odd">
+<td>Nested</td>
+<td style="text-align: right;">8.42</td>
+<td style="text-align: right;">311.34</td>
+<td style="text-align: right;">5.992</td>
+<td style="text-align: right;">4.63</td>
+<td style="text-align: right;">71.37</td>
+<td style="text-align: right;">17.62</td>
+</tr>
+<tr class="even">
+<td>Combined</td>
+<td style="text-align: right;">7.96</td>
+<td style="text-align: right;">311.56</td>
+<td style="text-align: right;">5.990</td>
+<td style="text-align: right;">4.60</td>
+<td style="text-align: right;">71.09</td>
+<td style="text-align: right;">15.64</td>
+</tr>
+</tbody>
+</table></div>
+<p>Combined finished sooner than DefStatics in 18 of 18 paired repository sessions and two of six chain sessions. The examples saved about half the statics time and 2.1% of mixed time. No intermediate or repeated refresh was recorded during the repository bursts. Most of the improvement came from exposing the nested dependencies. The separate chain changes the ranking.</p>
+<p>The programs are small. In the evaluator (1,016 characters) the final argument changes from <code>0</code> to <code>12345</code> to <code>12367</code>. Dot product (1,100) extends <code>result</code> to <code>resultvalue</code> and deletes the suffix. Grouping (1,488) changes <code>name</code> to <code>age</code> to <code>quiz1</code>. The chain (1,861) replaces the final <code>5</code> with the same digits as the evaluator. Each replay includes slower edits and branching history. At all 2,880 checkpoints in 160 sessions the source hashes, action kinds, keys and diagnostic counts matched the reference. Six additional mutation sessions checked an error from changing the middle definition to a Boolean, its correction, undo and redo. These checks cannot certify all type information or elaborations.</p>
+<p><a href="https://github.com/hazelgrove/hazel/blob/52b24f014a367e2e94451d0491f24465d54d66d4/.browser17/misses.py">Integration</a> · <a href="https://github.com/hazelgrove/hazel/blob/52b24f014a367e2e94451d0491f24465d54d66d4/.browser17/miss_sessions.py">Browser driver</a> · <a href="misses.py">Summary</a> · <a href="misses.json">Results by program and binding</a>. Run <code>python3 misses.py rows &gt; misses.json</code> on the five unpacked artifacts.</p>
+<h3 id="what-happens-at-the-beginning-of-a-longer-chain">What happens at the beginning of a longer chain?</h3>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52128363869">size sweep</a> uses a 4 MiB V8 stack. In each position we append 2 and 3, undo, redo and append 4. The final expression comes first, then the initial <code>a0 = 1</code>. These edits preserve the type. Wide programs put six conditionals into each second definition. Each entry gives <strong>mean statics / last-key milliseconds</strong> for nine forward actions at that position, excluding history actions. These generated chains are a stress test separate from the published scope workload.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Definitions</th>
+<th>Position</th>
+<th style="text-align: right;">DefStatics</th>
+<th style="text-align: right;">Binding memos</th>
+<th style="text-align: right;">Combined</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>100</td>
+<td>Final</td>
+<td style="text-align: right;">12.6 / 346</td>
+<td style="text-align: right;">20.2 / 356</td>
+<td style="text-align: right;">13.9 / 355</td>
+</tr>
+<tr class="even">
+<td>100</td>
+<td>First</td>
+<td style="text-align: right;">8.8 / 342</td>
+<td style="text-align: right;">95.2 / 426</td>
+<td style="text-align: right;">165.5 / 499</td>
+</tr>
+<tr class="odd">
+<td>400</td>
+<td>Final</td>
+<td style="text-align: right;">39.4 / 413</td>
+<td style="text-align: right;">65.3 / 494</td>
+<td style="text-align: right;">45.6 / 420</td>
+</tr>
+<tr class="even">
+<td>400</td>
+<td>First</td>
+<td style="text-align: right;">31.9 / 382</td>
+<td style="text-align: right;">3,419 / 3,802</td>
+<td style="text-align: right;">6,804 / 7,194</td>
+</tr>
+<tr class="odd">
+<td>100 wide</td>
+<td>Final</td>
+<td style="text-align: right;">50.0 / 446</td>
+<td style="text-align: right;">112.9 / 540</td>
+<td style="text-align: right;">74.4 / 486</td>
+</tr>
+<tr class="even">
+<td>100 wide</td>
+<td>First</td>
+<td style="text-align: right;">36.2 / 376</td>
+<td style="text-align: right;">1,468 / 1,838</td>
+<td style="text-align: right;">2,893 / 3,263</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first definition is a serious regression for the full-context memo design. A changed early input can affect the accumulated environment and map passed into later memos. To separate invalidation from comparison cost we need to time equality and count actually changed bindings. A timing difference alone cannot identify the cause.</p>
+<p>The 1,000- and 2,500-definition chains timed out waiting for a refresh during the first binding-memo trial. The 400- and 1,000-definition wide programs completed the final-expression sequence, then timed out during the first-definition sequence in that same mode. The driver stops a case on failure. The other modes therefore have no paired result at those sizes. The 90-second wait limit is a harness setting, not a measured latency. <a href="https://github.com/hazelgrove/hazel/blob/9093e1734e495f56104c5edbc8554885dd9d0ea4/.browser17/scale.py">Driver</a> · <a href="scale.py">Summary</a> · <a href="scale.json">Data</a>. Run <code>python3 scale.py rows &gt; scale.json</code> on the seven unpacked artifacts.</p>
 <h3 id="how-close-did-prefix-reuse-and-standing-get">How close did prefix reuse and Standing get?</h3>
 <p><strong>On the three repository programs, Adapton finished a mixed session within 2.1% of DefStatics in all three configurations. The statics calculation itself took 31–33% longer.</strong> Holding the editor and delay fixed makes both observations possible. The browser spends much of each action outside statics. A small end-to-end difference does not establish checker parity.</p>
 <p>We reran all modes in one <a href="https://github.com/hazelgrove/hazel/actions/runs/52121591489">Chrome release build</a> of <a href="https://github.com/hazelgrove/hazel/tree/6103a927accab1f916c0cec6c743e875be6dda06">Modular Editors 6103a92</a> with <a href="https://github.com/Adapton/adapton-ml/tree/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0">Adapton-ML f9d9d54</a>. Each program ran on one runner. We rotated five modes over five trials, with fresh Chrome contexts, the branch’s unchanged debounce and history, and a requested 65 ms pause between keys. The two extra profiling sessions per program are excluded from timing comparisons. The source hashes, keys and diagnostic counts match the earlier same-editor replay on all four programs.</p>
@@ -612,7 +977,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </tbody>
 </table></div>
 <p>Entry timing covers traversal into the value-let rule. Lookup is the request interval minus the nested analysis interval. Completion starts when the body returns and includes binder information and construction of the enclosing result. The remainder includes other traversal, type aliases, auxiliary checks and instrumentation. Individual intervals are short relative to clock precision. These are aggregate estimates, and the residual cannot be assigned to any single cause.</p>
-<p>Even removing every measured memo-dispatch cost could save only a fraction of the roughly 6.5 ms gap on the repository examples. The next useful measurement is to identify the expensive misses by binding and tutorial cell, particularly where the hidden tests wrap a changing implementation. The current profile cannot identify which binding dominates.</p>
+<p>Even removing every measured memo-dispatch cost could save only a fraction of the roughly 6.5 ms gap on the repository examples. That observation prompted the wrapper measurements above.</p>
 <h3 id="does-the-long-prefix-change-the-answer">Does the long prefix change the answer?</h3>
 <p>The generated chain has 100 definitions. As before, edits change the final literal in <code>b49 + 5</code>. The table shows mean forward statics milliseconds per action. The last column counts evaluated bindings over requests at forced refreshes. All three Adapton variants gave the same counts.</p>
 <div class="scroll"><table>
@@ -961,13 +1326,13 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>The <a href="https://github.com/hazelgrove/hazel/tree/c551775ba924852fc735107f4ed9f7335658ce32/.browser17">schedule driver</a> adapts <a href="https://github.com/hazelgrove/hazel/blob/003843e50c773cb4115891fb9c432ce5127b15d5/test/Test_StaticsAdapton.re">Report 098’s source</a> in a disposable <a href="https://github.com/hazelgrove/hazel/tree/47b795d0bcce1444548b96c45b125623852b95eb">Report 017 checkout</a>. It uses Adapton-ML f9d9d54 and DefStatics 6103a92 in separate builds on the same runner. The file named dev.log17 holds the historical harness with the new engine. It is <strong>not</strong> a measurement of today’s dev. Method order rotates within the Adapton build. The sample is small and sensitive to JIT compilation and garbage collection.</p>
 <p>Run <code>python3 schedules.py schedules &gt; schedules.json</code> on the unzipped schedules artifact. <a href="schedules.json">Per-pass timings</a> · <a href="schedules.py">Summary code</a>.</p>
 <h2 id="decision">Discussion and recommendation</h2>
-<p><strong>For the Hazel team, the strongest near-term case is validated history reuse.</strong> Keep a fallback for every uncertain hit. Keep the current typing delay by default. Evaluate a burst-aware alternative independently. The narrow case for Adapton today is reducing repeated analysis when the unchanged prefix is expensive. The value of a general dependency engine grows if other clients can share that work. We have yet to measure that benefit in the editor.</p>
+<p><strong>Keep validated history reuse independently reviewable.</strong> Retain a fallback for uncertain hits and test timer changes separately. For forward editing, require a comparison on large inputs with the same editor outputs before choosing a checker. A faster scope lookup is useful only to the extent that it reduces work on the path to a visible answer.</p>
 <p>The costs include an OCaml dependency, retained maps and environments, equality decisions, invalidation rules and an additional lifetime to manage when documents close. A three-entry history bound does not bound the definition graph. A short post-collection heap measurement cannot rule out long-session growth. The next acceptance test should compare complete diagnostic identities and locations, types and elaborations after renames, shadowing, moved definitions, changes to module exports and probes. Include project switches and cold open, then measure time and retained memory through long sessions.</p>
 <p><strong>Scope of the game examples.</strong> The <a href="https://github.com/hazelgrove/hazel/pull/3446">Gnome Dig PR</a> and <a href="https://github.com/hazelgrove/hazel/pull/3202">Gnome World PR</a> depend on experimental language and editor features. Dry runs exposed differences in history handling, binding analysis and editor interfaces. A fair full-game test needs each branch’s own unmodified baseline and a verified instrumented build on that same revision. Timing error recovery on dev would answer a different question.</p>
 <h2 id="related-work">Related work</h2>
 <p><a href="https://adapton.org/">Adapton’s original demand-driven approach</a> separates changing inputs from requesting results. <a href="../036/">Report 036</a> studies fixed demand in hybrid graphs. Here the application also controls when diagnostics are requested. The <a href="https://github.com/hazelgrove/hazel/pull/3580">Modular Editors cell UI</a> illustrates why the unit displayed on screen and the unit of analysis can differ. A closed definition can still determine an open definition’s error.</p>
 <h2 id="conclusion">Conclusion</h2>
-<p>Keep the history fast path and the checker experiment independently reviewable. Keep DefStatics as the leading checker for these workloads. For Adapton, identify which binding misses still consume the most time before investing further in scheduling. An editor adoption decision needs evidence that the same answers arrive sooner without unacceptable CPU or memory costs.</p>
+<p>The editor and the scope benchmark answer different questions. We can measure the cost of scheduling the same computation and identify expensive misses in the editor. Choosing a checker for Hazel still requires complete diagnostics and elaboration on large programs, including edits that change which definitions are visible.</p>
 <h2 id="reproduction">Reproduction and implementation notes</h2>
 <p><a href="https://github.com/hazelgrove/hazel/pull/3633">Research PR #3633</a> records the earlier experiments. The runs include <a href="https://github.com/hazelgrove/hazel/actions/runs/52036005792">validated undo</a>, <a href="https://github.com/hazelgrove/hazel/actions/runs/52065007517">per-definition reuse</a> and <a href="https://github.com/hazelgrove/hazel/actions/runs/52067369689">fixed timers</a>. See the <a href="https://github.com/hazelgrove/hazel/blob/1a92ca45fac16da98bfac4821a867195f4e159c9/.browser17/definitions.py">checker integration</a> and <a href="https://github.com/hazelgrove/hazel/blob/1a92ca45fac16da98bfac4821a867195f4e159c9/.browser17/measure.py">adaptive policy</a>.</p>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/d40a7069e3397dd858e18b5783447bc4d1d59d24/.browser17/debounce_sessions.py">stress driver</a> and <a href="https://github.com/hazelgrove/hazel/blob/d40a7069e3397dd858e18b5783447bc4d1d59d24/.github/workflows/measure-undo.yml">workflow</a> pin the inputs. The <a href="https://github.com/hazelgrove/hazel/actions/runs/52069956287">stress run</a> saved nine sessions per included job. Its CI summary erroneously expected five trials instead of three. We corrected the trial count and recomputed from the saved rows. The red summary jobs are not passing CI. We excluded the probes example because the paste yielded a malformed ending and 978 user errors that persisted through the correction. This post-run exclusion limits generalization.</p>
