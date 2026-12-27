@@ -19,9 +19,9 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </style></head><body><main><p><a href="../">← Adapton reports</a></p>
 <h1 id="what-should-hazel-reuse-when-you-edit-a-program">What should Hazel reuse when you edit a program?</h1>
 <p><strong>Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026</strong></p>
-<p><a href="#results">Results</a> · <a href="#modular">DefStatics</a> · <a href="#can-an-early-edit-stop-at-the-first-binding">Larger chains</a> · <a href="#standing">Standing</a> · <a href="#decision">Recommendation</a> · <a href="#reproduction">Reproduction</a></p>
+<p><a href="#results">Results</a> · <a href="#modular">DefStatics</a> · <a href="#can-an-early-edit-stop-at-the-first-binding">Larger chains</a> · <a href="#can-hazel-avoid-rebuilding-the-unchanged-syntax">Focused parsing</a> · <a href="#standing">Standing</a> · <a href="#why-does-focused-standing-check-an-early-edit-faster-wip">Why the gap?</a> · <a href="#decision">Recommendation</a> · <a href="#reproduction">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
-<p>How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Standing helped some scope workloads, with mixed results across runs. In Chrome, comparing accumulated results made both loop schedules slow on early edits. Dropping those comparisons removed the stall. DefStatics still led when Standing replayed every binding’s writes. Reusing the finished body gave Standing a checking advantage on early edits across the tested chains. The advantage did not always carry through to the frame. The diagnostic payloads and elaborated expressions agreed in both editor cells on the tested traces. The optimization assumes a fixed binding order and still compares the unchanged syntax.</p>
+<p>How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Standing helped some scope workloads, with mixed results across runs. In Chrome, comparing accumulated results made both loop schedules slow on early edits. Dropping those comparisons removed the stall. DefStatics still led when Standing replayed every binding’s writes. Reusing the finished body gave Standing a checking advantage on early edits across the tested chains. The advantage did not always carry through to the frame. The diagnostic payloads and elaborated expressions agreed in both editor cells on the tested traces. Parsing just the edited expression also helped DefStatics. In a separate experiment, DefStatics handled the visible chain more cheaply while Standing saved work inside the hidden tests. This evidence concerns fixed binding order and short edit sequences.</p>
 <h2 id="introduction">Introduction</h2>
 <p>Imagine finishing an example about algebraic data types. You type <code>response</code> into the final hole, erase it, and type <code>true</code>. Earlier type declarations still mean the same thing. Rechecking them takes time, but changing their checker cannot remove the pause before Hazel starts. Now undo the edit. Hazel may already have everything it needs to show the previous diagnostics.</p>
 <p>What does reuse save inside the checker? How much reaches the editor? Does a faster response to the last key come at the expense of the keys before it? And when the editor keeps asking for the same result, is there a cheaper way to schedule repairs?</p>
@@ -1403,6 +1403,254 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p><strong>The source key avoided work, with no clear advantage at the frame.</strong> On the four shared actions at 1,000 definitions, Identity saved about 3 ms of checking relative to Structural while the frame arrived 31 ms later. Even the first forward action, which fell back to structural comparison, ran faster in Identity. One short pass cannot separate the pointer check’s timing effect from run order and variation. Parsing still builds a fresh term before we restore the old body, and other editor work still grows with size.</p>
 <p>All 88 cell comparisons in the final experiment matched DefStatics on diagnostic IDs, marks, warning lists and elaborated terms. In the checked pass the driver also compared each restored term to its fresh parse and verified the skipped body comparisons structurally after the frame. There were no nonempty warnings. These checks cover the generated chain and its particular edits.</p>
 <p><a href="https://github.com/hazelgrove/hazel/blob/51f448601f770b7b4b0ad4f7792117d9f3efa50a/.browser17/cost37.py">Driver</a> · <a href="identity.json">Results</a> · <a href="identity.py">Validation</a>. Run <code>python3 identity.py sessions-chain400-65 sessions-chain1000-65</code> on the unpacked artifacts from the final experiment.</p>
+<h3 id="can-hazel-avoid-rebuilding-the-unchanged-syntax">Can Hazel avoid rebuilding the unchanged syntax?</h3>
+<p><strong>Parse the expression under the cursor and keep the rest of the first let.</strong> In the preceding experiment, Hazel built a new syntax tree before we restored the old body. The focused parser moves the decision earlier. It inspects the zipper frame surrounding the edited expression. If it is the outermost let, its left side is empty, the frame agrees with the saved frame and the right siblings are physically shared, the driver detaches the parent, parses the focused expression and checks its constructor. It keeps the old binder, IDs and body. Otherwise it requests the ordinary parse.</p>
+<p>The editor also asks for a completion snapshot. The prototype still computes the semantic source and completion segment for that request. It supplies the focused term directly instead of translating the segment to a full expression again. Both the visible program and the hidden-test wrapper receive the term. This is a change to the compiled research bundle for a fixed chain with a single edited literal. It has no general invalidation rule for arbitrary edits.</p>
+<h4 id="compare-early-and-late-edits">Compare early and late edits</h4>
+<p><strong>Identity</strong> is Standing with the previous source key and a full parse. <strong>Focused</strong> is the same checker with the parser change. <strong>DefStatics</strong> uses the original parsing path. Each cell reports mean checking / last key to frame in milliseconds, except for heap after collection at session end. A lower frame time means the answer became visible sooner. The statics timer excludes tutorial term preparation and includes work inside the editor’s checker call. The two measurements overlap.</p>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52181300515">pilot</a> and <a href="https://github.com/hazelgrove/hazel/actions/runs/52181905681">larger runs</a> first check outputs, then reverse the order and time separate sessions without the extra checks. Each location has three forward digits. History combines four undos and redos. The invalid token and recovery at 400 definitions are separate from these means. Each size ran on its own machine. Within a machine the timing pass always ran DefStatics first and Focused last. These are short traces, with no uncertainty estimate.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: right;">Definitions</th>
+<th>Mode</th>
+<th style="text-align: right;">First ms</th>
+<th style="text-align: right;">Final ms</th>
+<th style="text-align: right;">History ms</th>
+<th style="text-align: right;">Heap MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td>DefStatics</td>
+<td style="text-align: right;">38.8 / 424</td>
+<td style="text-align: right;">44.6 / 516</td>
+<td style="text-align: right;">41.0 / 345</td>
+<td style="text-align: right;">158.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">400</td>
+<td>Identity</td>
+<td style="text-align: right;">28.2 / 426</td>
+<td style="text-align: right;">44.7 / 496</td>
+<td style="text-align: right;">34.9 / 344</td>
+<td style="text-align: right;">154.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td>Focused</td>
+<td style="text-align: right;">18.7 / 350</td>
+<td style="text-align: right;">46.2 / 505</td>
+<td style="text-align: right;">30.9 / 328</td>
+<td style="text-align: right;">152.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td>DefStatics</td>
+<td style="text-align: right;">93.6 / 564</td>
+<td style="text-align: right;">108.8 / 692</td>
+<td style="text-align: right;">98.8 / 576</td>
+<td style="text-align: right;">150.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,000</td>
+<td>Identity</td>
+<td style="text-align: right;">69.8 / 573</td>
+<td style="text-align: right;">114.7 / 710</td>
+<td style="text-align: right;">84.8 / 544</td>
+<td style="text-align: right;">134.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td>Focused</td>
+<td style="text-align: right;">42.7 / 423</td>
+<td style="text-align: right;">107.5 / 706</td>
+<td style="text-align: right;">70.8 / 477</td>
+<td style="text-align: right;">131.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,500</td>
+<td>DefStatics</td>
+<td style="text-align: right;">210.0 / 1177</td>
+<td style="text-align: right;">237.9 / 1510</td>
+<td style="text-align: right;">209.2 / 1243</td>
+<td style="text-align: right;">191.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,500</td>
+<td>Identity</td>
+<td style="text-align: right;">138.3 / 1034</td>
+<td style="text-align: right;">207.9 / 1222</td>
+<td style="text-align: right;">171.9 / 1040</td>
+<td style="text-align: right;">166.8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,500</td>
+<td>Focused</td>
+<td style="text-align: right;">83.0 / 690</td>
+<td style="text-align: right;">206.7 / 1204</td>
+<td style="text-align: right;">139.6 / 803</td>
+<td style="text-align: right;">162.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2,000</td>
+<td>DefStatics</td>
+<td style="text-align: right;">451.8 / 1945</td>
+<td style="text-align: right;">473.4 / 2294</td>
+<td style="text-align: right;">458.4 / 2045</td>
+<td style="text-align: right;">232.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,000</td>
+<td>Identity</td>
+<td style="text-align: right;">272.4 / 1794</td>
+<td style="text-align: right;">459.4 / 2286</td>
+<td style="text-align: right;">365.1 / 1971</td>
+<td style="text-align: right;">199.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2,000</td>
+<td>Focused</td>
+<td style="text-align: right;">178.6 / 1249</td>
+<td style="text-align: right;">462.1 / 2303</td>
+<td style="text-align: right;">306.1 / 1635</td>
+<td style="text-align: right;">193.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,500</td>
+<td>DefStatics</td>
+<td style="text-align: right;">508.5 / 2058</td>
+<td style="text-align: right;">525.0 / 2484</td>
+<td style="text-align: right;">521.5 / 2251</td>
+<td style="text-align: right;">273.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2,500</td>
+<td>Identity</td>
+<td style="text-align: right;">303.2 / 1854</td>
+<td style="text-align: right;">499.1 / 2539</td>
+<td style="text-align: right;">405.5 / 2130</td>
+<td style="text-align: right;">231.8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,500</td>
+<td>Focused</td>
+<td style="text-align: right;">185.0 / 1295</td>
+<td style="text-align: right;">498.1 / 2464</td>
+<td style="text-align: right;">335.4 / 1712</td>
+<td style="text-align: right;">224.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Moving the cursor to the first literal can trigger preparation before typing. The comparison concerns editing at that position. It excludes the move and initial paste. At the end of the program, the focused parser falls back to the full path, providing a control for changes in runner speed and other variation.</p>
+<p>At 2,500 definitions the three early digits each triggered eight large expression translations in Identity and zero in Focused. Each action made seven focused requests and one editor completion request. The counter covers calls to the expression translator with more than 30 source pieces during the action window, which includes settling after the frame. It does not count every constructor in the editor. The pilot did not have this counter. The timed early frame fell from 1,854 to 1,295 ms. On the first digit after the cursor jump, the checker still compared the body structurally. For the next four actions, including undo and redo, both passes recognized the previous body by pointer equality.</p>
+<p>The focused parser still prepares a completion segment and the editor still processes the result. At 2,500 definitions the focused checker alone spent about 185 ms on an early edit and the visible frame still took over a second. These measurements do not show constant-time repair.</p>
+<h4 id="let-defstatics-use-the-same-parser">Let DefStatics use the same parser</h4>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52182191836">matched control</a> changes the user term prepared for both checkers. Each checker keeps its own internal editor and completion path. The ordinary DefStatics row measures the end-to-end effect of changing that shared preparation. Compare the two focused rows to ask which checker reaches the screen first with the change in place.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: right;">Definitions</th>
+<th>Mode</th>
+<th style="text-align: right;">First ms</th>
+<th style="text-align: right;">Final ms</th>
+<th style="text-align: right;">History ms</th>
+<th style="text-align: right;">Heap MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1,500</td>
+<td>DefStatics</td>
+<td style="text-align: right;">279.6 / 1485</td>
+<td style="text-align: right;">293.0 / 1820</td>
+<td style="text-align: right;">280.6 / 1552</td>
+<td style="text-align: right;">191.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,500</td>
+<td>DefStatics focused</td>
+<td style="text-align: right;">280.0 / 1200</td>
+<td style="text-align: right;">307.7 / 1866</td>
+<td style="text-align: right;">286.8 / 1390</td>
+<td style="text-align: right;">185.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,500</td>
+<td>Focused</td>
+<td style="text-align: right;">112.2 / 1064</td>
+<td style="text-align: right;">301.3 / 1867</td>
+<td style="text-align: right;">204.4 / 1274</td>
+<td style="text-align: right;">162.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2,000</td>
+<td>DefStatics</td>
+<td style="text-align: right;">495.6 / 1984</td>
+<td style="text-align: right;">493.6 / 2317</td>
+<td style="text-align: right;">475.6 / 2090</td>
+<td style="text-align: right;">231.3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,000</td>
+<td>DefStatics focused</td>
+<td style="text-align: right;">476.3 / 1493</td>
+<td style="text-align: right;">668.5 / 2976</td>
+<td style="text-align: right;">479.9 / 1607</td>
+<td style="text-align: right;">223.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2,000</td>
+<td>Focused</td>
+<td style="text-align: right;">182.8 / 1305</td>
+<td style="text-align: right;">473.2 / 2425</td>
+<td style="text-align: right;">321.2 / 1726</td>
+<td style="text-align: right;">192.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 2,000 definitions, switching DefStatics to focused preparation reduced mean frame time by 491 ms. Switching to Standing with the same preparation saved a further 188 ms. These differences describe this runner and action sequence. The 2,000-definition control had two refreshes on three final-expression actions, both DefStatics variants’ checked undos and the focused DefStatics timing pass’s second digit. Counts agreed across duplicate refreshes. We retained the full delay and all checks, so the final-expression mean for focused DefStatics includes the extra work. No early action in this control had a repeated refresh.</p>
+<h4 id="beyond-2500-definitions">Beyond 2,500 definitions</h4>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52181976444">extended run</a> allows 30 minutes for the initial paste and runs one audited session per mode, focused Standing first and ordinary DefStatics second. Audit work occurs after the frame but can affect the next action and retained memory. This table compares the complete configurations. It cannot separate the parser contribution from the checker contribution.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: right;">Definitions</th>
+<th>Mode</th>
+<th style="text-align: right;">First ms</th>
+<th style="text-align: right;">Final ms</th>
+<th style="text-align: right;">History ms</th>
+<th style="text-align: right;">Heap MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">3,000</td>
+<td>DefStatics</td>
+<td style="text-align: right;">1007.8 / 2836</td>
+<td style="text-align: right;">1062.1 / 3820</td>
+<td style="text-align: right;">1058.4 / 3417</td>
+<td style="text-align: right;">312.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3,000</td>
+<td>Focused</td>
+<td style="text-align: right;">339.3 / 1691</td>
+<td style="text-align: right;">868.0 / 2738</td>
+<td style="text-align: right;">609.1 / 1996</td>
+<td style="text-align: right;">282.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 3,000 definitions, the focused early check took 339 ms against 1,008 ms. The frame arrived about 1.15 seconds sooner. Opening the program took minutes in both modes. The timings exclude that cost. The 5,000-definition comparison is still running.</p>
+<h4 id="how-we-checked-the-answers">How we checked the answers</h4>
+<p>The checked pass compares every focused term to a fresh whole parse after the frame, including syntax IDs. For the editor completion path, it also compares the source and completed segment whenever the focused snapshot was used. The checker validation compares both user and hidden-test cells to DefStatics on the same stitched term. It checks ordered error and warning IDs, node kinds, complete mark and warning payloads and the elaborated expression trees. Each independent session must match the source hashes, keystrokes, action kinds and diagnostic counts. We record any extra refreshes and require their counts to agree.</p>
+<p>Across the main, extended and matched runs, <strong>268 cell comparisons and 258 focused syntax checks passed</strong>. The syntax count includes repeated requests in one action. Both the invalid edit and its recovery at 400 definitions matched. These programs produced no warnings. Nonempty warnings, binding insertion, arbitrary subsequent edits and changes in shadowing still need coverage. The mixed cell and phase experiments in the discussion are separate.</p>
+<p><a href="https://github.com/hazelgrove/hazel/blob/5864394269b44f0fa28bc23e4a778fd5b84ff749/.browser17/cost37.py">Pilot driver</a> · <a href="https://github.com/hazelgrove/hazel/blob/a0e9ac696ddd6b58eee2e81fe3ff298980205a19/.browser17/cost37.py">Extended driver</a> · <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.browser17/cost37.py">Focused driver</a> · <a href="https://github.com/hazelgrove/hazel/blob/7b0ec5322af4ab3e17db50fe6895b830bc0606a4/.browser17/cost37.py">Matched driver</a> · <a href="focused.json">Main measurements</a> · <a href="matched.json">Matched measurements</a> · <a href="focused.py">Validation</a>. Give <code>python3 focused.py</code> the unpacked artifact directories for each comparison separately. The JSON includes individual timing samples, counters, source hashes and cell checks.</p>
 <h3 id="how-close-did-prefix-reuse-and-standing-get">How close did prefix reuse and Standing get?</h3>
 <p><strong>On the three repository programs, Adapton finished a mixed session within 2.1% of DefStatics in all three configurations. The statics calculation itself took 31–33% longer.</strong> Holding the editor and delay fixed makes both observations possible. The browser spends much of each action outside statics. A small end-to-end difference does not establish checker parity.</p>
 <p>We reran all modes in one <a href="https://github.com/hazelgrove/hazel/actions/runs/52121591489">Chrome release build</a> of <a href="https://github.com/hazelgrove/hazel/tree/6103a927accab1f916c0cec6c743e875be6dda06">Modular Editors 6103a92</a> with <a href="https://github.com/Adapton/adapton-ml/tree/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0">Adapton-ML f9d9d54</a>. Each program ran on one runner. We rotated five modes over five trials, with fresh Chrome contexts, the branch’s unchanged debounce and history, and a requested 65 ms pause between keys. The two extra profiling sessions per program are excluded from timing comparisons. The source hashes, keys and diagnostic counts match the earlier same-editor replay on all four programs.</p>
@@ -1871,6 +2119,184 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>The <a href="https://github.com/hazelgrove/hazel/tree/c551775ba924852fc735107f4ed9f7335658ce32/.browser17">schedule driver</a> adapts <a href="https://github.com/hazelgrove/hazel/blob/003843e50c773cb4115891fb9c432ce5127b15d5/test/Test_StaticsAdapton.re">Report 098’s source</a> in a disposable <a href="https://github.com/hazelgrove/hazel/tree/47b795d0bcce1444548b96c45b125623852b95eb">Report 017 checkout</a>. It uses Adapton-ML f9d9d54 and DefStatics 6103a92 in separate builds on the same runner. The file named dev.log17 holds the historical harness with the new engine. It is <strong>not</strong> a measurement of today’s dev. Method order rotates within the Adapton build. The sample is small and sensitive to JIT compilation and garbage collection.</p>
 <p>Run <code>python3 schedules.py schedules &gt; schedules.json</code> on the unzipped schedules artifact. <a href="schedules.json">Per-pass timings</a> · <a href="schedules.py">Summary code</a>.</p>
 <h2 id="decision">Discussion and recommendation</h2>
+<h3 id="why-does-focused-standing-check-an-early-edit-faster-wip">Why does focused Standing check an early edit faster? (WIP)</h3>
+<p><strong>The same program appears twice, and the two checkers do best in different places.</strong> The user sees a sequence of definitions. The hidden tests see that sequence inside the definition of <code>answer</code>. DefStatics can reuse individual top-level items in the visible program. In the hidden cell, changing the first literal changes the definition of <code>answer</code>, even though almost everything inside it stays the same. Our Standing integration opens that binding and keeps a second schedule for the nested definitions. A type-preserving edit can therefore stop after the first nested binding.</p>
+<p>This explanation makes a prediction. Keep the parser and wrapper fixed. Changing just the hidden cell from DefStatics to Standing should make checking faster. Switching just the visible cell the same way may make it slower. We tested both changes.</p>
+<h4 id="where-defstatics-spends-its-time">Where DefStatics spends its time</h4>
+<p>In the <a href="https://github.com/hazelgrove/hazel/actions/runs/52185891384">phase measurements</a>, both checkers receive the focused user term. We measured the two calls to <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re">DefStatics</a> in execution order, hidden tests first. The chain columns time item processing inside <code>calc_chain</code>. Visits count loop iterations with an item left to process. The analyzed count comes from the checker itself. A visit can reuse an item.</p>
+<table style="width:100%;">
+
+<thead>
+<tr class="header">
+<th style="text-align: right;">Definitions</th>
+<th style="text-align: right;">Visits</th>
+<th style="text-align: right;">Analyzed</th>
+<th style="text-align: right;">Hidden chain ms</th>
+<th style="text-align: right;">User chain ms</th>
+<th style="text-align: right;">Total checking ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">404</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">46.7</td>
+<td style="text-align: right;">1.7</td>
+<td style="text-align: right;">51.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">1,004</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">194.6</td>
+<td style="text-align: right;">5.1</td>
+<td style="text-align: right;">206.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,500</td>
+<td style="text-align: right;">1,504</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">430.3</td>
+<td style="text-align: right;">8.6</td>
+<td style="text-align: right;">459.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 1,000 definitions the visible pass visited 1,001 items and reanalyzed just one. Its chain took about 5 ms. The hidden pass visited only three items and reanalyzed three, yet it spent about 195 ms in the chain. One of those items contains the user program. <strong>Counting reanalyzed items alone misses the size of the work inside each item.</strong> Standing rechecked the changed binding once per pass and the wrapper once, with two hits on the finished body.</p>
+<p>We tested a second explanation. DefStatics makes a semantic parse request inside its editor call even after the tutorial has prepared the term. At 1,000 definitions these requests took about 5 ms in total. Reusing the prepared user term while retaining the completion segment changed mean checking from 207 to 214 ms. We verified the segment and stitched term against the ordinary path after the frame. Skipping that request did not close the gap. The shared parser optimization earlier in the pipeline remains valuable to both systems.</p>
+<h4 id="swap-one-cell-at-a-time">Swap one cell at a time</h4>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52186320229">cell experiment</a> uses focused parsing and stable wrapper IDs for all four combinations. Each row gives means over three first-literal edits. User and hidden times cover complete cell updates during forced refresh, including editor work. Checking is the narrower statics timer across both cells. These columns overlap. The frame includes the timer delay and work elsewhere in the browser. Each experiment has its own runner, so compare rows within the same size and table.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: right;">Definitions</th>
+<th>User checker</th>
+<th>Hidden checker</th>
+<th style="text-align: right;">User ms</th>
+<th style="text-align: right;">Hidden ms</th>
+<th style="text-align: right;">Checking ms</th>
+<th style="text-align: right;">Frame ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td>DefStatics</td>
+<td>DefStatics</td>
+<td style="text-align: right;">5.5</td>
+<td style="text-align: right;">55.4</td>
+<td style="text-align: right;">50.5</td>
+<td style="text-align: right;">378</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">400</td>
+<td>DefStatics</td>
+<td>Standing</td>
+<td style="text-align: right;">6.1</td>
+<td style="text-align: right;">14.9</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">342</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td>Standing</td>
+<td>DefStatics</td>
+<td style="text-align: right;">26.1</td>
+<td style="text-align: right;">53.2</td>
+<td style="text-align: right;">57.3</td>
+<td style="text-align: right;">402</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">400</td>
+<td>Standing</td>
+<td>Standing</td>
+<td style="text-align: right;">28.3</td>
+<td style="text-align: right;">12.5</td>
+<td style="text-align: right;">23.2</td>
+<td style="text-align: right;">361</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,000</td>
+<td>DefStatics</td>
+<td>DefStatics</td>
+<td style="text-align: right;">11.4</td>
+<td style="text-align: right;">117.4</td>
+<td style="text-align: right;">107.9</td>
+<td style="text-align: right;">558</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td>DefStatics</td>
+<td>Standing</td>
+<td style="text-align: right;">13.8</td>
+<td style="text-align: right;">33.5</td>
+<td style="text-align: right;">18.5</td>
+<td style="text-align: right;">565</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,000</td>
+<td>Standing</td>
+<td>DefStatics</td>
+<td style="text-align: right;">74.9</td>
+<td style="text-align: right;">149.2</td>
+<td style="text-align: right;">173.9</td>
+<td style="text-align: right;">680</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td>Standing</td>
+<td>Standing</td>
+<td style="text-align: right;">73.1</td>
+<td style="text-align: right;">29.1</td>
+<td style="text-align: right;">55.2</td>
+<td style="text-align: right;">590</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,500</td>
+<td>DefStatics</td>
+<td>DefStatics</td>
+<td style="text-align: right;">18.4</td>
+<td style="text-align: right;">204.9</td>
+<td style="text-align: right;">193.8</td>
+<td style="text-align: right;">805</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,500</td>
+<td>DefStatics</td>
+<td>Standing</td>
+<td style="text-align: right;">18.4</td>
+<td style="text-align: right;">36.8</td>
+<td style="text-align: right;">24.0</td>
+<td style="text-align: right;">655</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,500</td>
+<td>Standing</td>
+<td>DefStatics</td>
+<td style="text-align: right;">105.5</td>
+<td style="text-align: right;">213.1</td>
+<td style="text-align: right;">262.0</td>
+<td style="text-align: right;">920</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,500</td>
+<td>Standing</td>
+<td>Standing</td>
+<td style="text-align: right;">97.5</td>
+<td style="text-align: right;">34.2</td>
+<td style="text-align: right;">80.7</td>
+<td style="text-align: right;">814</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DefStatics for the visible program and Standing for the hidden tests had the lowest mean checking time at all three sizes.</strong> At 1,500 definitions the visible cell took 18 ms with DefStatics. Replacing only the hidden checker cut that cell’s time from 205 to 37 ms. Total checking fell from 194 to 24 ms. Reversing the assignment took 262 ms. The mixed configuration reached the frame first at 400 and 1,500 definitions.</p>
+<p>At 1,000 definitions, keeping DefStatics in the user cell and changing the hidden cell to Standing reduced checking from 107.9 to 18.5 ms. Changing the visible cell to Standing as well raised it to 55.2 ms. With DefStatics in both cells, stabilizing the wrapper ID reduced the number of hidden items reanalyzed from three to two but changed checking only from 110.1 to 107.9 ms. The expensive nested work remained.</p>
+<p><strong>The fastest checker combination need not paint first.</strong> At 1,000 definitions, DefStatics in both cells reached the frame in 558 ms against 565 ms for the mixed checker. With three edits and one run per combination we cannot resolve a small frame difference. The size of the checking advantage also varied across machines.</p>
+<p>The evidence supports a claim about which definitions the integration can reuse. It does not isolate an advantage of Standing’s scheduling algorithm. The earlier ordinary-prefix comparison found similar costs with the same dependency structure. A useful next test is to give DefStatics the same nested boundary and repeat the swap with ordinary repair. Include edits that change exported types, so the finished body sometimes has to be recomputed.</p>
+<p><a href="https://github.com/hazelgrove/hazel/blob/865f515029f198c3878fff85a40f261aa8510d92/.browser17/cost37.py">Phase driver</a> · <a href="phases.json">Phase data</a> · <a href="https://github.com/hazelgrove/hazel/blob/bec24fe26f2838c3482a51f7fcac3802726fa101/.browser17/cost37.py">Cell driver</a> · <a href="cells.json">Cell data</a>. Run <a href="phases.py">phases.py</a> and <a href="cells.py">cells.py</a> with each run’s unpacked artifact directories. These are single audited sessions. The drivers check syntax, sources and diagnostic counts, and compare the cells running Standing to DefStatics on the same term after each frame.</p>
+<h3 id="recommendations">Recommendations</h3>
 <p><strong>Change the comparison first.</strong> Keep equality on the small syntax inputs. For this chain, it was cheaper to propagate a fresh step than to walk its accumulated result to discover that it had changed. The same policy can waste work where equality often stops propagation. Measure that tradeoff before changing the library default.</p>
 <p><strong>Keep the finished answer when its inputs agree.</strong> The structural check paid off on early edits even though it can scan the unchanged body. The editor can also identify an unchanged body from the shared source sequence after the first binding. A more general implementation needs to track the edited region across cursor moves and test later edits against current prefix maps. This experiment holds Standing fixed across the two reuse strategies. It cannot attribute their difference to the scheduler.</p>
 <p><strong>Keep validated history reuse independently reviewable.</strong> Retain a fallback for uncertain hits and test timer changes separately. For forward editing, require a comparison on large inputs with the same editor outputs before choosing a checker. A faster scope lookup is useful only to the extent that it reduces work on the path to a visible answer.</p>
@@ -1879,7 +2305,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <h2 id="related-work">Related work</h2>
 <p><a href="https://adapton.org/">Adapton’s original demand-driven approach</a> separates changing inputs from requesting results. <a href="../036/">Report 036</a> studies fixed demand in hybrid graphs. Here the application also controls when diagnostics are requested. The <a href="https://github.com/hazelgrove/hazel/pull/3580">Modular Editors cell UI</a> illustrates why the unit displayed on screen and the unit of analysis can differ. A closed definition can still determine an open definition’s error.</p>
 <h2 id="conclusion">Conclusion</h2>
-<p>The editor and the scope benchmark answer different questions. In the editor, the most expensive operation on an early edit was comparing accumulated results. After removing that cost, we could reuse nearly all individual binding analyses by separating their writes from the incoming map. Replaying each write still left DefStatics ahead. Reusing the finished body made early checks faster across the completed chain sizes. The time to the visible frame was more variable, and a structural check can still traverse the unchanged body. The two checkers agreed on diagnostic payloads and elaborations for those traces. Choosing a checker for Hazel still requires edits that change which definitions are visible and tests of the cost of opening large programs.</p>
+<p>The editor and the scope benchmark answer different questions. In the editor, the most expensive operation on an early edit was comparing accumulated results. After removing that cost, we could reuse nearly all individual binding analyses by separating their writes from the incoming map. Replaying each write still left DefStatics ahead. Reusing the finished body made early checks faster across the completed chain sizes. The time to the visible frame was more variable, and a structural check can still traverse the unchanged body. Parsing the changed expression alone reduced the cost further. The cell swap suggests that the useful boundary for reuse lies inside the hidden wrapper. The two checkers agreed on diagnostic payloads and elaborations for those traces. Choosing a checker for Hazel still requires edits that change which definitions are visible and tests of the cost of opening large programs.</p>
 <h2 id="reproduction">Reproduction and implementation notes</h2>
 <p><a href="https://github.com/hazelgrove/hazel/pull/3633">Research PR #3633</a> records the earlier experiments. The runs include <a href="https://github.com/hazelgrove/hazel/actions/runs/52036005792">validated undo</a>, <a href="https://github.com/hazelgrove/hazel/actions/runs/52065007517">per-definition reuse</a> and <a href="https://github.com/hazelgrove/hazel/actions/runs/52067369689">fixed timers</a>. See the <a href="https://github.com/hazelgrove/hazel/blob/1a92ca45fac16da98bfac4821a867195f4e159c9/.browser17/definitions.py">checker integration</a> and <a href="https://github.com/hazelgrove/hazel/blob/1a92ca45fac16da98bfac4821a867195f4e159c9/.browser17/measure.py">adaptive policy</a>.</p>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/d40a7069e3397dd858e18b5783447bc4d1d59d24/.browser17/debounce_sessions.py">stress driver</a> and <a href="https://github.com/hazelgrove/hazel/blob/d40a7069e3397dd858e18b5783447bc4d1d59d24/.github/workflows/measure-undo.yml">workflow</a> pin the inputs. The <a href="https://github.com/hazelgrove/hazel/actions/runs/52069956287">stress run</a> saved nine sessions per included job. Its CI summary erroneously expected five trials instead of three. We corrected the trial count and recomputed from the saved rows. The red summary jobs are not passing CI. We excluded the probes example because the paste yielded a malformed ending and 978 user errors that persisted through the correction. This post-run exclusion limits generalization.</p>

@@ -1,0 +1,791 @@
+{
+  "400": {
+    "Standing": {
+      "statics": 22.0,
+      "frame": 372.53,
+      "samples": [
+        [],
+        [],
+        []
+      ],
+      "refreshes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evaluated": 3,
+      "body_hits": 2
+    },
+    "DS reuse": {
+      "statics": 50.43,
+      "frame": 369.13,
+      "samples": [
+        [
+          {
+            "source": 0,
+            "semantic": 0.3000000000029104,
+            "stitch": 0,
+            "result": 57.29999999998836,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 57.29999999998836,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 0.8999999999941792,
+            "stitch": 0,
+            "result": 2.5,
+            "skipped": true,
+            "same": true,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 401,
+            "prepare": 0.09999999999126885,
+            "chain": 2,
+            "assemble": 0.20000000001164153
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.09999999999126885,
+            "stitch": 0,
+            "result": 41,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 41,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 1,
+            "stitch": 0,
+            "result": 2.1999999999970896,
+            "skipped": true,
+            "same": true,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 401,
+            "prepare": 0,
+            "chain": 1.8999999999941792,
+            "assemble": 0.3000000000029104
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.3000000000029104,
+            "stitch": 0,
+            "result": 39.60000000000582,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 39.60000000000582,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 1.0999999999912689,
+            "stitch": 0,
+            "result": 2,
+            "skipped": true,
+            "same": true,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 401,
+            "prepare": 0.10000000000582077,
+            "chain": 1.6999999999970896,
+            "assemble": 0.19999999999708962
+          }
+        ]
+      ],
+      "refreshes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source": 0,
+      "semantic": 1.23,
+      "stitch": 0,
+      "result": 48.2,
+      "prepare": 0.07,
+      "chain": 47.83,
+      "assemble": 0.23,
+      "analyzed": 4,
+      "summed": 4,
+      "visited": 404
+    },
+    "DS": {
+      "statics": 51.7,
+      "frame": 377.93,
+      "samples": [
+        [
+          {
+            "source": 0,
+            "semantic": 0.20000000001164153,
+            "stitch": 0,
+            "result": 57.5,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 57.30000000001746,
+            "assemble": 0.10000000000582077
+          },
+          {
+            "source": 0,
+            "semantic": 2,
+            "stitch": 0,
+            "result": 2.2000000000116415,
+            "skipped": false,
+            "same": false,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 401,
+            "prepare": 0,
+            "chain": 1.900000000023283,
+            "assemble": 0.29999999998835847
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.29999999998835847,
+            "stitch": 0,
+            "result": 41.29999999998836,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 41.29999999998836,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 1.7000000000116415,
+            "stitch": 0,
+            "result": 1.7999999999883585,
+            "skipped": false,
+            "same": false,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 401,
+            "prepare": 0.09999999997671694,
+            "chain": 1.5,
+            "assemble": 0.20000000001164153
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.3000000000174623,
+            "stitch": 0,
+            "result": 41.39999999999418,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 41.39999999999418,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 1.7000000000116415,
+            "stitch": 0,
+            "result": 1.7999999999883585,
+            "skipped": false,
+            "same": false,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 401,
+            "prepare": 0,
+            "chain": 1.599999999976717,
+            "assemble": 0.20000000001164153
+          }
+        ]
+      ],
+      "refreshes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source": 0,
+      "semantic": 2.07,
+      "stitch": 0,
+      "result": 48.67,
+      "prepare": 0.03,
+      "chain": 48.33,
+      "assemble": 0.27,
+      "analyzed": 4,
+      "summed": 4,
+      "visited": 404
+    }
+  },
+  "1000": {
+    "Standing": {
+      "statics": 74.03,
+      "frame": 788.23,
+      "samples": [
+        [],
+        [],
+        []
+      ],
+      "refreshes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evaluated": 3,
+      "body_hits": 2
+    },
+    "DS reuse": {
+      "statics": 214.07,
+      "frame": 749.67,
+      "samples": [
+        [
+          {
+            "source": 0,
+            "semantic": 0.7000000000116415,
+            "stitch": 0,
+            "result": 195.20000000001164,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 195.10000000000582,
+            "assemble": 0.10000000000582077
+          },
+          {
+            "source": 0,
+            "semantic": 2.2999999999883585,
+            "stitch": 0,
+            "result": 5.5,
+            "skipped": true,
+            "same": true,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1001,
+            "prepare": 0.10000000000582077,
+            "chain": 4.899999999994179,
+            "assemble": 0.5
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.6000000000058208,
+            "stitch": 0,
+            "result": 195.39999999999418,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 195.19999999998254,
+            "assemble": 0.10000000000582077
+          },
+          {
+            "source": 0,
+            "semantic": 2.3999999999941792,
+            "stitch": 0,
+            "result": 5.399999999994179,
+            "skipped": true,
+            "same": true,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1001,
+            "prepare": 0,
+            "chain": 5,
+            "assemble": 0.29999999998835847
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.6000000000058208,
+            "stitch": 0,
+            "result": 222.79999999998836,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 222.69999999998254,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 2.5,
+            "stitch": 0,
+            "result": 5.7000000000116415,
+            "skipped": true,
+            "same": true,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1001,
+            "prepare": 0.10000000000582077,
+            "chain": 5.2999999999883585,
+            "assemble": 0.3000000000174623
+          }
+        ]
+      ],
+      "refreshes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source": 0,
+      "semantic": 3.03,
+      "stitch": 0,
+      "result": 210.0,
+      "prepare": 0.07,
+      "chain": 209.4,
+      "assemble": 0.43,
+      "analyzed": 4,
+      "summed": 4,
+      "visited": 1004
+    },
+    "DS": {
+      "statics": 206.73,
+      "frame": 768.8,
+      "samples": [
+        [
+          {
+            "source": 0,
+            "semantic": 0.7999999999883585,
+            "stitch": 0,
+            "result": 200,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 199.89999999996508,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 4.5,
+            "stitch": 0,
+            "result": 5.699999999953434,
+            "skipped": false,
+            "same": false,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1001,
+            "prepare": 0.09999999997671694,
+            "chain": 5,
+            "assemble": 0.5999999999767169
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.5,
+            "stitch": 0,
+            "result": 195.60000000003492,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 195.39999999996508,
+            "assemble": 0.1000000000349246
+          },
+          {
+            "source": 0,
+            "semantic": 4.7000000000116415,
+            "stitch": 0,
+            "result": 6,
+            "skipped": false,
+            "same": false,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1001,
+            "prepare": 0.1000000000349246,
+            "chain": 5.399999999965075,
+            "assemble": 0.40000000002328306
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.5,
+            "stitch": 0,
+            "result": 188.59999999997672,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 188.59999999997672,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 4.900000000023283,
+            "stitch": 0,
+            "result": 5.199999999953434,
+            "skipped": false,
+            "same": false,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1001,
+            "prepare": 0,
+            "chain": 4.7999999999883585,
+            "assemble": 0.3999999999650754
+          }
+        ]
+      ],
+      "refreshes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source": 0,
+      "semantic": 5.3,
+      "stitch": 0,
+      "result": 200.37,
+      "prepare": 0.07,
+      "chain": 199.7,
+      "assemble": 0.5,
+      "analyzed": 4,
+      "summed": 4,
+      "visited": 1004
+    }
+  },
+  "1500": {
+    "Standing": {
+      "statics": 122.0,
+      "frame": 1060.93,
+      "samples": [
+        [],
+        [],
+        []
+      ],
+      "refreshes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "evaluated": 3,
+      "body_hits": 2
+    },
+    "DS reuse": {
+      "statics": 418.33,
+      "frame": 1288.43,
+      "samples": [
+        [
+          {
+            "source": 0,
+            "semantic": 1.1000000000931323,
+            "stitch": 0,
+            "result": 424.29999999993015,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 424.29999999993015,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 3.5,
+            "stitch": 0,
+            "result": 11.199999999953434,
+            "skipped": true,
+            "same": true,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1501,
+            "prepare": 0.09999999997671694,
+            "chain": 10.300000000046566,
+            "assemble": 0.5999999999767169
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.8000000000465661,
+            "stitch": 0,
+            "result": 393.29999999993015,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 393.29999999993015,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 6.299999999930151,
+            "stitch": 0,
+            "result": 8.20000000006985,
+            "skipped": true,
+            "same": true,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1501,
+            "prepare": 0.09999999997671694,
+            "chain": 7.400000000023283,
+            "assemble": 0.5999999999767169
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.9000000000232831,
+            "stitch": 0,
+            "result": 386.5999999999767,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 386.5,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 7.200000000069849,
+            "stitch": 0,
+            "result": 7.699999999953434,
+            "skipped": true,
+            "same": true,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1501,
+            "prepare": 0,
+            "chain": 7.199999999953434,
+            "assemble": 0.5
+          }
+        ]
+      ],
+      "refreshes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source": 0,
+      "semantic": 6.6,
+      "stitch": 0,
+      "result": 410.43,
+      "prepare": 0.07,
+      "chain": 409.67,
+      "assemble": 0.57,
+      "analyzed": 4,
+      "summed": 4,
+      "visited": 1504
+    },
+    "DS": {
+      "statics": 459.07,
+      "frame": 1322.73,
+      "samples": [
+        [
+          {
+            "source": 0,
+            "semantic": 1.099999999976717,
+            "stitch": 0,
+            "result": 451.19999999995343,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 451.0999999999767,
+            "assemble": 0.09999999997671694
+          },
+          {
+            "source": 0,
+            "semantic": 6.900000000023283,
+            "stitch": 0,
+            "result": 10.800000000046566,
+            "skipped": false,
+            "same": false,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1501,
+            "prepare": 0.09999999997671694,
+            "chain": 9.800000000046566,
+            "assemble": 0.9000000000232831
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.9000000000232831,
+            "stitch": 0,
+            "result": 432.39999999990687,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 432.19999999995343,
+            "assemble": 0.09999999997671694
+          },
+          {
+            "source": 0,
+            "semantic": 9.79999999993015,
+            "stitch": 0,
+            "result": 9.20000000006985,
+            "skipped": false,
+            "same": false,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1501,
+            "prepare": 0,
+            "chain": 8.20000000006985,
+            "assemble": 1
+          }
+        ],
+        [
+          {
+            "source": 0,
+            "semantic": 0.9000000000232831,
+            "stitch": 0,
+            "result": 407.5,
+            "skipped": false,
+            "same": false,
+            "analyzed": 3,
+            "summed": 3,
+            "visited": 3,
+            "prepare": 0,
+            "chain": 407.5,
+            "assemble": 0
+          },
+          {
+            "source": 0,
+            "semantic": 33.5,
+            "stitch": 0,
+            "result": 8.5,
+            "skipped": false,
+            "same": false,
+            "analyzed": 1,
+            "summed": 1,
+            "visited": 1501,
+            "prepare": 0,
+            "chain": 7.700000000069849,
+            "assemble": 0.6999999999534339
+          }
+        ]
+      ],
+      "refreshes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source": 0,
+      "semantic": 17.7,
+      "stitch": 0,
+      "result": 439.87,
+      "prepare": 0.03,
+      "chain": 438.83,
+      "assemble": 0.93,
+      "analyzed": 4,
+      "summed": 4,
+      "visited": 1504
+    }
+  }
+}
