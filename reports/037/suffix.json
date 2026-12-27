@@ -1,11 +1,17 @@
 {
   "400": {
+    "timing_pass": 1,
     "modes": {
       "DefStatics": {
         "heap_mib": 158.6,
         "first": {
           "statics_ms": 45.23,
           "frame_ms": 446.63,
+          "frame_samples_ms": [
+            439.9,
+            454.0,
+            446.0
+          ],
           "samples_ms": [
             51.5,
             46.3,
@@ -35,6 +41,11 @@
         "last": {
           "statics_ms": 48.8,
           "frame_ms": 564.53,
+          "frame_samples_ms": [
+            714.6,
+            549.1,
+            429.9
+          ],
           "samples_ms": [
             59.7,
             47.5,
@@ -64,6 +75,12 @@
         "history": {
           "statics_ms": 45.43,
           "frame_ms": 360.65,
+          "frame_samples_ms": [
+            365.5,
+            365.0,
+            347.3,
+            364.8
+          ],
           "samples_ms": [
             47.0,
             49.6,
@@ -101,6 +118,11 @@
         "first": {
           "statics_ms": 31.97,
           "frame_ms": 437.73,
+          "frame_samples_ms": [
+            425.8,
+            456.9,
+            430.5
+          ],
           "samples_ms": [
             32.1,
             34.4,
@@ -130,6 +152,11 @@
         "last": {
           "statics_ms": 50.43,
           "frame_ms": 489.83,
+          "frame_samples_ms": [
+            473.6,
+            558.3,
+            437.6
+          ],
           "samples_ms": [
             57.0,
             47.9,
@@ -159,6 +186,12 @@
         "history": {
           "statics_ms": 39.38,
           "frame_ms": 343.95,
+          "frame_samples_ms": [
+            366.1,
+            348.7,
+            328.5,
+            332.5
+          ],
           "samples_ms": [
             54.3,
             42.2,
@@ -667,12 +700,18 @@
     ]
   },
   "1000": {
+    "timing_pass": 1,
     "modes": {
       "DefStatics": {
         "heap_mib": 150.73,
         "first": {
           "statics_ms": 126.63,
           "frame_ms": 765.7,
+          "frame_samples_ms": [
+            752.2,
+            764.3,
+            780.6
+          ],
           "samples_ms": [
             121.1,
             127.8,
@@ -702,6 +741,11 @@
         "last": {
           "statics_ms": 142.0,
           "frame_ms": 921.47,
+          "frame_samples_ms": [
+            987.5,
+            946.5,
+            830.4
+          ],
           "samples_ms": [
             174.3,
             135.7,
@@ -731,6 +775,12 @@
         "history": {
           "statics_ms": 133.88,
           "frame_ms": 777.05,
+          "frame_samples_ms": [
+            788.4,
+            778.0,
+            745.6,
+            796.2
+          ],
           "samples_ms": [
             147.3,
             125.5,
@@ -768,6 +818,11 @@
         "first": {
           "statics_ms": 90.0,
           "frame_ms": 738.2,
+          "frame_samples_ms": [
+            751.0,
+            730.6,
+            733.0
+          ],
           "samples_ms": [
             90.2,
             89.7,
@@ -797,6 +852,11 @@
         "last": {
           "statics_ms": 136.53,
           "frame_ms": 890.03,
+          "frame_samples_ms": [
+            940.0,
+            931.4,
+            798.7
+          ],
           "samples_ms": [
             145.7,
             129.3,
@@ -826,6 +886,12 @@
         "history": {
           "statics_ms": 111.23,
           "frame_ms": 725.03,
+          "frame_samples_ms": [
+            757.4,
+            763.9,
+            681.6,
+            697.2
+          ],
           "samples_ms": [
             134.8,
             139.9,
@@ -1256,12 +1322,18 @@
     ]
   },
   "1500": {
+    "timing_pass": 1,
     "modes": {
       "DefStatics": {
         "heap_mib": 191.8,
         "first": {
           "statics_ms": 468.77,
           "frame_ms": 1756.0,
+          "frame_samples_ms": [
+            1867.1,
+            1723.1,
+            1677.8
+          ],
           "samples_ms": [
             481.9,
             486.2,
@@ -1291,6 +1363,11 @@
         "last": {
           "statics_ms": 497.5,
           "frame_ms": 2066.6,
+          "frame_samples_ms": [
+            1920.0,
+            2420.7,
+            1859.1
+          ],
           "samples_ms": [
             509.5,
             494.0,
@@ -1320,6 +1397,12 @@
         "history": {
           "statics_ms": 463.2,
           "frame_ms": 1810.07,
+          "frame_samples_ms": [
+            2192.4,
+            1781.8,
+            1657.1,
+            1609.0
+          ],
           "samples_ms": [
             469.2,
             454.2,
@@ -1357,6 +1440,11 @@
         "first": {
           "statics_ms": 207.07,
           "frame_ms": 1537.17,
+          "frame_samples_ms": [
+            1628.9,
+            1489.3,
+            1493.3
+          ],
           "samples_ms": [
             216.4,
             198.8,
@@ -1386,6 +1474,11 @@
         "last": {
           "statics_ms": 382.63,
           "frame_ms": 1973.03,
+          "frame_samples_ms": [
+            1824.2,
+            2315.5,
+            1779.4
+          ],
           "samples_ms": [
             379.1,
             375.8,
@@ -1415,6 +1508,12 @@
         "history": {
           "statics_ms": 294.02,
           "frame_ms": 1650.02,
+          "frame_samples_ms": [
+            2085.1,
+            1706.0,
+            1421.3,
+            1387.7
+          ],
           "samples_ms": [
             397.9,
             374.6,

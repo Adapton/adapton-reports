@@ -6,7 +6,7 @@
 
 ## Abstract
 
-How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Standing helped some scope workloads, with mixed results across runs. In Chrome, comparing accumulated results made both loop schedules slow on early edits. Dropping those comparisons removed the stall. DefStatics still led when Standing replayed every binding’s writes. Standing moved ahead on early edits when it could reuse the finished body of a chain. The diagnostic payloads and elaborated expressions agreed in both editor cells on the tested traces. The optimization assumes a fixed binding order and still compares the unchanged syntax.
+How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Standing helped some scope workloads, with mixed results across runs. In Chrome, comparing accumulated results made both loop schedules slow on early edits. Dropping those comparisons removed the stall. DefStatics still led when Standing replayed every binding’s writes. Reusing the finished body gave Standing a checking advantage on early edits across the tested chains. The advantage did not always carry through to the frame. The diagnostic payloads and elaborated expressions agreed in both editor cells on the tested traces. The optimization assumes a fixed binding order and still compares the unchanged syntax.
 
 ## Introduction
 
@@ -388,6 +388,25 @@ All **152 cell comparisons** in the two scale tables agreed on the complete diag
 
 [Cutoff driver](https://github.com/hazelgrove/hazel/blob/9819acfe95db63ee264ccbaf634a9b36b9052081/.browser17/cost37.py) · [Structural driver](https://github.com/hazelgrove/hazel/blob/911d81e5ad3547af7e31591f60d6840a68fa496e/.browser17/cost37.py) · [Cutoff results](cutoff.json) · [Structural results](suffix.json) · [Validation](cutoff.py). Run `python3 cutoff.py` with the unpacked artifact directories from the first experiment as arguments. For the structural runs, add `--structural` and supply those directories separately. The checker requires each session, compares the full action sequence, and rejects any failed cell comparison.
 
+#### Larger programs and the cost of opening them
+
+The original 2,500- and 5,000-definition jobs hit the three-minute limit waiting for the pasted source in both experiments. Neither checker produced a timed edit there. With a [longer load window](https://github.com/hazelgrove/hazel/actions/runs/52151314443), the 2,500-definition Standing session loaded all 53,061 characters, then reported an editor exception. The driver stopped before starting DefStatics. The 5,000-definition retry timed out waiting for the source after 22.5 minutes in Standing. We have no paired result at that size. The explicit-stack experiment below stopped at 2,500 definitions.
+
+The [recovery run](https://github.com/hazelgrove/hazel/actions/runs/52152346215) replaces the recursive descent through nested lets with an explicit stack. It saves each finishing operation and applies them from the innermost binding outward. This change to the compiled bundle is experimental. We did not isolate the cause of the earlier exception. The driver allows 22.5 minutes to load the paste and runs one session per mode, Standing first. We checked both cells after every Standing frame. The extra DefStatics calls fall outside each measured action but can affect subsequent actions and heap occupancy. These results use a different protocol from the two tables above.
+
+| Definitions | Mode | First ms | Final ms | History ms | Heap MiB |
+|---:|---|---:|---:|---:|---:|
+| 2,000 | DefStatics | 370.2 / 1732 | 394.7 / 2004 | 367.7 / 1820 | 232.2 |
+| 2,000 | Structural | 247.8 / 1705 | 368.3 / 1835 | 295.2 / 1829 | 214.4 |
+| 2,500 | DefStatics | 530.9 / 2095 | 528.5 / 2497 | 529.0 / 2249 | 271.7 |
+| 2,500 | Structural | 324.8 / 2273 | 516.9 / 2137 | 410.5 / 1871 | 250.7 |
+
+At 2,000 definitions the early check saved 122 ms, while the frame arrived only 27 ms sooner. On the four history actions Standing checked faster on average and the frame arrived 9 ms later. Loading the pasted program took minutes in both modes. Even a faster repair leaves a large cost before editing starts.
+
+**At 2,500 definitions, faster checking did not guarantee an earlier frame.** Standing took 325 ms to check the early edit against 531 ms for DefStatics. Standing’s three frames arrived after 1,923, 1,925 and 2,971 ms. DefStatics took 2,186, 1,990 and 2,109 ms. Standing had the lower median and DefStatics the lower mean. We retained all three observations. The traces do not explain the slow frame. Standing’s mean frame arrived sooner on final-expression edits and history actions.
+
+The larger sessions added **40 matching cell comparisons**. [Driver](https://github.com/hazelgrove/hazel/blob/8a07f2533d2c34fe74b42716a19453d7edd27989/.browser17/cost37.py) · [Measurements and checks](stack.json). Use `python3 cutoff.py --audited-only` with the completed artifact directories.
+
 
 
 ### How close did prefix reuse and Standing get?
@@ -563,7 +582,7 @@ The costs include an OCaml dependency, retained maps and environments, equality 
 
 ## Conclusion
 
-The editor and the scope benchmark answer different questions. In the editor, the most expensive operation on an early edit was comparing accumulated results. After removing that cost, we could reuse nearly all individual binding analyses by separating their writes from the incoming map. Replaying each write still left DefStatics ahead. Reusing the finished body let Standing reach the screen sooner on early edits to the generated chain. The two checkers agreed on diagnostic payloads and elaborations for those traces. Choosing a checker for Hazel still requires edits that change which definitions are visible and tests of the cost of opening large programs.
+The editor and the scope benchmark answer different questions. In the editor, the most expensive operation on an early edit was comparing accumulated results. After removing that cost, we could reuse nearly all individual binding analyses by separating their writes from the incoming map. Replaying each write still left DefStatics ahead. Reusing the finished body made early checks faster across the completed chain sizes. The time to the visible frame was more variable, and a structural check can still traverse the unchanged body. The two checkers agreed on diagnostic payloads and elaborations for those traces. Choosing a checker for Hazel still requires edits that change which definitions are visible and tests of the cost of opening large programs.
 
 ## Reproduction and implementation notes
 

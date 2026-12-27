@@ -4,20 +4,22 @@ import sys
 from pathlib import Path
 from statistics import mean
 
-def summarize(folder, structural=False):
+def summarize(folder, structural=False, audited_only=False):
     data = list(map(json.loads, (Path(folder)/'rows.jsonl').read_text().splitlines()))
+    assert data, f"No complete sessions in {folder}"
     n = int(data[0]['name'].removeprefix('chain'))
     modes = {'DefStatics':'DefStatics','Standing-ReuseSlots':'Replay',
              'Standing-ReuseSlotsCutTail':'Cutoff'}
-    if structural:
+    if structural or audited_only:
         del modes['Standing-ReuseSlots']
         modes['Standing-ReuseSlotsCutTail']='Structural'
     sessions = {(modes[s['policy']], s['trial']):s for s in data}
-    assert len(sessions) == len(data) == 2*len(modes)
+    trials = [0] if audited_only else [0,1]
+    assert len(sessions) == len(data) == len(trials)*len(modes)
     signature = None
     summary = {}
     for mode in modes.values():
-        for trial in [0,1]:
+        for trial in trials:
             s = sessions[mode,trial]
             assert s['name'] == 'chain'+str(n)
             rows = s['rows']
@@ -38,7 +40,7 @@ def summarize(folder, structural=False):
                         assert a['n']==a['expected']==sum(r['diag'][2:] if lane=='1' else r['diag'][:2])
                         assert a['diag']['ok'] and a['elab']['ok'], (folder,mode,r['kind'],lane,a)
                         assert a['root']==16, 'expected an elaborated let'
-        measured = sessions[mode,1]
+        measured = sessions[mode,trials[-1]]
         result = {'heap_mib':round(measured['after']['MiB'],2)}
         for name in ('first','last','history'):
             group = [r for r in measured['rows'][:10] if
@@ -46,16 +48,17 @@ def summarize(folder, structural=False):
             result[name] = {
                 'statics_ms':round(mean(sum(r['checks']) for r in group),2),
                 'frame_ms':round(mean(r['settled'] for r in group),2),
+                'frame_samples_ms':[round(r['settled'],2) for r in group],
                 'samples_ms':[round(sum(r['checks']),2) for r in group],
                 'evaluations':[r['evaluated'] for r in group],
                 'replays':[r['reuses'] for r in group],
                 'cutoffs':[r['cuts'] for r in group],
                 'suffix_hits':[r['tails'] for r in group]}
         summary[mode] = result
-    return n,dict(modes=summary,comparisons=2*(len(modes)-1)*len(rows),
+    return n,dict(timing_pass=trials[-1],modes=summary,comparisons=2*(len(modes)-1)*len(rows),
                   diagnostic_counts=[r['diag'] for r in rows],
                   audit=[dict(mode=m,kind=r['kind'],source_sha256=r['sha'],cells=r['audit'])
                          for m in modes.values() if m!='DefStatics' for r in sessions[m,0]['rows']])
 if __name__=='__main__':
-    folders=[s for s in sys.argv[1:] if s!='--structural']
-    print(json.dumps(dict(sorted(summarize(f,'--structural' in sys.argv) for f in folders)),indent=2))
+    folders=[s for s in sys.argv[1:] if not s.startswith('--')]
+    print(json.dumps(dict(sorted(summarize(f,'--structural' in sys.argv,'--audited-only' in sys.argv) for f in folders)),indent=2))
