@@ -21,7 +21,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p><strong>Adapton implementation notes · Report 037 · Work in progress · 26 December 2026</strong></p>
 <p><a href="#results">Results</a> · <a href="#modular">DefStatics</a> · <a href="#standing">Standing</a> · <a href="#decision">Recommendation</a> · <a href="#reproduction">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
-<p>Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. We recommend testing each change independently and keeping Modular Editors’ DefStatics as a competing implementation.</p>
+<p>Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. Standing often reduces setup work, with mixed effects on later repairs. We recommend testing each change independently and keeping Modular Editors’ DefStatics as a competing implementation.</p>
 <h2 id="introduction">Introduction</h2>
 <p>Imagine finishing an example about algebraic data types. You type <code>response</code> into the final hole, erase it, and type <code>true</code>. Earlier type declarations still mean the same thing. Rechecking them takes time, but changing their checker cannot remove the pause before Hazel starts. Now undo the edit. Hazel may already have everything it needs to show the previous diagnostics.</p>
 <p>What does reuse save inside the checker? How much reaches the editor? Does a faster response to the last key come at the expense of the keys before it? And when the editor keeps asking for the same result, is there a cheaper way to schedule repairs?</p>
@@ -372,11 +372,133 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </tr>
 </tbody>
 </table></div>
-<p>Each row covers 18 bursts. The driver pauses after the browser accepts a key. Actual gap is median keydown spacing. Frame is median time to the edit’s double animation callback. A blocked main thread can stretch both. No Chrome processes exited during these bursts. A few exited during other actions, so mixed CPU can undercount.</p>
+<p>Each row covers 18 bursts. The driver pauses after the browser accepts a key. Actual gap is median keydown spacing. Frame is median time to the edit’s double animation callback. A blocked main thread can stretch both. No Chrome processes exited during these bursts. One exited during another action, so mixed CPU can undercount.</p>
 <p>The color example recorded <strong>zero memo requests</strong>. It tests scheduling and fallback behavior and supplies no evidence of definition reuse. The ADT example recorded reuse. Per-program calls and counts are available in <a href="stress.json">stress.json</a>.</p>
+<h3 id="does-the-checker-enable-the-shorter-delay">Does the checker enable the shorter delay?</h3>
+<p><strong>The timer alone explains most of the isolated-edit saving.</strong> In a separate four-arm <a href="https://github.com/hazelgrove/hazel/actions/runs/52075762341">control run</a> the same three programs ran at 65 and 140 ms, with four rotated trials. Each arm includes 24 sessions and 48 bursts. The timer-only arm keeps dev’s checker and history behavior. The combined arm adds both History and Adapton. This experiment cannot separate those two changes from each other.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Policy</th>
+<th style="text-align: right;">Spaced ms</th>
+<th style="text-align: right;">Whole burst ms</th>
+<th style="text-align: right;">Last key ms</th>
+<th style="text-align: right;">Burst CPU s</th>
+<th style="text-align: right;">Early</th>
+<th style="text-align: right;">Mixed s</th>
+<th style="text-align: right;">Mixed CPU s</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>dev</td>
+<td style="text-align: right;">419</td>
+<td style="text-align: right;">1547</td>
+<td style="text-align: right;">458</td>
+<td style="text-align: right;">118.78</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">224.92</td>
+<td style="text-align: right;">287.66</td>
+</tr>
+<tr class="even">
+<td>dev + timer</td>
+<td style="text-align: right;">322</td>
+<td style="text-align: right;">1998</td>
+<td style="text-align: right;">420</td>
+<td style="text-align: right;">164.36</td>
+<td style="text-align: right;">114</td>
+<td style="text-align: right;">206.53</td>
+<td style="text-align: right;">324.54</td>
+</tr>
+<tr class="odd">
+<td>Adapton 225</td>
+<td style="text-align: right;">417</td>
+<td style="text-align: right;">1572</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">118.59</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">183.07</td>
+<td style="text-align: right;">272.67</td>
+</tr>
+<tr class="even">
+<td>Adaptive</td>
+<td style="text-align: right;">323</td>
+<td style="text-align: right;">1957</td>
+<td style="text-align: right;">423</td>
+<td style="text-align: right;">156.97</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">174.60</td>
+<td style="text-align: right;">302.22</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compared with Adapton 225, Adaptive saved 4.6% of mixed active time and used 10.8% more mixed CPU. The burst CPU premium was 32.4%. The largest problem was the 140 ms pause, where the combined arm completed 77 early refreshes against 8 for Adapton 225. These runs argue for <strong>keeping the fixed delay as a control and withholding the current adaptive policy from default use</strong>. A useful follow-up would lengthen the delay during sustained bursts and test whether it preserves isolated-edit gains.</p>
+<p>The median final post-collection heap was 122.3 MiB on dev, 150.2 with the timer alone, 116.8 for Adapton 225 and 147.4 for Adaptive. Different timings can leave different live editor state. These are snapshots, not a bound on retained graph memory. One process exited outside bursts in Adaptive. <a href="https://github.com/hazelgrove/hazel/blob/da921fd9549694ef589e57910cbbe08717853d31/.browser17/debounce_sessions.py">Driver</a> · <a href="control.json">Control measurements</a>. The run reuses the instrumented dev release built for the standalone rule experiment. Apply <code>summarize.py</code> to the six control artifact folders.</p>
 <h2 id="modular">Modular Editors and DefStatics</h2>
 <p><a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors #2469</a> is a serious alternative. <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re">DefStatics</a> tracks which items use changed bindings, can analyze individual module members and maintains a merged editor result. Its specialized invalidation logic is valuable when an early edit leaves many later definitions independent. Adapton offers a reusable engine for dependency tracking, but the integration still has to choose safe names, inputs and output boundaries.</p>
-<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52071310777">branch experiment</a> explicitly selects compositional checking for both tutorial cells. The same branch’s whole-program path is its control. Comparing absolute timings across revisions also includes unrelated changes to parsing, the editor, scheduling and rendering.</p>
+<h3 id="where-can-we-compare-the-browsers">Where can we compare the browsers?</h3>
+<p><strong>DefStatics improved its own branch’s mean forward time by 3.8% and mixed-session CPU by 8.6%.</strong> For the evaluator, dot product and grouping programs we confirmed identical starting source, keys, source hashes and diagnostic counts across branches at every checkpoint. We explicitly enabled compositional checking for both tutorial cells on #2469 and checked that the instrumented path ran. Other auxiliary calls may still use whole checking.</p>
+<p>The requested pause was 65 ms. Forward is mean active time per forward action. Mixed and CPU are mean seconds per complete session. The last two columns are median milliseconds per burst. Each dev-based row covers 15 sessions and each Modular Editors row covers 12.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Build and mode</th>
+<th style="text-align: right;">Forward ms</th>
+<th style="text-align: right;">Mixed s</th>
+<th style="text-align: right;">CPU s</th>
+<th style="text-align: right;">Whole burst ms</th>
+<th style="text-align: right;">Last key ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>dev</td>
+<td style="text-align: right;">392</td>
+<td style="text-align: right;">6.03</td>
+<td style="text-align: right;">9.36</td>
+<td style="text-align: right;">633</td>
+<td style="text-align: right;">325</td>
+</tr>
+<tr class="even">
+<td>dev with Adapton 225</td>
+<td style="text-align: right;">387</td>
+<td style="text-align: right;">4.37</td>
+<td style="text-align: right;">8.49</td>
+<td style="text-align: right;">631</td>
+<td style="text-align: right;">327</td>
+</tr>
+<tr class="odd">
+<td>dev with Adaptive</td>
+<td style="text-align: right;">267</td>
+<td style="text-align: right;">3.04</td>
+<td style="text-align: right;">8.21</td>
+<td style="text-align: right;">509</td>
+<td style="text-align: right;">210</td>
+</tr>
+<tr class="even">
+<td>Modular Editors whole</td>
+<td style="text-align: right;">427</td>
+<td style="text-align: right;">6.59</td>
+<td style="text-align: right;">6.48</td>
+<td style="text-align: right;">706</td>
+<td style="text-align: right;">357</td>
+</tr>
+<tr class="odd">
+<td>Modular Editors DefStatics</td>
+<td style="text-align: right;">411</td>
+<td style="text-align: right;">6.31</td>
+<td style="text-align: right;">5.93</td>
+<td style="text-align: right;">664</td>
+<td style="text-align: right;">348</td>
+</tr>
+</tbody>
+</table></div>
+<p>Adaptive had the shortest waits. DefStatics had the lowest measured CPU per session. <strong>The cross-branch ranking is descriptive.</strong> Builds, runners, instrumentation, parser, editor and scheduler differ. One Chrome process exited during a dev sample and one during Adaptive. Within a branch the controls are more informative. Neither the history shortcut nor adaptive timing requires a change to DefStatics. The decisive experiment would put both checkers behind the same scheduler and editor interface.</p>
+<h3 id="why-the-larger-inputs-are-separate">Why the larger inputs are separate</h3>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52075693449">larger Modular Editors run</a> illustrates the risk of counting unlike work. After correction, the branch reported 170 user errors on ADTs, 108 on polymorphism and 28 on colors, compared with 5, 0 and 0 on dev. The first two even retained a literal question mark before the correction. Within that branch the same input and diagnostic counts matched between policies. DefStatics reduced aggregate active time on the color case from 157.3 to 123.1 seconds across four sessions. This is an error-recovery observation. We exclude these three cases from the cross-branch table.</p>
+<p><a href="https://github.com/hazelgrove/hazel/actions/runs/52071310777">Branch build</a> · <a href="https://github.com/hazelgrove/hazel/actions/runs/52076383519">Successful replay</a> · <a href="https://github.com/hazelgrove/hazel/blob/c21205e500761b268ee180d1ac8f0052ddad2fff/.browser17/modular_sessions.py">Driver</a> · <a href="matched.py">Cross-check script</a> · <a href="matched.json">Matched measurements</a> · <a href="modular.json">Branch measurements</a> · <a href="modular-stress.json">Larger inputs</a>. The initial build produced a usable bundle but its original browser driver failed. The replay fixed instrumentation, editor focus and data collection. Run <code>python3 matched.py original-rows modular-rows &gt; matched.json</code> with the original fixed timer run and successful replay. The branch records broader statics intervals than dev. In its JSON, unused delay and definition counters are placeholders. Do not compare those fields across branches.</p>
 <h2 id="standing">Does Standing demand help?</h2>
 <p><a href="https://matthewhammer.org/hazel/reports/098/">Hazel Report 098</a> and <a href="https://adapton.github.io/adapton-reports/017/">Adapton Report 017</a> studied generated programs before Standing. At 400 large definitions, Report 017 measured 12.21 ms for a typical DefStatics forward edit and under 1 ms for either Adapton prototype. The recorded chain told a different story. The optimized whole check took 144.58 ms, General 168.67 ms, Bespoke 92.02 ms and DefStatics 193.34 ms over the trace. The prototypes retained local maps while DefStatics maintained a merged answer. These are historical checker measurements, separate from Chrome.</p>
 <p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52071575279">new replay</a> holds the binding analysis fixed. Both schedules read a cell per input. General uses an incremental hash trie at K0 B1. Direct uses a slot for each distinct variable name and assumes fixed scope. Ordinary demand traverses the loop tree. Standing registers the steps in source order, then visits signaled steps on demand. Registration belongs in setup. The editor must rebuild or fall back when the order changes.</p>
@@ -522,11 +644,11 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>The <a href="https://github.com/hazelgrove/hazel/tree/c551775ba924852fc735107f4ed9f7335658ce32/.browser17">schedule driver</a> adapts <a href="https://github.com/hazelgrove/hazel/blob/003843e50c773cb4115891fb9c432ce5127b15d5/test/Test_StaticsAdapton.re">Report 098’s source</a> in a disposable <a href="https://github.com/hazelgrove/hazel/tree/47b795d0bcce1444548b96c45b125623852b95eb">Report 017 checkout</a>. It uses Adapton-ML f9d9d54 and DefStatics 6103a92 in separate builds on the same runner. The file named dev.log17 holds the historical harness with the new engine. It is <strong>not</strong> a measurement of today’s dev. Method order rotates within the Adapton build. The sample is small and sensitive to JIT compilation and garbage collection.</p>
 <p>Run <code>python3 schedules.py schedules &gt; schedules.json</code> on the unzipped schedules artifact. <a href="schedules.json">Per-pass timings</a> · <a href="schedules.py">Summary code</a>.</p>
 <h2 id="decision">Discussion and recommendation</h2>
-<p><strong>For the Hazel team, the strongest near-term case is validated history reuse.</strong> Keep a fallback for every uncertain hit. Review the timer separately and make it possible to disable it. The narrow case for Adapton today is reducing repeated analysis when the unchanged prefix is expensive. The value of a general dependency engine grows if other clients can share that work. We have yet to measure that benefit in the editor.</p>
+<p><strong>For the Hazel team, the strongest near-term case is validated history reuse.</strong> Keep a fallback for every uncertain hit. Keep the current typing delay by default. Evaluate a burst-aware alternative independently. The narrow case for Adapton today is reducing repeated analysis when the unchanged prefix is expensive. The value of a general dependency engine grows if other clients can share that work. We have yet to measure that benefit in the editor.</p>
 <p>The costs include an OCaml dependency, retained maps and environments, equality decisions, invalidation rules and an additional lifetime to manage when documents close. A three-entry history bound does not bound the definition graph. A short post-collection heap measurement cannot rule out long-session growth. The next acceptance test should compare complete diagnostic identities and locations, types and elaborations after renames, shadowing, moved definitions, changes to module exports and probes. Include project switches and cold open, then measure time and retained memory through long sessions.</p>
 <p><strong>Scope of the game examples.</strong> The <a href="https://github.com/hazelgrove/hazel/pull/3446">Gnome Dig PR</a> and <a href="https://github.com/hazelgrove/hazel/pull/3202">Gnome World PR</a> depend on experimental language and editor features. Dry runs exposed differences in history handling, binding analysis and editor interfaces. A fair full-game test needs each branch’s own unmodified baseline and a verified instrumented build on that same revision. Timing error recovery on dev would answer a different question.</p>
 <h2 id="related-work">Related work</h2>
-<p><a href="https://matthewhammer.org/adapton/">Adapton’s original demand-driven approach</a> separates changing inputs from requesting results. <a href="../036/">Report 036</a> studies fixed demand in hybrid graphs. Here the application also controls when diagnostics are requested. The <a href="https://github.com/hazelgrove/hazel/pull/3580">Modular Editors cell UI</a> illustrates why the unit displayed on screen and the unit of analysis can differ. A closed definition can still determine an open definition’s error.</p>
+<p><a href="https://adapton.org/">Adapton’s original demand-driven approach</a> separates changing inputs from requesting results. <a href="../036/">Report 036</a> studies fixed demand in hybrid graphs. Here the application also controls when diagnostics are requested. The <a href="https://github.com/hazelgrove/hazel/pull/3580">Modular Editors cell UI</a> illustrates why the unit displayed on screen and the unit of analysis can differ. A closed definition can still determine an open definition’s error.</p>
 <h2 id="conclusion">Conclusion</h2>
 <p>Keep the history fast path and the checker experiment independently reviewable. Favor Adapton where stable definitions account for substantial work and measure its incremental benefit against Hazel’s specialized checker. An editor adoption decision needs evidence that the same answers arrive sooner without unacceptable CPU or memory costs.</p>
 <h2 id="reproduction">Reproduction and implementation notes</h2>

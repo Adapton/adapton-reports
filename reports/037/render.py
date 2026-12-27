@@ -47,7 +47,7 @@ Whole and last are medians. The p95 is the nearest-rank last-key latency. Calls 
 
 {speeds(x)}
 
-Each row covers 18 bursts. The driver pauses after the browser accepts a key. Actual gap is median keydown spacing. Frame is median time to the edit’s double animation callback. A blocked main thread can stretch both. No Chrome processes exited during these bursts. A few exited during other actions, so mixed CPU can undercount.
+Each row covers 18 bursts. The driver pauses after the browser accepts a key. Actual gap is median keydown spacing. Frame is median time to the edit’s double animation callback. A blocked main thread can stretch both. No Chrome processes exited during these bursts. One exited during another action, so mixed CPU can undercount.
 
 The color example recorded **zero memo requests**. It tests scheduling and fallback behavior and supplies no evidence of definition reuse. The ADT example recorded reuse. Per-program calls and counts are available in [stress.json](stress.json)."""
 doc=Path('draft.md').read_text().replace('@@STRESS@@',stress)

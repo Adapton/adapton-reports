@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. We recommend testing each change independently and keeping Modular Editors’ DefStatics as a competing implementation.
+Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. Standing often reduces setup work, with mixed effects on later repairs. We recommend testing each change independently and keeping Modular Editors’ DefStatics as a competing implementation.
 
 ## Introduction
 
@@ -77,7 +77,7 @@ At 50 ms, actual median key spacing grew from 68 to 133 ms. At 100 ms, the ADT p
 
 ## Discussion and recommendation {#decision}
 
-**For the Hazel team, the strongest near-term case is validated history reuse.** Keep a fallback for every uncertain hit. Review the timer separately and make it possible to disable it. The narrow case for Adapton today is reducing repeated analysis when the unchanged prefix is expensive. The value of a general dependency engine grows if other clients can share that work. We have yet to measure that benefit in the editor.
+**For the Hazel team, the strongest near-term case is validated history reuse.** Keep a fallback for every uncertain hit. Keep the current typing delay by default. Evaluate a burst-aware alternative independently. The narrow case for Adapton today is reducing repeated analysis when the unchanged prefix is expensive. The value of a general dependency engine grows if other clients can share that work. We have yet to measure that benefit in the editor.
 
 The costs include an OCaml dependency, retained maps and environments, equality decisions, invalidation rules and an additional lifetime to manage when documents close. A three-entry history bound does not bound the definition graph. A short post-collection heap measurement cannot rule out long-session growth. The next acceptance test should compare complete diagnostic identities and locations, types and elaborations after renames, shadowing, moved definitions, changes to module exports and probes. Include project switches and cold open, then measure time and retained memory through long sessions.
 
@@ -85,7 +85,7 @@ The costs include an OCaml dependency, retained maps and environments, equality 
 
 ## Related work
 
-[Adapton’s original demand-driven approach](https://matthewhammer.org/adapton/) separates changing inputs from requesting results. [Report 036](../036/) studies fixed demand in hybrid graphs. Here the application also controls when diagnostics are requested. The [Modular Editors cell UI](https://github.com/hazelgrove/hazel/pull/3580) illustrates why the unit displayed on screen and the unit of analysis can differ. A closed definition can still determine an open definition’s error.
+[Adapton’s original demand-driven approach](https://adapton.org/) separates changing inputs from requesting results. [Report 036](../036/) studies fixed demand in hybrid graphs. Here the application also controls when diagnostics are requested. The [Modular Editors cell UI](https://github.com/hazelgrove/hazel/pull/3580) illustrates why the unit displayed on screen and the unit of analysis can differ. A closed definition can still determine an open definition’s error.
 
 ## Conclusion
 
