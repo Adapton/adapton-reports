@@ -85,7 +85,7 @@ At 50 ms, actual median key spacing grew from 68 to 133 ms. At 100 ms, the ADT p
 
 **Change the comparison first.** Keep equality on the small syntax inputs. For this chain, it was cheaper to propagate a fresh step than to walk its accumulated result to discover that it had changed. The same policy can waste work where equality often stops propagation. Measure that tradeoff before changing the library default.
 
-**Keep the finished answer when its inputs agree.** The structural check paid off on early edits even though it can scan the unchanged body. The next step is to preserve subtree identity in the parser and test arbitrary subsequent edits against current prefix maps. This experiment holds Standing fixed across the two reuse strategies. It cannot attribute their difference to the scheduler.
+**Keep the finished answer when its inputs agree.** The structural check paid off on early edits even though it can scan the unchanged body. The editor can also identify an unchanged body from the shared source sequence after the first binding. A more general implementation needs to track the edited region across cursor moves and test later edits against current prefix maps. This experiment holds Standing fixed across the two reuse strategies. It cannot attribute their difference to the scheduler.
 
 **Keep validated history reuse independently reviewable.** Retain a fallback for uncertain hits and test timer changes separately. For forward editing, require a comparison on large inputs with the same editor outputs before choosing a checker. A faster scope lookup is useful only to the extent that it reduces work on the path to a visible answer.
 

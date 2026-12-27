@@ -208,3 +208,29 @@ At 2,000 definitions the early check saved 122 ms, while the frame arrived only 
 
 The larger sessions added **40 matching cell comparisons**. [Driver](https://github.com/hazelgrove/hazel/blob/8a07f2533d2c34fe74b42716a19453d7edd27989/.browser17/cost37.py) · [Measurements and checks](stack.json). Use `python3 cutoff.py --audited-only` with the completed artifact directories.
 
+### Can Hazel recognize the unchanged body by identity?
+
+**Yes, for repeated edits at the same binding.** The useful pointer was in the editor’s zipper. It points to the source sequence after the enclosing let. The checker’s two copies of the parsed body still arrived as distinct objects.
+
+We replayed the same actions in Chrome. [Looking at the cursor’s local sequence](https://github.com/hazelgrove/hazel/actions/runs/52176593693) found no shared suffix. The cursor was inside the right-hand side. [Looking one frame out](https://github.com/hazelgrove/hazel/actions/runs/52177115842) found the unchanged siblings. [Restoring the parsed body before stitching the cells](https://github.com/hazelgrove/hazel/actions/runs/52177737942) still left two structural comparisons at the checker.
+
+The [final experiment](https://github.com/hazelgrove/hazel/actions/runs/52178421367) carries the source pointer to both passes. It checks that the first binder and syntax ID agree, its right-hand side changed, the enclosing frame is compatible and the remaining source is shared. It examines at most sixteen list positions looking for the shared suffix. The checker still requires equivalent scope, inputs and expected type to reuse the finished result. The experiment assumes a single edit to this fixed chain. A pointer to a suffix cannot certify arbitrary changes elsewhere.
+
+The first edit after jumping from the end still needed structural comparison. The next digit, undo, redo and final digit each avoided both comparisons. That saved eight of ten body comparisons per early sequence. At 400 definitions the invalid edit and its recovery also shared the source suffix. Both correctly rejected reuse of the finished answer.
+
+The table gives mean checking / last-key-to-frame milliseconds. **First** covers the three forward digits at the beginning. **Shared** covers the four actions eligible for the source key, including undo and redo. Those columns overlap. **Final** covers the three forward digits at the end. Structural and Identity both use Standing with the explicit stack. Each size has one checked pass and one timing pass, with the order reversed. Identity ran last in the timing pass.
+
+| Definitions | Mode | First ms | Shared ms | Final ms |
+|---:|---|---:|---:|---:|
+| 400 | DefStatics | 45.0 / 453 | 43.9 / 404 | 50.0 / 569 |
+| 400 | Structural | 34.9 / 460 | 33.0 / 395 | 51.9 / 609 |
+| 400 | Identity | 32.4 / 455 | 30.9 / 396 | 50.2 / 563 |
+| 1,000 | DefStatics | 114.7 / 721 | 117.0 / 743 | 129.1 / 937 |
+| 1,000 | Structural | 98.5 / 799 | 93.6 / 765 | 149.1 / 1,010 |
+| 1,000 | Identity | 90.5 / 830 | 90.5 / 796 | 159.3 / 936 |
+
+**The source key avoided work, with no clear advantage at the frame.** On the four shared actions at 1,000 definitions, Identity saved about 3 ms of checking relative to Structural while the frame arrived 31 ms later. Even the first forward action, which fell back to structural comparison, ran faster in Identity. One short pass cannot separate the pointer check’s timing effect from run order and variation. Parsing still builds a fresh term before we restore the old body, and other editor work still grows with size.
+
+All 88 cell comparisons in the final experiment matched DefStatics on diagnostic IDs, marks, warning lists and elaborated terms. In the checked pass the driver also compared each restored term to its fresh parse and verified the skipped body comparisons structurally after the frame. There were no nonempty warnings. These checks cover the generated chain and its particular edits.
+
+[Driver](https://github.com/hazelgrove/hazel/blob/51f448601f770b7b4b0ad4f7792117d9f3efa50a/.browser17/cost37.py) · [Results](identity.json) · [Validation](identity.py). Run `python3 identity.py sessions-chain400-65 sessions-chain1000-65` on the unpacked artifacts from the final experiment.

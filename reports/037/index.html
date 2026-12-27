@@ -1339,6 +1339,70 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>At 2,000 definitions the early check saved 122 ms, while the frame arrived only 27 ms sooner. On the four history actions Standing checked faster on average and the frame arrived 9 ms later. Loading the pasted program took minutes in both modes. Even a faster repair leaves a large cost before editing starts.</p>
 <p><strong>At 2,500 definitions, faster checking did not guarantee an earlier frame.</strong> Standing took 325 ms to check the early edit against 531 ms for DefStatics. Standing’s three frames arrived after 1,923, 1,925 and 2,971 ms. DefStatics took 2,186, 1,990 and 2,109 ms. Standing had the lower median and DefStatics the lower mean. We retained all three observations. The traces do not explain the slow frame. Standing’s mean frame arrived sooner on final-expression edits and history actions.</p>
 <p>The larger sessions added <strong>40 matching cell comparisons</strong>. <a href="https://github.com/hazelgrove/hazel/blob/8a07f2533d2c34fe74b42716a19453d7edd27989/.browser17/cost37.py">Driver</a> · <a href="stack.json">Measurements and checks</a>. Use <code>python3 cutoff.py --audited-only</code> with the completed artifact directories.</p>
+<h3 id="can-hazel-recognize-the-unchanged-body-by-identity">Can Hazel recognize the unchanged body by identity?</h3>
+<p><strong>Yes, for repeated edits at the same binding.</strong> The useful pointer was in the editor’s zipper. It points to the source sequence after the enclosing let. The checker’s two copies of the parsed body still arrived as distinct objects.</p>
+<p>We replayed the same actions in Chrome. <a href="https://github.com/hazelgrove/hazel/actions/runs/52176593693">Looking at the cursor’s local sequence</a> found no shared suffix. The cursor was inside the right-hand side. <a href="https://github.com/hazelgrove/hazel/actions/runs/52177115842">Looking one frame out</a> found the unchanged siblings. <a href="https://github.com/hazelgrove/hazel/actions/runs/52177737942">Restoring the parsed body before stitching the cells</a> still left two structural comparisons at the checker.</p>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52178421367">final experiment</a> carries the source pointer to both passes. It checks that the first binder and syntax ID agree, its right-hand side changed, the enclosing frame is compatible and the remaining source is shared. It examines at most sixteen list positions looking for the shared suffix. The checker still requires equivalent scope, inputs and expected type to reuse the finished result. The experiment assumes a single edit to this fixed chain. A pointer to a suffix cannot certify arbitrary changes elsewhere.</p>
+<p>The first edit after jumping from the end still needed structural comparison. The next digit, undo, redo and final digit each avoided both comparisons. That saved eight of ten body comparisons per early sequence. At 400 definitions the invalid edit and its recovery also shared the source suffix. Both correctly rejected reuse of the finished answer.</p>
+<p>The table gives mean checking / last-key-to-frame milliseconds. <strong>First</strong> covers the three forward digits at the beginning. <strong>Shared</strong> covers the four actions eligible for the source key, including undo and redo. Those columns overlap. <strong>Final</strong> covers the three forward digits at the end. Structural and Identity both use Standing with the explicit stack. Each size has one checked pass and one timing pass, with the order reversed. Identity ran last in the timing pass.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Definitions</th>
+<th>Mode</th>
+<th style="text-align: right;">First ms</th>
+<th style="text-align: right;">Shared ms</th>
+<th style="text-align: right;">Final ms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td>DefStatics</td>
+<td style="text-align: right;">45.0 / 453</td>
+<td style="text-align: right;">43.9 / 404</td>
+<td style="text-align: right;">50.0 / 569</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">400</td>
+<td>Structural</td>
+<td style="text-align: right;">34.9 / 460</td>
+<td style="text-align: right;">33.0 / 395</td>
+<td style="text-align: right;">51.9 / 609</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td>Identity</td>
+<td style="text-align: right;">32.4 / 455</td>
+<td style="text-align: right;">30.9 / 396</td>
+<td style="text-align: right;">50.2 / 563</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td>DefStatics</td>
+<td style="text-align: right;">114.7 / 721</td>
+<td style="text-align: right;">117.0 / 743</td>
+<td style="text-align: right;">129.1 / 937</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,000</td>
+<td>Structural</td>
+<td style="text-align: right;">98.5 / 799</td>
+<td style="text-align: right;">93.6 / 765</td>
+<td style="text-align: right;">149.1 / 1,010</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td>Identity</td>
+<td style="text-align: right;">90.5 / 830</td>
+<td style="text-align: right;">90.5 / 796</td>
+<td style="text-align: right;">159.3 / 936</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The source key avoided work, with no clear advantage at the frame.</strong> On the four shared actions at 1,000 definitions, Identity saved about 3 ms of checking relative to Structural while the frame arrived 31 ms later. Even the first forward action, which fell back to structural comparison, ran faster in Identity. One short pass cannot separate the pointer check’s timing effect from run order and variation. Parsing still builds a fresh term before we restore the old body, and other editor work still grows with size.</p>
+<p>All 88 cell comparisons in the final experiment matched DefStatics on diagnostic IDs, marks, warning lists and elaborated terms. In the checked pass the driver also compared each restored term to its fresh parse and verified the skipped body comparisons structurally after the frame. There were no nonempty warnings. These checks cover the generated chain and its particular edits.</p>
+<p><a href="https://github.com/hazelgrove/hazel/blob/51f448601f770b7b4b0ad4f7792117d9f3efa50a/.browser17/cost37.py">Driver</a> · <a href="identity.json">Results</a> · <a href="identity.py">Validation</a>. Run <code>python3 identity.py sessions-chain400-65 sessions-chain1000-65</code> on the unpacked artifacts from the final experiment.</p>
 <h3 id="how-close-did-prefix-reuse-and-standing-get">How close did prefix reuse and Standing get?</h3>
 <p><strong>On the three repository programs, Adapton finished a mixed session within 2.1% of DefStatics in all three configurations. The statics calculation itself took 31–33% longer.</strong> Holding the editor and delay fixed makes both observations possible. The browser spends much of each action outside statics. A small end-to-end difference does not establish checker parity.</p>
 <p>We reran all modes in one <a href="https://github.com/hazelgrove/hazel/actions/runs/52121591489">Chrome release build</a> of <a href="https://github.com/hazelgrove/hazel/tree/6103a927accab1f916c0cec6c743e875be6dda06">Modular Editors 6103a92</a> with <a href="https://github.com/Adapton/adapton-ml/tree/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0">Adapton-ML f9d9d54</a>. Each program ran on one runner. We rotated five modes over five trials, with fresh Chrome contexts, the branch’s unchanged debounce and history, and a requested 65 ms pause between keys. The two extra profiling sessions per program are excluded from timing comparisons. The source hashes, keys and diagnostic counts match the earlier same-editor replay on all four programs.</p>
@@ -1808,7 +1872,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>Run <code>python3 schedules.py schedules &gt; schedules.json</code> on the unzipped schedules artifact. <a href="schedules.json">Per-pass timings</a> · <a href="schedules.py">Summary code</a>.</p>
 <h2 id="decision">Discussion and recommendation</h2>
 <p><strong>Change the comparison first.</strong> Keep equality on the small syntax inputs. For this chain, it was cheaper to propagate a fresh step than to walk its accumulated result to discover that it had changed. The same policy can waste work where equality often stops propagation. Measure that tradeoff before changing the library default.</p>
-<p><strong>Keep the finished answer when its inputs agree.</strong> The structural check paid off on early edits even though it can scan the unchanged body. The next step is to preserve subtree identity in the parser and test arbitrary subsequent edits against current prefix maps. This experiment holds Standing fixed across the two reuse strategies. It cannot attribute their difference to the scheduler.</p>
+<p><strong>Keep the finished answer when its inputs agree.</strong> The structural check paid off on early edits even though it can scan the unchanged body. The editor can also identify an unchanged body from the shared source sequence after the first binding. A more general implementation needs to track the edited region across cursor moves and test later edits against current prefix maps. This experiment holds Standing fixed across the two reuse strategies. It cannot attribute their difference to the scheduler.</p>
 <p><strong>Keep validated history reuse independently reviewable.</strong> Retain a fallback for uncertain hits and test timer changes separately. For forward editing, require a comparison on large inputs with the same editor outputs before choosing a checker. A faster scope lookup is useful only to the extent that it reduces work on the path to a visible answer.</p>
 <p>The costs include an OCaml dependency, retained maps and environments, equality decisions, invalidation rules and an additional lifetime to manage when documents close. A three-entry history bound does not bound the definition graph. A short post-collection heap measurement cannot rule out long-session growth. The next acceptance test should compare complete diagnostic identities and locations, types and elaborations after renames, shadowing, moved definitions, changes to module exports and probes. Include project switches and cold open, then measure time and retained memory through long sessions.</p>
 <p><strong>Scope of the game examples.</strong> The <a href="https://github.com/hazelgrove/hazel/pull/3446">Gnome Dig PR</a> and <a href="https://github.com/hazelgrove/hazel/pull/3202">Gnome World PR</a> depend on experimental language and editor features. Dry runs exposed differences in history handling, binding analysis and editor interfaces. A fair full-game test needs each branch’s own unmodified baseline and a verified instrumented build on that same revision. Timing error recovery on dev would answer a different question.</p>
