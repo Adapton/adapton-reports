@@ -2,17 +2,17 @@
 
 **Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026**
 
-[Setup](#techniques-and-experimental-setup) · [Results](#results) · [Why the gap?](#why-does-focused-standing-check-an-early-edit-faster-wip) · [Conclusion](#conclusion) · [Reproduction](#reproduction-and-implementation-notes)
+[Setup](#techniques-and-experimental-setup) · [Results](#results) · [Nested comparison](#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests) · [Why the gap?](#why-does-focused-standing-check-an-early-edit-faster-wip) · [Conclusion](#conclusion) · [Reproduction](#reproduction-and-implementation-notes)
 
 ## Abstract
 
-Hazel checks a student’s program both on its own and inside hidden tests. When a student changes a number near the beginning, Hazel can keep the rest of the syntax tree. That brings diagnostics to the screen sooner with either checker we tried. The fastest combination for checking keeps DefStatics in the visible editor and uses Adapton’s Standing demand inside the hidden tests. Edits to the final expression also show why faster checking alone cannot predict the wait for diagnostics.
+Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names and avoid rechecking unrelated definitions.
 
 ## Introduction
 
 Suppose a student changes `let a0 = 1` to `let a0 = 12`. Every later sum might have a different value. The type checker has a simpler job. If later definitions still see `a0` as an integer, their typing decisions can stay the same.
 
-There is a catch. The editor sees the definitions individually. The hidden tests see a binding that looks like `let answer = (student program) in …`. Even a tiny edit changes the right-hand side of that binding. Can Hazel keep the unchanged syntax and reuse the checking work **inside** `answer`? And does the student see the result sooner?
+There is a catch. The editor sees the definitions individually. The hidden tests see a binding that looks like `let answer = (student program) in …`. Even a tiny edit changes the right-hand side of that binding. Can Hazel keep the unchanged syntax and reuse the checking work **inside** `answer`? What changes if the student adds a decimal point and the sums now expect the wrong type?
 
 ## Techniques and experimental setup
 
@@ -28,7 +28,7 @@ let b1 = a1 + b0 in
 b1 + 5
 ```
 
-At the **end**, append `2`, then `3` to the final `5`. Undo, redo and append `4`. Leave `5234` in place. At the **start**, repeat those actions on the first `1`, producing `12`, `123`, `12`, `123` and `1234`. Wait for diagnostics between actions. Each definition is a separate unit of reuse in the visible chain.
+In the initial comparison, at the **end**, append `2`, then `3` to the final `5`. Undo, redo and append `4`. Leave `5234` in place. At the **start**, repeat those actions on the first `1`, producing `12`, `123`, `12`, `123` and `1234`. Wait for diagnostics between actions. Each definition is a separate unit of reuse in the visible chain.
 
 We vary how Hazel prepares the syntax and how it checks each cell.
 
@@ -88,6 +88,30 @@ The end-of-program mean at 5,000 definitions is sensitive to one slow frame. Def
 
 At 400 definitions we also appended `x` to `1234` and undid it. Both checkers agreed as the additional errors appeared and cleared. We excluded those actions from the means. No trace produced a warning, so agreement on nonempty warnings remains untested.
 
+### What if every checker can reuse definitions inside the hidden tests?
+
+**The answer depends on whether the edit changes a type.** On digit edits, ordinary repair and Standing can both stop at the first definition. When the type changes, nested DefStatics can limit reanalysis to the few definitions that use the changed information.
+
+In this [controlled replay](nested.json), DefStatics handles the visible editor and the outer hidden cell throughout. We keep focused parsing and wrapper IDs fixed. Only the work inside `answer` varies.
+
+- **Original** checks the whole right-hand side whenever DefStatics reanalyzes `answer`.
+- **Nested DefStatics** runs the same item loop and result assembly inside that binding. Each of the two checks of the right-hand side keeps its own cache.
+- **Ordinary** repairs an Adapton graph on request. **Standing** keeps the demand active. Both use the same slots, scope comparison and saved body.
+
+Start at the first literal and append `2`, `3` and `4`. All three edits preserve its integer type. Paste `.5` to get `1234.5`, then undo, redo and undo. All four transitions change the type. We verify the inferred type after each action.
+
+We sum both calls inside the binding and average over the edits of each kind in two runs with opposite orders. The [timing table](#nested-timings) also gives total checking and frame times.
+
+![Mean time inside answer for digit edits and type changes. Each panel uses its own scale.](nested.svg)
+
+At 1,000 definitions, giving DefStatics access to the nested definitions reduced mean time inside `answer` from 154.3 to 11.8 ms on digit edits. Ordinary repair took 2.2 ms and Standing took 2.1 ms. That small difference gives little evidence for a scheduling advantage.
+
+On type changes, nested DefStatics took 13.0 ms. Ordinary repair took 919.7 ms and Standing took 899.1 ms. Both were slower even than the original wrapper. The difference reached the screen. Nested DefStatics averaged 383 ms to the frame against 1,305 ms for ordinary repair and 1,279 ms for Standing.
+
+Digit edits were less decisive at the screen. In the forward run, Standing reached the frame before nested DefStatics, 372 versus 512 ms. In the reverse run, nested DefStatics reached it first, 428 versus 487 ms.
+
+The new replay passed **224 cell comparisons and 559 syntax checks**. We cleared the reference checker’s item cache for each comparison and restored the measured cache afterward. Each cell agreed on all diagnostics and the full elaboration. The float introduced an error in each cell and undo removed it. The runs recorded 4 extra refreshes with matching counts. All occurred on redo at 400 definitions. We kept their time.
+
 ## Discussion
 
 ### Why does focused Standing check an early edit faster? (WIP)
@@ -112,7 +136,13 @@ At 1,000 definitions the mixed assignment saved 89.4 ms of checking, yet reached
 
 Two simpler explanations look insufficient. At 1,000 definitions, stabilizing the wrapper ID alone reduced hidden reanalysis from three items to two, but checking barely moved, from 110 to 108 ms. In the separate timing run, skipping a redundant semantic parse inside DefStatics changed checking from 207 to 214 ms.
 
-The evidence favors reuse inside `answer`. We have yet to isolate a benefit from Standing’s scheduling algorithm. Give DefStatics the same nested definitions, then compare ordinary repair and Standing with identical dependencies. Change an exported type as well as a literal so that some edits must propagate.
+### Why does changing the type reverse the result?
+
+**The checkers track different dependencies.** For a digit edit, both Adapton schedules see that `a0` still exports an integer. Each evaluates the first binding once per pass and reuses the finished body. Nested DefStatics reanalyzes only that binding but still visits the remaining items and assembles the answer.
+
+For a float edit, `a0` changes type, so `b0` changes too. The next sum, `a1 + b0`, reports a type error. Nested DefStatics reanalyzes three items per pass, consistent with the path from `a0` through `b0` to `b1`. The Adapton prototype compares the entire incoming environment at each step. That environment still contains the changed binding, even at steps that never read it. At 1,000 definitions, the counters record 999 downstream misses per pass for each schedule, all at the incoming environment comparison.
+
+The next experiment should give both Adapton schedules dependencies on the names each definition actually reads.
 
 ### Does the cell comparison repeat on a laptop?
 
@@ -126,7 +156,7 @@ The mixed assignment with Standing in the hidden cell again had the lowest check
 
 ### Where could this fail?
 
-The prototype assumes fixed binding order and a narrowly defined edit. Reusing the finished result can leave intermediate maps out of date. Insertion, shadowing and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
+The prototype assumes fixed binding order and changes to the first literal. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, shadowing and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
 
 ## Related work
 
@@ -134,7 +164,7 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 
 ## Conclusion
 
-For students editing a literal near the start, keep the unchanged syntax and let the hidden tests reuse definitions inside the student program. Keep DefStatics in the visible editor for the next prototype. For edits at the end, investigate the time spent outside the checker before choosing an implementation. Before adopting the shortcut more broadly, test edits that change what later definitions can see.
+Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. For a student changing a type, prefer the finer dependencies of nested DefStatics on this workload. The remaining question is whether Adapton can combine both kinds of reuse.
 
 ## Reproduction and implementation notes
 
@@ -151,6 +181,30 @@ var value=[0,[16,root[1][1],rhs,root[1][3]],root[2]];
 
 > The new focus has no parents. A changed expression constructor sends Hazel back to the full parser. Otherwise the new let points at the saved body, `root[1][3]`.
 
+### Nested timings
+
+Each entry gives **time inside `answer` / total checking / frame** in ms. Each mean covers six digit edits or eight type changes across the two orders. The intervals overlap.
+
+| Definitions | Type | Original | Nested DefStatics | Ordinary | Standing |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 400 | Same | 33.7 / 44.4 / 367 | 5.3 / 16.0 / 342 | 1.3 / 11.9 / 337 | 1.0 / 11.6 / 335 |
+| 400 | Changed | 37.1 / 49.4 / 1,014 | 5.2 / 16.3 / 892 | 147.1 / 160.0 / 1,035 | 148.9 / 160.0 / 1,019 |
+| 1,000 | Same | 154.3 / 179.2 / 540 | 11.8 / 41.9 / 470 | 2.2 / 27.6 / 419 | 2.1 / 27.3 / 429 |
+| 1,000 | Changed | 147.4 / 169.8 / 512 | 13.0 / 36.8 / 383 | 919.7 / 947.4 / 1,305 | 899.1 / 926.6 / 1,279 |
+
+### Returning the nested result
+
+An [early prototype](https://github.com/hazelgrove/hazel/actions/runs/52189383805) agreed on elaboration but lost a hidden diagnostic. DefStatics analyzes each definition with a temporary hole for its body. The [corrected driver](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py) returns the final expression’s type to the enclosing binding. Here is the essential step with descriptive names.
+
+```javascript
+const info = rootInfo.slice()
+info[6] = terminalInfo[6]
+info[5] = expected
+info[13] = RP(context, expected, info[6])
+```
+
+> The wrapper needs the type of the whole chain. The first item alone describes a let whose body was a hole. This adapter is specific to the generated chains.
+
 ### Runs and checks
 
 Use the [session build](https://github.com/hazelgrove/hazel/actions/runs/52132792769) and [workflow](https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.github/workflows/measure-undo.yml) with each pinned driver below. The workflow serves the js_of_ocaml bundle locally and runs `.pw/bin/python -u .browser17/cost37.py` with Playwright 1.55.0 and Chrome on GitHub-hosted Linux. The 2,500-definition job used Chrome 159.0.8154.58 on Ubuntu 26.04.
@@ -162,9 +216,12 @@ Use the [session build](https://github.com/hazelgrove/hazel/actions/runs/5213279
 | Matched | [7b0ec532](https://github.com/hazelgrove/hazel/blob/7b0ec5322af4ab3e17db50fe6895b830bc0606a4/.browser17/cost37.py) | [52182191836](https://github.com/hazelgrove/hazel/actions/runs/52182191836) | [matched.json](matched.json) |
 | Extended | [a0e9ac69](https://github.com/hazelgrove/hazel/blob/a0e9ac696ddd6b58eee2e81fe3ff298980205a19/.browser17/cost37.py) | [52181976444](https://github.com/hazelgrove/hazel/actions/runs/52181976444) | [focused.json](focused.json) |
 | Phases | [865f5150](https://github.com/hazelgrove/hazel/blob/865f515029f198c3878fff85a40f261aa8510d92/.browser17/cost37.py) | [52185891384](https://github.com/hazelgrove/hazel/actions/runs/52185891384) | [phases.json](phases.json) |
+| Nested | [d953a1ab](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py) | [52190026283](https://github.com/hazelgrove/hazel/actions/runs/52190026283) | [nested.json](nested.json) |
 | Cells | [bec24fe2](https://github.com/hazelgrove/hazel/blob/bec24fe26f2838c3482a51f7fcac3802726fa101/.browser17/cost37.py) | [52186320229](https://github.com/hazelgrove/hazel/actions/runs/52186320229) | [cells.json](cells.json) |
 
-The pilot and main jobs cover 400–1,000 and 1,500–2,500 definitions respectively. Those jobs and the matched comparison audit first, then reverse the order for timing, running ordinary DefStatics first and focused Standing last. The phase job runs Standing, DefStatics with the redundant parse skipped, then DefStatics. The cell job runs both Standing, Standing only in the hidden cell, Standing only in the visible cell, then both DefStatics with stable and original wrapper IDs. Each uses one audited pass. There are no independent repeats or confidence intervals. The main and matched JSON files include individual samples. History pools four undo and redo actions separately from forward edits.
+The [nested workflow](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.github/workflows/measure-undo.yml) runs Original, Ordinary, Standing and Nested DefStatics on one runner and the reverse on another at each size. All sessions include after-frame audits. Each order runs once, so machine effects and order effects are confounded. The [development pilot](https://github.com/hazelgrove/hazel/actions/runs/52189752350) used the edit category to limit the shortcut. The reported driver lets the scope comparison decide on every edit. One extra parse request arrived after we read the counter and before the audit. We included its successful check.
+
+The pilot and main jobs cover 400–1,000 and 1,500–2,500 definitions respectively. Those jobs and the matched comparison audit first, then reverse the order for timing, running ordinary DefStatics first and focused Standing last. The phase job runs Standing, DefStatics with the redundant parse skipped, then DefStatics. The cell job runs both Standing, Standing only in the hidden cell, Standing only in the visible cell, then both DefStatics with stable and original wrapper IDs. Each uses one audited pass. These earlier comparisons have no independent repeats or confidence intervals. The main and matched JSON files include individual samples. History pools four undo and redo actions separately from forward edits.
 
 We check source hashes, key sequences, action kinds and diagnostic counts across sessions. Three actions in the matched run at 2,000 definitions refreshed twice, all at the end of the program. Counts agreed. We retained all measured time. Unpack one artifact per size into its own directory. From this report directory, run the following commands with Python 3 and Pandoc.
 
@@ -173,10 +230,11 @@ python3 focused.py test*/ > focused.json
 python3 focused.py match*/ > matched.json
 python3 phases.py why*/ > phases.json
 python3 cells.py swap*/ > cells.json
+python3 nested.py sessions-chain*-forward/ sessions-chain*-reverse/ > nested.json
 python3 render.py
 ```
 
-Name the directories `testN` for the main and extended runs, `matchN` for matched inputs, `whyN` for phases and `swapN` for cells, replacing N with the size. [Focused checks](focused.py) · [Phase checks](phases.py) · [Cell checks](cells.py)
+Name the directories `testN` for the main and extended runs, `matchN` for matched inputs, `whyN` for phases and `swapN` for cells, replacing N with the size. [Focused checks](focused.py) · [Phase checks](phases.py) · [Cell checks](cells.py) · [Nested checks](nested.py). Keep the artifact names for the nested directories.
 
 ### Local replay
 

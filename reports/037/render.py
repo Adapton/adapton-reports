@@ -1,7 +1,9 @@
 """Regenerate the GitHub and Pages editions from the audited measurements."""
 from itertools import cycle
 import json
+import math
 import os
+from statistics import mean
 import re
 import subprocess
 from pathlib import Path
@@ -56,6 +58,7 @@ experiments = [
     ('Matched', '7b0ec5322af4ab3e17db50fe6895b830bc0606a4', 52182191836, 'matched'),
     ('Extended', 'a0e9ac696ddd6b58eee2e81fe3ff298980205a19', 52181976444, 'focused'),
     ('Phases', '865f515029f198c3878fff85a40f261aa8510d92', 52185891384, 'phases'),
+    ('Nested', 'd953a1abeb2a383742869804e91ff1b54dd2fd39', 52190026283, 'nested'),
     ('Cells', 'bec24fe26f2838c3482a51f7fcac3802726fa101', 52186320229, 'cells'),
 ]
 repo = 'https://github.com/hazelgrove/hazel'
@@ -81,9 +84,60 @@ for i, (key, label) in enumerate(zip(order, pairs)):
 svg = '\n'.join(svg + ['</g></svg>']) + '\n'
 Path('swap.svg').write_text(svg)
 
+
+replays = data('nested')
+nested_rows = []
+nested_actions = []
+modes = ['Original', 'NestedDS', 'Prefix', 'Standing']
+sizes = sorted({int(key.split('-')[0]) for key in replays})
+for size in sizes:
+    pair = [replays[f'{size}-{direction}'] for direction in ('forward', 'reverse')]
+    for session in pair:
+        for v in session.values():
+            nested_actions.extend(v['actions'])
+    for label, group in [('Same', slice(0, 3)), ('Changed', slice(3, 7))]:
+        row = [f'{size:,}', label]
+        for mode in modes:
+            actions = [a for session in pair for a in session[mode]['actions'][group]]
+            inside, check, frame = [mean(a[k] for a in actions) for k in ['nested', 'checking', 'frame']]
+            row.append(f'{inside:.1f} / {check:.1f} / {frame:,.0f}')
+        nested_rows.append(row)
+nested_table = table(['Definitions', 'Type', 'Original', 'Nested DefStatics', 'Ordinary', 'Standing'], nested_rows)
+
+# Compare the same four implementations in both panels. Each axis starts at zero.
+largest = sizes[-1]
+labels = ['Original', 'Nested DefStatics', 'Ordinary', 'Standing']
+parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="560" height="456" viewBox="0 0 560 456" role="img" aria-labelledby="nested-title">',
+         f'<title id="nested-title">Mean time inside answer at {largest:,} definitions. Each panel has its own scale.</title>',
+         '<rect width="560" height="456" fill="#f3f7f6" rx="10"/>',
+         '<g fill="#16323a" font-family="sans-serif" font-size="16">',
+         f'<text x="20" y="30" font-size="19" font-weight="bold">Inside answer · {largest:,} definitions</text>',
+         '<text x="20" y="54">Mean ms per edit · separate scales</text>']
+for panel, (group, title) in enumerate([('preserve', 'Type preserved'), ('change', 'Type changed')]):
+    values = [mean(a['nested'] for order in ('forward', 'reverse')
+                   for a in replays[f'{largest}-{order}'][mode]['actions'][slice(0, 3) if panel == 0 else slice(3, 7)]) for mode in modes]
+    step = 10 ** (math.floor(math.log10(max(values))) - 1)
+    limit = math.ceil(max(values) / (2*step)) * (2*step)
+    top = 90 + 188 * panel
+    parts.append(f'<text x="20" y="{top}" font-weight="bold">{title}</text>')
+    for tick in (0, 1, 2):
+        x = 175 + 150*tick
+        parts.append(f'<path d="M{x} {top+10}v144" stroke="#b3c6c5"/><text x="{x}" y="{top}" text-anchor="middle">{limit*tick/2:g}</text>')
+    for index, (label, value) in enumerate(zip(labels, values)):
+        y = top + 28 + 36*index
+        color = ['#78899b', '#176996', '#127862', '#7a4982'][index]
+        width = 300 * value / limit
+        parts.append(f'<text x="20" y="{y+5}">{label}</text><rect x="175" y="{y-10}" width="{width:.2f}" height="20" rx="2" fill="{color}"/><text x="{183+width:.2f}" y="{y+5}">{value:,.1f}</text>')
+nested_svg = '\n'.join(parts + ['</g></svg>']) + '\n'
+Path('nested.svg').write_text(nested_svg)
+
 local = data('local-cells')['400']
 fields = {
     'LOCAL': table(pairs, [[f"{local[k]['statics']:.1f} / {local[k]['frame']:.0f}" for k in order]]),
+    'NESTED': nested_table,
+    'ANSWERS': 2 * len(nested_actions),
+    'SYNTAX': sum(a['syntax'] for a in nested_actions),
+    'EXTRA': sum(a['refreshes'] - 1 for a in nested_actions),
     'PRIMARY': table(['Definitions', 'Start · DefStatics', 'Start · Standing (full)',
                       'Start · Standing (focused)', 'End · DefStatics', 'End · Standing (fallback)'], primary),
     'MATCHED': table(['Definitions', 'DefStatics', 'Focused DefStatics', 'Focused Standing'], controls),
@@ -116,7 +170,8 @@ def label_cells(match):
 html = re.sub(r'<table[^>]*>', '<table>', html)
 html = re.sub('<table>.*?</table>', label_cells, html, flags=re.S)
 html = html.replace('<table>', '<div class="scroll" tabindex="0"><table>').replace('</table>', '</table></div>')
-html = re.sub(r'<figure>.*?swap\.svg.*?</figure>', svg, html, flags=re.S)
+for name, chart in [('nested', nested_svg), ('swap', svg)]:
+    html = re.sub(r'<figure>(?:(?!</figure>).)*?' + name + r'\.svg.*?</figure>', chart, html, flags=re.S)
 html = re.sub(r'(<div class="sourceCode"[^>]*><pre class="sourceCode javascript".*?</div>)\s*(<blockquote>.*?</blockquote>)',
               r'<div class="listing">\1\2</div>', html, flags=re.S)
 

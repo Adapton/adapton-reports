@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="456" viewBox="0 0 560 456" role="img" aria-labelledby="nested-title">
+<title id="nested-title">Mean time inside answer at 1,000 definitions. Each panel has its own scale.</title>
+<rect width="560" height="456" fill="#f3f7f6" rx="10"/>
+<g fill="#16323a" font-family="sans-serif" font-size="16">
+<text x="20" y="30" font-size="19" font-weight="bold">Inside answer · 1,000 definitions</text>
+<text x="20" y="54">Mean ms per edit · separate scales</text>
+<text x="20" y="90" font-weight="bold">Type preserved</text>
+<path d="M175 100v144" stroke="#b3c6c5"/><text x="175" y="90" text-anchor="middle">0</text>
+<path d="M325 100v144" stroke="#b3c6c5"/><text x="325" y="90" text-anchor="middle">80</text>
+<path d="M475 100v144" stroke="#b3c6c5"/><text x="475" y="90" text-anchor="middle">160</text>
+<text x="20" y="123">Original</text><rect x="175" y="108" width="289.22" height="20" rx="2" fill="#78899b"/><text x="472.22" y="123">154.3</text>
+<text x="20" y="159">Nested DefStatics</text><rect x="175" y="144" width="22.12" height="20" rx="2" fill="#176996"/><text x="205.12" y="159">11.8</text>
+<text x="20" y="195">Ordinary</text><rect x="175" y="180" width="4.16" height="20" rx="2" fill="#127862"/><text x="187.16" y="195">2.2</text>
+<text x="20" y="231">Standing</text><rect x="175" y="216" width="3.97" height="20" rx="2" fill="#7a4982"/><text x="186.97" y="231">2.1</text>
+<text x="20" y="278" font-weight="bold">Type changed</text>
+<path d="M175 288v144" stroke="#b3c6c5"/><text x="175" y="278" text-anchor="middle">0</text>
+<path d="M325 288v144" stroke="#b3c6c5"/><text x="325" y="278" text-anchor="middle">460</text>
+<path d="M475 288v144" stroke="#b3c6c5"/><text x="475" y="278" text-anchor="middle">920</text>
+<text x="20" y="311">Original</text><rect x="175" y="296" width="48.05" height="20" rx="2" fill="#78899b"/><text x="231.05" y="311">147.4</text>
+<text x="20" y="347">Nested DefStatics</text><rect x="175" y="332" width="4.23" height="20" rx="2" fill="#176996"/><text x="187.23" y="347">13.0</text>
+<text x="20" y="383">Ordinary</text><rect x="175" y="368" width="299.91" height="20" rx="2" fill="#127862"/><text x="482.91" y="383">919.7</text>
+<text x="20" y="419">Standing</text><rect x="175" y="404" width="293.20" height="20" rx="2" fill="#7a4982"/><text x="476.20" y="419">899.1</text>
+</g></svg>

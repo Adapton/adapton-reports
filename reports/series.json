@@ -317,9 +317,9 @@
     "n": 37,
     "wip": true,
     "title": "What should Hazel reuse when you edit a program?",
-    "subtitle": "Reusing syntax and type-checking work inside hidden tests",
+    "subtitle": "Why a type change reverses the result inside hidden tests",
     "date": "2026-12-27",
     "kind": "Implementation report",
-    "blurb": "Hazel checks a student’s program on its own and inside hidden tests. Follow a change to a single literal, then swap the checker in each cell to see which work the editor can save."
+    "blurb": "Append a digit, then add a decimal point. Inside Hazel’s hidden tests, ordinary repair and Standing can skip the rest of the program after the digit. Nested DefStatics rechecks fewer definitions when the type changes."
   }
 ]

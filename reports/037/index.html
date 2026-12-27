@@ -20,7 +20,7 @@ pre{max-width:43rem}
 .scroll{max-width:56rem}
 h2,h3,.anchor{scroll-margin-top:1.5rem}
 .anchor{display:block}
-svg[aria-labelledby="swap-title"]{display:block;width:min(620px,100%);height:auto;margin:1.5rem auto;color-scheme:light}
+svg[aria-labelledby]{display:block;width:min(620px,100%);height:auto;margin:1.5rem auto;color-scheme:light}
 @media(max-width:920px){
 .listing{display:block}
 table,tbody,tr,td{display:block;width:100%}
@@ -36,12 +36,12 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </style></head><body><main><p><a href="../">← Adapton reports</a></p>
 <h1 id="what-should-hazel-reuse-when-you-edit-a-program">What should Hazel reuse when you edit a program?</h1>
 <p><strong>Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026</strong></p>
-<p><a href="#techniques-and-experimental-setup">Setup</a> · <a href="#results">Results</a> · <a href="#why-does-focused-standing-check-an-early-edit-faster-wip">Why the gap?</a> · <a href="#conclusion">Conclusion</a> · <a href="#reproduction-and-implementation-notes">Reproduction</a></p>
+<p><a href="#techniques-and-experimental-setup">Setup</a> · <a href="#results">Results</a> · <a href="#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests">Nested comparison</a> · <a href="#why-does-focused-standing-check-an-early-edit-faster-wip">Why the gap?</a> · <a href="#conclusion">Conclusion</a> · <a href="#reproduction-and-implementation-notes">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
-<p>Hazel checks a student’s program both on its own and inside hidden tests. When a student changes a number near the beginning, Hazel can keep the rest of the syntax tree. That brings diagnostics to the screen sooner with either checker we tried. The fastest combination for checking keeps DefStatics in the visible editor and uses Adapton’s Standing demand inside the hidden tests. Edits to the final expression also show why faster checking alone cannot predict the wait for diagnostics.</p>
+<p>Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names and avoid rechecking unrelated definitions.</p>
 <h2 id="introduction">Introduction</h2>
 <p>Suppose a student changes <code>let a0 = 1</code> to <code>let a0 = 12</code>. Every later sum might have a different value. The type checker has a simpler job. If later definitions still see <code>a0</code> as an integer, their typing decisions can stay the same.</p>
-<p>There is a catch. The editor sees the definitions individually. The hidden tests see a binding that looks like <code>let answer = (student program) in …</code>. Even a tiny edit changes the right-hand side of that binding. Can Hazel keep the unchanged syntax and reuse the checking work <strong>inside</strong> <code>answer</code>? And does the student see the result sooner?</p>
+<p>There is a catch. The editor sees the definitions individually. The hidden tests see a binding that looks like <code>let answer = (student program) in …</code>. Even a tiny edit changes the right-hand side of that binding. Can Hazel keep the unchanged syntax and reuse the checking work <strong>inside</strong> <code>answer</code>? What changes if the student adds a decimal point and the sums now expect the wrong type?</p>
 <a id="modular" class="anchor"></a><a id="modular-editors-and-defstatics" class="anchor"></a><h2 id="techniques-and-experimental-setup">Techniques and experimental setup</h2>
 <p>The <a href="#reproduction-and-implementation-notes">Chrome replay</a> opens Hazel’s tutorial editor. Each action requests updated diagnostics for the visible program and hidden tests. Each checker also produces an elaborated expression, the program annotated by type checking. Hidden tests refresh first. We measure how long the editor takes to refresh diagnostics.</p>
 <p>The driver generates a fixed chain of alternating constants and sums. Here is a small instance.</p>
@@ -50,7 +50,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> a1 = <span class="dv">1</span> <span class="kw">in</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> b1 = a1 + b0 <span class="kw">in</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>b1 + <span class="dv">5</span></span></code></pre></div>
-<p>At the <strong>end</strong>, append <code>2</code>, then <code>3</code> to the final <code>5</code>. Undo, redo and append <code>4</code>. Leave <code>5234</code> in place. At the <strong>start</strong>, repeat those actions on the first <code>1</code>, producing <code>12</code>, <code>123</code>, <code>12</code>, <code>123</code> and <code>1234</code>. Wait for diagnostics between actions. Each definition is a separate unit of reuse in the visible chain.</p>
+<p>In the initial comparison, at the <strong>end</strong>, append <code>2</code>, then <code>3</code> to the final <code>5</code>. Undo, redo and append <code>4</code>. Leave <code>5234</code> in place. At the <strong>start</strong>, repeat those actions on the first <code>1</code>, producing <code>12</code>, <code>123</code>, <code>12</code>, <code>123</code> and <code>1234</code>. Wait for diagnostics between actions. Each definition is a separate unit of reuse in the visible chain.</p>
 <p>We vary how Hazel prepares the syntax and how it checks each cell.</p>
 <ul>
 <li><a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re"><strong>DefStatics</strong></a> parses the program normally. It walks the top-level items of each cell and reuses saved analysis where the item and its context still agree.</li>
@@ -181,6 +181,44 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <a id="how-we-checked-the-answers" class="anchor"></a><a id="equivalence-on-the-replayed-edits" class="anchor"></a><h3 id="did-the-answers-agree">Did the answers agree?</h3>
 <p><strong>All 288 cell comparisons and 277 focused parse checks passed</strong> across the preceding experiments. We compared each focused parse with a fresh whole parse, including syntax IDs, and checked the completion source and segment whenever reused. After each audited action we compared Standing with DefStatics on the same assembled term in each cell. This covered ordered diagnostic IDs, node kinds, complete marks and warning payloads, and the full elaborated trees.</p>
 <p>At 400 definitions we also appended <code>x</code> to <code>1234</code> and undid it. Both checkers agreed as the additional errors appeared and cleared. We excluded those actions from the means. No trace produced a warning, so agreement on nonempty warnings remains untested.</p>
+<h3 id="what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests">What if every checker can reuse definitions inside the hidden tests?</h3>
+<p><strong>The answer depends on whether the edit changes a type.</strong> On digit edits, ordinary repair and Standing can both stop at the first definition. When the type changes, nested DefStatics can limit reanalysis to the few definitions that use the changed information.</p>
+<p>In this <a href="nested.json">controlled replay</a>, DefStatics handles the visible editor and the outer hidden cell throughout. We keep focused parsing and wrapper IDs fixed. Only the work inside <code>answer</code> varies.</p>
+<ul>
+<li><strong>Original</strong> checks the whole right-hand side whenever DefStatics reanalyzes <code>answer</code>.</li>
+<li><strong>Nested DefStatics</strong> runs the same item loop and result assembly inside that binding. Each of the two checks of the right-hand side keeps its own cache.</li>
+<li><strong>Ordinary</strong> repairs an Adapton graph on request. <strong>Standing</strong> keeps the demand active. Both use the same slots, scope comparison and saved body.</li>
+</ul>
+<p>Start at the first literal and append <code>2</code>, <code>3</code> and <code>4</code>. All three edits preserve its integer type. Paste <code>.5</code> to get <code>1234.5</code>, then undo, redo and undo. All four transitions change the type. We verify the inferred type after each action.</p>
+<p>We sum both calls inside the binding and average over the edits of each kind in two runs with opposite orders. The <a href="#nested-timings">timing table</a> also gives total checking and frame times.</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="456" viewBox="0 0 560 456" role="img" aria-labelledby="nested-title">
+<title id="nested-title">Mean time inside answer at 1,000 definitions. Each panel has its own scale.</title>
+<rect width="560" height="456" fill="#f3f7f6" rx="10"/>
+<g fill="#16323a" font-family="sans-serif" font-size="16">
+<text x="20" y="30" font-size="19" font-weight="bold">Inside answer · 1,000 definitions</text>
+<text x="20" y="54">Mean ms per edit · separate scales</text>
+<text x="20" y="90" font-weight="bold">Type preserved</text>
+<path d="M175 100v144" stroke="#b3c6c5"/><text x="175" y="90" text-anchor="middle">0</text>
+<path d="M325 100v144" stroke="#b3c6c5"/><text x="325" y="90" text-anchor="middle">80</text>
+<path d="M475 100v144" stroke="#b3c6c5"/><text x="475" y="90" text-anchor="middle">160</text>
+<text x="20" y="123">Original</text><rect x="175" y="108" width="289.22" height="20" rx="2" fill="#78899b"/><text x="472.22" y="123">154.3</text>
+<text x="20" y="159">Nested DefStatics</text><rect x="175" y="144" width="22.12" height="20" rx="2" fill="#176996"/><text x="205.12" y="159">11.8</text>
+<text x="20" y="195">Ordinary</text><rect x="175" y="180" width="4.16" height="20" rx="2" fill="#127862"/><text x="187.16" y="195">2.2</text>
+<text x="20" y="231">Standing</text><rect x="175" y="216" width="3.97" height="20" rx="2" fill="#7a4982"/><text x="186.97" y="231">2.1</text>
+<text x="20" y="278" font-weight="bold">Type changed</text>
+<path d="M175 288v144" stroke="#b3c6c5"/><text x="175" y="278" text-anchor="middle">0</text>
+<path d="M325 288v144" stroke="#b3c6c5"/><text x="325" y="278" text-anchor="middle">460</text>
+<path d="M475 288v144" stroke="#b3c6c5"/><text x="475" y="278" text-anchor="middle">920</text>
+<text x="20" y="311">Original</text><rect x="175" y="296" width="48.05" height="20" rx="2" fill="#78899b"/><text x="231.05" y="311">147.4</text>
+<text x="20" y="347">Nested DefStatics</text><rect x="175" y="332" width="4.23" height="20" rx="2" fill="#176996"/><text x="187.23" y="347">13.0</text>
+<text x="20" y="383">Ordinary</text><rect x="175" y="368" width="299.91" height="20" rx="2" fill="#127862"/><text x="482.91" y="383">919.7</text>
+<text x="20" y="419">Standing</text><rect x="175" y="404" width="293.20" height="20" rx="2" fill="#7a4982"/><text x="476.20" y="419">899.1</text>
+</g></svg>
+
+<p>At 1,000 definitions, giving DefStatics access to the nested definitions reduced mean time inside <code>answer</code> from 154.3 to 11.8 ms on digit edits. Ordinary repair took 2.2 ms and Standing took 2.1 ms. That small difference gives little evidence for a scheduling advantage.</p>
+<p>On type changes, nested DefStatics took 13.0 ms. Ordinary repair took 919.7 ms and Standing took 899.1 ms. Both were slower even than the original wrapper. The difference reached the screen. Nested DefStatics averaged 383 ms to the frame against 1,305 ms for ordinary repair and 1,279 ms for Standing.</p>
+<p>Digit edits were less decisive at the screen. In the forward run, Standing reached the frame before nested DefStatics, 372 versus 512 ms. In the reverse run, nested DefStatics reached it first, 428 versus 487 ms.</p>
+<p>The new replay passed <strong>224 cell comparisons and 559 syntax checks</strong>. We cleared the reference checker’s item cache for each comparison and restored the measured cache afterward. Each cell agreed on all diagnostics and the full elaboration. The float introduced an error in each cell and undo removed it. The runs recorded 4 extra refreshes with matching counts. All occurred on redo at 400 definitions. We kept their time.</p>
 <a id="decision" class="anchor"></a><a id="discussion-and-recommendation" class="anchor"></a><a id="standing" class="anchor"></a><a id="does-standing-demand-help" class="anchor"></a><h2 id="discussion">Discussion</h2>
 <a id="where-defstatics-spends-its-time" class="anchor"></a><a id="swap-one-cell-at-a-time" class="anchor"></a><h3 id="why-does-focused-standing-check-an-early-edit-faster-wip">Why does focused Standing check an early edit faster? (WIP)</h3>
 <p><strong>The strongest clue is the size of the item that changes.</strong> In a <a href="phases.json">separate timing run</a> at 1,000 definitions, DefStatics visited 1,001 items in the visible cell and reanalyzed one. That took 5 ms inside its item loop. The hidden cell visited and reanalyzed just three items, yet took 195 ms in the loop. One item contained the entire student program.</p>
@@ -240,7 +278,10 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </table></div>
 <p>At 1,000 definitions the mixed assignment saved 89.4 ms of checking, yet reached the frame 7 ms later than DefStatics in both cells. A single short replay cannot resolve a frame difference that small.</p>
 <p>Two simpler explanations look insufficient. At 1,000 definitions, stabilizing the wrapper ID alone reduced hidden reanalysis from three items to two, but checking barely moved, from 110 to 108 ms. In the separate timing run, skipping a redundant semantic parse inside DefStatics changed checking from 207 to 214 ms.</p>
-<p>The evidence favors reuse inside <code>answer</code>. We have yet to isolate a benefit from Standing’s scheduling algorithm. Give DefStatics the same nested definitions, then compare ordinary repair and Standing with identical dependencies. Change an exported type as well as a literal so that some edits must propagate.</p>
+<h3 id="why-does-changing-the-type-reverse-the-result">Why does changing the type reverse the result?</h3>
+<p><strong>The checkers track different dependencies.</strong> For a digit edit, both Adapton schedules see that <code>a0</code> still exports an integer. Each evaluates the first binding once per pass and reuses the finished body. Nested DefStatics reanalyzes only that binding but still visits the remaining items and assembles the answer.</p>
+<p>For a float edit, <code>a0</code> changes type, so <code>b0</code> changes too. The next sum, <code>a1 + b0</code>, reports a type error. Nested DefStatics reanalyzes three items per pass, consistent with the path from <code>a0</code> through <code>b0</code> to <code>b1</code>. The Adapton prototype compares the entire incoming environment at each step. That environment still contains the changed binding, even at steps that never read it. At 1,000 definitions, the counters record 999 downstream misses per pass for each schedule, all at the incoming environment comparison.</p>
+<p>The next experiment should give both Adapton schedules dependencies on the names each definition actually reads.</p>
 <h3 id="does-the-cell-comparison-repeat-on-a-laptop">Does the cell comparison repeat on a laptop?</h3>
 <p>We replayed the same 400-definition chain once on a laptop. The table again shows mean <strong>checking / frame</strong> in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.</p>
 <div class="scroll" tabindex="0"><table>
@@ -264,11 +305,11 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </table></div>
 <p>The mixed assignment with Standing in the hidden cell again had the lowest checking time. The fixed run order and three successive edits leave the frame estimates sensitive to noise. <a href="local-cells.json">Local samples</a> · <a href="#local-replay">Replay instructions</a></p>
 <h3 id="where-could-this-fail">Where could this fail?</h3>
-<p>The prototype assumes fixed binding order and a narrowly defined edit. Reusing the finished result can leave intermediate maps out of date. Insertion, shadowing and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.</p>
+<p>The prototype assumes fixed binding order and changes to the first literal. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, shadowing and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.</p>
 <h2 id="related-work">Related work</h2>
 <p>Hazel’s <a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors</a> supply the DefStatics baseline. The <a href="https://github.com/hazelgrove/hazel/pull/3580">cell interface</a> illustrates how the same program can appear in different contexts. <a href="https://adapton.org/">Adapton</a> supplies demand-driven reuse. <a href="https://adapton.github.io/adapton-reports/036/">Report 036</a> studies keeping a demand active across edits. Here the editor also has to prepare syntax, maintain hidden tests and display diagnostics. Those costs can change which implementation reaches the frame first.</p>
 <a id="recommendations" class="anchor"></a><h2 id="conclusion">Conclusion</h2>
-<p>For students editing a literal near the start, keep the unchanged syntax and let the hidden tests reuse definitions inside the student program. Keep DefStatics in the visible editor for the next prototype. For edits at the end, investigate the time spent outside the checker before choosing an implementation. Before adopting the shortcut more broadly, test edits that change what later definitions can see.</p>
+<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. For a student changing a type, prefer the finer dependencies of nested DefStatics on this workload. The remaining question is whether Adapton can combine both kinds of reuse.</p>
 <a id="reproduction" class="anchor"></a><h2 id="reproduction-and-implementation-notes">Reproduction and implementation notes</h2>
 <h3 id="how-the-parser-keeps-the-body">How the parser keeps the body</h3>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.browser17/cost37.py">focused driver</a> instruments Hazel’s compiled JavaScript. After checking the outermost let frame, empty left side and shared right siblings, it runs this code.</p>
@@ -277,6 +318,63 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span>(rhs[<span class="dv">1</span>][<span class="dv">0</span>]<span class="op">!==</span><span class="bu">root</span>[<span class="dv">1</span>][<span class="dv">2</span>][<span class="dv">1</span>][<span class="dv">0</span>])<span class="cf">return</span> <span class="fu">b7F</span>(editor)<span class="op">;</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> value<span class="op">=</span>[<span class="dv">0</span><span class="op">,</span>[<span class="dv">16</span><span class="op">,</span><span class="bu">root</span>[<span class="dv">1</span>][<span class="dv">1</span>]<span class="op">,</span>rhs<span class="op">,</span><span class="bu">root</span>[<span class="dv">1</span>][<span class="dv">3</span>]]<span class="op">,</span><span class="bu">root</span>[<span class="dv">2</span>]]<span class="op">;</span></span></code></pre></div><blockquote>
 <p>The new focus has no parents. A changed expression constructor sends Hazel back to the full parser. Otherwise the new let points at the saved body, <code>root[1][3]</code>.</p>
+</blockquote></div>
+<h3 id="nested-timings">Nested timings</h3>
+<p>Each entry gives <strong>time inside <code>answer</code> / total checking / frame</strong> in ms. Each mean covers six digit edits or eight type changes across the two orders. The intervals overlap.</p>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: right;">Definitions</th>
+<th style="text-align: right;">Type</th>
+<th style="text-align: right;">Original</th>
+<th style="text-align: right;">Nested DefStatics</th>
+<th style="text-align: right;">Ordinary</th>
+<th style="text-align: right;">Standing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Definitions" style="text-align: right;">400</td>
+<td data-label="Type" style="text-align: right;">Same</td>
+<td data-label="Original" style="text-align: right;">33.7 / 44.4 / 367</td>
+<td data-label="Nested DefStatics" style="text-align: right;">5.3 / 16.0 / 342</td>
+<td data-label="Ordinary" style="text-align: right;">1.3 / 11.9 / 337</td>
+<td data-label="Standing" style="text-align: right;">1.0 / 11.6 / 335</td>
+</tr>
+<tr class="even">
+<td data-label="Definitions" style="text-align: right;">400</td>
+<td data-label="Type" style="text-align: right;">Changed</td>
+<td data-label="Original" style="text-align: right;">37.1 / 49.4 / 1,014</td>
+<td data-label="Nested DefStatics" style="text-align: right;">5.2 / 16.3 / 892</td>
+<td data-label="Ordinary" style="text-align: right;">147.1 / 160.0 / 1,035</td>
+<td data-label="Standing" style="text-align: right;">148.9 / 160.0 / 1,019</td>
+</tr>
+<tr class="odd">
+<td data-label="Definitions" style="text-align: right;">1,000</td>
+<td data-label="Type" style="text-align: right;">Same</td>
+<td data-label="Original" style="text-align: right;">154.3 / 179.2 / 540</td>
+<td data-label="Nested DefStatics" style="text-align: right;">11.8 / 41.9 / 470</td>
+<td data-label="Ordinary" style="text-align: right;">2.2 / 27.6 / 419</td>
+<td data-label="Standing" style="text-align: right;">2.1 / 27.3 / 429</td>
+</tr>
+<tr class="even">
+<td data-label="Definitions" style="text-align: right;">1,000</td>
+<td data-label="Type" style="text-align: right;">Changed</td>
+<td data-label="Original" style="text-align: right;">147.4 / 169.8 / 512</td>
+<td data-label="Nested DefStatics" style="text-align: right;">13.0 / 36.8 / 383</td>
+<td data-label="Ordinary" style="text-align: right;">919.7 / 947.4 / 1,305</td>
+<td data-label="Standing" style="text-align: right;">899.1 / 926.6 / 1,279</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="returning-the-nested-result">Returning the nested result</h3>
+<p>An <a href="https://github.com/hazelgrove/hazel/actions/runs/52189383805">early prototype</a> agreed on elaboration but lost a hidden diagnostic. DefStatics analyzes each definition with a temporary hole for its body. The <a href="https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py">corrected driver</a> returns the final expression’s type to the enclosing binding. Here is the essential step with descriptive names.</p>
+<div class="listing"><div class="sourceCode" id="cb3"><pre class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> info <span class="op">=</span> rootInfo<span class="op">.</span><span class="fu">slice</span>()</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>info[<span class="dv">6</span>] <span class="op">=</span> terminalInfo[<span class="dv">6</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>info[<span class="dv">5</span>] <span class="op">=</span> expected</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>info[<span class="dv">13</span>] <span class="op">=</span> <span class="fu">RP</span>(context<span class="op">,</span> expected<span class="op">,</span> info[<span class="dv">6</span>])</span></code></pre></div><blockquote>
+<p>The wrapper needs the type of the whole chain. The first item alone describes a let whose body was a hole. This adapter is specific to the generated chains.</p>
 </blockquote></div>
 <h3 id="runs-and-checks">Runs and checks</h3>
 <p>Use the <a href="https://github.com/hazelgrove/hazel/actions/runs/52132792769">session build</a> and <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.github/workflows/measure-undo.yml">workflow</a> with each pinned driver below. The workflow serves the js_of_ocaml bundle locally and runs <code>.pw/bin/python -u .browser17/cost37.py</code> with Playwright 1.55.0 and Chrome on GitHub-hosted Linux. The 2,500-definition job used Chrome 159.0.8154.58 on Ubuntu 26.04.</p>
@@ -322,6 +420,12 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <td data-label="Samples"><a href="phases.json">phases.json</a></td>
 </tr>
 <tr class="even">
+<td data-label="Experiment">Nested</td>
+<td data-label="Driver"><a href="https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py">d953a1ab</a></td>
+<td data-label="Actions run"><a href="https://github.com/hazelgrove/hazel/actions/runs/52190026283">52190026283</a></td>
+<td data-label="Samples"><a href="nested.json">nested.json</a></td>
+</tr>
+<tr class="odd">
 <td data-label="Experiment">Cells</td>
 <td data-label="Driver"><a href="https://github.com/hazelgrove/hazel/blob/bec24fe26f2838c3482a51f7fcac3802726fa101/.browser17/cost37.py">bec24fe2</a></td>
 <td data-label="Actions run"><a href="https://github.com/hazelgrove/hazel/actions/runs/52186320229">52186320229</a></td>
@@ -329,41 +433,43 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </tr>
 </tbody>
 </table></div>
-<p>The pilot and main jobs cover 400–1,000 and 1,500–2,500 definitions respectively. Those jobs and the matched comparison audit first, then reverse the order for timing, running ordinary DefStatics first and focused Standing last. The phase job runs Standing, DefStatics with the redundant parse skipped, then DefStatics. The cell job runs both Standing, Standing only in the hidden cell, Standing only in the visible cell, then both DefStatics with stable and original wrapper IDs. Each uses one audited pass. There are no independent repeats or confidence intervals. The main and matched JSON files include individual samples. History pools four undo and redo actions separately from forward edits.</p>
+<p>The <a href="https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.github/workflows/measure-undo.yml">nested workflow</a> runs Original, Ordinary, Standing and Nested DefStatics on one runner and the reverse on another at each size. All sessions include after-frame audits. Each order runs once, so machine effects and order effects are confounded. The <a href="https://github.com/hazelgrove/hazel/actions/runs/52189752350">development pilot</a> used the edit category to limit the shortcut. The reported driver lets the scope comparison decide on every edit. One extra parse request arrived after we read the counter and before the audit. We included its successful check.</p>
+<p>The pilot and main jobs cover 400–1,000 and 1,500–2,500 definitions respectively. Those jobs and the matched comparison audit first, then reverse the order for timing, running ordinary DefStatics first and focused Standing last. The phase job runs Standing, DefStatics with the redundant parse skipped, then DefStatics. The cell job runs both Standing, Standing only in the hidden cell, Standing only in the visible cell, then both DefStatics with stable and original wrapper IDs. Each uses one audited pass. These earlier comparisons have no independent repeats or confidence intervals. The main and matched JSON files include individual samples. History pools four undo and redo actions separately from forward edits.</p>
 <p>We check source hashes, key sequences, action kinds and diagnostic counts across sessions. Three actions in the matched run at 2,000 definitions refreshed twice, all at the end of the program. Counts agreed. We retained all measured time. Unpack one artifact per size into its own directory. From this report directory, run the following commands with Python 3 and Pandoc.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> focused.py test<span class="pp">*</span>/ <span class="op">&gt;</span> focused.json</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> focused.py match<span class="pp">*</span>/ <span class="op">&gt;</span> matched.json</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> phases.py why<span class="pp">*</span>/ <span class="op">&gt;</span> phases.json</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> cells.py swap<span class="pp">*</span>/ <span class="op">&gt;</span> cells.json</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> render.py</span></code></pre></div>
-<p>Name the directories <code>testN</code> for the main and extended runs, <code>matchN</code> for matched inputs, <code>whyN</code> for phases and <code>swapN</code> for cells, replacing N with the size. <a href="focused.py">Focused checks</a> · <a href="phases.py">Phase checks</a> · <a href="cells.py">Cell checks</a></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> focused.py test<span class="pp">*</span>/ <span class="op">&gt;</span> focused.json</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> focused.py match<span class="pp">*</span>/ <span class="op">&gt;</span> matched.json</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> phases.py why<span class="pp">*</span>/ <span class="op">&gt;</span> phases.json</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> cells.py swap<span class="pp">*</span>/ <span class="op">&gt;</span> cells.json</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> nested.py sessions-chain<span class="pp">*</span>-forward/ sessions-chain<span class="pp">*</span>-reverse/ <span class="op">&gt;</span> nested.json</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> render.py</span></code></pre></div>
+<p>Name the directories <code>testN</code> for the main and extended runs, <code>matchN</code> for matched inputs, <code>whyN</code> for phases and <code>swapN</code> for cells, replacing N with the size. <a href="focused.py">Focused checks</a> · <a href="phases.py">Phase checks</a> · <a href="cells.py">Cell checks</a> · <a href="nested.py">Nested checks</a>. Keep the artifact names for the nested directories.</p>
 <h3 id="local-replay">Local replay</h3>
 <p>The laptop ran Ubuntu 24.04 on an Intel Core i7-1165G7 with 16 GB of RAM and AC power. We used Playwright 1.55.0 with its Chromium 140.0.7339.16 headless shell. The <a href="https://github.com/hazelgrove/hazel/blob/bec24fe26f2838c3482a51f7fcac3802726fa101/.browser17/cost37.py">Cells driver</a> selects that browser when Google Chrome is absent from PATH. We used the same build, policy order and audits as the hosted cell experiment. All five sessions agreed on source hashes and diagnostic counts across 12 actions, including the invalid edit and its undo. All 48 cell comparisons and 165 focused parse checks passed. We keep the measurements separate from the hosted series.</p>
 <p>From a clean directory with Python, GitHub CLI and Playwright’s Linux system dependencies available, cache the following inputs once. The build artifact may expire.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">rev</span><span class="op">=</span>bec24fe26f2838c3482a51f7fcac3802726fa101</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> run download 52132792769 <span class="at">-R</span> hazelgrove/hazel <span class="at">-n</span> session-build</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&#39;4a81c95e1027288f0b75c9fe6f4d1637498ffd25d6f16afab591aac1fc04f9cf  bundle.tgz&#39;</span> <span class="kw">|</span> <span class="fu">sha256sum</span> <span class="at">-c</span> <span class="at">-</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> file <span class="kw">in</span> measure.py cost37.py<span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="ex">gh</span> api <span class="st">&quot;repos/hazelgrove/hazel/contents/.browser17/</span><span class="va">$file</span><span class="st">?ref=</span><span class="va">$rev</span><span class="st">&quot;</span> <span class="dt">\</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-H</span> <span class="st">&#39;Accept: application/vnd.github.raw+json&#39;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$file</span><span class="st">&quot;</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .pw</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="ex">.pw/bin/pip</span> install playwright==1.55.0</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="ex">.pw/bin/playwright</span> install chromium <span class="at">--only-shell</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">rev</span><span class="op">=</span>bec24fe26f2838c3482a51f7fcac3802726fa101</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> run download 52132792769 <span class="at">-R</span> hazelgrove/hazel <span class="at">-n</span> session-build</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&#39;4a81c95e1027288f0b75c9fe6f4d1637498ffd25d6f16afab591aac1fc04f9cf  bundle.tgz&#39;</span> <span class="kw">|</span> <span class="fu">sha256sum</span> <span class="at">-c</span> <span class="at">-</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> file <span class="kw">in</span> measure.py cost37.py<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="ex">gh</span> api <span class="st">&quot;repos/hazelgrove/hazel/contents/.browser17/</span><span class="va">$file</span><span class="st">?ref=</span><span class="va">$rev</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-H</span> <span class="st">&#39;Accept: application/vnd.github.raw+json&#39;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$file</span><span class="st">&quot;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .pw</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="ex">.pw/bin/pip</span> install playwright==1.55.0</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="ex">.pw/bin/playwright</span> install chromium <span class="at">--only-shell</span></span></code></pre></div>
 <p>For each run use a fresh directory because the driver instruments the JavaScript in place. Set <code>report</code> to the absolute path of this report directory. The server listens only on the loopback address.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">set</span> <span class="at">-e</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdir</span> swap400 swap400/site</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">cd</span> swap400</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tar</span> xzf ../bundle.tgz <span class="at">-C</span> site</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> <span class="at">-m</span> http.server 8123 <span class="at">--bind</span> 127.0.0.1 <span class="at">--directory</span> site <span class="op">&gt;</span>serve.log <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">&amp;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="va">server</span><span class="op">=</span><span class="va">$!</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="bu">trap</span> <span class="st">&#39;kill &quot;$server&quot;&#39;</span> EXIT</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sleep</span> 1</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="bu">kill</span> <span class="at">-0</span> <span class="st">&quot;</span><span class="va">$server</span><span class="st">&quot;</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="va">GAP</span><span class="op">=</span>65 <span class="va">CASE</span><span class="op">=</span>chain400 <span class="ex">../.pw/bin/python</span> <span class="at">-u</span> ../cost37.py <span class="op">&gt;</span>browser.log</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> <span class="st">&quot;</span><span class="va">$report</span><span class="st">/cells.py&quot;</span> . <span class="op">&gt;</span>local-cells.json</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="kw">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">set</span> <span class="at">-e</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdir</span> swap400 swap400/site</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">cd</span> swap400</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tar</span> xzf ../bundle.tgz <span class="at">-C</span> site</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> <span class="at">-m</span> http.server 8123 <span class="at">--bind</span> 127.0.0.1 <span class="at">--directory</span> site <span class="op">&gt;</span>serve.log <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">&amp;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="va">server</span><span class="op">=</span><span class="va">$!</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="bu">trap</span> <span class="st">&#39;kill &quot;$server&quot;&#39;</span> EXIT</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sleep</span> 1</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="bu">kill</span> <span class="at">-0</span> <span class="st">&quot;</span><span class="va">$server</span><span class="st">&quot;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="va">GAP</span><span class="op">=</span>65 <span class="va">CASE</span><span class="op">=</span>chain400 <span class="ex">../.pw/bin/python</span> <span class="at">-u</span> ../cost37.py <span class="op">&gt;</span>browser.log</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> <span class="st">&quot;</span><span class="va">$report</span><span class="st">/cells.py&quot;</span> . <span class="op">&gt;</span>local-cells.json</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="kw">)</span></span></code></pre></div>
 <p>To check the published means without running Hazel, decompress <a href="local-rows.jsonl.gz">the recorded rows</a> into <code>swap400/rows.jsonl</code> and run <code>python3 cells.py swap400</code> from the report directory.</p>
 <p>The <a href="https://github.com/Adapton/adapton-reports/blob/9798fe8f5e8ce76f0c56062cae5da56bf5d5fc21/reports/037/README.md">previous edition</a> preserves the earlier timer, history, scope and repair experiments with their data and reproduction instructions.</p>
 </main></body></html>
