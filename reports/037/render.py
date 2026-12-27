@@ -1,5 +1,6 @@
 """Regenerate the GitHub and Pages editions from the audited measurements."""
 from itertools import cycle
+from scheduling import summarize
 import json
 import math
 import os
@@ -132,7 +133,16 @@ nested_svg = '\n'.join(parts + ['</g></svg>']) + '\n'
 Path('nested.svg').write_text(nested_svg)
 
 local = data('local-cells')['400']
+paired = summarize([Path("scheduling.jsonl.gz")])
+schedule_rows = []
+for i, run in enumerate(paired):
+    times = [f"{run[k]['checking']:.1f} / {run[k]['frame']:.0f}" for k in ('first', 'last')]
+    schedule_rows.append([str(i // 2 + 1), run['mode'], *times])
+
 fields = {
+    'SCHEDULE': table(['Run', 'Hidden scheduler', 'Start', 'End'], schedule_rows, False),
+    'SCHEDCHECKS': sum(r['comparisons'] for r in paired),
+    'SCHEDPARSES': sum(r['parses'] for r in paired),
     'LOCAL': table(pairs, [[f"{local[k]['statics']:.1f} / {local[k]['frame']:.0f}" for k in order]]),
     'NESTED': nested_table,
     'ANSWERS': 2 * len(nested_actions),

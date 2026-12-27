@@ -154,6 +154,25 @@ We replayed the same 400-definition chain once on a laptop. The table again show
 
 The mixed assignment with Standing in the hidden cell again had the lowest checking time. The fixed run order and three successive edits leave the frame estimates sensitive to noise. [Local samples](local-cells.json) · [Replay instructions](#local-replay)
 
+### How much does scheduling contribute?
+
+We kept DefStatics in the visible editor. Inside the hidden cell we compared **Prefix**, the ordinary repair schedule, with **Standing**, which keeps a demand active and processes pending steps in order. Both used the same binding slots, parser, scope check and saved body. We ran the same 400-definition example in both orders on the laptop.
+
+Each timing pair gives **checking / frame** in ms across the two cells. Each row averages the three forward edits at each location in one session. Read adjacent rows as a pair.
+
+| Run | Hidden scheduler | Start | End |
+| --- | --- | --- | --- |
+| 1 | Prefix | 10.2 / 337 | 18.6 / 535 |
+| 1 | Standing | 10.0 / 336 | 19.8 / 541 |
+| 2 | Standing | 10.4 / 338 | 20.4 / 532 |
+| 2 | Prefix | 10.2 / 355 | 19.0 / 536 |
+
+**Neither scheduler consistently checked early edits faster.** The small difference changed direction when we reversed the order. Prefix checked the final edits faster in both pairs, but the frame times favored a different scheduler in each pair. Two pairs cannot establish a reliable timing advantage.
+
+Each early edit recorded two evaluations in either mode. Both detected that the first binding still exported the same scope and reused the saved result for the remaining definitions once per edit. Appending `x` to make the literal invalid and undoing that edit each recorded 401 evaluations and no cutoff. These observations support keeping the nested reuse even if the scheduler changes.
+
+This replay measures whole-editor checking on the original chain. The nested experiment above times work inside `answer` separately and tests changes to exported types. [Scheduling data and checks](#scheduling-replay)
+
 ### Where could this fail?
 
 The prototype assumes fixed binding order and changes to the first literal. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, shadowing and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
@@ -274,5 +293,13 @@ For each run use a fresh directory because the driver instruments the JavaScript
 ```
 
 To check the published means without running Hazel, decompress [the recorded rows](local-rows.jsonl.gz) into `swap400/rows.jsonl` and run `python3 cells.py swap400` from the report directory.
+
+### Scheduling replay
+
+This local diagnostic used the same session build, [Cells driver](https://github.com/hazelgrove/hazel/blob/bec24fe26f2838c3482a51f7fcac3802726fa101/.browser17/cost37.py), laptop, browser and actions as the local replay. We changed the outer loop to run only `Prefix-ReuseSlotsCutTailIdentityPartialUserDS` then `Standing-ReuseSlotsCutTailIdentityPartialUserDS` in trial zero, with audits on. We launched a fresh browser for the reverse order. Each session used a new browser context. Prefix selects mode 1 and Standing selects mode 2.
+
+We added two counters to the compiled bundle through the driver. We cleared them before each action and counted calls to the repair callbacks that enter `cTk(t)` and `bRi(c);return x(0)`, respectively. The `dispatch` pair records those counts in that order. We kept this instrumentation in both modes. Each action entered the selected callback once. These counts identify the path taken. They do not measure time inside the scheduler.
+
+[Raw rows in run order](scheduling.jsonl.gz) · [Audit and aggregation](scheduling.py). Run `python3 scheduling.py` from this directory to check the recorded sessions and print their means. With fresh samples, pass the two `rows.jsonl` paths in run order. All 48 hidden-cell comparisons and 132 focused parse checks passed. The four sessions agreed on the source and diagnostic counts after each action.
 
 The [previous edition](https://github.com/Adapton/adapton-reports/blob/9798fe8f5e8ce76f0c56062cae5da56bf5d5fc21/reports/037/README.md) preserves the earlier timer, history, scope and repair experiments with their data and reproduction instructions.
