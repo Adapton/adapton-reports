@@ -21,7 +21,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p><strong>Adapton implementation notes · Report 037 · Work in progress · 26 December 2026</strong></p>
 <p><a href="#results">Results</a> · <a href="#modular">DefStatics</a> · <a href="#standing">Standing</a> · <a href="#decision">Recommendation</a> · <a href="#reproduction">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
-<p>Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. Standing often reduces setup work, with mixed effects on later repairs. We recommend testing each change independently and keeping Modular Editors’ DefStatics as a competing implementation.</p>
+<p>Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. In a separate fixed-order replay, Standing reduced setup time, with mixed effects on later repairs. Modular Editors’ DefStatics also saved CPU against its own baseline. We recommend testing each change independently.</p>
 <h2 id="introduction">Introduction</h2>
 <p>Imagine finishing an example about algebraic data types. You type <code>response</code> into the final hole, erase it, and type <code>true</code>. Earlier type declarations still mean the same thing. Rechecking them takes time, but changing their checker cannot remove the pause before Hazel starts. Now undo the edit. Hazel may already have everything it needs to show the previous diagnostics.</p>
 <p>What does reuse save inside the checker? How much reaches the editor? Does a faster response to the last key come at the expense of the keys before it? And when the editor keeps asking for the same result, is there a cheaper way to schedule repairs?</p>
@@ -435,6 +435,62 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </table></div>
 <p>Compared with Adapton 225, Adaptive saved 4.6% of mixed active time and used 10.8% more mixed CPU. The burst CPU premium was 32.4%. The largest problem was the 140 ms pause, where the combined arm completed 77 early refreshes against 8 for Adapton 225. These runs argue for <strong>keeping the fixed delay as a control and withholding the current adaptive policy from default use</strong>. A useful follow-up would lengthen the delay during sustained bursts and test whether it preserves isolated-edit gains.</p>
 <p>The median final post-collection heap was 122.3 MiB on dev, 150.2 with the timer alone, 116.8 for Adapton 225 and 147.4 for Adaptive. Different timings can leave different live editor state. These are snapshots, not a bound on retained graph memory. One process exited outside bursts in Adaptive. <a href="https://github.com/hazelgrove/hazel/blob/da921fd9549694ef589e57910cbbe08717853d31/.browser17/debounce_sessions.py">Driver</a> · <a href="control.json">Control measurements</a>. The run reuses the instrumented dev release built for the standalone rule experiment. Apply <code>summarize.py</code> to the six control artifact folders.</p>
+<h3 id="what-happened-when-we-tried-gnome-world">What happened when we tried Gnome World?</h3>
+<p><strong>The standalone files exposed a compatibility problem.</strong> We pasted <a href="https://github.com/matthewhammer/hazeljs-examples/blob/dc4751e10b580e98f58d5226b8d3071190a434c1/world/rules/Folk.hz">Folk.hz</a> and <a href="https://github.com/matthewhammer/hazeljs-examples/blob/dc4751e10b580e98f58d5226b8d3071190a434c1/world/rules/Plan.hz">Plan.hz</a> into the same tutorial harness with a trailing sequence and hole. The source retained the hole marker before <code>true</code>. After correction, Folk still had 354 user errors and Plan had 121. Neither recorded any definition-memo requests. The source import, language version and missing application environment are potential contributors. We did not isolate their individual effects.</p>
+<p>For completeness, these are <strong>error-recovery timings only</strong> for four requested pauses and four rotated trials per file, 64 bursts per policy. The observed median gaps exceed a second. The scripts could not sustain the target cadence on these inputs.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th>Policy</th>
+<th style="text-align: right;">Gap ms</th>
+<th style="text-align: right;">Whole burst ms</th>
+<th style="text-align: right;">Last key ms</th>
+<th style="text-align: right;">Burst CPU s</th>
+<th style="text-align: right;">Early</th>
+<th style="text-align: right;">Repeats</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>dev</td>
+<td style="text-align: right;">1220</td>
+<td style="text-align: right;">14455</td>
+<td style="text-align: right;">2898</td>
+<td style="text-align: right;">1987</td>
+<td style="text-align: right;">516</td>
+<td style="text-align: right;">26</td>
+</tr>
+<tr class="even">
+<td>dev + timer</td>
+<td style="text-align: right;">1194</td>
+<td style="text-align: right;">14491</td>
+<td style="text-align: right;">4056</td>
+<td style="text-align: right;">1961</td>
+<td style="text-align: right;">505</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="odd">
+<td>Adapton 225</td>
+<td style="text-align: right;">1178</td>
+<td style="text-align: right;">14381</td>
+<td style="text-align: right;">4047</td>
+<td style="text-align: right;">1979</td>
+<td style="text-align: right;">509</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="even">
+<td>Adaptive</td>
+<td style="text-align: right;">1166</td>
+<td style="text-align: right;">14296</td>
+<td style="text-align: right;">3528</td>
+<td style="text-align: right;">1953</td>
+<td style="text-align: right;">472</td>
+<td style="text-align: right;">33</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52070993302">Gnome World run</a> saved all 128 sessions. The Folk 25 ms job was cancelled after writing its 16 rows. We validated all eight artifacts locally with the same summary script. <a href="gnome.json">Aggregates</a> · <a href="https://github.com/hazelgrove/hazel/blob/07385013575eff63f98fbc630c704646675f7931/.browser17/debounce_sessions.py">Input driver</a>. No game performance claim follows from these timings.</p>
 <h2 id="modular">Modular Editors and DefStatics</h2>
 <p><a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors #2469</a> is a serious alternative. <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re">DefStatics</a> tracks which items use changed bindings, can analyze individual module members and maintains a merged editor result. Its specialized invalidation logic is valuable when an early edit leaves many later definitions independent. Adapton offers a reusable engine for dependency tracking, but the integration still has to choose safe names, inputs and output boundaries.</p>
 <h3 id="where-can-we-compare-the-browsers">Where can we compare the browsers?</h3>
