@@ -1,0 +1,326 @@
+{
+  "DefStatics": {
+    "last": {
+      "n": 6,
+      "statics_ms": 59.03,
+      "frame_ms": 612.57,
+      "evaluated": 0,
+      "reuses": 0,
+      "individual_ms": [
+        58.9,
+        63.1,
+        55.4,
+        67.6,
+        57.5,
+        51.7
+      ]
+    },
+    "first": {
+      "n": 6,
+      "statics_ms": 48.05,
+      "frame_ms": 474.52,
+      "evaluated": 0,
+      "reuses": 0,
+      "individual_ms": [
+        53.6,
+        44.5,
+        41.7,
+        61.6,
+        45.7,
+        41.2
+      ]
+    },
+    "history": {
+      "n": 8,
+      "statics_ms": 49.97,
+      "frame_ms": 394.11,
+      "evaluated": 0,
+      "reuses": 0,
+      "individual_ms": [
+        51.9,
+        51.3,
+        44.0,
+        49.9,
+        52.5,
+        51.1,
+        44.1,
+        55.0
+      ]
+    },
+    "heap_after_mib": 101.66,
+    "sum_frames_ms": [
+      4765.2,
+      4910.2
+    ]
+  },
+  "Prefix": {
+    "last": {
+      "n": 6,
+      "statics_ms": 55.35,
+      "frame_ms": 585.75,
+      "evaluated": 6,
+      "reuses": 0,
+      "individual_ms": [
+        58.9,
+        55.7,
+        52.2,
+        59.1,
+        51.7,
+        54.5
+      ]
+    },
+    "first": {
+      "n": 6,
+      "statics_ms": 87.1,
+      "frame_ms": 524.17,
+      "evaluated": 4806,
+      "reuses": 0,
+      "individual_ms": [
+        91.0,
+        86.3,
+        87.1,
+        84.4,
+        87.3,
+        86.5
+      ]
+    },
+    "history": {
+      "n": 8,
+      "statics_ms": 70.25,
+      "frame_ms": 410.54,
+      "evaluated": 3208,
+      "reuses": 0,
+      "individual_ms": [
+        57.1,
+        51.2,
+        89.1,
+        81.1,
+        54.7,
+        63.0,
+        83.4,
+        82.4
+      ]
+    },
+    "heap_after_mib": 101.49,
+    "sum_frames_ms": [
+      4803.6,
+      5140.2
+    ]
+  },
+  "Standing": {
+    "last": {
+      "n": 6,
+      "statics_ms": 54.8,
+      "frame_ms": 617.22,
+      "evaluated": 6,
+      "reuses": 0,
+      "individual_ms": [
+        59.2,
+        54.0,
+        50.8,
+        60.5,
+        54.8,
+        49.5
+      ]
+    },
+    "first": {
+      "n": 6,
+      "statics_ms": 89.08,
+      "frame_ms": 521.98,
+      "evaluated": 4806,
+      "reuses": 0,
+      "individual_ms": [
+        90.1,
+        91.5,
+        85.3,
+        92.6,
+        89.6,
+        85.4
+      ]
+    },
+    "history": {
+      "n": 8,
+      "statics_ms": 69.77,
+      "frame_ms": 429.22,
+      "evaluated": 3208,
+      "reuses": 0,
+      "individual_ms": [
+        61.2,
+        58.2,
+        84.2,
+        80.6,
+        61.2,
+        54.5,
+        78.7,
+        79.6
+      ]
+    },
+    "heap_after_mib": 100.88,
+    "sum_frames_ms": [
+      5090.1,
+      5178.9
+    ]
+  },
+  "Standing-Reuse": {
+    "last": {
+      "n": 6,
+      "statics_ms": 55.27,
+      "frame_ms": 617.77,
+      "evaluated": 6,
+      "reuses": 0,
+      "individual_ms": [
+        62.7,
+        53.9,
+        49.8,
+        59.7,
+        55.4,
+        50.1
+      ]
+    },
+    "first": {
+      "n": 6,
+      "statics_ms": 89.37,
+      "frame_ms": 534.33,
+      "evaluated": 4806,
+      "reuses": 0,
+      "individual_ms": [
+        98.0,
+        93.8,
+        85.2,
+        85.6,
+        90.8,
+        82.8
+      ]
+    },
+    "history": {
+      "n": 8,
+      "statics_ms": 70.28,
+      "frame_ms": 429.01,
+      "evaluated": 3208,
+      "reuses": 0,
+      "individual_ms": [
+        60.8,
+        55.0,
+        83.8,
+        79.8,
+        59.9,
+        50.2,
+        87.1,
+        85.6
+      ]
+    },
+    "heap_after_mib": 100.91,
+    "sum_frames_ms": [
+      5149.8,
+      5194.9
+    ]
+  },
+  "Standing-Slots": {
+    "last": {
+      "n": 6,
+      "statics_ms": 55.32,
+      "frame_ms": 604.58,
+      "evaluated": 6,
+      "reuses": 0,
+      "individual_ms": [
+        60.9,
+        54.8,
+        51.3,
+        56.2,
+        54.8,
+        53.9
+      ]
+    },
+    "first": {
+      "n": 6,
+      "statics_ms": 86.4,
+      "frame_ms": 529.45,
+      "evaluated": 4806,
+      "reuses": 0,
+      "individual_ms": [
+        86.6,
+        87.5,
+        87.7,
+        83.9,
+        87.4,
+        85.3
+      ]
+    },
+    "history": {
+      "n": 8,
+      "statics_ms": 69.62,
+      "frame_ms": 407.65,
+      "evaluated": 3208,
+      "reuses": 0,
+      "individual_ms": [
+        59.6,
+        53.4,
+        84.0,
+        85.5,
+        55.6,
+        49.2,
+        86.7,
+        83.0
+      ]
+    },
+    "heap_after_mib": 100.85,
+    "sum_frames_ms": [
+      5109.4,
+      4956.0
+    ]
+  },
+  "Standing-ReuseSlots": {
+    "last": {
+      "n": 6,
+      "statics_ms": 55.93,
+      "frame_ms": 585.72,
+      "evaluated": 6,
+      "reuses": 0,
+      "individual_ms": [
+        62.4,
+        52.6,
+        48.5,
+        67.8,
+        55.0,
+        49.3
+      ]
+    },
+    "first": {
+      "n": 6,
+      "statics_ms": 88.5,
+      "frame_ms": 520.03,
+      "evaluated": 4806,
+      "reuses": 0,
+      "individual_ms": [
+        95.0,
+        88.4,
+        87.4,
+        87.2,
+        92.3,
+        80.7
+      ]
+    },
+    "history": {
+      "n": 8,
+      "statics_ms": 67.45,
+      "frame_ms": 404.77,
+      "evaluated": 3208,
+      "reuses": 0,
+      "individual_ms": [
+        52.2,
+        57.2,
+        85.1,
+        83.4,
+        51.7,
+        49.3,
+        79.7,
+        81.0
+      ]
+    },
+    "heap_after_mib": 100.84,
+    "sum_frames_ms": [
+      5120.1,
+      4752.6
+    ]
+  }
+}

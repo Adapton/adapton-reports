@@ -46,7 +46,7 @@ The 1,000- and 2,500-definition chains timed out waiting for a refresh during th
 
 ### Does Standing help once the wrapper exposes nested bindings?
 
-**The early edit dominates.** On the 400-definition chain, Standing spent 54.6 ms checking an edit at the end and 30.5 seconds checking one at the beginning. Ordinary prefix repair took almost the same time in both positions. DefStatics needed 63.0 ms and 51.8 ms respectively. Even the small advantage in final-expression statics disappears by the time the frame arrives.
+**The early edit dominates in the original build.** On the 400-definition chain, Standing spent 54.6 ms checking an edit at the end and 30.5 seconds checking one at the beginning. Ordinary prefix repair took almost the same time in both positions. DefStatics needed 63.0 ms and 51.8 ms respectively. Even the small advantage in final-expression statics disappears by the time the frame arrives.
 
 In this [matched build](https://github.com/hazelgrove/hazel/actions/runs/52132792769), Combined retains the two wrapper changes with ordinary binding memos. Prefix and Standing retain both changes and group consecutive value bindings in the user program and nested passes. The outer wrapper stays on the direct path. The comparison that isolates scheduling is **Prefix versus Standing**. Both use identical input cells, steps and accumulated maps. They differ in how they find the next step to execute. DefStatics uses the branch’s own compositional checker.
 
@@ -72,6 +72,68 @@ The [edit-location replay](https://github.com/hazelgrove/hazel/actions/runs/5213
 | 100 wide | Final | 79.0 / 650 | 105.7 / 716 | 102.3 / 720 | 104.5 / 714 |
 | 100 wide | First | 59.1 / 553 | 4969.4 / 5506 | 11907.9 / 12444 | 11898.7 / 12436 |
 
-Standing changes scheduling but leaves the accumulated context and map in the dependency chain. For the next experiment, count how many later definitions actually change their exported types and how much time goes into comparing or rebuilding their inputs. Try tracking only the names read by each definition and updating the editor map separately. Require equivalent diagnostics, scopes and elaboration before treating this as a replacement.
-
 [Integration](https://github.com/hazelgrove/hazel/blob/81084cc0e006f96624f411afa1b98a31e926cf62/.browser17/schedule.py) · [Early-edit driver](https://github.com/hazelgrove/hazel/blob/392ea8854ea679d90a2e69a0bd3c394d8d8fec62/.browser17/early.py) · [Validated replay](https://github.com/hazelgrove/hazel/actions/runs/52139483031) · [Session data](hybrid.json) · [Edit-location data](early.json). Run `python3 misses.py hybrid --standing` and `python3 scale.py early --standing` with the corresponding artifacts in separate directories.
+
+### Where did the 30 seconds go?
+
+**Both schedules spent about 99% of checking time testing equality.** The expensive comparisons all returned unequal. Standing changed how Hazel found the next step, while each step still passed on the growing context, information map and list of earlier results.
+
+We [profiled the same Chrome build](https://github.com/hazelgrove/hazel/actions/runs/52143112123) on one first-definition edit per mode. After five actions at the end of the 400-definition chain, the driver changed `a0 = 1` to `a0 = 12`. The type stayed the same. All four modes agreed on the source hashes and diagnostic counts at all six checkpoints. These are individual observations with profiling enabled. The earlier table gives the repeated timings.
+
+| Mode | Statics ms | Adapton equality ms | Expensive calls | Equal results among those calls | Key to frame ms |
+|---|---:|---:|---:|---:|---:|
+| DefStatics | 50.1 | — | — | — | 451.5 |
+| Combined | 8,121.9 | 8,019.6 | 800 | 0 | 8,528.5 |
+| Prefix | 25,072.3 | 24,834.8 | 2,396 | 0 | 25,545.5 |
+| Standing | 24,356.9 | 24,092.8 | 2,396 | 0 | 24,809.0 |
+
+The timer covers Adapton comparisons after the identity check. DefStatics bypasses that hook. The expensive group consists of ten-field arguments for Combined and two-field values for the loops. Standing spent 24,088.9 ms on the latter. Its 804 three-field comparisons took only 3.9 ms and found 798 matches. A blanket change to equality would discard useful input reuse. The profile groups values by arity, so it cannot separate time spent walking the map from time spent walking other fields.
+
+All three Adapton modes ran 801 binding analyses. In the next replay we test the comparison cost separately by signaling a change whenever a loop step produces a fresh result. Then we can ask whether a binding needs the incoming map to compute its answer and whether Hazel can replace individual results without rebuilding the whole list. Reusing a binding requires preserving the current map and validating everything the binding read. Identical error counts alone cannot establish that property.
+
+[Profiling driver](https://github.com/hazelgrove/hazel/blob/e3b2170ee3f27688f49db158296c9023ad8e7096/.browser17/cost37.py) · [Counters](profile37.json) · [Validation](profile37.py). Run `python3 profile37.py sessions-chain400-65` on the unpacked artifact. Each counter gives calls, elapsed milliseconds and equal results.
+
+### Can we avoid comparing the accumulated result?
+
+We changed the [compiled browser driver](https://github.com/hazelgrove/hazel/blob/376ec73e3b63741f44961065f6537901c6846a70/.browser17/cost37.py) for the [matched replay](https://github.com/hazelgrove/hazel/actions/runs/52144709428). Each loop signals every freshly produced step result as changed. The input cells keep structural equality. This can cause extra work if a recomputed step would have returned an equal answer. We tried two further changes independently and together under Standing.
+
+- **Reuse** leaves the incoming information map out of the binding key. It still compares the entire context, syntax, ancestors, probes and filter state. A hit replays the previous binding’s recorded writes onto the current map. We retain a candidate only when those writes reach the returned map.
+- **Slots** keeps a result list for the lifetime of the schedule and replaces each computed entry in place. It removes the reverse-list history from the step result. The editor still walks the list and finishes the enclosing expressions.
+
+This is a probe for the generated chain of integer definitions. The write log cannot establish that an arbitrary binding never read the incoming map. The list assumes a single immediate consumer. Both assumptions need further tests before using these changes in an editor.
+
+**Avoiding the deep comparison removed the multi-second delay. DefStatics still led on early edits.** The six Standing checks at the beginning ranged from 85.3 to 92.6 ms. The six DefStatics checks ranged from 41.2 to 61.6 ms. This comparison uses a different run from the 30-second measurement, so the times show the scale of the change across builds. The same-run comparison below measures what remains.
+
+| Mode | First ms | Final ms | Undo or redo ms | Heap MiB |
+|---|---:|---:|---:|---:|
+| DefStatics | 48.1 / 475 | 59.0 / 613 | 50.0 / 394 | 101.66 |
+| Prefix | 87.1 / 524 | 55.4 / 586 | 70.3 / 411 | 101.49 |
+| Standing | 89.1 / 522 | 54.8 / 617 | 69.8 / 429 | 100.88 |
+| Standing + Reuse | 89.4 / 534 | 55.3 / 618 | 70.3 / 429 | 100.91 |
+| Standing + Slots | 86.4 / 529 | 55.3 / 605 | 69.6 / 408 | 100.85 |
+| Standing + both | 88.5 / 520 | 55.9 / 586 | 67.5 / 405 | 100.84 |
+
+Each timing cell gives mean statics / last-key-to-frame milliseconds. Two rotations per mode contributed six forward edits at each location and eight history actions across both locations. Heap is the median JavaScript heap after collection at session end. All 120 checkpoints matched on source hashes and diagnostic counts, with one refresh per action. The short sessions cannot establish a memory advantage or a sustained crossover.
+
+**The first reuse attempt had zero hits.** Every loop variant still ran 801 binding analyses per early edit and one per final edit. Slots saved 2.7 ms of early checking on average relative to Standing, while the mean frame arrived 7.5 ms later. The trials give little evidence that list assembly alone matters to someone typing. At the end of the program, Standing also checked faster than DefStatics but painted slightly later.
+
+[Paired measurements](repair37.json) · [Validation](repair37.py). Run `python3 repair37.py sessions-chain400-65` on this run’s unpacked artifact.
+
+### Why did the first write log miss every binding?
+
+**The log followed the wrong map.** A binding can extend the incoming map during a preliminary check and then build the returned answer from an earlier version. Following the first extension forward can lose the path to the returned map. The [revised driver](https://github.com/hazelgrove/hazel/blob/fac13fa781b3470b4e1cf9a575f15ddb1e290f1e/.browser17/cost37.py) records each output map’s predecessor and write. It starts at the returned map, follows predecessors back to the input and reverses that path for replay. It drops candidates with an incomplete path.
+
+In the [follow-up run](https://github.com/hazelgrove/hazel/actions/runs/52145560888), Standing kept Slots and tried two keys. The first retained the full incoming context. The second used the root context in its place, relying on the fixed integer chain and type-preserving edits. Both retained the local syntax, ancestor identities, probes and filter state. The restricted shortcut bought no additional hits.
+
+| Mode | First statics ms | First frame ms | Final statics ms | History statics ms | Heap MiB |
+|---|---:|---:|---:|---:|---:|
+| DefStatics | 35.88 | 412.35 | 41.45 | 37.25 | 101.89 |
+| Standing with full context | 49.68 | 430.90 | 39.52 | 43.22 | 97.59 |
+| Standing with root context | 50.88 | 436.97 | 40.43 | 44.70 | 97.67 |
+
+**Each early edit reused 798 binding analyses and ran three.** In each Standing variant, the six early edits produced 4,788 hits and 18 evaluations. The edited definition in each of the two passes missed on the definition expression (field 9). The wrapper still ran. The other bindings still had to validate inputs and replay writes. Skipping analysis for nearly every binding did not make repair constant-time. Against Standing with the full context, DefStatics led by 13.8 ms in checking and 18.6 ms at the frame.
+
+The same ten actions and two rotations per mode gave 60 matching source and diagnostic-count checkpoints. DefStatics itself ran faster here than in the preceding run, so compare times within each table. The previous trial with zero hits and this trial with 798 hits establish a change in reuse. A matched run with both log implementations would be needed to attribute a timing difference to that change alone.
+
+[Follow-up measurements](chain37.json) · Run `python3 repair37.py sessions-chain400-65 --chain` on the follow-up artifact.
+
