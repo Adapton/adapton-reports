@@ -312,5 +312,14 @@
     "date": "2026-12-26",
     "kind": "Implementation report",
     "blurb": "An editor and a Problems panel share a type checker. Compare Standing with Jane Street Incremental in OCaml and Rust Incremental in Rust. Explore all 3,200 edits and check the last 2,048 repairs separately."
+  },
+  {
+    "n": 37,
+    "wip": true,
+    "title": "What should Hazel reuse when you edit a program?",
+    "subtitle": "Per-definition checking, history reuse and the cost of earlier diagnostics",
+    "date": "2026-12-26",
+    "kind": "Implementation report",
+    "blurb": "Replay edits in Chrome and separate the cost of checking from the wait for diagnostics. Compare Adapton with Modular Editors’ DefStatics and test how Standing demand changes repair costs."
   }
 ]

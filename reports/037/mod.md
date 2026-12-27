@@ -1,0 +1,1 @@
+The [branch experiment](https://github.com/hazelgrove/hazel/actions/runs/52071310777) explicitly selects compositional checking for both tutorial cells. The same branch’s whole-program path is its control. Comparing absolute timings across revisions also includes unrelated changes to parsing, the editor, scheduling and rendering.
