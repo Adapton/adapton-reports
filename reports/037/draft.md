@@ -1,12 +1,12 @@
 # What should Hazel reuse when you edit a program?
 
-**Adapton implementation notes · Report 037 · Work in progress · 26 December 2026**
+**Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026**
 
 [Results](#results) · [DefStatics](#modular) · [Standing](#standing) · [Recommendation](#decision) · [Reproduction](#reproduction)
 
 ## Abstract
 
-Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. In a separate fixed-order replay, Standing reduced setup time, with mixed effects on later repairs. Modular Editors’ DefStatics also saved CPU against its own baseline. We recommend testing each change independently.
+Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. In a separate fixed-order replay, Standing reduced setup time, with mixed effects on later repairs. In the same editor with the same timer, Modular Editors’ DefStatics finished ahead of both the whole checker and the Adapton prototype. We recommend testing each change independently.
 
 ## Introduction
 
@@ -89,7 +89,7 @@ The costs include an OCaml dependency, retained maps and environments, equality 
 
 ## Conclusion
 
-Keep the history fast path and the checker experiment independently reviewable. Favor Adapton where stable definitions account for substantial work and measure its incremental benefit against Hazel’s specialized checker. An editor adoption decision needs evidence that the same answers arrive sooner without unacceptable CPU or memory costs.
+Keep the history fast path and the checker experiment independently reviewable. Keep DefStatics as the leading checker for these workloads. For Adapton, target the work that remains even when almost all binding requests hit. An editor adoption decision needs evidence that the same answers arrive sooner without unacceptable CPU or memory costs.
 
 ## Reproduction and implementation notes {#reproduction}
 
