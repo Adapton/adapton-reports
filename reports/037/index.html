@@ -381,6 +381,146 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p><a href="https://matthewhammer.org/hazel/reports/098/">Hazel Report 098</a> and <a href="https://adapton.github.io/adapton-reports/017/">Adapton Report 017</a> studied generated programs before Standing. At 400 large definitions, Report 017 measured 12.21 ms for a typical DefStatics forward edit and under 1 ms for either Adapton prototype. The recorded chain told a different story. The optimized whole check took 144.58 ms, General 168.67 ms, Bespoke 92.02 ms and DefStatics 193.34 ms over the trace. The prototypes retained local maps while DefStatics maintained a merged answer. These are historical checker measurements, separate from Chrome.</p>
 <p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52071575279">new replay</a> holds the binding analysis fixed. Both schedules read a cell per input. General uses an incremental hash trie at K0 B1. Direct uses a slot for each distinct variable name and assumes fixed scope. Ordinary demand traverses the loop tree. Standing registers the steps in source order, then visits signaled steps on demand. Registration belongs in setup. The editor must rebuild or fall back when the order changes.</p>
 <p>The generated cases have 400 definitions. Small sums and larger conditional sums keep an operand error local. A chain lets a type change propagate. At the beginning, middle and end we replace an integer with another integer, restore, replace with a float and restore. This fixed-order workload tests scheduling in isolation. It does not install Standing in the browser.</p>
+<p><strong>Standing helped more at opening than during repair.</strong> On the same engine across six paired comparisons, median setup fell 4.1–10.8% and median full-trace time fell 2.3–9.9%. Only the small General case had a lower median repair total. Its repairs fell from 3.25 to 2.60 ms and won seven of eight paired passes. For large Direct they rose from 3.93 to 5.83 ms, a 48% increase on a small base. That case still opened quickly enough to win all eight full traces. Repeated editing could change the ranking.</p>
+<p>These are Node timings for Hazel compiled to JavaScript, in milliseconds. Setup includes the initial check and demand. Repairs sum six changes and six restores. Full includes both. Each column takes its own median across eight timed passes after one validation pass. The last column counts paired repair wins for Standing against ordinary demand with the same representation.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Program</th>
+<th>Checker</th>
+<th style="text-align: right;">Setup</th>
+<th style="text-align: right;">Repairs</th>
+<th style="text-align: right;">Full</th>
+<th style="text-align: right;">Repair wins</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>small</td>
+<td>DefStatics</td>
+<td style="text-align: right;">36.70</td>
+<td style="text-align: right;">46.00</td>
+<td style="text-align: right;">83.27</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td>small</td>
+<td>ordinary General</td>
+<td style="text-align: right;">62.58</td>
+<td style="text-align: right;">3.25</td>
+<td style="text-align: right;">66.59</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="odd">
+<td>small</td>
+<td>standing General</td>
+<td style="text-align: right;">57.46</td>
+<td style="text-align: right;">2.60</td>
+<td style="text-align: right;">60.02</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td>small</td>
+<td>ordinary Direct</td>
+<td style="text-align: right;">31.55</td>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">32.78</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="odd">
+<td>small</td>
+<td>standing Direct</td>
+<td style="text-align: right;">28.15</td>
+<td style="text-align: right;">1.28</td>
+<td style="text-align: right;">29.83</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>large</td>
+<td>DefStatics</td>
+<td style="text-align: right;">243.95</td>
+<td style="text-align: right;">97.98</td>
+<td style="text-align: right;">344.29</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="odd">
+<td>large</td>
+<td>ordinary General</td>
+<td style="text-align: right;">160.52</td>
+<td style="text-align: right;">6.52</td>
+<td style="text-align: right;">169.71</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td>large</td>
+<td>standing General</td>
+<td style="text-align: right;">153.95</td>
+<td style="text-align: right;">7.70</td>
+<td style="text-align: right;">160.06</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td>large</td>
+<td>ordinary Direct</td>
+<td style="text-align: right;">129.57</td>
+<td style="text-align: right;">3.93</td>
+<td style="text-align: right;">133.80</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td>large</td>
+<td>standing Direct</td>
+<td style="text-align: right;">118.34</td>
+<td style="text-align: right;">5.83</td>
+<td style="text-align: right;">122.48</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td>chain</td>
+<td>DefStatics</td>
+<td style="text-align: right;">43.57</td>
+<td style="text-align: right;">159.87</td>
+<td style="text-align: right;">205.03</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td>chain</td>
+<td>ordinary General</td>
+<td style="text-align: right;">66.57</td>
+<td style="text-align: right;">76.38</td>
+<td style="text-align: right;">143.73</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="odd">
+<td>chain</td>
+<td>standing General</td>
+<td style="text-align: right;">63.09</td>
+<td style="text-align: right;">77.26</td>
+<td style="text-align: right;">140.35</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td>chain</td>
+<td>ordinary Direct</td>
+<td style="text-align: right;">36.47</td>
+<td style="text-align: right;">35.23</td>
+<td style="text-align: right;">71.77</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="odd">
+<td>chain</td>
+<td>standing Direct</td>
+<td style="text-align: right;">33.48</td>
+<td style="text-align: right;">36.04</td>
+<td style="text-align: right;">69.38</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The schedules reran identical numbers of analyses at each step. General and Direct each performed 18 analyses over the local repairs and 416 on the chain. Standing can avoid traversal bookkeeping, but cannot eliminate the cascade. In this sample, the choice of binding representation had a larger effect on the chain than the choice of schedule.</p>
+<p><strong>The DefStatics row measures a different output contract.</strong> It maintains a merged map and checks global facts. The Adapton driver validates each local map against whole-program analysis for node types, error status and stale reads, excluding the enclosing let and synthetic hole. DefStatics runs its separate divergence check. Each method passed its checks on the first pass. The Adapton prototypes also get the edited definition index. The times do not establish how fast an editor maintaining all those global facts would be.</p>
+<p>The <a href="https://github.com/hazelgrove/hazel/tree/c551775ba924852fc735107f4ed9f7335658ce32/.browser17">schedule driver</a> adapts <a href="https://github.com/hazelgrove/hazel/blob/003843e50c773cb4115891fb9c432ce5127b15d5/test/Test_StaticsAdapton.re">Report 098’s source</a> in a disposable <a href="https://github.com/hazelgrove/hazel/tree/47b795d0bcce1444548b96c45b125623852b95eb">Report 017 checkout</a>. It uses Adapton-ML f9d9d54 and DefStatics 6103a92 in separate builds on the same runner. The file named dev.log17 holds the historical harness with the new engine. It is <strong>not</strong> a measurement of today’s dev. Method order rotates within the Adapton build. The sample is small and sensitive to JIT compilation and garbage collection.</p>
+<p>Run <code>python3 schedules.py schedules &gt; schedules.json</code> on the unzipped schedules artifact. <a href="schedules.json">Per-pass timings</a> · <a href="schedules.py">Summary code</a>.</p>
 <h2 id="decision">Discussion and recommendation</h2>
 <p><strong>For the Hazel team, the strongest near-term case is validated history reuse.</strong> Keep a fallback for every uncertain hit. Review the timer separately and make it possible to disable it. The narrow case for Adapton today is reducing repeated analysis when the unchanged prefix is expensive. The value of a general dependency engine grows if other clients can share that work. We have yet to measure that benefit in the editor.</p>
 <p>The costs include an OCaml dependency, retained maps and environments, equality decisions, invalidation rules and an additional lifetime to manage when documents close. A three-entry history bound does not bound the definition graph. A short post-collection heap measurement cannot rule out long-session growth. The next acceptance test should compare complete diagnostic identities and locations, types and elaborations after renames, shadowing, moved definitions, changes to module exports and probes. Include project switches and cold open, then measure time and retained memory through long sessions.</p>
