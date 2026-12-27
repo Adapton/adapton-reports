@@ -98,6 +98,14 @@ Two simpler explanations look insufficient. At 1,000 definitions, stabilizing th
 
 The evidence favors reuse inside `answer`. We have yet to isolate a benefit from Standing’s scheduling algorithm. Give DefStatics the same nested definitions, then compare ordinary repair and Standing with identical dependencies. Change an exported type as well as a literal so that some edits must propagate.
 
+### Does the cell comparison repeat on a laptop?
+
+We replayed the same 400-definition chain once on a laptop. The table again shows mean **checking / frame** in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.
+
+@@LOCAL@@
+
+The mixed assignment with Standing in the hidden cell again had the lowest checking time. The fixed run order and three successive edits leave the frame estimates sensitive to noise. [Local samples](local-cells.json) · [Replay instructions](#local-replay)
+
 ### Where could this fail?
 
 The prototype assumes fixed binding order and a narrowly defined edit. Reusing the finished result can leave intermediate maps out of date. Insertion, shadowing and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
@@ -144,5 +152,44 @@ python3 render.py
 ```
 
 Name the directories `testN` for the main and extended runs, `matchN` for matched inputs, `whyN` for phases and `swapN` for cells, replacing N with the size. [Focused checks](focused.py) · [Phase checks](phases.py) · [Cell checks](cells.py)
+
+### Local replay
+
+The laptop ran Ubuntu 24.04 on an Intel Core i7-1165G7 with 16 GB of RAM and AC power. We used Playwright 1.55.0 with its Chromium 140.0.7339.16 headless shell. The [Cells driver](https://github.com/hazelgrove/hazel/blob/bec24fe26f2838c3482a51f7fcac3802726fa101/.browser17/cost37.py) selects that browser when Google Chrome is absent from PATH. We used the same build, policy order and audits as the hosted cell experiment. All five sessions agreed on source hashes and diagnostic counts across 12 actions, including the invalid edit and its undo. All 48 cell comparisons and 165 focused parse checks passed. We keep the measurements separate from the hosted series.
+
+From a clean directory with Python, GitHub CLI and Playwright's Linux system dependencies available, cache the following inputs once. The build artifact may expire.
+
+```bash
+rev=bec24fe26f2838c3482a51f7fcac3802726fa101
+gh run download 52132792769 -R hazelgrove/hazel -n session-build
+echo '4a81c95e1027288f0b75c9fe6f4d1637498ffd25d6f16afab591aac1fc04f9cf  bundle.tgz' | sha256sum -c -
+for file in measure.py cost37.py; do
+  gh api "repos/hazelgrove/hazel/contents/.browser17/$file?ref=$rev" \
+    -H 'Accept: application/vnd.github.raw+json' > "$file"
+done
+python3 -m venv .pw
+.pw/bin/pip install playwright==1.55.0
+.pw/bin/playwright install chromium --only-shell
+```
+
+For each run use a fresh directory because the driver instruments the JavaScript in place. Set `report` to the absolute path of this report directory. The server listens only on the loopback address.
+
+```bash
+(
+  set -e
+  mkdir swap400 swap400/site
+  cd swap400
+  tar xzf ../bundle.tgz -C site
+  python3 -m http.server 8123 --bind 127.0.0.1 --directory site >serve.log 2>&1 &
+  server=$!
+  trap 'kill "$server"' EXIT
+  sleep 1
+  kill -0 "$server"
+  GAP=65 CASE=chain400 ../.pw/bin/python -u ../cost37.py >browser.log
+  python3 "$report/cells.py" . >local-cells.json
+)
+```
+
+To check the published means without running Hazel, decompress [the recorded rows](local-rows.jsonl.gz) into `swap400/rows.jsonl` and run `python3 cells.py swap400` from the report directory.
 
 The [previous edition](https://github.com/Adapton/adapton-reports/blob/9798fe8f5e8ce76f0c56062cae5da56bf5d5fc21/reports/037/README.md) preserves the earlier timer, history, scope and repair experiments with their data and reproduction instructions.

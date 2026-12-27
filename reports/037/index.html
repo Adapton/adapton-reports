@@ -241,6 +241,28 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>At 1,000 definitions the mixed assignment saved 89.4 ms of checking, yet reached the frame 7 ms later than DefStatics in both cells. A single short replay cannot resolve a frame difference that small.</p>
 <p>Two simpler explanations look insufficient. At 1,000 definitions, stabilizing the wrapper ID alone reduced hidden reanalysis from three items to two, but checking barely moved, from 110 to 108 ms. In the separate timing run, skipping a redundant semantic parse inside DefStatics changed checking from 207 to 214 ms.</p>
 <p>The evidence favors reuse inside <code>answer</code>. We have yet to isolate a benefit from Standing’s scheduling algorithm. Give DefStatics the same nested definitions, then compare ordinary repair and Standing with identical dependencies. Change an exported type as well as a literal so that some edits must propagate.</p>
+<h3 id="does-the-cell-comparison-repeat-on-a-laptop">Does the cell comparison repeat on a laptop?</h3>
+<p>We replayed the same 400-definition chain once on a laptop. The table again shows mean <strong>checking / frame</strong> in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.</p>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: right;">DefStatics / DefStatics</th>
+<th style="text-align: right;">DefStatics / Standing</th>
+<th style="text-align: right;">Standing / Standing</th>
+<th style="text-align: right;">Standing / DefStatics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="DefStatics / DefStatics" style="text-align: right;">57.9 / 400</td>
+<td data-label="DefStatics / Standing" style="text-align: right;">9.2 / 356</td>
+<td data-label="Standing / Standing" style="text-align: right;">29.6 / 411</td>
+<td data-label="Standing / DefStatics" style="text-align: right;">67.8 / 404</td>
+</tr>
+</tbody>
+</table></div>
+<p>The mixed assignment with Standing in the hidden cell again had the lowest checking time. The fixed run order and three successive edits leave the frame estimates sensitive to noise. <a href="local-cells.json">Local samples</a> · <a href="#local-replay">Replay instructions</a></p>
 <h3 id="where-could-this-fail">Where could this fail?</h3>
 <p>The prototype assumes fixed binding order and a narrowly defined edit. Reusing the finished result can leave intermediate maps out of date. Insertion, shadowing and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.</p>
 <h2 id="related-work">Related work</h2>
@@ -315,5 +337,33 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> cells.py swap<span class="pp">*</span>/ <span class="op">&gt;</span> cells.json</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> render.py</span></code></pre></div>
 <p>Name the directories <code>testN</code> for the main and extended runs, <code>matchN</code> for matched inputs, <code>whyN</code> for phases and <code>swapN</code> for cells, replacing N with the size. <a href="focused.py">Focused checks</a> · <a href="phases.py">Phase checks</a> · <a href="cells.py">Cell checks</a></p>
+<h3 id="local-replay">Local replay</h3>
+<p>The laptop ran Ubuntu 24.04 on an Intel Core i7-1165G7 with 16 GB of RAM and AC power. We used Playwright 1.55.0 with its Chromium 140.0.7339.16 headless shell. The <a href="https://github.com/hazelgrove/hazel/blob/bec24fe26f2838c3482a51f7fcac3802726fa101/.browser17/cost37.py">Cells driver</a> selects that browser when Google Chrome is absent from PATH. We used the same build, policy order and audits as the hosted cell experiment. All five sessions agreed on source hashes and diagnostic counts across 12 actions, including the invalid edit and its undo. All 48 cell comparisons and 165 focused parse checks passed. We keep the measurements separate from the hosted series.</p>
+<p>From a clean directory with Python, GitHub CLI and Playwright’s Linux system dependencies available, cache the following inputs once. The build artifact may expire.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="va">rev</span><span class="op">=</span>bec24fe26f2838c3482a51f7fcac3802726fa101</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gh</span> run download 52132792769 <span class="at">-R</span> hazelgrove/hazel <span class="at">-n</span> session-build</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&#39;4a81c95e1027288f0b75c9fe6f4d1637498ffd25d6f16afab591aac1fc04f9cf  bundle.tgz&#39;</span> <span class="kw">|</span> <span class="fu">sha256sum</span> <span class="at">-c</span> <span class="at">-</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> file <span class="kw">in</span> measure.py cost37.py<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="ex">gh</span> api <span class="st">&quot;repos/hazelgrove/hazel/contents/.browser17/</span><span class="va">$file</span><span class="st">?ref=</span><span class="va">$rev</span><span class="st">&quot;</span> <span class="dt">\</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">-H</span> <span class="st">&#39;Accept: application/vnd.github.raw+json&#39;</span> <span class="op">&gt;</span> <span class="st">&quot;</span><span class="va">$file</span><span class="st">&quot;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .pw</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="ex">.pw/bin/pip</span> install playwright==1.55.0</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="ex">.pw/bin/playwright</span> install chromium <span class="at">--only-shell</span></span></code></pre></div>
+<p>For each run use a fresh directory because the driver instruments the JavaScript in place. Set <code>report</code> to the absolute path of this report directory. The server listens only on the loopback address.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">set</span> <span class="at">-e</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mkdir</span> swap400 swap400/site</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">cd</span> swap400</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tar</span> xzf ../bundle.tgz <span class="at">-C</span> site</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> <span class="at">-m</span> http.server 8123 <span class="at">--bind</span> 127.0.0.1 <span class="at">--directory</span> site <span class="op">&gt;</span>serve.log <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">&amp;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="va">server</span><span class="op">=</span><span class="va">$!</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="bu">trap</span> <span class="st">&#39;kill &quot;$server&quot;&#39;</span> EXIT</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sleep</span> 1</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="bu">kill</span> <span class="at">-0</span> <span class="st">&quot;</span><span class="va">$server</span><span class="st">&quot;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="va">GAP</span><span class="op">=</span>65 <span class="va">CASE</span><span class="op">=</span>chain400 <span class="ex">../.pw/bin/python</span> <span class="at">-u</span> ../cost37.py <span class="op">&gt;</span>browser.log</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> <span class="st">&quot;</span><span class="va">$report</span><span class="st">/cells.py&quot;</span> . <span class="op">&gt;</span>local-cells.json</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="kw">)</span></span></code></pre></div>
+<p>To check the published means without running Hazel, decompress <a href="local-rows.jsonl.gz">the recorded rows</a> into <code>swap400/rows.jsonl</code> and run <code>python3 cells.py swap400</code> from the report directory.</p>
 <p>The <a href="https://github.com/Adapton/adapton-reports/blob/9798fe8f5e8ce76f0c56062cae5da56bf5d5fc21/reports/037/README.md">previous edition</a> preserves the earlier timer, history, scope and repair experiments with their data and reproduction instructions.</p>
 </main></body></html>

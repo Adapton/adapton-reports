@@ -81,7 +81,9 @@ for i, (key, label) in enumerate(zip(order, pairs)):
 svg = '\n'.join(svg + ['</g></svg>']) + '\n'
 Path('swap.svg').write_text(svg)
 
+local = data('local-cells')['400']
 fields = {
+    'LOCAL': table(pairs, [[f"{local[k]['statics']:.1f} / {local[k]['frame']:.0f}" for k in order]]),
     'PRIMARY': table(['Definitions', 'Start · DefStatics', 'Start · Standing (full)',
                       'Start · Standing (focused)', 'End · DefStatics', 'End · Standing (fallback)'], primary),
     'MATCHED': table(['Definitions', 'DefStatics', 'Focused DefStatics', 'Focused Standing'], controls),
