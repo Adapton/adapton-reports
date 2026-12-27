@@ -1,4 +1,4 @@
-### What happens with the same editor and timer?
+### Earlier control with the same editor and timer
 
 **DefStatics finished all 12 paired mixed sessions sooner than either alternative.** On the three repository examples, Adapton reduced measured statics work by 20% relative to the whole checker. DefStatics reduced it by 40%. The difference between DefStatics and Adapton was 6.7 ms of statics work and 7.2 ms from last key to diagnostics per forward action.
 
@@ -21,7 +21,7 @@ The statics gap was consistent across the three programs. The mixed-session adva
 | Grouping | 37.69 | 22.10 | 28.51 | 297 / 336 |
 | Generated chain | 15.21 | 9.29 | 14.33 | 2,700 / 2,727 |
 
-**Why can nearly every request hit and still lose?** The separate chain contains 100 definitions. We change the final literal in `b49 + 5`, leaving the definitions untouched. At forced refreshes the Adapton counters recorded 2,700 avoided evaluations out of 2,727 requests. Hazel still walks the enclosing lets, requests the answers and completes each scope. The measurements do not identify which step dominates. A useful next test is to count and time those steps separately, then try retaining a complete prefix result at a stable boundary. Preserve the body-dependent warnings and diagnostics when reusing it.
+**Why can nearly every request hit and still lose?** The separate chain contains 100 definitions. We change the final literal in `b49 + 5`, leaving the definitions untouched. At forced refreshes the Adapton counters recorded 2,700 avoided evaluations out of 2,727 requests. Hazel still walks the enclosing lets, requests the answers and completes each scope. This result motivated the profiling and prefix experiments above.
 
 All 648 recorded actions matched the reference for each program on keystrokes, source hash and both cells’ diagnostic counts. We also checked the compositional path markers and memo counters. This is evidence for these end-of-program edits. It does not validate arbitrary edits or equivalence of the full type maps.
 

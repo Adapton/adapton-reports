@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. In a separate fixed-order replay, Standing reduced setup time, with mixed effects on later repairs. In the same editor with the same timer, Modular Editors’ DefStatics finished ahead of both the whole checker and the Adapton prototype. We recommend testing each change independently.
+Hazel can reuse an earlier answer on undo, reuse unchanged definitions as you type, or change when it asks for diagnostics. These choices solve different problems. Our Chrome replays show a clear benefit from validated history reuse. Per-definition Adapton reduces checker work on late edits, but much of the wait is elsewhere. Adaptive scheduling shortens some waits and can make the browser busier. In a separate fixed-order replay, Standing reduced setup time, with mixed effects on later repairs. With the editor and timer held fixed, DefStatics retained a clear advantage in statics work. Mixed-session times were close across the incremental modes. Neither prefix reuse nor Standing materially improved them. We recommend testing each change independently.
 
 ## Introduction
 
@@ -67,6 +67,8 @@ At 50 ms, actual median key spacing grew from 68 to 133 ms. At 100 ms, the ADT p
 
 [Modular Editors #2469](https://github.com/hazelgrove/hazel/pull/2469) is a serious alternative. [DefStatics](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re) tracks which items use changed bindings, can analyze individual module members and maintains a merged editor result. Its specialized invalidation logic is valuable when an early edit leaves many later definitions independent. Adapton offers a reusable engine for dependency tracking, but the integration still has to choose safe names, inputs and output boundaries.
 
+@@PREFIX@@
+
 @@MOD@@
 
 ## Does Standing demand help? {#standing}
@@ -89,7 +91,7 @@ The costs include an OCaml dependency, retained maps and environments, equality 
 
 ## Conclusion
 
-Keep the history fast path and the checker experiment independently reviewable. Keep DefStatics as the leading checker for these workloads. For Adapton, target the work that remains even when almost all binding requests hit. An editor adoption decision needs evidence that the same answers arrive sooner without unacceptable CPU or memory costs.
+Keep the history fast path and the checker experiment independently reviewable. Keep DefStatics as the leading checker for these workloads. For Adapton, identify which binding misses still consume the most time before investing further in scheduling. An editor adoption decision needs evidence that the same answers arrive sooner without unacceptable CPU or memory costs.
 
 ## Reproduction and implementation notes {#reproduction}
 

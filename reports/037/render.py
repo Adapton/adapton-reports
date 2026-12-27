@@ -50,9 +50,23 @@ Whole and last are medians. The p95 is the nearest-rank last-key latency. Calls 
 Each row covers 18 bursts. The driver pauses after the browser accepts a key. Actual gap is median keydown spacing. Frame is median time to the edit’s double animation callback. A blocked main thread can stretch both. No Chrome processes exited during these bursts. One exited during another action, so mixed CPU can undercount.
 
 The color example recorded **zero memo requests**. It tests scheduling and fallback behavior and supplies no evidence of definition reuse. The ADT example recorded reuse. Per-program calls and counts are available in [stress.json](stress.json)."""
+def gapplot(key,title,scale):
+ rows=data('spines')['examples']
+ base=rows['DefStatics'][key]
+ svg=[f'<svg viewBox="0 0 440 190" role="img" aria-label="{title}"><text x="16" y="27" font-weight="bold">{title}</text>']
+ for i,(arm,label) in enumerate([('Adapton','Binding memos'),('Prefix','Prefix'),('Standing','Standing')]):
+  x=100*(rows[arm][key]/base-1)
+  y=50+i*37
+  w=207*x/scale
+  svg.append(f'<text x="16" y="{y+15}">{label}</text><rect x="145" y="{y}" width="{w:.2f}" height="19" rx="3" fill="#238574"/><text x="{153+w:.2f}" y="{y+15}">+{x:.1f}%</text>')
+ svg.append(f'<path d="M145 43V155H352" fill="none" stroke="currentColor"/><text x="145" y="177" text-anchor="middle">0%</text><text x="352" y="177" text-anchor="middle">{scale}%</text></svg>')
+ return ''.join(svg)
+pair37='<div class="charts">'+gapplot('forward_stats_ms','Forward statics vs DefStatics',35)+gapplot('mixed_s','Mixed session vs DefStatics',3)+'</div>'
+
 doc=Path('draft.md').read_text().replace('@@STRESS@@',stress)
-for tag in ['world','mod','standing','repro']:
+for tag in ['world','prefix','mod','standing','repro']:
  doc=doc.replace('@@'+tag.upper()+'@@',Path(tag+'.md').read_text() if Path(tag+'.md').exists() else '')
+doc=doc.replace('@@GAPS@@',pair37+'\n\n*Each bar shows the percentage above DefStatics on the three repository programs. The two plots have different scales.*')
 Path('README.md').write_text(re.sub(r'<div class="charts">.*?</div>\n\n\*Each bar.*?\*','',doc).replace(' {#modular}','').replace(' {#standing}','').replace(' {#decision}','').replace(' {#reproduction}','').replace('(#modular)','(#modular-editors-and-defstatics)').replace('(#standing)','(#does-standing-demand-help)').replace('(#decision)','(#discussion-and-recommendation)').replace('(#reproduction)','(#reproduction-and-implementation-notes)').replace('](../036/)','](https://adapton.github.io/adapton-reports/036/)'))
 html=subprocess.check_output(['pandoc','-f','markdown+raw_html-simple_tables','-t','html5','--wrap=none'],input=doc,text=True)
 html=re.sub('<colgroup>.*?</colgroup>','',html,flags=re.S).replace('<table>','<div class="scroll"><table>').replace('</table>','</table></div>')
