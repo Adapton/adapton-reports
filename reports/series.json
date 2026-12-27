@@ -317,9 +317,9 @@
     "n": 37,
     "wip": true,
     "title": "What should Hazel reuse when you edit a program?",
-    "subtitle": "Per-definition checking, history reuse and the cost of earlier diagnostics",
-    "date": "2026-12-26",
+    "subtitle": "Reusing syntax and type-checking work inside hidden tests",
+    "date": "2026-12-27",
     "kind": "Implementation report",
-    "blurb": "Replay edits in Chrome and separate the cost of checking from the wait for diagnostics. Compare Adapton with Modular Editors’ DefStatics and test how Standing demand changes repair costs."
+    "blurb": "Hazel checks a student’s program on its own and inside hidden tests. Follow a change to a single literal, then swap the checker in each cell to see which work the editor can save."
   }
 ]

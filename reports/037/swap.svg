@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="260" viewBox="0 0 540 260" role="img" aria-labelledby="swap-title">
+<title id="swap-title">Mean checking time for first-literal edits at 1,500 definitions</title>
+<rect width="540" height="260" fill="#f3f7f6" rx="10"/>
+<g fill="#16323a" font-family="sans-serif" font-size="16">
+<text x="16" y="30" font-weight="bold">Checking time (ms) · 1,500 definitions</text>
+<text x="16" y="61">Visible / Hidden</text>
+<path d="M194 72V242" stroke="#b3c6c5"/><text x="194" y="61" text-anchor="middle">0</text>
+<path d="M294 72V242" stroke="#b3c6c5"/><text x="294" y="61" text-anchor="middle">100</text>
+<path d="M394 72V242" stroke="#b3c6c5"/><text x="394" y="61" text-anchor="middle">200</text>
+<path d="M494 72V242" stroke="#b3c6c5"/><text x="494" y="61" text-anchor="middle">300</text>
+<text x="16" y="101">DefStatics / DefStatics</text><rect x="194" y="85" width="193.83" height="22" rx="3" fill="#687e91"/><text x="395.83" y="101">193.8</text>
+<text x="16" y="142">DefStatics / Standing</text><rect x="194" y="126" width="24.03" height="22" rx="3" fill="#04735e"/><text x="226.03" y="142">24.0</text>
+<text x="16" y="183">Standing / Standing</text><rect x="194" y="167" width="80.7" height="22" rx="3" fill="#687e91"/><text x="282.70" y="183">80.7</text>
+<text x="16" y="224">Standing / DefStatics</text><rect x="194" y="208" width="261.97" height="22" rx="3" fill="#687e91"/><text x="463.97" y="224">262.0</text>
+</g></svg>

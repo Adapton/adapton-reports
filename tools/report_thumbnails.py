@@ -31,11 +31,15 @@ def thumbnail(number):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
     if number==37:
-        text(150,26,'Hazel · diagnostics',17)
-        # Report 037, stress sessions. Seconds of active time.
-        for y,label,w,c in [(65,'dev',198,violet),(109,'Fixed',166,teal),(153,'Adaptive',152,teal)]:
-            text(49,y+4,label,14,c)
-            rect(94,y-9,w,18,c,4)
+        text(150,24,'Checking time · ms',16)
+        text(150,46,'1,500 definitions · first literal',13)
+        # Visible / hidden checker, Report 037 cells.json.
+        for y,label,ms,c in [(73,'DefStatics / DefStatics',193.8,violet),
+                             (110,'DefStatics / Standing',24.0,teal),
+                             (147,'Standing / Standing',80.7,violet)]:
+            text(93,y,label,13)
+            rect(16,y+6,ms,10,c,3)
+            text(260,y+4,ms,14,c)
     elif number==36:
         # Report 036, opening through edit 3200, sampled every 40 edits.
         text(150,26,'v9 · Hybrid Adapton',16)
