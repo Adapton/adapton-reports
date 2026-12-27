@@ -2,11 +2,11 @@
 
 **Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026**
 
-[Results](#results) · [DefStatics](#modular) · [Standing](#standing) · [Recommendation](#decision) · [Reproduction](#reproduction)
+[Results](#results) · [DefStatics](#modular) · [Larger chains](#can-an-early-edit-stop-at-the-first-binding) · [Standing](#standing) · [Recommendation](#decision) · [Reproduction](#reproduction)
 
 ## Abstract
 
-How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Standing helped some scope workloads, with mixed results across runs. In Chrome, exposing nested bindings reduced repeated work on late edits. A type-preserving edit near the beginning of a longer chain made both loop schedules much slower than DefStatics. Profiling traced most of that delay to equality checks on accumulated results. Signaling fresh step results immediately removed the multi-second stall. Replaying map writes then let Hazel reuse nearly all binding analyses on this chain. DefStatics still reached the screen sooner on early edits. We would keep DefStatics as the reference for forward edits while narrowing the dependencies of the Adapton prototype.
+How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Standing helped some scope workloads, with mixed results across runs. In Chrome, comparing accumulated results made both loop schedules slow on early edits. Dropping those comparisons removed the stall. DefStatics still led when Standing replayed every binding’s writes. Standing moved ahead on early edits when it could reuse the finished body of a chain. The diagnostic payloads and elaborated expressions agreed in both editor cells on the tested traces. The optimization assumes a fixed binding order and still compares the unchanged syntax.
 
 ## Introduction
 
@@ -85,6 +85,8 @@ At 50 ms, actual median key spacing grew from 68 to 133 ms. At 100 ms, the ADT p
 
 **Change the comparison first.** Keep equality on the small syntax inputs. For this chain, it was cheaper to propagate a fresh step than to walk its accumulated result to discover that it had changed. The same policy can waste work where equality often stops propagation. Measure that tradeoff before changing the library default.
 
+**Keep the finished answer when its inputs agree.** The structural check paid off on early edits even though it can scan the unchanged body. The next step is to preserve subtree identity in the parser and test arbitrary subsequent edits against current prefix maps. This experiment holds Standing fixed across the two reuse strategies. It cannot attribute their difference to the scheduler.
+
 **Keep validated history reuse independently reviewable.** Retain a fallback for uncertain hits and test timer changes separately. For forward editing, require a comparison on large inputs with the same editor outputs before choosing a checker. A faster scope lookup is useful only to the extent that it reduces work on the path to a visible answer.
 
 The costs include an OCaml dependency, retained maps and environments, equality decisions, invalidation rules and an additional lifetime to manage when documents close. A three-entry history bound does not bound the definition graph. A short post-collection heap measurement cannot rule out long-session growth. The next acceptance test should compare complete diagnostic identities and locations, types and elaborations after renames, shadowing, moved definitions, changes to module exports and probes. Include project switches and cold open, then measure time and retained memory through long sessions.
@@ -97,7 +99,7 @@ The costs include an OCaml dependency, retained maps and environments, equality 
 
 ## Conclusion
 
-The editor and the scope benchmark answer different questions. In the editor, the most expensive operation on an early edit was comparing accumulated results. After removing that cost, we could reuse nearly all individual binding analyses by separating their writes from the incoming map. Validating every binding and replaying its writes still left DefStatics ahead on the early edit. Choosing a checker for Hazel still requires complete diagnostics and elaboration on large programs, including edits that change which definitions are visible.
+The editor and the scope benchmark answer different questions. In the editor, the most expensive operation on an early edit was comparing accumulated results. After removing that cost, we could reuse nearly all individual binding analyses by separating their writes from the incoming map. Replaying each write still left DefStatics ahead. Reusing the finished body let Standing reach the screen sooner on early edits to the generated chain. The two checkers agreed on diagnostic payloads and elaborations for those traces. Choosing a checker for Hazel still requires edits that change which definitions are visible and tests of the cost of opening large programs.
 
 ## Reproduction and implementation notes {#reproduction}
 

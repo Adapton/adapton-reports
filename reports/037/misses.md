@@ -137,3 +137,55 @@ The same ten actions and two rotations per mode gave 60 matching source and diag
 
 [Follow-up measurements](chain37.json) · Run `python3 repair37.py sessions-chain400-65 --chain` on the follow-up artifact.
 
+### Can an early edit stop at the first binding?
+
+In the [400-definition pilot](https://github.com/hazelgrove/hazel/actions/runs/52147970540), Standing evaluated the edited binding twice, once per pass, and the hidden-test wrapper once. The earlier version also replayed 798 unchanged bindings. **The cutoff removed all 798 replays.** Both variants matched DefStatics on the diagnostics and elaboration of both cells after each of the ten actions.
+
+The cutoff keeps the previous step output when the first binding still exports the same scope. It checks the incoming context, ancestors, probe and filter state, and binder as well. It replaces the old binding’s entries in the final information map with the new writes. This updates the editor’s answer while allowing the successor to keep its input. The optimization is specific to the fixed chain and first-literal edit. Intermediate prefix maps can still refer to the previous version. An arbitrary later edit would need a current prefix or a fallback.
+
+The [scale experiment](https://github.com/hazelgrove/hazel/actions/runs/52148312998) compares DefStatics with two Standing variants. **Replay** is the corrected write log above. **Cutoff** also attempts to reuse the finished body of the first binding. If the parser preserves the body object, the driver can submit only the first binding. If the cutoff succeeds and the expected type also agrees, it can patch the finished body map and skip the recursive walk. A step cutoff and a finished-body hit are counted separately.
+
+#### What we checked
+
+The first pass runs Replay, Cutoff and DefStatics in separate Chrome contexts. After each timed frame in each Standing session, we also run DefStatics on the same parsed, stitched input with the same settings and probes. This avoids comparing unrelated syntax IDs across parses. For the user cell and hidden tests separately, we compare the ordered error and warning IDs, node kinds, error marks and warning payloads, and the entire elaborated expression including its IDs. A missing diagnostic, absent cell or difference in either tree fails the validation script. The independent DefStatics session checks that the browser received the same keys and source and reported the same counts.
+
+The second pass reverses the order and omits the extra checker calls. Each session appends digits to the final expression, then to the first literal. Each location has three forward actions, one undo and one redo. The tables use the second pass only. Each elapsed time runs from the last key to the recorded frame, including the timer. These are small samples on separate runners per size. Compare modes within a size. Neither a whole information-map equality test nor a general proof about other edit sequences follows from these checks.
+
+#### Removing the downstream write replay
+
+Times are means in milliseconds, **checking / last key to frame**. History combines the four undos and redos. Heap is JavaScript heap after collection at session end. The 400-definition sessions also include an invalid edit and recovery before heap collection. Compare memory within each size only.
+
+| Definitions | Mode | First ms | Final ms | History ms | Heap MiB |
+|---:|---|---:|---:|---:|---:|
+| 400 | DefStatics | 51.8 / 491 | 63.9 / 640 | 61.2 / 436 | 158.6 |
+| 400 | Replay | 65.2 / 498 | 56.5 / 656 | 57.9 / 425 | 155.6 |
+| 400 | Cutoff | 54.2 / 497 | 58.9 / 671 | 54.3 / 424 | 155.5 |
+| 1,000 | DefStatics | 126.2 / 759 | 139.1 / 901 | 142.0 / 740 | 150.7 |
+| 1,000 | Replay | 183.6 / 837 | 161.1 / 1043 | 160.4 / 781 | 140.5 |
+| 1,000 | Cutoff | 145.6 / 826 | 152.5 / 987 | 145.8 / 794 | 140.1 |
+
+At 1,000 definitions, a first-literal edit went from 1,998 downstream replays to zero. Both Standing modes still evaluated the changed binding in each pass and the wrapper once. The cutoff saved 38 ms of checking on average. DefStatics still reached the frame about 67 ms earlier. The parser supplied a different body object, so object identity alone never let us reuse the finished body on these edits.
+
+#### Reusing the finished body
+
+The [next replay](https://github.com/hazelgrove/hazel/actions/runs/52149037909) compares the body’s syntax and IDs structurally. It pays for that check on the timed path. This permits a hit even if the parser reconstructed an equivalent tree. On a hit, Standing skips collecting the remaining bindings, putting their inputs and recursively finishing the body. It replaces the changed binding’s entries in the saved body map and finishes the first expression again. We ran the [larger cases](https://github.com/hazelgrove/hazel/actions/runs/52149504208) separately.
+
+| Definitions | Mode | First ms | Final ms | History ms | Heap MiB |
+|---:|---|---:|---:|---:|---:|
+| 400 | DefStatics | 45.2 / 447 | 48.8 / 565 | 45.4 / 361 | 158.6 |
+| 400 | Structural | 32.0 / 438 | 50.4 / 490 | 39.4 / 344 | 153.7 |
+| 1,000 | DefStatics | 126.6 / 766 | 142.0 / 921 | 133.9 / 777 | 150.7 |
+| 1,000 | Structural | 90.0 / 738 | 136.5 / 890 | 111.2 / 725 | 133.1 |
+| 1,500 | DefStatics | 468.8 / 1756 | 497.5 / 2067 | 463.2 / 1810 | 191.8 |
+| 1,500 | Structural | 207.1 / 1537 | 382.6 / 1973 | 294.0 / 1650 | 165.4 |
+
+At 1,500 definitions, the three early checks took 199–216 ms with Standing and 438–486 ms with DefStatics. The mean time to the frame decreased by 219 ms, but still exceeded a second and a half. At 1,000 definitions, Standing checked the early edit in 90.0 ms against 126.6 ms for DefStatics. The mean frame arrived 27.5 ms earlier. At 400 definitions the checking advantage was 13.3 ms and the frame advantage was 8.9 ms. These are comparisons within the same job. The two experiments used separate runners, so subtracting one experiment’s time from the other would mix the optimization with the runner change.
+
+**The repair still has size-dependent costs.** A structural comparison can read the whole unchanged body. The wrapper, diagnostic collection and browser pipeline also remain. These timings do not establish constant-time editing. A stable identity for an unchanged subtree, maintained during parsing, could let the checker skip that comparison.
+
+#### Equivalence on the replayed edits
+
+All **152 cell comparisons** in the two scale tables agreed on the complete diagnostic lists and elaborated expressions. The 400-definition trace includes a deliberately invalid token. It raised the user error count from zero to one and the hidden error count from one to two. Undo restored the earlier diagnostics. Both actions forced all 801 binding analyses in the structural variant. The performance means above exclude those two actions. The traces contain no warnings, so they do not exercise a nonempty warning payload. Moves, shadowing, new bindings and general type changes remain open.
+
+[Cutoff driver](https://github.com/hazelgrove/hazel/blob/9819acfe95db63ee264ccbaf634a9b36b9052081/.browser17/cost37.py) · [Structural driver](https://github.com/hazelgrove/hazel/blob/911d81e5ad3547af7e31591f60d6840a68fa496e/.browser17/cost37.py) · [Cutoff results](cutoff.json) · [Structural results](suffix.json) · [Validation](cutoff.py). Run `python3 cutoff.py` with the unpacked artifact directories from the first experiment as arguments. For the structural runs, add `--structural` and supply those directories separately. The checker requires each session, compares the full action sequence, and rejects any failed cell comparison.
+

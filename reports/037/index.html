@@ -19,9 +19,9 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </style></head><body><main><p><a href="../">← Adapton reports</a></p>
 <h1 id="what-should-hazel-reuse-when-you-edit-a-program">What should Hazel reuse when you edit a program?</h1>
 <p><strong>Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026</strong></p>
-<p><a href="#results">Results</a> · <a href="#modular">DefStatics</a> · <a href="#standing">Standing</a> · <a href="#decision">Recommendation</a> · <a href="#reproduction">Reproduction</a></p>
+<p><a href="#results">Results</a> · <a href="#modular">DefStatics</a> · <a href="#can-an-early-edit-stop-at-the-first-binding">Larger chains</a> · <a href="#standing">Standing</a> · <a href="#decision">Recommendation</a> · <a href="#reproduction">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
-<p>How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Standing helped some scope workloads, with mixed results across runs. In Chrome, exposing nested bindings reduced repeated work on late edits. A type-preserving edit near the beginning of a longer chain made both loop schedules much slower than DefStatics. Profiling traced most of that delay to equality checks on accumulated results. Signaling fresh step results immediately removed the multi-second stall. Replaying map writes then let Hazel reuse nearly all binding analyses on this chain. DefStatics still reached the screen sooner on early edits. We would keep DefStatics as the reference for forward edits while narrowing the dependencies of the Adapton prototype.</p>
+<p>How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Standing helped some scope workloads, with mixed results across runs. In Chrome, comparing accumulated results made both loop schedules slow on early edits. Dropping those comparisons removed the stall. DefStatics still led when Standing replayed every binding’s writes. Standing moved ahead on early edits when it could reuse the finished body of a chain. The diagnostic payloads and elaborated expressions agreed in both editor cells on the tested traces. The optimization assumes a fixed binding order and still compares the unchanged syntax.</p>
 <h2 id="introduction">Introduction</h2>
 <p>Imagine finishing an example about algebraic data types. You type <code>response</code> into the final hole, erase it, and type <code>true</code>. Earlier type declarations still mean the same thing. Rechecking them takes time, but changing their checker cannot remove the pause before Hazel starts. Now undo the edit. Hazel may already have everything it needs to show the previous diagnostics.</p>
 <p>What does reuse save inside the checker? How much reaches the editor? Does a faster response to the last key come at the expense of the keys before it? And when the editor keeps asking for the same result, is there a cheaper way to schedule repairs?</p>
@@ -1144,6 +1144,148 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p><strong>Each early edit reused 798 binding analyses and ran three.</strong> In each Standing variant, the six early edits produced 4,788 hits and 18 evaluations. The edited definition in each of the two passes missed on the definition expression (field 9). The wrapper still ran. The other bindings still had to validate inputs and replay writes. Skipping analysis for nearly every binding did not make repair constant-time. Against Standing with the full context, DefStatics led by 13.8 ms in checking and 18.6 ms at the frame.</p>
 <p>The same ten actions and two rotations per mode gave 60 matching source and diagnostic-count checkpoints. DefStatics itself ran faster here than in the preceding run, so compare times within each table. The previous trial with zero hits and this trial with 798 hits establish a change in reuse. A matched run with both log implementations would be needed to attribute a timing difference to that change alone.</p>
 <p><a href="chain37.json">Follow-up measurements</a> · Run <code>python3 repair37.py sessions-chain400-65 --chain</code> on the follow-up artifact.</p>
+<h3 id="can-an-early-edit-stop-at-the-first-binding">Can an early edit stop at the first binding?</h3>
+<p>In the <a href="https://github.com/hazelgrove/hazel/actions/runs/52147970540">400-definition pilot</a>, Standing evaluated the edited binding twice, once per pass, and the hidden-test wrapper once. The earlier version also replayed 798 unchanged bindings. <strong>The cutoff removed all 798 replays.</strong> Both variants matched DefStatics on the diagnostics and elaboration of both cells after each of the ten actions.</p>
+<p>The cutoff keeps the previous step output when the first binding still exports the same scope. It checks the incoming context, ancestors, probe and filter state, and binder as well. It replaces the old binding’s entries in the final information map with the new writes. This updates the editor’s answer while allowing the successor to keep its input. The optimization is specific to the fixed chain and first-literal edit. Intermediate prefix maps can still refer to the previous version. An arbitrary later edit would need a current prefix or a fallback.</p>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52148312998">scale experiment</a> compares DefStatics with two Standing variants. <strong>Replay</strong> is the corrected write log above. <strong>Cutoff</strong> also attempts to reuse the finished body of the first binding. If the parser preserves the body object, the driver can submit only the first binding. If the cutoff succeeds and the expected type also agrees, it can patch the finished body map and skip the recursive walk. A step cutoff and a finished-body hit are counted separately.</p>
+<h4 id="what-we-checked">What we checked</h4>
+<p>The first pass runs Replay, Cutoff and DefStatics in separate Chrome contexts. After each timed frame in each Standing session, we also run DefStatics on the same parsed, stitched input with the same settings and probes. This avoids comparing unrelated syntax IDs across parses. For the user cell and hidden tests separately, we compare the ordered error and warning IDs, node kinds, error marks and warning payloads, and the entire elaborated expression including its IDs. A missing diagnostic, absent cell or difference in either tree fails the validation script. The independent DefStatics session checks that the browser received the same keys and source and reported the same counts.</p>
+<p>The second pass reverses the order and omits the extra checker calls. Each session appends digits to the final expression, then to the first literal. Each location has three forward actions, one undo and one redo. The tables use the second pass only. Each elapsed time runs from the last key to the recorded frame, including the timer. These are small samples on separate runners per size. Compare modes within a size. Neither a whole information-map equality test nor a general proof about other edit sequences follows from these checks.</p>
+<h4 id="removing-the-downstream-write-replay">Removing the downstream write replay</h4>
+<p>Times are means in milliseconds, <strong>checking / last key to frame</strong>. History combines the four undos and redos. Heap is JavaScript heap after collection at session end. The 400-definition sessions also include an invalid edit and recovery before heap collection. Compare memory within each size only.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Definitions</th>
+<th>Mode</th>
+<th style="text-align: right;">First ms</th>
+<th style="text-align: right;">Final ms</th>
+<th style="text-align: right;">History ms</th>
+<th style="text-align: right;">Heap MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td>DefStatics</td>
+<td style="text-align: right;">51.8 / 491</td>
+<td style="text-align: right;">63.9 / 640</td>
+<td style="text-align: right;">61.2 / 436</td>
+<td style="text-align: right;">158.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">400</td>
+<td>Replay</td>
+<td style="text-align: right;">65.2 / 498</td>
+<td style="text-align: right;">56.5 / 656</td>
+<td style="text-align: right;">57.9 / 425</td>
+<td style="text-align: right;">155.6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td>Cutoff</td>
+<td style="text-align: right;">54.2 / 497</td>
+<td style="text-align: right;">58.9 / 671</td>
+<td style="text-align: right;">54.3 / 424</td>
+<td style="text-align: right;">155.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td>DefStatics</td>
+<td style="text-align: right;">126.2 / 759</td>
+<td style="text-align: right;">139.1 / 901</td>
+<td style="text-align: right;">142.0 / 740</td>
+<td style="text-align: right;">150.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,000</td>
+<td>Replay</td>
+<td style="text-align: right;">183.6 / 837</td>
+<td style="text-align: right;">161.1 / 1043</td>
+<td style="text-align: right;">160.4 / 781</td>
+<td style="text-align: right;">140.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td>Cutoff</td>
+<td style="text-align: right;">145.6 / 826</td>
+<td style="text-align: right;">152.5 / 987</td>
+<td style="text-align: right;">145.8 / 794</td>
+<td style="text-align: right;">140.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 1,000 definitions, a first-literal edit went from 1,998 downstream replays to zero. Both Standing modes still evaluated the changed binding in each pass and the wrapper once. The cutoff saved 38 ms of checking on average. DefStatics still reached the frame about 67 ms earlier. The parser supplied a different body object, so object identity alone never let us reuse the finished body on these edits.</p>
+<h4 id="reusing-the-finished-body">Reusing the finished body</h4>
+<p>The <a href="https://github.com/hazelgrove/hazel/actions/runs/52149037909">next replay</a> compares the body’s syntax and IDs structurally. It pays for that check on the timed path. This permits a hit even if the parser reconstructed an equivalent tree. On a hit, Standing skips collecting the remaining bindings, putting their inputs and recursively finishing the body. It replaces the changed binding’s entries in the saved body map and finishes the first expression again. We ran the <a href="https://github.com/hazelgrove/hazel/actions/runs/52149504208">larger cases</a> separately.</p>
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: right;">Definitions</th>
+<th>Mode</th>
+<th style="text-align: right;">First ms</th>
+<th style="text-align: right;">Final ms</th>
+<th style="text-align: right;">History ms</th>
+<th style="text-align: right;">Heap MiB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">400</td>
+<td>DefStatics</td>
+<td style="text-align: right;">45.2 / 447</td>
+<td style="text-align: right;">48.8 / 565</td>
+<td style="text-align: right;">45.4 / 361</td>
+<td style="text-align: right;">158.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">400</td>
+<td>Structural</td>
+<td style="text-align: right;">32.0 / 438</td>
+<td style="text-align: right;">50.4 / 490</td>
+<td style="text-align: right;">39.4 / 344</td>
+<td style="text-align: right;">153.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,000</td>
+<td>DefStatics</td>
+<td style="text-align: right;">126.6 / 766</td>
+<td style="text-align: right;">142.0 / 921</td>
+<td style="text-align: right;">133.9 / 777</td>
+<td style="text-align: right;">150.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,000</td>
+<td>Structural</td>
+<td style="text-align: right;">90.0 / 738</td>
+<td style="text-align: right;">136.5 / 890</td>
+<td style="text-align: right;">111.2 / 725</td>
+<td style="text-align: right;">133.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1,500</td>
+<td>DefStatics</td>
+<td style="text-align: right;">468.8 / 1756</td>
+<td style="text-align: right;">497.5 / 2067</td>
+<td style="text-align: right;">463.2 / 1810</td>
+<td style="text-align: right;">191.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1,500</td>
+<td>Structural</td>
+<td style="text-align: right;">207.1 / 1537</td>
+<td style="text-align: right;">382.6 / 1973</td>
+<td style="text-align: right;">294.0 / 1650</td>
+<td style="text-align: right;">165.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 1,500 definitions, the three early checks took 199–216 ms with Standing and 438–486 ms with DefStatics. The mean time to the frame decreased by 219 ms, but still exceeded a second and a half. At 1,000 definitions, Standing checked the early edit in 90.0 ms against 126.6 ms for DefStatics. The mean frame arrived 27.5 ms earlier. At 400 definitions the checking advantage was 13.3 ms and the frame advantage was 8.9 ms. These are comparisons within the same job. The two experiments used separate runners, so subtracting one experiment’s time from the other would mix the optimization with the runner change.</p>
+<p><strong>The repair still has size-dependent costs.</strong> A structural comparison can read the whole unchanged body. The wrapper, diagnostic collection and browser pipeline also remain. These timings do not establish constant-time editing. A stable identity for an unchanged subtree, maintained during parsing, could let the checker skip that comparison.</p>
+<h4 id="equivalence-on-the-replayed-edits">Equivalence on the replayed edits</h4>
+<p>All <strong>152 cell comparisons</strong> in the two scale tables agreed on the complete diagnostic lists and elaborated expressions. The 400-definition trace includes a deliberately invalid token. It raised the user error count from zero to one and the hidden error count from one to two. Undo restored the earlier diagnostics. Both actions forced all 801 binding analyses in the structural variant. The performance means above exclude those two actions. The traces contain no warnings, so they do not exercise a nonempty warning payload. Moves, shadowing, new bindings and general type changes remain open.</p>
+<p><a href="https://github.com/hazelgrove/hazel/blob/9819acfe95db63ee264ccbaf634a9b36b9052081/.browser17/cost37.py">Cutoff driver</a> · <a href="https://github.com/hazelgrove/hazel/blob/911d81e5ad3547af7e31591f60d6840a68fa496e/.browser17/cost37.py">Structural driver</a> · <a href="cutoff.json">Cutoff results</a> · <a href="suffix.json">Structural results</a> · <a href="cutoff.py">Validation</a>. Run <code>python3 cutoff.py</code> with the unpacked artifact directories from the first experiment as arguments. For the structural runs, add <code>--structural</code> and supply those directories separately. The checker requires each session, compares the full action sequence, and rejects any failed cell comparison.</p>
 <h3 id="how-close-did-prefix-reuse-and-standing-get">How close did prefix reuse and Standing get?</h3>
 <p><strong>On the three repository programs, Adapton finished a mixed session within 2.1% of DefStatics in all three configurations. The statics calculation itself took 31–33% longer.</strong> Holding the editor and delay fixed makes both observations possible. The browser spends much of each action outside statics. A small end-to-end difference does not establish checker parity.</p>
 <p>We reran all modes in one <a href="https://github.com/hazelgrove/hazel/actions/runs/52121591489">Chrome release build</a> of <a href="https://github.com/hazelgrove/hazel/tree/6103a927accab1f916c0cec6c743e875be6dda06">Modular Editors 6103a92</a> with <a href="https://github.com/Adapton/adapton-ml/tree/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0">Adapton-ML f9d9d54</a>. Each program ran on one runner. We rotated five modes over five trials, with fresh Chrome contexts, the branch’s unchanged debounce and history, and a requested 65 ms pause between keys. The two extra profiling sessions per program are excluded from timing comparisons. The source hashes, keys and diagnostic counts match the earlier same-editor replay on all four programs.</p>
@@ -1613,13 +1755,14 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>Run <code>python3 schedules.py schedules &gt; schedules.json</code> on the unzipped schedules artifact. <a href="schedules.json">Per-pass timings</a> · <a href="schedules.py">Summary code</a>.</p>
 <h2 id="decision">Discussion and recommendation</h2>
 <p><strong>Change the comparison first.</strong> Keep equality on the small syntax inputs. For this chain, it was cheaper to propagate a fresh step than to walk its accumulated result to discover that it had changed. The same policy can waste work where equality often stops propagation. Measure that tradeoff before changing the library default.</p>
+<p><strong>Keep the finished answer when its inputs agree.</strong> The structural check paid off on early edits even though it can scan the unchanged body. The next step is to preserve subtree identity in the parser and test arbitrary subsequent edits against current prefix maps. This experiment holds Standing fixed across the two reuse strategies. It cannot attribute their difference to the scheduler.</p>
 <p><strong>Keep validated history reuse independently reviewable.</strong> Retain a fallback for uncertain hits and test timer changes separately. For forward editing, require a comparison on large inputs with the same editor outputs before choosing a checker. A faster scope lookup is useful only to the extent that it reduces work on the path to a visible answer.</p>
 <p>The costs include an OCaml dependency, retained maps and environments, equality decisions, invalidation rules and an additional lifetime to manage when documents close. A three-entry history bound does not bound the definition graph. A short post-collection heap measurement cannot rule out long-session growth. The next acceptance test should compare complete diagnostic identities and locations, types and elaborations after renames, shadowing, moved definitions, changes to module exports and probes. Include project switches and cold open, then measure time and retained memory through long sessions.</p>
 <p><strong>Scope of the game examples.</strong> The <a href="https://github.com/hazelgrove/hazel/pull/3446">Gnome Dig PR</a> and <a href="https://github.com/hazelgrove/hazel/pull/3202">Gnome World PR</a> depend on experimental language and editor features. Dry runs exposed differences in history handling, binding analysis and editor interfaces. A fair full-game test needs each branch’s own unmodified baseline and a verified instrumented build on that same revision. Timing error recovery on dev would answer a different question.</p>
 <h2 id="related-work">Related work</h2>
 <p><a href="https://adapton.org/">Adapton’s original demand-driven approach</a> separates changing inputs from requesting results. <a href="../036/">Report 036</a> studies fixed demand in hybrid graphs. Here the application also controls when diagnostics are requested. The <a href="https://github.com/hazelgrove/hazel/pull/3580">Modular Editors cell UI</a> illustrates why the unit displayed on screen and the unit of analysis can differ. A closed definition can still determine an open definition’s error.</p>
 <h2 id="conclusion">Conclusion</h2>
-<p>The editor and the scope benchmark answer different questions. In the editor, the most expensive operation on an early edit was comparing accumulated results. After removing that cost, we could reuse nearly all individual binding analyses by separating their writes from the incoming map. Validating every binding and replaying its writes still left DefStatics ahead on the early edit. Choosing a checker for Hazel still requires complete diagnostics and elaboration on large programs, including edits that change which definitions are visible.</p>
+<p>The editor and the scope benchmark answer different questions. In the editor, the most expensive operation on an early edit was comparing accumulated results. After removing that cost, we could reuse nearly all individual binding analyses by separating their writes from the incoming map. Replaying each write still left DefStatics ahead. Reusing the finished body let Standing reach the screen sooner on early edits to the generated chain. The two checkers agreed on diagnostic payloads and elaborations for those traces. Choosing a checker for Hazel still requires edits that change which definitions are visible and tests of the cost of opening large programs.</p>
 <h2 id="reproduction">Reproduction and implementation notes</h2>
 <p><a href="https://github.com/hazelgrove/hazel/pull/3633">Research PR #3633</a> records the earlier experiments. The runs include <a href="https://github.com/hazelgrove/hazel/actions/runs/52036005792">validated undo</a>, <a href="https://github.com/hazelgrove/hazel/actions/runs/52065007517">per-definition reuse</a> and <a href="https://github.com/hazelgrove/hazel/actions/runs/52067369689">fixed timers</a>. See the <a href="https://github.com/hazelgrove/hazel/blob/1a92ca45fac16da98bfac4821a867195f4e159c9/.browser17/definitions.py">checker integration</a> and <a href="https://github.com/hazelgrove/hazel/blob/1a92ca45fac16da98bfac4821a867195f4e159c9/.browser17/measure.py">adaptive policy</a>.</p>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/d40a7069e3397dd858e18b5783447bc4d1d59d24/.browser17/debounce_sessions.py">stress driver</a> and <a href="https://github.com/hazelgrove/hazel/blob/d40a7069e3397dd858e18b5783447bc4d1d59d24/.github/workflows/measure-undo.yml">workflow</a> pin the inputs. The <a href="https://github.com/hazelgrove/hazel/actions/runs/52069956287">stress run</a> saved nine sessions per included job. Its CI summary erroneously expected five trials instead of three. We corrected the trial count and recomputed from the saved rows. The red summary jobs are not passing CI. We excluded the probes example because the paste yielded a malformed ending and 978 user errors that persisted through the correction. This post-run exclusion limits generalization.</p>
