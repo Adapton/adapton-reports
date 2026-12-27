@@ -6,7 +6,7 @@
 
 ## Abstract
 
-How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Validated undo saved time on the examples we tried. The small browser programs tell us where the editor spends time, but cannot establish how the checkers scale.
+How much of Hazel’s response time can a better repair schedule save? We test that question at two levels. A published scope benchmark lets us change the scheduler while keeping the checker and edit trace fixed. Chrome replays include Hazel’s hidden tests, diagnostics and rendering. Standing helped some scope workloads, with mixed results across runs. In Chrome, exposing nested bindings reduced repeated work on late edits. A type-preserving edit near the beginning of a longer chain made both loop schedules much slower than DefStatics. We would keep DefStatics as the reference for forward edits while narrowing the dependencies of the Adapton prototype.
 
 ## Introduction
 

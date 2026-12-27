@@ -1,0 +1,479 @@
+{
+  "chain100": {
+    "chars": 1861,
+    "DefStatics": {
+      "heap": 76.89286422729492,
+      "first": {
+        "n": 12,
+        "stats": 7.85,
+        "latency": 329.983,
+        "cpu": 241.667
+      },
+      "last": {
+        "n": 12,
+        "stats": 11.55,
+        "latency": 343.733,
+        "cpu": 469.167
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 13.5,
+        "latency": 280.875,
+        "cpu": 95
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 10.575,
+        "latency": 272.5,
+        "cpu": 97.5
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 8.25,
+        "latency": 272.3,
+        "cpu": 82.5
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 8.15,
+        "latency": 276.575,
+        "cpu": 115
+      }
+    },
+    "Combined": {
+      "heap": 76.16566276550293,
+      "first": {
+        "n": 12,
+        "stats": 153.308,
+        "latency": 477.067,
+        "cpu": 382.5
+      },
+      "last": {
+        "n": 12,
+        "stats": 14.358,
+        "latency": 341.125,
+        "cpu": 506.667
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 10.45,
+        "latency": 275.025,
+        "cpu": 105
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 11.2,
+        "latency": 276.125,
+        "cpu": 125
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 158.2,
+        "latency": 426.35,
+        "cpu": 255
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 153,
+        "latency": 422.05,
+        "cpu": 250
+      }
+    },
+    "Prefix": {
+      "heap": 76.84428215026855,
+      "first": {
+        "n": 12,
+        "stats": 408.367,
+        "latency": 728.792,
+        "cpu": 645.833
+      },
+      "last": {
+        "n": 12,
+        "stats": 10.467,
+        "latency": 328.133,
+        "cpu": 466.667
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 8.1,
+        "latency": 271.725,
+        "cpu": 97.5
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 8.7,
+        "latency": 272.725,
+        "cpu": 102.5
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 405.4,
+        "latency": 672.15,
+        "cpu": 490
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 403.875,
+        "latency": 672.05,
+        "cpu": 500
+      }
+    },
+    "Standing": {
+      "heap": 76.695556640625,
+      "first": {
+        "n": 12,
+        "stats": 407.892,
+        "latency": 729.133,
+        "cpu": 650
+      },
+      "last": {
+        "n": 12,
+        "stats": 10.617,
+        "latency": 337.808,
+        "cpu": 462.5
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 8.75,
+        "latency": 271.05,
+        "cpu": 97.5
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 8.2,
+        "latency": 272.575,
+        "cpu": 100
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 409.1,
+        "latency": 671.975,
+        "cpu": 505
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 405.575,
+        "latency": 672.475,
+        "cpu": 512.5
+      }
+    }
+  },
+  "chain400": {
+    "chars": 7961,
+    "DefStatics": {
+      "heap": 101.6660270690918,
+      "first": {
+        "n": 12,
+        "stats": 51.758,
+        "latency": 464.6,
+        "cpu": 695.833
+      },
+      "last": {
+        "n": 12,
+        "stats": 63.008,
+        "latency": 613.833,
+        "cpu": 1180.833
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 53.575,
+        "latency": 409.9,
+        "cpu": 335
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 54.825,
+        "latency": 410.675,
+        "cpu": 280
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 49.9,
+        "latency": 351.225,
+        "cpu": 267.5
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 53.85,
+        "latency": 355.2,
+        "cpu": 302.5
+      }
+    },
+    "Combined": {
+      "heap": 99.06951904296875,
+      "first": {
+        "n": 12,
+        "stats": 10352.008,
+        "latency": 10795.875,
+        "cpu": 11352.5
+      },
+      "last": {
+        "n": 12,
+        "stats": 69.408,
+        "latency": 625.792,
+        "cpu": 1138.333
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 70.825,
+        "latency": 481.025,
+        "cpu": 435
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 69.4,
+        "latency": 461.4,
+        "cpu": 310
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 10318.05,
+        "latency": 10616.95,
+        "cpu": 10697.5
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 10433.525,
+        "latency": 10742.45,
+        "cpu": 10822.5
+      }
+    },
+    "Prefix": {
+      "heap": 101.30907249450684,
+      "first": {
+        "n": 12,
+        "stats": 30587.658,
+        "latency": 31053.65,
+        "cpu": 32634.167
+      },
+      "last": {
+        "n": 12,
+        "stats": 55.067,
+        "latency": 610.367,
+        "cpu": 1150
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 60.35,
+        "latency": 435.05,
+        "cpu": 430
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 51.6,
+        "latency": 423.25,
+        "cpu": 260
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 30146.825,
+        "latency": 30458.25,
+        "cpu": 30985
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 30696.325,
+        "latency": 31002.35,
+        "cpu": 31715
+      }
+    },
+    "Standing": {
+      "heap": 100.75300979614258,
+      "first": {
+        "n": 12,
+        "stats": 30469.058,
+        "latency": 30929.967,
+        "cpu": 32448.333
+      },
+      "last": {
+        "n": 12,
+        "stats": 54.642,
+        "latency": 615.025,
+        "cpu": 1132.5
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 60.7,
+        "latency": 430.375,
+        "cpu": 432.5
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 53.975,
+        "latency": 415,
+        "cpu": 270
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 30345.45,
+        "latency": 30653.55,
+        "cpu": 31195
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 31080.15,
+        "latency": 31393.425,
+        "cpu": 32125
+      }
+    }
+  },
+  "wide100": {
+    "chars": 15123,
+    "DefStatics": {
+      "heap": 141.72286796569824,
+      "first": {
+        "n": 12,
+        "stats": 59.083,
+        "latency": 552.65,
+        "cpu": 1475
+      },
+      "last": {
+        "n": 12,
+        "stats": 79.008,
+        "latency": 650.025,
+        "cpu": 1931.667
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 70.275,
+        "latency": 574.25,
+        "cpu": 487.5
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 66.15,
+        "latency": 553.25,
+        "cpu": 440
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 58.775,
+        "latency": 516.425,
+        "cpu": 417.5
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 57.675,
+        "latency": 520.975,
+        "cpu": 565
+      }
+    },
+    "Combined": {
+      "heap": 130.58208656311035,
+      "first": {
+        "n": 12,
+        "stats": 4969.367,
+        "latency": 5505.933,
+        "cpu": 6719.167
+      },
+      "last": {
+        "n": 12,
+        "stats": 105.683,
+        "latency": 716.008,
+        "cpu": 2021.667
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 98.85,
+        "latency": 606.05,
+        "cpu": 500
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 95.1,
+        "latency": 597.475,
+        "cpu": 442.5
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 5008.45,
+        "latency": 5488.25,
+        "cpu": 5792.5
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 5001.05,
+        "latency": 5498.825,
+        "cpu": 6012.5
+      }
+    },
+    "Prefix": {
+      "heap": 131.2927474975586,
+      "first": {
+        "n": 12,
+        "stats": 11907.858,
+        "latency": 12444.467,
+        "cpu": 13973.333
+      },
+      "last": {
+        "n": 12,
+        "stats": 102.292,
+        "latency": 719.633,
+        "cpu": 1991.667
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 97.275,
+        "latency": 636.825,
+        "cpu": 475
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 94.5,
+        "latency": 631.9,
+        "cpu": 447.5
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 11845.4,
+        "latency": 12323.725,
+        "cpu": 12762.5
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 11803.7,
+        "latency": 12282.025,
+        "cpu": 12842.5
+      }
+    },
+    "Standing": {
+      "heap": 131.11947441101074,
+      "first": {
+        "n": 12,
+        "stats": 11898.708,
+        "latency": 12436.083,
+        "cpu": 13970.833
+      },
+      "last": {
+        "n": 12,
+        "stats": 104.533,
+        "latency": 713.808,
+        "cpu": 1994.167
+      },
+      "last undo": {
+        "n": 4,
+        "stats": 98.35,
+        "latency": 626.9,
+        "cpu": 490
+      },
+      "last redo": {
+        "n": 4,
+        "stats": 98.925,
+        "latency": 627.825,
+        "cpu": 440
+      },
+      "first undo": {
+        "n": 4,
+        "stats": 11796.4,
+        "latency": 12267.8,
+        "cpu": 12680
+      },
+      "first redo": {
+        "n": 4,
+        "stats": 11724.275,
+        "latency": 12208.05,
+        "cpu": 12650
+      }
+    }
+  }
+}
