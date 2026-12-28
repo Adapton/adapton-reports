@@ -244,8 +244,9 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </table></div>
 <p>The sparse type change reaches positions 0, 1 and 1,598, counting from zero. Moving from one distant sum to 50 changes the body count from 3 to 52. Both traces still rebuild 1,599 summaries. Changing the final literal checks just the last body and rebuilds all 1,601 summaries. A count of executed bodies alone conceals the main difference between the digit edit and the final edit.</p>
 <h2 id="what-the-checks-caught">What the checks caught</h2>
-<h3 id="a-current-item-can-contain-an-old-context">A current item can contain an old context</h3>
+<h3 id="ordinary-defstatics-and-adapton-both-retain-stale-expression-contexts">Ordinary DefStatics and Adapton both retain stale expression contexts</h3>
 <p>The audit asks about <code>a</code>, <code>a0</code>, <code>ax</code>, <code>b0</code>, <code>a1</code> and <code>absent</code>. All sampled incoming item lookups matched Fresh. Ordered diagnostic records and elaboration matched too. After the sparse type change, however, <strong>4,793 of 4,801 expression records</strong> in each incremental result gave a different answer for at least one sampled name. Undo restored agreement.</p>
+<p>The <a href="cost-item-6400-bodies.svg">6,400-let nested trace</a> shows the same discrepancy in <strong>13,648 of 13,665</strong> records in each incremental arm. This finding applies to the pinned modular-editors checker. The audit does not test a shipping editor or show that a user received a stale completion.</p>
 <p>A clean item can receive a current <code>d_ctx_in</code> while keeping its previous <code>d_map</code>. A lookup through a stored expression context can therefore find an old type or binder. This measures a real difference in answers. It does not establish how often an editor user sees it. A completion query at an otherwise unchanged expression is a useful next test. We report timings for the diagnostic and elaboration comparison only. No full-context parity claim follows from these plots.</p>
 <h3 id="deliberately-remove-one-dependency">Deliberately remove one dependency</h3>
 <p>In a separate <a href="https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37/mutate.py">400-binding negative control</a>, we removed <code>b0</code> from the ordinary free-name test. In a second run we suppressed the graph read for <code>b0</code> while allowing the lookup to return its value. Each modified checker ran two bodies instead of three and missed the error on paste and redo. All three original arms reported it. This control tests a single missing edge. It does not replay historical module bugs.</p>
@@ -259,7 +260,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <th>Fresh B / A</th>
 <th>DefStatics B / A</th>
 <th>Adapton B / A</th>
-<th>Graph beats DS</th>
+<th>Projected edits until Adapton beats DefStatics</th>
 </tr>
 </thead>
 <tbody>
@@ -268,49 +269,49 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <td data-label="Fresh B / A">178.95 / 180.80</td>
 <td data-label="DefStatics B / A">180.20 / 5.95</td>
 <td data-label="Adapton B / A">192.75 / 3.70</td>
-<td data-label="Graph beats DS">6</td>
+<td data-label="Projected edits until Adapton beats DefStatics">6</td>
 </tr>
 <tr class="even">
 <td data-label="Edit"><a href="#pt-item-1600-type-1">Type change</a></td>
 <td data-label="Fresh B / A">178.95 / 178.40</td>
 <td data-label="DefStatics B / A">180.20 / 17.45</td>
 <td data-label="Adapton B / A">192.75 / 13.10</td>
-<td data-label="Graph beats DS">3</td>
+<td data-label="Projected edits until Adapton beats DefStatics">3</td>
 </tr>
 <tr class="odd">
 <td data-label="Edit"><a href="#pt-item-1600-fan-1">50 readers</a></td>
 <td data-label="Fresh B / A">178.40 / 178.95</td>
 <td data-label="DefStatics B / A">180.15 / 25.45</td>
 <td data-label="Adapton B / A">193.05 / 21.85</td>
-<td data-label="Graph beats DS">4</td>
+<td data-label="Projected edits until Adapton beats DefStatics">4</td>
 </tr>
 <tr class="even">
 <td data-label="Edit"><a href="#pt-item-1600-bodies-1">Nested bodies</a></td>
 <td data-label="Fresh B / A">89.85 / 90.70</td>
 <td data-label="DefStatics B / A">89.65 / 3.80</td>
 <td data-label="Adapton B / A">97.65 / 3.90</td>
-<td data-label="Graph beats DS">Never</td>
+<td data-label="Projected edits until Adapton beats DefStatics">Never</td>
 </tr>
 <tr class="odd">
 <td data-label="Edit"><a href="#pt-item-1600-end-1">Final expression</a></td>
 <td data-label="Fresh B / A">183.95 / 181.45</td>
 <td data-label="DefStatics B / A">176.45 / 14.05</td>
 <td data-label="Adapton B / A">194.00 / 11.65</td>
-<td data-label="Graph beats DS">8</td>
+<td data-label="Projected edits until Adapton beats DefStatics">8</td>
 </tr>
 <tr class="even">
 <td data-label="Edit"><a href="#pt-item-1600-rename-1">Shadowing</a></td>
 <td data-label="Fresh B / A">174.80 / 178.05</td>
 <td data-label="DefStatics B / A">174.70 / 16.45</td>
 <td data-label="Adapton B / A">193.35 / 13.10</td>
-<td data-label="Graph beats DS">6</td>
+<td data-label="Projected edits until Adapton beats DefStatics">6</td>
 </tr>
 <tr class="odd">
 <td data-label="Edit"><a href="#pt-item-1600-missing-1">Missing name</a></td>
 <td data-label="Fresh B / A">177.90 / 176.30</td>
 <td data-label="DefStatics B / A">173.80 / 7.75</td>
 <td data-label="Adapton B / A">185.05 / 4.25</td>
-<td data-label="Graph beats DS">4</td>
+<td data-label="Projected edits until Adapton beats DefStatics">4</td>
 </tr>
 </tbody>
 </table></div>
@@ -1225,7 +1226,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <th>Fresh B / A</th>
 <th>DefStatics B / A</th>
 <th>Adapton B / A</th>
-<th>Graph beats DS</th>
+<th>Projected edits until Adapton beats DefStatics</th>
 </tr>
 </thead>
 <tbody>
@@ -1234,49 +1235,49 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <td data-label="Fresh B / A">22.45 / 23.15</td>
 <td data-label="DefStatics B / A">22.15 / 1.35</td>
 <td data-label="Adapton B / A">25.70 / 0.80</td>
-<td data-label="Graph beats DS">7</td>
+<td data-label="Projected edits until Adapton beats DefStatics">7</td>
 </tr>
 <tr class="even">
 <td data-label="Edit"><a href="#pt-item-400-type-1">Type change</a></td>
 <td data-label="Fresh B / A">22.45 / 23.25</td>
 <td data-label="DefStatics B / A">22.15 / 4.15</td>
 <td data-label="Adapton B / A">25.70 / 3.55</td>
-<td data-label="Graph beats DS">6</td>
+<td data-label="Projected edits until Adapton beats DefStatics">6</td>
 </tr>
 <tr class="odd">
 <td data-label="Edit"><a href="#pt-item-400-fan-1">50 readers</a></td>
 <td data-label="Fresh B / A">33.30 / 33.65</td>
 <td data-label="DefStatics B / A">33.30 / 10.45</td>
 <td data-label="Adapton B / A">44.40 / 9.45</td>
-<td data-label="Graph beats DS">12</td>
+<td data-label="Projected edits until Adapton beats DefStatics">12</td>
 </tr>
 <tr class="even">
 <td data-label="Edit"><a href="#pt-item-400-bodies-1">Nested bodies</a></td>
 <td data-label="Fresh B / A">18.80 / 19.50</td>
 <td data-label="DefStatics B / A">18.70 / 1.10</td>
 <td data-label="Adapton B / A">21.20 / 1.10</td>
-<td data-label="Graph beats DS">Never</td>
+<td data-label="Projected edits until Adapton beats DefStatics">Never</td>
 </tr>
 <tr class="odd">
 <td data-label="Edit"><a href="#pt-item-400-end-1">Final expression</a></td>
 <td data-label="Fresh B / A">22.80 / 21.70</td>
 <td data-label="DefStatics B / A">21.45 / 2.80</td>
 <td data-label="Adapton B / A">23.95 / 2.35</td>
-<td data-label="Graph beats DS">6</td>
+<td data-label="Projected edits until Adapton beats DefStatics">6</td>
 </tr>
 <tr class="even">
 <td data-label="Edit"><a href="#pt-item-400-rename-1">Shadowing</a></td>
 <td data-label="Fresh B / A">21.05 / 21.35</td>
 <td data-label="DefStatics B / A">21.60 / 3.20</td>
 <td data-label="Adapton B / A">28.70 / 2.60</td>
-<td data-label="Graph beats DS">12</td>
+<td data-label="Projected edits until Adapton beats DefStatics">12</td>
 </tr>
 <tr class="odd">
 <td data-label="Edit"><a href="#pt-item-400-missing-1">Missing name</a></td>
 <td data-label="Fresh B / A">21.65 / 21.80</td>
 <td data-label="DefStatics B / A">22.10 / 2.20</td>
 <td data-label="Adapton B / A">24.50 / 1.60</td>
-<td data-label="Graph beats DS">4</td>
+<td data-label="Projected edits until Adapton beats DefStatics">4</td>
 </tr>
 </tbody>
 </table></div>
@@ -2045,7 +2046,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </g>
 </g></svg></template></div>
 <h3 id="stress-test">Stress test</h3>
-<p>The flat program <a href="stress.txt">timed out</a> after 300 seconds waiting for the initial browser refresh. No prepared trace was available, so we cannot draw a flat 6,400-let comparison. The nested program completed. Its 861 outer bindings plus the final expression give 862 items. The digit rechecked one body. The type change rechecked two and rebuilt 861 summaries.</p>
+<p>Hazel’s editor <a href="stress.txt">timed out</a> loading the flat 6,400-let program. Its first refresh had yet to finish after 300 seconds. No prepared trace was available, so we cannot draw a flat 6,400-let comparison. The nested program completed. Its 861 outer bindings plus the final expression give 862 items. The digit rechecked one body. The type change rechecked two and rebuilt 861 summaries.</p>
 <div class="scroll" tabindex="0"><table>
 
 <thead>
@@ -2054,7 +2055,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <th>Fresh B / A</th>
 <th>DefStatics B / A</th>
 <th>Adapton B / A</th>
-<th>Graph beats DS</th>
+<th>Projected edits until Adapton beats DefStatics</th>
 </tr>
 </thead>
 <tbody>
@@ -2063,7 +2064,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <td data-label="Fresh B / A">596.40 / 594.85</td>
 <td data-label="DefStatics B / A">596.80 / 17.60</td>
 <td data-label="Adapton B / A">655.60 / 15.85</td>
-<td data-label="Graph beats DS">34</td>
+<td data-label="Projected edits until Adapton beats DefStatics">34</td>
 </tr>
 </tbody>
 </table></div>
@@ -2189,30 +2190,63 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <p>DefStatics’s <a href="https://github.com/hazelgrove/hazel/commit/04c55b2db8">parity gate</a> makes the maintenance problem concrete. A <a href="https://github.com/hazelgrove/hazel/commit/14b2a908b3">lowercase module alias</a> can carry type dependencies through a value name. A <a href="https://github.com/hazelgrove/hazel/commit/394a5912a0">constructor and a type</a> can share a spelling without shadowing each other. A <a href="https://github.com/hazelgrove/hazel/commit/3283b2e4744f4de33704e106e11c618c29d05366">signature change</a> can affect a module whose body did not change. These are documented fixes. Their history cannot tell us how many defects remain or whether the graph would have prevented them.</p>
 <p>Start with the signature case. Its fix touched DefStatics by 50 additions and two deletions, with 26 test lines. Replay the original example against an implementation that records signature reads. Count the code needed to support the feature and require agreement on both errors and elaboration. The current graph tracks value lookups only, so its cost for this extension is unknown. A missing summary pass, such as <a href="https://github.com/hazelgrove/hazel/commit/f005a065e9">unused bindings inside a module</a>, needs a correct decomposition in either design.</p>
 <p>The same question arises across stages. A digit may preserve the type but change a value displayed by a livelit. An evaluator needs the changed expression. A type-only consumer may reuse its answer. Sharing a graph could let each consumer observe the part it needs. That proposal needs a separate evaluation experiment with an oracle for values, probes and displayed results.</p>
+<h3 id="what-grows-when-the-edit-stays-small">What grows when the edit stays small?</h3>
+<p>Changing one digit checks <strong>one body and one summary</strong> at both sizes. Four times as many bindings still costs about four times as much to repair. In the <a href="shared-items.json.gz">audit records</a>, the graph receives one changed input but visits the entire input and builds a full output list.</p>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th>Sparse edit</th>
+<th>Graph input visits / output items</th>
+<th>Bodies / summaries in either arm</th>
+<th>DefStatics repair (ms)</th>
+<th>Adapton repair (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Sparse edit"><a href="cost-item-400-digit.svg">400 digit</a></td>
+<td data-label="Graph input visits / output items">401 / 401</td>
+<td data-label="Bodies / summaries in either arm">1 / 1</td>
+<td data-label="DefStatics repair (ms)">1.35</td>
+<td data-label="Adapton repair (ms)">0.80</td>
+</tr>
+<tr class="even">
+<td data-label="Sparse edit"><a href="cost-item-1600-digit.svg">1,600 digit</a></td>
+<td data-label="Graph input visits / output items">1,601 / 1,601</td>
+<td data-label="Bodies / summaries in either arm">1 / 1</td>
+<td data-label="DefStatics repair (ms)">5.95</td>
+<td data-label="Adapton repair (ms)">3.70</td>
+</tr>
+<tr class="odd">
+<td data-label="Sparse edit"><a href="cost-item-400-type.svg">400 type</a></td>
+<td data-label="Graph input visits / output items">401 / 401</td>
+<td data-label="Bodies / summaries in either arm">3 / 399</td>
+<td data-label="DefStatics repair (ms)">4.15</td>
+<td data-label="Adapton repair (ms)">3.55</td>
+</tr>
+<tr class="even">
+<td data-label="Sparse edit"><a href="cost-item-1600-type.svg">1,600 type</a></td>
+<td data-label="Graph input visits / output items">1,601 / 1,601</td>
+<td data-label="Bodies / summaries in either arm">3 / 1,599</td>
+<td data-label="DefStatics repair (ms)">17.45</td>
+<td data-label="Adapton repair (ms)">13.10</td>
+</tr>
+</tbody>
+</table></div>
+<p>Digit repair grows 4.41× and 4.63× respectively. Type repair grows 4.20× and 3.69×. Two sizes suggest a linear component. They cannot tell us how much time goes into traversal, summaries or map overlays. The digit edit isolates a cost that persists even when summary work stays constant.</p>
+<p>Fresh startup grows <strong>7.97×</strong> from <a href="cost-item-400-digit.svg">22.45 ms</a> to <a href="cost-item-1600-digit.svg">178.95 ms</a> over the same 4× increase in bindings. This faster-than-proportional increase can make a crossover against Fresh look better even when incremental repair grows. The source of the increase remains open.</p>
 <h3 id="what-explains-the-cost-differences">What explains the cost differences?</h3>
 <p>On the <a href="#pt-item-1600-type-3">flat sparse trace</a>, Adapton spends more at startup to allocate symbols, cells and memoized computations. During repair it skips the ordinary dirty-name selection logic. The <a href="#which-items-ran">body and summary counts</a> match, so fewer analyzed items cannot explain the measured advantage. The experiment changes several bookkeeping operations together. It does not isolate the cost of any one of them.</p>
 <p>The <a href="#pt-item-1600-bodies-1">nested trace</a> has fewer item boundaries at which a different selection strategy can help. It also has a different use pattern. Varying the number of top-level items while holding the dependency positions fixed would test this explanation. A second experiment should move the edit inside a large helper and measure whether finer-grained checking earns its extra startup cost.</p>
 <h3 id="what-should-change-next">What should change next?</h3>
-<p>First give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. The <a href="#artwork">canopy analogy</a> suggests measuring how much independent reuse each extra fork buys. Vary summary branching separately from name-index branching and count bytes copied at each join. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.</p>
+<p>First count the ordinary chain walk, graph input scan, output list construction, overlay operations and summary visits separately on both sparse edits at 400 and 1,600. Use a separate instrumentation run so the extra counters stay outside the timing comparison.</p>
+<p>Then compare the chain with a balanced summary tree. Count the path to the root separately from materializing any list an editor consumer requests. A logarithmic summary path would still leave the input scan, context updates and output costs to address.</p>
+<p>In parallel, give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. The <a href="#artwork">canopy analogy</a> suggests measuring how much independent reuse each extra fork buys. Vary summary branching separately from name-index branching and count bytes copied at each join. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.</p>
 <p>Keep the <a href="https://github.com/hazelgrove/hazel/pull/3633">Hazel experiment</a> opt-in. A smaller integration change could first expose the shared item checker and parity fixtures on the modular-editors branch. That would let reviewers assess the dependency mechanism separately from changes to the editor’s data structures.</p>
 <h2 id="conclusion">Conclusion</h2>
+<p>Replacing reader selection leaves two kinds of size-dependent work. <a href="#what-grows-when-the-edit-stays-small">A digit</a> still pays for whole-list work. Both incremental engines also rebuild <strong>1,599 summaries</strong> on a <a href="cost-item-1600-type.svg">sparse type edit</a> and <strong>1,601</strong> on a <a href="cost-item-1600-end.svg">final-expression edit</a>. That makes the summary chain the next structure to replace and measure.</p>
 <p>Adapton can discover the same readers as a hand-written policy on these traces. <a href="#what-reuse-costs">Flat edits</a> often recover the cost of building the graph. <a href="#nested-bodies">Nested bodies</a> show how quickly that advantage can disappear. The harder test of generality is whether the next feature needs fewer special rules. The <a href="#what-the-checks-caught">scope discrepancy</a> gives that test a concrete starting point. Ask what a programmer can see at an unchanged expression after a nearby binding changes.</p>
-<h2 id="artwork">Artwork</h2>
-<h3 id="a-hazel-tree-at-four-scales">A hazel tree at four scales</h3>
-<p>Matthew noticed a resemblance between a loop’s dependency graph and the structure of a leaf. A branch spends wood to put leaves in the light. Another fork is worthwhile if it reaches a patch of sky that the other leaves miss. In the checker, we can ask a similar question. How much work can we reuse independently for the cost of one more branch?</p>
-<p>The four AI-generated prints below follow that idea from the crown to the roots. The third is based on a view from this report’s original interactive graph. Select a print to see it at full resolution.</p>
-<p class="art37"><a href="art-canopy.webp"><img width="1536" height="1024" src="art-canopy.webp" alt="A ladybird on a sunlit hazel leaf beneath a canopy of branching twigs and a golden sun." /></a></p>
-<p><strong>I · A place in the sun</strong><br> Follow the dark bough at the lower left. By the time it reaches the sun, a single heavy line has become a lace of twigs.</p>
-<p class="art37"><a href="art-leaf.webp"><img width="1536" height="1024" src="art-leaf.webp" alt="A mosaic of green leaf cells with blue centers, a gold vein and one red path to a cell." /></a></p>
-<p><strong>II · One cell changes</strong><br> The same fork appears again, this time inside the leaf. The blue dots and green compartments borrow their colors from the loop in <a href="../026/">Report 26</a>. Imagine the moving edge of an edit in red.</p>
-<p class="art37"><a href="art-sections.webp"><img width="1536" height="1024" src="art-sections.webp" alt="Two floating slices of turquoise tissue with an intricate branching lattice above each row of cells. A golden filament lights up the lower band." /></a></p>
-<p><strong>III · A loop under the microscope</strong><br> The two bands came from a <a href="graphs.html#nametrie-0-0">recorded 3D view</a> of Hazel’s demanded computation graph. Seen edge-on, the repeated steps resemble a thin sheet of tissue. The demand trees above them look like a second canopy. Find the gold line in the lower band, then compare it with the path to the distant reader in the replay.</p>
-<h3 id="inside-the-demanded-computation-graph">Inside the demanded computation graph</h3>
-<p>This <strong>archival replay</strong> follows an earlier 400-definition experiment. The points and edges come from that run. The timing plots above use the new DefStatics implementation. Choose <strong>Trie</strong>, drag to turn the graph, and step through the edit with the arrow keys.</p>
-<p><a href="graphs.html#nametrie-0-0">Open the original 3D replay</a></p>
-<details class="replay37"><summary>Explore the 3D graph here</summary><iframe title="Archival Hazel dependency graph, 400 definitions" loading="lazy" src="graphs.html#nametrie-0-0"></iframe></details>
-<p class="art37"><a href="art-roots.webp"><img width="1536" height="1024" src="art-roots.webp" alt="Moonlit roots fork through dark soil beside a sleeping mouse. A single red thread runs from a drop of water to the trunk." /></a></p>
-<p><strong>IV · Let the mouse sleep</strong><br> One drop reaches the trunk. How much of the tree has to wake up?</p>
 <h2 id="reproduction">Reproduction</h2>
 <p><a href="shared-037.tar.gz">Study kit</a> · <a href="SHARED.md">Commands and environment</a> · <a href="shared-items.json.gz">Raw measured calls</a> · <a href="item_models.py">Validation script</a> · <a href="https://github.com/hazelgrove/hazel/tree/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37">Implementation</a> · <a href="https://github.com/Adapton/adapton-reports/issues/88">Discussion thread</a></p>
 <h2 id="appendix-what-runs-in-the-item-loop">Appendix · What runs in the item loop?</h2>
@@ -2390,6 +2424,22 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </tr>
 </tbody>
 </table></div>
+<h2 id="artwork">Artwork</h2>
+<h3 id="a-hazel-tree-at-four-scales">A hazel tree at four scales</h3>
+<p>Matthew noticed a resemblance between a loop’s dependency graph and the structure of a leaf. A branch spends wood to put leaves in the light. Another fork is worthwhile if it reaches a patch of sky that the other leaves miss. In the checker, we can ask a similar question. How much work can we reuse independently for the cost of one more branch?</p>
+<p>The four AI-generated prints below follow that idea from the crown to the roots. The third is based on a view from this report’s original interactive graph. Select a print to see it at full resolution.</p>
+<p class="art37"><a href="art-canopy.webp"><img width="1536" height="1024" src="art-canopy.webp" alt="A ladybird on a sunlit hazel leaf beneath a canopy of branching twigs and a golden sun." /></a></p>
+<p><strong>I · A place in the sun</strong><br> Follow the dark bough at the lower left. By the time it reaches the sun, a single heavy line has become a lace of twigs.</p>
+<p class="art37"><a href="art-leaf.webp"><img width="1536" height="1024" src="art-leaf.webp" alt="A mosaic of green leaf cells with blue centers, a gold vein and one red path to a cell." /></a></p>
+<p><strong>II · One cell changes</strong><br> The same fork appears again, this time inside the leaf. The blue dots and green compartments borrow their colors from the loop in <a href="../026/">Report 26</a>. Imagine the moving edge of an edit in red.</p>
+<p class="art37"><a href="art-sections.webp"><img width="1536" height="1024" src="art-sections.webp" alt="Two floating slices of turquoise tissue with an intricate branching lattice above each row of cells. A golden filament lights up the lower band." /></a></p>
+<p><strong>III · A loop under the microscope</strong><br> The two bands came from a <a href="graphs.html#nametrie-0-0">recorded 3D view</a> of Hazel’s demanded computation graph. Seen edge-on, the repeated steps resemble a thin sheet of tissue. The demand trees above them look like a second canopy. Find the gold line in the lower band, then compare it with the path to the distant reader in the replay.</p>
+<h3 id="inside-the-demanded-computation-graph">Inside the demanded computation graph</h3>
+<p>This <strong>archival replay</strong> follows an earlier 400-definition experiment. The points and edges come from that run. The timing plots above use the new DefStatics implementation. Choose <strong>Trie</strong>, drag to turn the graph, and step through the edit with the arrow keys.</p>
+<p><a href="graphs.html#nametrie-0-0">Open the original 3D replay</a></p>
+<details class="replay37"><summary>Explore the 3D graph here</summary><iframe title="Archival Hazel dependency graph, 400 definitions" loading="lazy" src="graphs.html#nametrie-0-0"></iframe></details>
+<p class="art37"><a href="art-roots.webp"><img width="1536" height="1024" src="art-roots.webp" alt="Moonlit roots fork through dark soil beside a sleeping mouse. A single red thread runs from a drop of water to the trunk." /></a></p>
+<p><strong>IV · Let the mouse sleep</strong><br> One drop reaches the trunk. How much of the tree has to wake up?</p>
 <style>
 main .models37{max-width:44rem;margin:1.7rem auto;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px}
 main .models37 svg{margin:.65em auto;display:block;width:100%;max-width:37rem}

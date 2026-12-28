@@ -74,7 +74,7 @@ def costs(n):
         v=lines(cases[n,t])
         beat=c.cross(v['Adapton'],v['Ordinary'])
         out.append([label(n,t),*[f'{v[m][0]:.2f} / {v[m][1]:.2f}' for m in engines],'Never' if beat is None else str(beat)])
-    return table(['Edit','Fresh B / A','DefStatics B / A','Adapton B / A','Graph beats DS'],out)
+    return table(['Edit','Fresh B / A','DefStatics B / A','Adapton B / A','Projected edits until Adapton beats DefStatics'],out)
 def totals():
     rows=[]
     for t in list(titles)[1:]:
