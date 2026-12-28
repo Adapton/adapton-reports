@@ -99,9 +99,11 @@ The sparse type change reaches positions 0, 1 and 1,598, counting from zero. Mov
 
 ## What the checks caught
 
-### A current item can contain an old context
+### Ordinary DefStatics and Adapton both retain stale expression contexts
 
 The audit asks about `a`, `a0`, `ax`, `b0`, `a1` and `absent`. All sampled incoming item lookups matched Fresh. Ordered diagnostic records and elaboration matched too. After the sparse type change, however, **4,793 of 4,801 expression records** in each incremental result gave a different answer for at least one sampled name. Undo restored agreement.
+
+The [6,400-let nested trace](cost-item-6400-bodies.svg) shows the same discrepancy in **13,648 of 13,665** records in each incremental arm. This finding applies to the pinned modular-editors checker. The audit does not test a shipping editor or show that a user received a stale completion.
 
 A clean item can receive a current `d_ctx_in` while keeping its previous `d_map`. A lookup through a stored expression context can therefore find an old type or binder. This measures a real difference in answers. It does not establish how often an editor user sees it. A completion query at an otherwise unchanged expression is a useful next test. We report timings for the diagnostic and elaboration comparison only. No full-context parity claim follows from these plots.
 
@@ -165,7 +167,7 @@ At 400 lets, the [50-reader graph](#pt-item-400-fan-10) saves about a millisecon
 
 ### Stress test
 
-The flat program [timed out](stress.txt) after 300 seconds waiting for the initial browser refresh. No prepared trace was available, so we cannot draw a flat 6,400-let comparison. The nested program completed. Its 861 outer bindings plus the final expression give 862 items. The digit rechecked one body. The type change rechecked two and rebuilt 861 summaries.
+Hazel’s editor [timed out](stress.txt) loading the flat 6,400-let program. Its first refresh had yet to finish after 300 seconds. No prepared trace was available, so we cannot draw a flat 6,400-let comparison. The nested program completed. Its 861 outer bindings plus the final expression give 862 items. The digit rechecked one body. The type change rechecked two and rebuilt 861 summaries.
 
 {{costs6400}}
 
@@ -195,6 +197,21 @@ Start with the signature case. Its fix touched DefStatics by 50 additions and tw
 
 The same question arises across stages. A digit may preserve the type but change a value displayed by a livelit. An evaluator needs the changed expression. A type-only consumer may reuse its answer. Sharing a graph could let each consumer observe the part it needs. That proposal needs a separate evaluation experiment with an oracle for values, probes and displayed results.
 
+### What grows when the edit stays small?
+
+Changing one digit checks **one body and one summary** at both sizes. Four times as many bindings still costs about four times as much to repair. In the [audit records](shared-items.json.gz), the graph receives one changed input but visits the entire input and builds a full output list.
+
+| Sparse edit | Graph input visits / output items | Bodies / summaries in either arm | DefStatics repair (ms) | Adapton repair (ms) |
+| --- | --- | --- | --- | --- |
+| [400 digit](cost-item-400-digit.svg) | 401 / 401 | 1 / 1 | 1.35 | 0.80 |
+| [1,600 digit](cost-item-1600-digit.svg) | 1,601 / 1,601 | 1 / 1 | 5.95 | 3.70 |
+| [400 type](cost-item-400-type.svg) | 401 / 401 | 3 / 399 | 4.15 | 3.55 |
+| [1,600 type](cost-item-1600-type.svg) | 1,601 / 1,601 | 3 / 1,599 | 17.45 | 13.10 |
+
+Digit repair grows 4.41× and 4.63× respectively. Type repair grows 4.20× and 3.69×. Two sizes suggest a linear component. They cannot tell us how much time goes into traversal, summaries or map overlays. The digit edit isolates a cost that persists even when summary work stays constant.
+
+Fresh startup grows **7.97×** from [22.45 ms](cost-item-400-digit.svg) to [178.95 ms](cost-item-1600-digit.svg) over the same 4× increase in bindings. This faster-than-proportional increase can make a crossover against Fresh look better even when incremental repair grows. The source of the increase remains open.
+
 ### What explains the cost differences?
 
 On the [flat sparse trace](#pt-item-1600-type-3), Adapton spends more at startup to allocate symbols, cells and memoized computations. During repair it skips the ordinary dirty-name selection logic. The [body and summary counts](#which-items-ran) match, so fewer analyzed items cannot explain the measured advantage. The experiment changes several bookkeeping operations together. It does not isolate the cost of any one of them.
@@ -203,13 +220,44 @@ The [nested trace](#pt-item-1600-bodies-1) has fewer item boundaries at which a 
 
 ### What should change next?
 
-First give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. The [canopy analogy](#artwork) suggests measuring how much independent reuse each extra fork buys. Vary summary branching separately from name-index branching and count bytes copied at each join. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.
+First count the ordinary chain walk, graph input scan, output list construction, overlay operations and summary visits separately on both sparse edits at 400 and 1,600. Use a separate instrumentation run so the extra counters stay outside the timing comparison.
+
+Then compare the chain with a balanced summary tree. Count the path to the root separately from materializing any list an editor consumer requests. A logarithmic summary path would still leave the input scan, context updates and output costs to address.
+
+In parallel, give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. The [canopy analogy](#artwork) suggests measuring how much independent reuse each extra fork buys. Vary summary branching separately from name-index branching and count bytes copied at each join. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.
 
 Keep the [Hazel experiment](https://github.com/hazelgrove/hazel/pull/3633) opt-in. A smaller integration change could first expose the shared item checker and parity fixtures on the modular-editors branch. That would let reviewers assess the dependency mechanism separately from changes to the editor’s data structures.
 
 ## Conclusion
 
+Replacing reader selection leaves two kinds of size-dependent work. [A digit](#what-grows-when-the-edit-stays-small) still pays for whole-list work. Both incremental engines also rebuild **1,599 summaries** on a [sparse type edit](cost-item-1600-type.svg) and **1,601** on a [final-expression edit](cost-item-1600-end.svg). That makes the summary chain the next structure to replace and measure.
+
 Adapton can discover the same readers as a hand-written policy on these traces. [Flat edits](#what-reuse-costs) often recover the cost of building the graph. [Nested bodies](#nested-bodies) show how quickly that advantage can disappear. The harder test of generality is whether the next feature needs fewer special rules. The [scope discrepancy](#what-the-checks-caught) gives that test a concrete starting point. Ask what a programmer can see at an unchanged expression after a nearby binding changes.
+
+## Reproduction
+
+[Study kit](shared-037.tar.gz) · [Commands and environment](SHARED.md) · [Raw measured calls](shared-items.json.gz) · [Validation script](item_models.py) · [Implementation](https://github.com/hazelgrove/hazel/tree/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37) · [Discussion thread](https://github.com/Adapton/adapton-reports/issues/88)
+
+## Appendix · What runs in the item loop?
+
+| Operation | Call in the [pinned bundle overlay](https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37/chain.js) | When it runs |
+| --- | --- | --- |
+| Construct symbols | `aRa`, `awU` | During setup or the first lookup of a spelling |
+| Allocate an input | `bRd` | For each source item and each observed name |
+| Change an input | `bRe` | On a changed source node or export |
+| Observe a cell | `a$f` | When a body reads its source or looks up a value name |
+| Create a memoized computation | `bRf` | Once per item and binary join |
+| Demand a computation | `aw0` | Once at the root, recursively at joins during evaluation |
+| Analyze one item | `c_B` | The shared DefStatics plain-item checker |
+| Assemble the answer | `bZ7` | The shared summary and overlay pass |
+
+The short names come from the compiled build. The scheduling tree returns unit. Its leaves update item slots. A clean join can validate a dirty child without executing the join body again. The site lists in the raw file count actual checker and summary executions.
+
+### Slowest measured repairs
+
+Milliseconds per call. These maxima include all six orders and the actions in the selected class. They describe this sample only.
+
+{{maxima}}
 
 ## Artwork
 
@@ -246,28 +294,3 @@ This **archival replay** follows an earlier 400-definition experiment. The point
 
 **IV · Let the mouse sleep**<br>
 One drop reaches the trunk. How much of the tree has to wake up?
-
-## Reproduction
-
-[Study kit](shared-037.tar.gz) · [Commands and environment](SHARED.md) · [Raw measured calls](shared-items.json.gz) · [Validation script](item_models.py) · [Implementation](https://github.com/hazelgrove/hazel/tree/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37) · [Discussion thread](https://github.com/Adapton/adapton-reports/issues/88)
-
-## Appendix · What runs in the item loop?
-
-| Operation | Call in the [pinned bundle overlay](https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37/chain.js) | When it runs |
-| --- | --- | --- |
-| Construct symbols | `aRa`, `awU` | During setup or the first lookup of a spelling |
-| Allocate an input | `bRd` | For each source item and each observed name |
-| Change an input | `bRe` | On a changed source node or export |
-| Observe a cell | `a$f` | When a body reads its source or looks up a value name |
-| Create a memoized computation | `bRf` | Once per item and binary join |
-| Demand a computation | `aw0` | Once at the root, recursively at joins during evaluation |
-| Analyze one item | `c_B` | The shared DefStatics plain-item checker |
-| Assemble the answer | `bZ7` | The shared summary and overlay pass |
-
-The short names come from the compiled build. The scheduling tree returns unit. Its leaves update item slots. A clean join can validate a dirty child without executing the join body again. The site lists in the raw file count actual checker and summary executions.
-
-### Slowest measured repairs
-
-Milliseconds per call. These maxima include all six orders and the actions in the selected class. They describe this sample only.
-
-{{maxima}}
