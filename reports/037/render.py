@@ -1,4 +1,5 @@
 """Regenerate the GitHub and Pages editions from the audited measurements."""
+import browser_cost
 from scope import audit as audit_scope
 from chunks import audit as audit_chunks
 from itertools import cycle
@@ -184,7 +185,11 @@ sparse_table, sparse_actions = repair_table(sparse_runs)
 audit_shadow()
 two_input_table, two_input_actions = repair_table(two_input_recorded())
 
+browser_runs = browser_cost.audit()
+cost_headers = ['Order', 'Method', 'Paste', 'Digit', 'Type', 'Edits', 'Total', 'Lead']
 fields = {
+    'HIDDENCOST': table(cost_headers, browser_cost.rows(browser_runs, 0)),
+    'FRAMECOST': table(cost_headers, browser_cost.rows(browser_runs, 1)),
     'INDEXED': table(['Schedule', 'Reader', 'Build', 'Maintain index', 'Scan both trees'], audit_indexed()),
     'DISCOVERY': table(['Schedule', 'Reader', 'Scan (ms)', 'Inside answer (ms)', 'Frame (ms)'], audit_discovery()),
     'RENAME': table(['Schedule', 'Checked per pass', 'Inside answer (ms)', 'Frame (ms)'], audit_rename()),

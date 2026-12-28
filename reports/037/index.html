@@ -36,9 +36,9 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </style></head><body><main><p><a href="../">← Adapton reports</a></p>
 <h1 id="what-should-hazel-reuse-when-you-edit-a-program">What should Hazel reuse when you edit a program?</h1>
 <p><strong>Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026</strong></p>
-<p><a href="graphs.html">3D graph replays</a> · <a href="#techniques-and-experimental-setup">Setup</a> · <a href="#results">Results</a> · <a href="#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests">Nested comparison</a> · <a href="#can-we-stop-at-the-last-use">Last use</a> · <a href="#can-repair-skip-unrelated-definitions">Sparse repair</a> · <a href="#what-if-the-reader-needs-a-binding-inside-the-gap">Two inputs</a> · <a href="#why-does-focused-standing-check-an-early-edit-faster-wip">Why the gap?</a> · <a href="#conclusion">Conclusion</a> · <a href="#reproduction-and-implementation-notes">Reproduction</a></p>
+<p><a href="graphs.html">3D graph replays</a> · <a href="#does-selective-repair-repay-startup-in-the-browser">Browser crossover</a> · <a href="#techniques-and-experimental-setup">Setup</a> · <a href="#results">Results</a> · <a href="#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests">Nested comparison</a> · <a href="#can-we-stop-at-the-last-use">Last use</a> · <a href="#can-repair-skip-unrelated-definitions">Sparse repair</a> · <a href="#what-if-the-reader-needs-a-binding-inside-the-gap">Two inputs</a> · <a href="#why-does-focused-standing-check-an-early-edit-faster-wip">Why the gap?</a> · <a href="#conclusion">Conclusion</a> · <a href="#reproduction-and-implementation-notes">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
-<p>Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, tracking the last use of each name let Adapton stop early. Calling a distant reader’s checker directly also let Adapton skip the definitions in between. To do this safely in our examples, it had to combine the changed types with the names visible at the reader.</p>
+<p>Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, tracking the last use of each name let Adapton stop early. Calling a distant reader’s checker directly also let Adapton skip the definitions in between. To do this safely in our examples, it had to combine the changed types with the names visible at the reader. Recording binding reads inside the graph let a distant reader wake on its own. In a short browser replay, this recovered the extra setup cost inside the hidden checker. The full editor wait still favored DefStatics over the session.</p>
 <h2 id="introduction">Introduction</h2>
 <p>Suppose a student changes <code>let a0 = 1</code> to <code>let a0 = 12</code>. Every later sum might have a different value. The type checker has a simpler job. If later definitions still see <code>a0</code> as an integer, their typing decisions can stay the same.</p>
 <p>There is a catch. The editor sees the definitions individually. The hidden tests see a binding that looks like <code>let answer = (student program) in …</code>. Even a tiny edit changes the right-hand side of that binding. Can Hazel keep the unchanged syntax and reuse the checking work <strong>inside</strong> <code>answer</code>? What changes if the student adds a decimal point and the sums now expect the wrong type?</p>
@@ -1002,6 +1002,167 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p><strong>A type change now runs three steps per pass.</strong> Pasting <code>.5</code> changes the type at definition 1. Definition 2 copies that value into <code>b0</code>. The addition at definition 399 reads <code>b0</code> and <code>b198</code>. In <a href="graphs.html#nametrie-0-0">Prefix</a> and <a href="graphs.html#nametrie-1-0">Standing</a>, the recorded steps were 1, 2 and 399. Moving the addition to <a href="graphs.html#neartrie-0-0">definition 199</a> moved the dependency and the third evaluation with it. The driver supplied no reader position to the repair algorithm. In the <a href="graphs.html#twoinputs-1-0">earlier direct call</a>, the driver supplied that position and the distant DCG step stayed idle.</p>
 <p>A separate control shows why both changes matter. Checking cached reads through the trie while publishing the full context at every step still visited 400 positions per pass, even though only three binding checks ran. The selective version keeps the original spine output stable. It sends updated entries through binding cells and applies changed information-map writes separately to the editor answer. A reawakened reader sees the new bindings overlaid on its saved context.</p>
 <p><strong>Validation and limits.</strong> Each of the three <a href="lookup.json">captured sessions</a> used three digit edits, a paste, undo, redo and undo. Digit edits evaluated step 1 alone in each pass. The four type transitions repeated the three-step path. Diagnostics and elaboration matched a fresh check in both passes after every edit. <a href="graphs.py">Trace checks</a> verify the actual edges and evaluation order. The observations cover this generated flat program with unique, fixed binder names, one binding per chunk and edits to the first literal. The browser adapter does not yet track renames, missing-name dependencies or edits to multiple sites. The saved intermediate contexts have not been validated for other editor consumers. Lookup comparisons ran inside the experiment, so these runs establish no speedup.</p>
+<h3 id="does-selective-repair-repay-startup-in-the-browser">Does selective repair repay startup in the browser?</h3>
+<p>We replayed the same two-input program in the instrumented Hazel editor. The visible editor always ran DefStatics. For the two checks inside the hidden <code>answer</code>, we used nested DefStatics, Prefix with the context trie, or Standing with the same trie. In the first order we ran these methods left to right. We reversed that order in the second run. Each session started in a new browser context. This comparison uses the local prototypes on one laptop.</p>
+<p>We pasted 400 definitions, appended the digits 2, 3 and 4 to the first integer, pasted <code>.5</code>, then used undo, redo and undo. The three digit edits kept the type. The four remaining edits changed it. Every type transition rechecked three bindings in each pass with every method. DefStatics visited the whole sequence. The <a href="graphs.html#nametrie-0-0">trie replay</a> shows how the distant addition ran without visiting the intervening steps.</p>
+<p><strong>Time inside the hidden answer.</strong> Each measurement sums both passes in milliseconds. Paste is the initial cost. Digit and type are the mean costs per edit in their respective groups. Edits sums all seven updates. Total includes the paste. Lead gives the first edit after which the cumulative cost stayed strictly below DefStatics through the end of that run. A lead at zero starts on the paste.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Order</th>
+<th style="text-align: right;">Method</th>
+<th style="text-align: right;">Paste</th>
+<th style="text-align: right;">Digit</th>
+<th style="text-align: right;">Type</th>
+<th style="text-align: right;">Edits</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">Lead</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Order" style="text-align: right;">1</td>
+<td data-label="Method" style="text-align: right;">DefStatics</td>
+<td data-label="Paste" style="text-align: right;">75.1</td>
+<td data-label="Digit" style="text-align: right;">9.4</td>
+<td data-label="Type" style="text-align: right;">19.0</td>
+<td data-label="Edits" style="text-align: right;">104.2</td>
+<td data-label="Total" style="text-align: right;">179.3</td>
+<td data-label="Lead" style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td data-label="Order" style="text-align: right;">1</td>
+<td data-label="Method" style="text-align: right;">Prefix</td>
+<td data-label="Paste" style="text-align: right;">113.1</td>
+<td data-label="Digit" style="text-align: right;">2.7</td>
+<td data-label="Type" style="text-align: right;">2.1</td>
+<td data-label="Edits" style="text-align: right;">16.6</td>
+<td data-label="Total" style="text-align: right;">129.7</td>
+<td data-label="Lead" style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td data-label="Order" style="text-align: right;">1</td>
+<td data-label="Method" style="text-align: right;">Standing</td>
+<td data-label="Paste" style="text-align: right;">109.9</td>
+<td data-label="Digit" style="text-align: right;">2.3</td>
+<td data-label="Type" style="text-align: right;">2.4</td>
+<td data-label="Edits" style="text-align: right;">16.4</td>
+<td data-label="Total" style="text-align: right;">126.3</td>
+<td data-label="Lead" style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td data-label="Order" style="text-align: right;">2</td>
+<td data-label="Method" style="text-align: right;">Standing</td>
+<td data-label="Paste" style="text-align: right;">109.7</td>
+<td data-label="Digit" style="text-align: right;">3.0</td>
+<td data-label="Type" style="text-align: right;">2.1</td>
+<td data-label="Edits" style="text-align: right;">17.5</td>
+<td data-label="Total" style="text-align: right;">127.2</td>
+<td data-label="Lead" style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td data-label="Order" style="text-align: right;">2</td>
+<td data-label="Method" style="text-align: right;">Prefix</td>
+<td data-label="Paste" style="text-align: right;">151.2</td>
+<td data-label="Digit" style="text-align: right;">2.4</td>
+<td data-label="Type" style="text-align: right;">2.1</td>
+<td data-label="Edits" style="text-align: right;">15.6</td>
+<td data-label="Total" style="text-align: right;">166.8</td>
+<td data-label="Lead" style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td data-label="Order" style="text-align: right;">2</td>
+<td data-label="Method" style="text-align: right;">DefStatics</td>
+<td data-label="Paste" style="text-align: right;">65.1</td>
+<td data-label="Digit" style="text-align: right;">8.7</td>
+<td data-label="Type" style="text-align: right;">19.5</td>
+<td data-label="Edits" style="text-align: right;">104.2</td>
+<td data-label="Total" style="text-align: right;">169.3</td>
+<td data-label="Lead" style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Time until the editor refreshed.</strong> The same calculation now runs from keydown through the frame recorded after the result refresh. This includes paste handling, syntax preparation, the visible editor, the hidden checks, debounce and rendering. Application launch, cursor positioning and pauses between actions are excluded. Totals are sums of those waits.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Order</th>
+<th style="text-align: right;">Method</th>
+<th style="text-align: right;">Paste</th>
+<th style="text-align: right;">Digit</th>
+<th style="text-align: right;">Type</th>
+<th style="text-align: right;">Edits</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">Lead</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Order" style="text-align: right;">1</td>
+<td data-label="Method" style="text-align: right;">DefStatics</td>
+<td data-label="Paste" style="text-align: right;">10,129.8</td>
+<td data-label="Digit" style="text-align: right;">348.6</td>
+<td data-label="Type" style="text-align: right;">329.3</td>
+<td data-label="Edits" style="text-align: right;">2,363.0</td>
+<td data-label="Total" style="text-align: right;">12,492.8</td>
+<td data-label="Lead" style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td data-label="Order" style="text-align: right;">1</td>
+<td data-label="Method" style="text-align: right;">Prefix</td>
+<td data-label="Paste" style="text-align: right;">10,194.1</td>
+<td data-label="Digit" style="text-align: right;">346.3</td>
+<td data-label="Type" style="text-align: right;">321.8</td>
+<td data-label="Edits" style="text-align: right;">2,326.0</td>
+<td data-label="Total" style="text-align: right;">12,520.1</td>
+<td data-label="Lead" style="text-align: right;">none</td>
+</tr>
+<tr class="odd">
+<td data-label="Order" style="text-align: right;">1</td>
+<td data-label="Method" style="text-align: right;">Standing</td>
+<td data-label="Paste" style="text-align: right;">10,833.2</td>
+<td data-label="Digit" style="text-align: right;">339.9</td>
+<td data-label="Type" style="text-align: right;">326.9</td>
+<td data-label="Edits" style="text-align: right;">2,327.4</td>
+<td data-label="Total" style="text-align: right;">13,160.6</td>
+<td data-label="Lead" style="text-align: right;">none</td>
+</tr>
+<tr class="even">
+<td data-label="Order" style="text-align: right;">2</td>
+<td data-label="Method" style="text-align: right;">Standing</td>
+<td data-label="Paste" style="text-align: right;">10,690.1</td>
+<td data-label="Digit" style="text-align: right;">345.1</td>
+<td data-label="Type" style="text-align: right;">323.8</td>
+<td data-label="Edits" style="text-align: right;">2,330.6</td>
+<td data-label="Total" style="text-align: right;">13,020.7</td>
+<td data-label="Lead" style="text-align: right;">none</td>
+</tr>
+<tr class="odd">
+<td data-label="Order" style="text-align: right;">2</td>
+<td data-label="Method" style="text-align: right;">Prefix</td>
+<td data-label="Paste" style="text-align: right;">14,248.0</td>
+<td data-label="Digit" style="text-align: right;">334.1</td>
+<td data-label="Type" style="text-align: right;">317.0</td>
+<td data-label="Edits" style="text-align: right;">2,270.1</td>
+<td data-label="Total" style="text-align: right;">16,518.1</td>
+<td data-label="Lead" style="text-align: right;">none</td>
+</tr>
+<tr class="even">
+<td data-label="Order" style="text-align: right;">2</td>
+<td data-label="Method" style="text-align: right;">DefStatics</td>
+<td data-label="Paste" style="text-align: right;">9,943.3</td>
+<td data-label="Digit" style="text-align: right;">334.7</td>
+<td data-label="Type" style="text-align: right;">327.4</td>
+<td data-label="Edits" style="text-align: right;">2,314.0</td>
+<td data-label="Total" style="text-align: right;">12,257.3</td>
+<td data-label="Lead" style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The two measurements give different answers.</strong> The trie saved 86.7–88.6 ms of hidden checking over seven edits. With paste included, Standing pulled ahead inside the checker at edit 4 in the first order and edit 5 in the second. Prefix pulled ahead at edits 4 and 7. The second Prefix run led for only the final observation, by 2.5 ms.</p>
+<p>At the frame, Prefix saved 37 and 44 ms over the seven updates. Standing saved 36 ms in one order and cost 17 ms more in the other. Neither schedule recovered its initial wait within the trace. In the slowest session, the second Prefix paste took 14.25 s. The first 13.59 s elapsed before the editor recorded the edit. We retained that session. The data cannot attribute the startup difference to the trie.</p>
+<p><a href="browser-cost.json.gz">Session records</a> · <a href="browser_cost.py">Audit and cumulative calculations</a></p>
+<p>We used the <a href="https://github.com/hazelgrove/hazel/actions/runs/52132792769">pinned session build</a>, Playwright 1.55 and Chromium 140 on AC power. Both trie schedules used one binding per chunk and nine routing bits. Timing runs disabled graph capture, the list lookup oracle and fresh result comparisons. Shared profiling hooks remained active. A separate validation session per method checked both passes against fresh diagnostics and elaboration after each edit. All sessions checked the program text after each action. The original post-run script applied a trie counter assertion to DefStatics. We restricted that assertion to the trie schedules and revalidated all nine saved sessions. The timed code and observations were unchanged. The two orders share a browser process. They show sensitivity to run order and variation between sessions. They cannot establish a typical user wait or a general crossover.</p>
 <h3 id="inside-the-demanded-computation-graph">Inside the demanded computation graph</h3>
 <details style="margin:1em auto">
 <summary style="cursor:pointer;color:var(--link);font-weight:600">Explore the 3D graphs here</summary>
@@ -1016,14 +1177,14 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </ul>
 <p>The viewer covers 141 edits from 37 fresh instrumented sessions, separate from the timing runs. We enumerated the runtime store and live edges after each selected edit. Animation replays writes, dirty marks and evaluations in recorded order on that layout. We retained all nodes, including isolated ones, and shared identical snapshots in the export. <a href="graphs.py">Check the traces</a> against the recorded store counts and the expected edges for each schedule. The viewer uses one representative size per benchmark family. DefStatics on its own has no Adapton graph.</p>
 <h3 id="where-could-adapton-help-hazel">Where could Adapton help Hazel?</h3>
-<p>The <a href="#does-the-cell-comparison-repeat-on-a-laptop">cell comparison</a> suggests a hybrid worth testing. Keep DefStatics in the visible editor. Give hidden checks access to individual definitions inside <code>answer</code>. Compare nested DefStatics with an Adapton demand for each active consumer. Supply both with the same name-resolution information and require the same diagnostics, including unused-variable warnings.</p>
+<p>The <a href="#does-the-cell-comparison-repeat-on-a-laptop">cell comparison</a> and the <a href="#does-selective-repair-repay-startup-in-the-browser">browser crossover test</a> support keeping DefStatics in the visible editor while testing selective repair inside hidden checks. Compare nested DefStatics with an Adapton demand for each active consumer. Supply both with the same name-resolution information and require the same diagnostics, including unused-variable warnings.</p>
 <p>To test the value of demand, vary how many hidden tests are open, close some and reopen them after edits. Count how often the same definition is checked under equivalent incoming contexts. Measure memory kept alive, time to resume a test and time to the next frame. Sharing is safe only when the relevant inputs agree. If DefStatics with the same dependency information matches those results with less retained state, the simpler implementation would be preferable.</p>
 <h3 id="where-could-this-fail">Where could this fail?</h3>
 <p>The experiments keep binding order fixed. The context trie records readers during checking, while the rename experiments update name resolution during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.</p>
 <h2 id="related-work">Related work</h2>
 <p>Hazel’s <a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors</a> supply the DefStatics baseline. The <a href="https://github.com/hazelgrove/hazel/pull/3580">cell interface</a> illustrates how the same program can appear in different contexts. <a href="https://adapton.org/">Adapton</a> supplies demand-driven reuse. <a href="https://adapton.github.io/adapton-reports/036/">Report 036</a> studies keeping a demand active across edits. Here the editor also has to prepare syntax, maintain hidden tests and display diagnostics. Those costs can change which implementation reaches the frame first.</p>
 <a id="recommendations" class="anchor"></a><h2 id="conclusion">Conclusion</h2>
-<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. For this flat chain, a name index maintains the resolution across renames. The next test is whether the index helps both checkers when several readers change at once.</p>
+<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. For this flat chain, a name index maintains the resolution across renames. Recording the lookup itself let the graph find the distant reader. That saved time inside the hidden checker. For the full session, the initial paste mattered more. The next comparison should measure selective repair on already open programs and give both checkers the same name-resolution information.</p>
 <a id="reproduction" class="anchor"></a><h2 id="reproduction-and-implementation-notes">Reproduction and implementation notes</h2>
 <h3 id="how-the-parser-keeps-the-body">How the parser keeps the body</h3>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.browser17/cost37.py">focused driver</a> instruments Hazel’s compiled JavaScript. After checking the outermost let frame, empty left side and shared right siblings, it runs this code.</p>
