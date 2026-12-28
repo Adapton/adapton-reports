@@ -630,6 +630,55 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>Restoring both prefix bindings in Prefix hid that integer. On paste and redo the hidden check reported <strong>three diagnostics where a full check reported two</strong>. The elaborated trees still agreed.</p>
 <p>Before editing, we resolved each use to the nearest preceding definition. The addition reads bindings 2 and 398, so only binding 2 (<code>b0</code>) needed refreshing from the prefix. With this rule, Prefix and Standing matched the full diagnostics and elaboration on all seven actions each. Both visited bindings 1, 2 and 399 in each pass on type changes.</p>
 <p>This checks correctness for a fixed chain. An edit that changes which definition a use refers to would require revisiting the index. Run <a href="shadow.py"><code>python3 shadow.py</code></a> on the <a href="shadow.jsonl.gz">three recorded sessions</a> to verify the control and both repairs. The records use zero-based positions.</p>
+<h3 id="what-if-a-rename-changes-which-binding-is-read">What if a rename changes which binding is read?</h3>
+<p>The first two definitions are <code>let a = 1.5 in let a0 = 1 in</code>. Definition 399 computes <code>a + 1</code>. Delete the <code>0</code> in <code>a0</code> and the addition reads the nearer integer. Undo the deletion and it reads the outer float again. Redo the deletion, type <code>x</code> to rename the inner binding to <code>ax</code>, then undo and redo that rename. Each of the six edits switches the binding that supplies <code>a</code>. Neither definition changes type.</p>
+<p><strong>A type change alone cannot tell us when to revisit the addition.</strong> We gave both jump schedules the position of the reader in advance. Whenever definition 2 changed, they rechecked definition 399 in the current context just after definition 2. Hazel resolved the name anew. That context suffices here because no intervening definition binds <code>a</code> and the addition needs no other program input.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Schedule</th>
+<th style="text-align: right;">Checked per pass</th>
+<th style="text-align: right;">Inside answer (ms)</th>
+<th style="text-align: right;">Frame (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Schedule" style="text-align: right;">Nested DefStatics*</td>
+<td data-label="Checked per pass" style="text-align: right;">2</td>
+<td data-label="Inside answer (ms)" style="text-align: right;">10.7</td>
+<td data-label="Frame (ms)" style="text-align: right;">415</td>
+</tr>
+<tr class="even">
+<td data-label="Schedule" style="text-align: right;">Prefix walk</td>
+<td data-label="Checked per pass" style="text-align: right;">399</td>
+<td data-label="Inside answer (ms)" style="text-align: right;">127.3</td>
+<td data-label="Frame (ms)" style="text-align: right;">525</td>
+</tr>
+<tr class="odd">
+<td data-label="Schedule" style="text-align: right;">Prefix jump</td>
+<td data-label="Checked per pass" style="text-align: right;">2</td>
+<td data-label="Inside answer (ms)" style="text-align: right;">14.9</td>
+<td data-label="Frame (ms)" style="text-align: right;">402</td>
+</tr>
+<tr class="even">
+<td data-label="Schedule" style="text-align: right;">Standing walk</td>
+<td data-label="Checked per pass" style="text-align: right;">399</td>
+<td data-label="Inside answer (ms)" style="text-align: right;">129.3</td>
+<td data-label="Frame (ms)" style="text-align: right;">521</td>
+</tr>
+<tr class="odd">
+<td data-label="Schedule" style="text-align: right;">Standing jump</td>
+<td data-label="Checked per pass" style="text-align: right;">2</td>
+<td data-label="Inside answer (ms)" style="text-align: right;">15.1</td>
+<td data-label="Frame (ms)" style="text-align: right;">389</td>
+</tr>
+</tbody>
+</table></div>
+<p>Standing’s jump reduced the mean time inside <code>answer</code> from 129.3 to 15.1 ms. The mean wait for a frame fell from 521 to 389 ms. Prefix showed a similar reduction. With one session per schedule, the small differences between Prefix and Standing are inconclusive.</p>
+<p>The table gives arithmetic means over six actions in one 400-definition session per row, run in order. Work counts are per pass. Times in milliseconds sum both passes inside <code>answer</code> or measure the wait for the frame. Each method used the full parser. The walks checked definitions 2 through 400. The jumps checked 2 and 399. Both Prefix and Standing matched full diagnostics and elaboration on every action with either schedule.</p>
+<p>* <strong>Nested DefStatics missed an unused-variable warning on all six actions.</strong> It visited 401 entries per pass and analyzed two. Its elapsed times describe an incomplete result. When both definitions were named <code>a</code>, the outer one was unused. Otherwise the unused name was <code>a0</code> or <code>ax</code>. The type error appeared and cleared correctly, and the elaborated trees agreed. This discrepancy is in the nested experiment. We have not isolated its cause in the adapter or the underlying checker.</p>
+<p>Run <a href="rename.py"><code>python3 rename.py</code></a> on the <a href="rename.jsonl.gz">recorded replays</a> to reconstruct the source hashes, verify the missing warnings and reproduce the table. The local driver used the same browser build as the sparse replay. We kept the number and order of definitions fixed throughout.</p>
 <h3 id="does-the-cell-comparison-repeat-on-a-laptop">Does the cell comparison repeat on a laptop?</h3>
 <p>For the cell comparison we replayed the original 400-definition chain once on a laptop. The table again shows mean <strong>checking / frame</strong> in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.</p>
 <div class="scroll" tabindex="0"><table>
@@ -695,11 +744,11 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>Each early edit recorded two evaluations in either mode. Both detected that the first binding still exported the same scope and reused the saved result for the remaining definitions once per edit. Appending <code>x</code> to make the literal invalid and undoing that edit each recorded 401 evaluations and no cutoff. These observations support keeping the nested reuse even if the scheduler changes.</p>
 <p>This replay measures whole-editor checking on the original chain. The nested experiment above times work inside <code>answer</code> separately and tests changes to exported types. <a href="#scheduling-replay">Scheduling data and checks</a></p>
 <h3 id="where-could-this-fail">Where could this fail?</h3>
-<p>The prototype assumes fixed binding order and changes to the first literal. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, shadowing and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.</p>
+<p>The experiments keep binding order fixed. The jump schedules know the reader position in advance. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.</p>
 <h2 id="related-work">Related work</h2>
 <p>Hazel’s <a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors</a> supply the DefStatics baseline. The <a href="https://github.com/hazelgrove/hazel/pull/3580">cell interface</a> illustrates how the same program can appear in different contexts. <a href="https://adapton.org/">Adapton</a> supplies demand-driven reuse. <a href="https://adapton.github.io/adapton-reports/036/">Report 036</a> studies keeping a demand active across edits. Here the editor also has to prepare syntax, maintain hidden tests and display diagnostics. Those costs can change which implementation reaches the frame first.</p>
 <a id="recommendations" class="anchor"></a><h2 id="conclusion">Conclusion</h2>
-<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. Before applying this to ordinary programs, test what happens when two bindings have the same name or a reader changes its dependencies.</p>
+<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. The next question is how to find affected readers automatically and account for the cost of maintaining that information.</p>
 <a id="reproduction" class="anchor"></a><h2 id="reproduction-and-implementation-notes">Reproduction and implementation notes</h2>
 <h3 id="how-the-parser-keeps-the-body">How the parser keeps the body</h3>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.browser17/cost37.py">focused driver</a> instruments Hazel’s compiled JavaScript. After checking the outermost let frame, empty left side and shared right siblings, it runs this code.</p>

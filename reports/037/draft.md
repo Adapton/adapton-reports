@@ -209,6 +209,22 @@ Before editing, we resolved each use to the nearest preceding definition. The ad
 
 This checks correctness for a fixed chain. An edit that changes which definition a use refers to would require revisiting the index. Run [`python3 shadow.py`](shadow.py) on the [three recorded sessions](shadow.jsonl.gz) to verify the control and both repairs. The records use zero-based positions.
 
+### What if a rename changes which binding is read?
+
+The first two definitions are `let a = 1.5 in let a0 = 1 in`. Definition 399 computes `a + 1`. Delete the `0` in `a0` and the addition reads the nearer integer. Undo the deletion and it reads the outer float again. Redo the deletion, type `x` to rename the inner binding to `ax`, then undo and redo that rename. Each of the six edits switches the binding that supplies `a`. Neither definition changes type.
+
+**A type change alone cannot tell us when to revisit the addition.** We gave both jump schedules the position of the reader in advance. Whenever definition 2 changed, they rechecked definition 399 in the current context just after definition 2. Hazel resolved the name anew. That context suffices here because no intervening definition binds `a` and the addition needs no other program input.
+
+@@RENAME@@
+
+Standing’s jump reduced the mean time inside `answer` from 129.3 to 15.1 ms. The mean wait for a frame fell from 521 to 389 ms. Prefix showed a similar reduction. With one session per schedule, the small differences between Prefix and Standing are inconclusive.
+
+The table gives arithmetic means over six actions in one 400-definition session per row, run in order. Work counts are per pass. Times in milliseconds sum both passes inside `answer` or measure the wait for the frame. Each method used the full parser. The walks checked definitions 2 through 400. The jumps checked 2 and 399. Both Prefix and Standing matched full diagnostics and elaboration on every action with either schedule.
+
+\* **Nested DefStatics missed an unused-variable warning on all six actions.** It visited 401 entries per pass and analyzed two. Its elapsed times describe an incomplete result. When both definitions were named `a`, the outer one was unused. Otherwise the unused name was `a0` or `ax`. The type error appeared and cleared correctly, and the elaborated trees agreed. This discrepancy is in the nested experiment. We have not isolated its cause in the adapter or the underlying checker.
+
+Run [`python3 rename.py`](rename.py) on the [recorded replays](rename.jsonl.gz) to reconstruct the source hashes, verify the missing warnings and reproduce the table. The local driver used the same browser build as the sparse replay. We kept the number and order of definitions fixed throughout.
+
 ### Does the cell comparison repeat on a laptop?
 
 For the cell comparison we replayed the original 400-definition chain once on a laptop. The table again shows mean **checking / frame** in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.
@@ -233,7 +249,7 @@ This replay measures whole-editor checking on the original chain. The nested exp
 
 ### Where could this fail?
 
-The prototype assumes fixed binding order and changes to the first literal. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, shadowing and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
+The experiments keep binding order fixed. The jump schedules know the reader position in advance. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
 
 ## Related work
 
@@ -241,7 +257,7 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 
 ## Conclusion
 
-Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. Before applying this to ordinary programs, test what happens when two bindings have the same name or a reader changes its dependencies.
+Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. The next question is how to find affected readers automatically and account for the cost of maintaining that information.
 
 ## Reproduction and implementation notes
 
