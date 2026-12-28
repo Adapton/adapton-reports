@@ -2,7 +2,7 @@
 
 **Adapton implementation notes · Report 037 · Work in progress · Updated 28 December 2026**
 
-[Edit examples](#introduction) · [Setup](#techniques-and-experimental-setup) · [Checker comparison](#results) · [Evaluator costs](#why-did-adapton-look-slower) · [Repair by class](#which-edits-favor-adapton) · [Discussion](#discussion) · [Draft PR](#a-draft-pr-for-hazel) · [Reproduce](#reproduction-and-implementation-notes)
+[Edit examples](#introduction) · [Setup](#techniques-and-experimental-setup) · [Checker comparison](#results) · [Evaluator costs](#why-did-adapton-look-slower) · [Repair by class](#which-edits-favor-adapton) · [Discussion](#discussion) · [Draft PR](#a-draft-pr-for-hazel) · [Reproduce](#reproduction-and-implementation-notes) · [Loop API](#which-calls-repeat)
 
 ## Abstract
 
@@ -209,7 +209,7 @@ We then removed the symbol timers and tested one small change in the compiled br
 
 At [edit zero](cost-inittags-mixed.svg), Standing falls from 59.60 to 55.60 ms. The paired initial runs are 58.0 versus 54.8 and 61.2 versus 56.4 ms. Prefix moves from 64.50 to 65.15 ms and the orders disagree on the direction. The [mixed slopes](cost-inittags-mixed.svg) stay between 1.60 and 1.80 ms. This small browser experiment gives a reason to test constant tag reuse in adapton-ml with more repetitions. It does not explain the whole gap or establish a general speedup.
 
-[Startup measurements](startup-cost.json.gz) · [Summary and plots](startup_cost.py) · [Reproduction guide](REPRODUCE.md) · [Learning boundaries from edit history](#could-the-loop-learn-where-to-split)
+[Startup measurements](startup-cost.json.gz) · [Summary and plots](startup_cost.py) · [Reproduction guide](REPRODUCE.md) · [Learning boundaries from edit history](#could-the-loop-learn-where-to-split) · [Loop API and name experiments](#which-calls-repeat)
 
 ### How does ordinary DefStatics do?
 
@@ -537,3 +537,116 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 ## Reproduction and implementation notes
 
 Read the [measurement protocol](MEASUREMENT.md) and [reproduction guide](REPRODUCE.md). Extract the [experiment kit](experiments-037.tar.gz), run `python3 reproduce.py verify` and follow the setup and smoke-test instructions. Use `python3 reproduce.py phases --tag scope` for the direct comparison and evaluator control, `python3 reproduce.py startup --tag cold` for startup and `python3 reproduce.py four-way --tag compare` for the eight visible programs and warning probes.
+
+## Appendix · Adapton calls in the definition loop
+
+### Which calls repeat?
+
+Follow one definition, such as the distant reader `a199 = b0 + b198`. The editor needs names to construct its graph. Later it usually follows existing handles. The table uses OCaml names for the operations in the pinned browser build. The compiled adapter adds its own binding index and write log.
+
+| When | API | What it does for this program |
+| --- | --- | --- |
+| Create the loop | [`Symbol.text`, `Symbol.tag`, `Symbol.call`](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/symbol.ml#L106-L116) | Give the loop, inputs and steps stable names. Derive a different name for each helper. |
+| Build the schedule | [`Loop.prepare`, `cell_at`, `thunk`](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/loop.ml#L80-L96) | Reserve a destination handle per definition and a delayed computation per chunk. Prefix also builds the tree of delayed computations in `Loop.make`. |
+| Read the binding | [`cell`, `get`, `put`](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/engine.ml#L789-L829) | The adapter creates cells for inputs and exported bindings. The reader looks up the handles for `b0` and `b198`. Reading their values records dependencies. Updating a binding can wake readers. |
+| Execute a step | [`Loop.run_chunk`](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/loop.ml#L40-L59) | The callback reads the preceding state and the input. The loop writes the returned state with `put`. The next step receives that destination as its predecessor. |
+| Demand a repaired answer | [`Loop.run`](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/loop.ml#L98-L103) or [`Standing.loop`](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/standing.ml#L399-L442) | Prefix calls `force` on the tree root. Standing registers listeners once, then forces pending chunks in order. |
+
+### Three names from one base
+
+For step symbol `s` under loop name `loop`, the [library derives these names](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/loop.ml#L35-L37). This OCaml sketch groups the expressions to show what they share.
+
+```ocaml
+let helper_names loop s =
+  let name role = Symbol.call loop (Symbol.tag s role) in
+  (name "value", name "step", name "node")
+```
+
+A numeric role could use `Symbol.nat` with `Symbol.call`. That would change the name tree. For this experiment we preserve the original text roles and test shorter names separately.
+
+At K0 each definition begins a chunk. Prefix creates **400 value, 400 step and 400 node names**. Standing creates **400 value and 400 step names**. For coarser partitions only chunk starts need step names and Prefix node names. Precomputing three names for every definition would waste work there.
+
+The counts above refer to final helper names. Each original expression also builds the text symbol and tagged intermediate. For example, 1,200 final Prefix names account for 3,600 of the [6,005 symbol constructions](#how-much-time-goes-into-names). Other calls include the adapter’s own input and binding names. The replay checks the helper counts on the initial demand and checks that none of those families is rebuilt during repair.
+
+### Does a batch help?
+
+The browser experiment varies only helper construction on the [two-input trace](#which-checker-returns-the-static-answer-sooner). The plain line builds the names on demand during setup. **Tags** shares each role’s text symbol once per loop. **Batch** shares the same labels and constructs the needed names together for each base, storing the step and node names in indexed arrays for schedule construction. The validation replay compares the derived names against the originals. Compare batch with tags to isolate grouping. Comparing batch with plain includes label reuse too.
+
+Each graph uses the matched static-answer timer. Fresh and ordinary DefStatics come from the reference run. We ran the six graph settings in one order and its reverse, then checked each setting separately against Fresh. Each schedule has its own plot so the lines remain readable.
+
+**Prefix**
+
+![Prefix name construction for digits](cost-batchprefix-digits.svg)
+
+![Prefix name construction for type changes](cost-batchprefix-type.svg)
+
+![Prefix name construction for mixed edits](cost-batchprefix-mixed.svg)
+
+**Standing**
+
+![Standing name construction for digits](cost-batchstanding-digits.svg)
+
+![Standing name construction for type changes](cost-batchstanding-type.svg)
+
+![Standing name construction for mixed edits](cost-batchstanding-mixed.svg)
+
+| Method | Initial, forward / reverse | Median initial | Mixed repair | Measured total, forward / reverse |
+| --- | ---: | ---: | ---: | ---: |
+| Prefix | 71.8 / 63.6 | 67.70 | 1.55 | 83.5 / 75.4 |
+| Prefix tags | 63.1 / 60.6 | 61.85 | 1.60 | 75.5 / 72.8 |
+| Prefix batch | 60.0 / 61.1 | 60.55 | 1.55 | 72.0 / 73.6 |
+| Standing | 62.3 / 58.9 | 60.60 | 1.55 | 73.6 / 70.5 |
+| Standing tags | 56.0 / 60.7 | 58.35 | 1.55 | 68.4 / 72.4 |
+| Standing batch | 57.9 / 67.8 | 62.85 | 1.60 | 70.2 / 79.2 |
+
+All times are ms. At [Prefix startup](cost-batchprefix-mixed.svg), grouping saves 3.1 ms in one order and costs 0.5 ms in the other compared with sharing labels alone. At [Standing startup](cost-batchstanding-mixed.svg), grouping costs 1.9 and 7.1 ms. Comparing plain Prefix with batch gives a larger 7.15 ms median saving, but that comparison includes the shared labels. Mixed repair changes by at most 0.05 ms across variants of each schedule. With only two orders we cannot infer a dependable repair saving.
+
+### What did the collector see?
+
+The browser timer cannot tell us how many objects the OCaml runtime would allocate. We ran a separate native microbenchmark on this laptop under AC power with the balanced profile, using OCaml 5.4.1 and Dune 3.25.0 in the release profile. Each build starts with 400 loop-scoped bases and produces 1,200 Prefix names in three output arrays. Eight rounds of 100 builds rotate and reverse the order. We validate every name before and after each measured block. The [raw CSV](symbol37.csv) records CPU time, allocation estimates, promotions and collections.
+
+| Construction | CPU ms per build | Minor words per build | Promoted words per build | Minor / major collections per 100 builds |
+| --- | ---: | ---: | ---: | ---: |
+| Plain | 0.4293 | 34,824 | 3,844 | 16 / 6 |
+| Tags | 0.3362 | 24,055 | 1,686 | 10 / 3 |
+| Batch | 0.3367 | 24,042 | 1,687 | 10 / 3 |
+| Short names | 0.1522 | 12,055 | 423 | 5 / 1 |
+
+The table gives medians across rounds. Label reuse saves about 31% of minor words. Grouping the work saves a further 13 words **per 400 bases** and leaves the median collection counts unchanged. The native batch writes directly into preallocated arrays. The browser batch also manages temporary arrays for later consumers.
+
+**One pass does not imply one allocation.** Each [symbol](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/symbol.ml#L8-L15) is an independent immutable record with its own kind, hash and level. Returning three existing symbols in a tuple can add a container. A genuinely packed design could keep one family record per base and pass a small role number separately. That requires consumers able to use the family and role directly. Creating a fresh pair or materializing a full symbol on every lookup could move the cost to repair. A live member could also keep the whole family reachable. This representation remains a proposal.
+
+### Can we remove a repeated part of the name?
+
+In the Hazel adapter the base already contains the loop name. For this fixed 400-definition loop, we tried using `Symbol.tag s role` directly instead of wrapping it again with `Symbol.call loop`. Both arms share the role labels. This changes the helper names. It leaves the original symbols that choose chunk boundaries and tree splits alone. We check that each base has the expected loop parent, that all helpers are distinct within the loop and that restoring the outer call recovers the original name. The general library accepts arbitrary bases. Removing the outer scope there could make unrelated loops overwrite the same cells.
+
+**Prefix**
+
+![Prefix shorter names for digits](cost-shortprefix-digits.svg)
+
+![Prefix shorter names for type changes](cost-shortprefix-type.svg)
+
+![Prefix shorter names for mixed edits](cost-shortprefix-mixed.svg)
+
+**Standing**
+
+![Standing shorter names for digits](cost-shortstanding-digits.svg)
+
+![Standing shorter names for type changes](cost-shortstanding-type.svg)
+
+![Standing shorter names for mixed edits](cost-shortstanding-mixed.svg)
+
+We ran Prefix tags, Prefix short, Standing short and Standing tags, reversed that order, then validated the four methods. These are new controls. The changes below compare each short variant with its own control.
+
+| Method | Initial, forward / reverse | Median initial | Mixed repair | Measured total, forward / reverse |
+| --- | ---: | ---: | ---: | ---: |
+| Prefix tags | 65.2 / 62.9 | 64.05 | 1.60 | 77.3 / 75.0 |
+| Prefix short | 60.1 / 60.1 | 60.10 | 1.60 | 71.9 / 72.5 |
+| Standing tags | 55.4 / 52.7 | 54.05 | 1.45 | 66.6 / 64.2 |
+| Standing short | 52.7 / 49.0 | 50.85 | 1.75 | 64.7 / 61.9 |
+
+[Prefix](cost-shortprefix-mixed.svg) saved 3.95 ms at startup with the same median repair. [Standing](cost-shortstanding-mixed.svg) saved 3.20 ms at startup but paid 0.30 ms more per repair. Standing’s shorter names still saved 1.9 and 2.3 ms over the seven actual edits. At [edit ten](cost-shortstanding-mixed.svg) the straight-line estimates are just 0.20 ms apart. With two orders, a longer run would be more informative than extrapolating that small difference.
+
+**What to try next.** Start with an opt-in constructor for bases whose ownership by a single loop can be checked. Test two simultaneous loops using the same local step IDs, then insert, delete and rename steps. Check that no writes cross loops. Test a packed family separately, including how long its unused members stay reachable. Compare both against shared labels with the ordinary naming rules. The browser experiments here change the compiled adapter only.
+
+[Browser samples](family-cost.json.gz) · [Checks and plotting code](family_cost.py) · [Reproduce both probes](REPRODUCE.md)

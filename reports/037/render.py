@@ -19,6 +19,8 @@ def table(headers, rows, numeric=True):
 fields, cross_charts = face_cost.render(table)
 cross_charts.extend(phase_cost.charts())
 cross_charts.extend(startup_cost.charts())
+import family_cost
+cross_charts.extend(family_cost.charts())
 long_charts = [(n,Path(n+'.svg').read_text().strip()) for n in ['timers','requests']]
 long_charts.extend(cross_charts)
 for filename, markup in cross_charts:
@@ -48,7 +50,7 @@ html = re.sub('<table>.*?</table>', label_cells, html, flags=re.S)
 html = html.replace('<table>', '<div class="scroll" tabindex="0"><table>').replace('</table>', '</table></div>')
 for name, chart in long_charts:
     html = re.sub(r'<figure>(?:(?!</figure>).)*?' + re.escape(name) + r'\.svg.*?</figure>', chart, html, flags=re.S)
-for key in ['face'+shape for shape in crossover.SHAPES]+['initprefix','initstanding','inittags','controlmatched','controlcell','primer']:
+for key in ['face'+shape for shape in crossover.SHAPES]+['batchprefix','batchstanding','shortprefix','shortstanding','initprefix','initstanding','inittags','controlmatched','controlcell','primer']:
     group = [svg for name,svg in cross_charts if name.startswith('cost-'+key+'-')]
     if group:
         assert all(html.count(svg)==1 for svg in group)

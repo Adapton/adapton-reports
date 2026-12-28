@@ -9,6 +9,8 @@ def extract(root,label):
     root=Path(root)
     power=[l for l in (root/'browser.log').read_text().splitlines() if l.startswith('POWER ')]
     methods=['Prefix','PrefixTagged','Standing','StandingTagged'] if label=='Reuse' else ['Prefix','Standing']
+    if label=='Batch':methods=['Prefix','PrefixTags','PrefixBatch','StandingBatch','StandingTags','Standing']
+    if label=='Short':methods=['PrefixTags','PrefixShort','StandingShort','StandingTags']
     assert len(power)==6*len(methods)
     rows=[]
     for r in map(json.loads,(root/'rows.jsonl').read_text().splitlines()):
@@ -25,6 +27,9 @@ def extract(root,label):
             assert visible and all(c['ds'] for c in visible)
             total=0
             for c in visible:
+                if label in ('Batch','Short'):
+                    expected=[400,400,400 if m.startswith('Prefix') else 0] if not i else None
+                    assert c['family']==expected,(m,t,i,c['family'])
                 g=c['gap']
                 def one(name,lane=None):
                     hits=[(x,d) for k,x,d,a in g if k==name and (lane is None or lane==a)]

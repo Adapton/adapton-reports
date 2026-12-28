@@ -33,3 +33,9 @@ python3 test_phase_cost.py
 ```
 
 The renderer runs the protocol guard before drawing the comparison. It checks exact source hashes, order, timer nesting and request paths. The raw replay additionally checks the answers before reducing the traces. If the guard fails, inspect the trace and code first. Do not update expected values to silence it. For further workloads, add their own source sequence and observed request behavior. The other seven visible programs only have cell measurements in the original comparison.
+
+## Loop symbol appendix
+
+The name probes preserve K0, the visible matched interval and the reference edit sequence. Do not pool the controls across batches. Compare grouping against shared labels, then compare shorter names against the shared-label arm of the second experiment. The normal browser driver uses original helper names. Short names require a private loop-scoped base and agreement against Fresh. This probe does not authorize removing the scope from arbitrary library clients.
+
+The separate native executable measures Prefix name construction and GC only. Record minor words, promotions and collections as well as CPU time. Keep the native and browser results separate. Run the families and native commands from REPRODUCE.md. Validate names, the exact number of helpers and the absence of construction on repair before interpreting performance.
