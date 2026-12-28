@@ -57,6 +57,8 @@ function load(){
   twoinputs:'The distant expression also needs an unchanged binding from the gap.',
   shadow:'A nearer a0 shadows the original binding. Only b0 needs refreshing at the reader.',
   resolution:'The edit changes which a supplies the addition at definition 399. Its position is known in advance.',
+  index199:'The name index found the changed use at definition 199 outside the graph.',
+  index399:'The name index found the changed use at definition 399 outside the graph.',
   scan199:'A scan of both parsed programs located the affected addition at definition 199 outside the graph.',
   discovery:'A scan of both parsed programs located the affected addition at definition 399 outside the graph.',
   paired:'The visible cell uses DefStatics. The hidden cell uses the selected schedule.',

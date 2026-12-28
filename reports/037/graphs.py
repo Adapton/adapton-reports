@@ -71,7 +71,7 @@ def audit():
                 assert 0 <= i < len(nodes)
                 assert nodes[i][1] in (['input', 'context', 'output', 'seed'], ['join', 'step'], ['join', 'step'])[event]
             counts[run['code']] += 1
-    assert len(counts) == 11 and len(data['runs']) == 30 and sum(counts.values()) == 116
+    assert len(counts) == 13 and len(data['runs']) == 34 and sum(counts.values()) == 132
     assert set(range(len(graphs))) == {e['graph'] for run in data['runs'] for e in run['edits']}
     return len(data['runs']), sum(counts.values()), len(graphs)
 

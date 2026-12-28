@@ -186,11 +186,11 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p><strong>The answer depends on whether the edit changes a type.</strong> On digit edits, ordinary repair and Standing can both stop at the first definition. When the type changes, nested DefStatics can limit reanalysis to the few definitions that use the changed information.</p>
 <p>In this <a href="nested.json">controlled replay</a>, DefStatics handles the visible editor and the outer hidden cell throughout. We keep focused parsing and wrapper IDs fixed. Only the work inside <code>answer</code> varies.</p>
 <ul>
-<li><strong>Original</strong> checks the whole right-hand side whenever DefStatics reanalyzes <code>answer</code>.</li>
+<li><strong>Whole expression</strong> (called <code>Original</code> in the raw data) checks the entire right-hand side whenever DefStatics reanalyzes <code>answer</code>. This is a control inside the same instrumented build. None of the four columns measures an unmodified checkout of <code>dev</code>.</li>
 <li><strong>Nested DefStatics</strong> runs the same item loop and result assembly inside that binding. Each of the two checks of the right-hand side keeps its own cache.</li>
 <li><strong>Ordinary (Prefix)</strong> repairs an Adapton graph on request. <strong>Standing</strong> keeps the demand active. Both use the same slots, scope comparison and saved body.</li>
 </ul>
-<p>Start at the first literal and append <code>2</code>, <code>3</code> and <code>4</code>. All three edits preserve its integer type. Paste <code>.5</code> to get <code>1234.5</code>, then undo, redo and undo. All four transitions change the type. We verify the inferred type after each action.</p>
+<p>The type in the chart is the type of <strong><code>a0</code></strong>, the first binding. Start at the first literal and append <code>2</code>, <code>3</code> and <code>4</code>. All three edits preserve its integer type. Paste <code>.5</code> to get <code>1234.5</code>, then undo, redo and undo. All four transitions change the type. We verify the inferred type after each action.</p>
 <p>We sum both calls inside the binding and average over the edits of each kind in two runs with opposite orders. The <a href="#nested-timings">timing table</a> also gives total checking and frame times.</p>
 <svg xmlns="http://www.w3.org/2000/svg" width="560" height="456" viewBox="0 0 560 456" role="img" aria-labelledby="nested-title">
 <title id="nested-title">Mean time inside answer at 1,000 definitions. Each panel has its own scale.</title>
@@ -198,26 +198,55 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <g fill="#16323a" font-family="sans-serif" font-size="16">
 <text x="20" y="30" font-size="19" font-weight="bold">Inside answer · 1,000 definitions</text>
 <text x="20" y="54">Mean ms per edit · separate scales</text>
-<text x="20" y="90" font-weight="bold">Type preserved</text>
+<text x="20" y="90" font-weight="bold">a0 stays Int</text>
 <path d="M175 100v144" stroke="#b3c6c5"/><text x="175" y="90" text-anchor="middle">0</text>
 <path d="M325 100v144" stroke="#b3c6c5"/><text x="325" y="90" text-anchor="middle">80</text>
 <path d="M475 100v144" stroke="#b3c6c5"/><text x="475" y="90" text-anchor="middle">160</text>
-<text x="20" y="123">Original</text><rect x="175" y="108" width="289.22" height="20" rx="2" fill="#78899b"/><text x="472.22" y="123">154.3</text>
+<text x="20" y="123">Whole expression</text><rect x="175" y="108" width="289.22" height="20" rx="2" fill="#78899b"/><text x="472.22" y="123">154.3</text>
 <text x="20" y="159">Nested DefStatics</text><rect x="175" y="144" width="22.12" height="20" rx="2" fill="#176996"/><text x="205.12" y="159">11.8</text>
-<text x="20" y="195">Ordinary</text><rect x="175" y="180" width="4.16" height="20" rx="2" fill="#127862"/><text x="187.16" y="195">2.2</text>
+<text x="20" y="195">Prefix</text><rect x="175" y="180" width="4.16" height="20" rx="2" fill="#127862"/><text x="187.16" y="195">2.2</text>
 <text x="20" y="231">Standing</text><rect x="175" y="216" width="3.97" height="20" rx="2" fill="#7a4982"/><text x="186.97" y="231">2.1</text>
-<text x="20" y="278" font-weight="bold">Type changed</text>
+<text x="20" y="278" font-weight="bold">a0 changes type</text>
 <path d="M175 288v144" stroke="#b3c6c5"/><text x="175" y="278" text-anchor="middle">0</text>
 <path d="M325 288v144" stroke="#b3c6c5"/><text x="325" y="278" text-anchor="middle">460</text>
 <path d="M475 288v144" stroke="#b3c6c5"/><text x="475" y="278" text-anchor="middle">920</text>
-<text x="20" y="311">Original</text><rect x="175" y="296" width="48.05" height="20" rx="2" fill="#78899b"/><text x="231.05" y="311">147.4</text>
+<text x="20" y="311">Whole expression</text><rect x="175" y="296" width="48.05" height="20" rx="2" fill="#78899b"/><text x="231.05" y="311">147.4</text>
 <text x="20" y="347">Nested DefStatics</text><rect x="175" y="332" width="4.23" height="20" rx="2" fill="#176996"/><text x="187.23" y="347">13.0</text>
-<text x="20" y="383">Ordinary</text><rect x="175" y="368" width="299.91" height="20" rx="2" fill="#127862"/><text x="482.91" y="383">919.7</text>
+<text x="20" y="383">Prefix</text><rect x="175" y="368" width="299.91" height="20" rx="2" fill="#127862"/><text x="482.91" y="383">919.7</text>
 <text x="20" y="419">Standing</text><rect x="175" y="404" width="293.20" height="20" rx="2" fill="#7a4982"/><text x="476.20" y="419">899.1</text>
 </g></svg>
 
 <p>At 1,000 definitions, giving DefStatics access to the nested definitions reduced mean time inside <code>answer</code> from 154.3 to 11.8 ms on digit edits. Ordinary repair took 2.2 ms and Standing took 2.1 ms. That small difference gives little evidence for a scheduling advantage.</p>
-<p>On type changes, nested DefStatics took 13.0 ms. Ordinary repair took 919.7 ms and Standing took 899.1 ms. Both were slower even than the original wrapper. The difference reached the screen. Nested DefStatics averaged 383 ms to the frame against 1,305 ms for ordinary repair and 1,279 ms for Standing.</p>
+<p>Why does the lower panel look so different? In <code>let a0 = 1234.5 in let b0 = a0 in let a1 = 1 in let b1 = a1 + b0 in …</code>, the first two names now denote floats. The integer addition reports an error but still has result type <code>Int</code>. That leaves the input type of the next sum unchanged.</p>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th>What does each step depend on?</th>
+<th>Work per pass on the type change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="What does each step depend on?">Whole expression</td>
+<td data-label="Work per pass on the type change">Check the entire right-hand side again.</td>
+</tr>
+<tr class="even">
+<td data-label="What does each step depend on?">Nested DefStatics</td>
+<td data-label="Work per pass on the type change">Walk the items. Reanalyze <code>a0</code>, <code>b0</code> and <code>b1</code>.</td>
+</tr>
+<tr class="odd">
+<td data-label="What does each step depend on?">Prefix and Standing in this chart</td>
+<td data-label="Work per pass on the type change">Compare the entire incoming environment. Every later step still sees the changed types of <code>a0</code> and <code>b0</code>, so all steps run.</td>
+</tr>
+<tr class="even">
+<td data-label="What does each step depend on?"><a href="#can-we-stop-at-the-last-use">Later last-use experiment</a></td>
+<td data-label="Work per pass on the type change">Stop after <code>b1</code>. The walk reaches four bindings, including <code>a1</code> on the way.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last row uses an extra index. The graph above measures the earlier implementations without it. Changing the schedule alone leaves the environment comparison intact.</p>
+<p>On type changes, nested DefStatics took 13.0 ms. Ordinary repair took 919.7 ms and Standing took 899.1 ms. Both were slower than checking the whole expression again. The difference reached the screen. Nested DefStatics averaged 383 ms to the frame against 1,305 ms for ordinary repair and 1,279 ms for Standing.</p>
 <p>Digit edits were less decisive at the screen. In the forward run, Standing reached the frame before nested DefStatics, 372 versus 512 ms. In the reverse run, nested DefStatics reached it first, 428 versus 487 ms.</p>
 <p>The new replay passed <strong>224 cell comparisons and 559 syntax checks</strong>. We cleared the reference checker’s item cache for each comparison and restored the measured cache afterward. Each cell agreed on all diagnostics and the full elaboration. The float introduced an error in each cell and undo removed it. The runs recorded 4 extra refreshes with matching counts. All occurred on redo at 400 definitions. We kept their time.</p>
 <a id="decision" class="anchor"></a><a id="discussion-and-recommendation" class="anchor"></a><a id="standing" class="anchor"></a><a id="does-standing-demand-help" class="anchor"></a><h2 id="discussion">Discussion</h2>
@@ -728,6 +757,52 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>Each row averages six actions in a single session, in run order. The scan ran once per action, outside the two timed passes inside <code>answer</code>. The wait for a frame includes the scan. All times are milliseconds. We kept the first action, which took over a second in both sessions at position 199. With one session per row and a fixed run order, we cannot attribute differences in frame time to reader distance.</p>
 <p>The scan found the correct reader on <strong>all 24 actions</strong>. Each pass checked only the renamed binding and the reader. Diagnostics and elaboration matched the full check in both contexts. The cost of finding the reader still grows with the program. We scanned all 400 definitions and 399 uses in each tree. This test assumes a flat chain, unchanged right-hand sides and exactly one use whose binding changes.</p>
 <p>Run <a href="discovery.py"><code>python3 discovery.py</code></a> on the <a href="discovery.jsonl.gz">warning and discovery records</a> to verify all four warning observations per binding, the resolved positions, the edits and the timings.</p>
+<h3 id="can-a-name-index-avoid-the-second-scan">Can a name index avoid the second scan?</h3>
+<p>We kept two ordered lists per name, one for definitions and one for uses. Renaming the second binding removes its position from the old name’s list and inserts it in the new one. For each name we look for uses after the edit through the next definition of that name. That definition’s own right-hand side still sees the preceding binding.</p>
+<p>The index inspected <strong>two binder names and one use</strong> on each edit. We located the changed binder by walking from the start, so a late edit can still require a long search. The index uses arrays, where inserting or removing a definition can shift other entries. Parsing still processes the whole program.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Schedule</th>
+<th style="text-align: right;">Reader</th>
+<th style="text-align: right;">Build</th>
+<th style="text-align: right;">Maintain index</th>
+<th style="text-align: right;">Scan both trees</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Schedule" style="text-align: right;">Prefix jump</td>
+<td data-label="Reader" style="text-align: right;">199</td>
+<td data-label="Build" style="text-align: right;">2.7</td>
+<td data-label="Maintain index" style="text-align: right;">1.1</td>
+<td data-label="Scan both trees" style="text-align: right;">183.5</td>
+</tr>
+<tr class="even">
+<td data-label="Schedule" style="text-align: right;">Standing jump</td>
+<td data-label="Reader" style="text-align: right;">199</td>
+<td data-label="Build" style="text-align: right;">1.9</td>
+<td data-label="Maintain index" style="text-align: right;">1.5</td>
+<td data-label="Scan both trees" style="text-align: right;">178.1</td>
+</tr>
+<tr class="odd">
+<td data-label="Schedule" style="text-align: right;">Standing jump</td>
+<td data-label="Reader" style="text-align: right;">399</td>
+<td data-label="Build" style="text-align: right;">1.3</td>
+<td data-label="Maintain index" style="text-align: right;">0.9</td>
+<td data-label="Scan both trees" style="text-align: right;">173.9</td>
+</tr>
+<tr class="even">
+<td data-label="Schedule" style="text-align: right;">Prefix jump</td>
+<td data-label="Reader" style="text-align: right;">399</td>
+<td data-label="Build" style="text-align: right;">1.3</td>
+<td data-label="Maintain index" style="text-align: right;">1.4</td>
+<td data-label="Scan both trees" style="text-align: right;">179.9</td>
+</tr>
+</tbody>
+</table></div>
+<p>Times are in milliseconds. Build measures one initial index construction. The last two columns give <strong>total time for 768 lookups per method</strong>, excluding construction. After each of six real edits we used the same pair of parsed trees to replay the edit and its inverse 16 times per batch. We discarded one warm-up batch per method, then alternated which method went first over four measured pairs. Some short batches fell below the timer resolution. This measures repeated lookup on warm inputs and does not establish a frame-time improvement.</p>
+<p>Both methods identified the same changed use and the same old and new binders in every replay. After each real edit we compared all 399 resolutions and all 400 binder names with a fresh scan. The full diagnostic and elaboration checks passed for both schedules at both reader positions. <a href="graphs.html#index199-0-0">Replay the graph</a> or run <a href="indexed.py"><code>python3 indexed.py</code></a> on the <a href="indexed.jsonl.gz">recorded sessions</a>. The index lives outside the DCG. Either checker could use it.</p>
 <h3 id="does-the-cell-comparison-repeat-on-a-laptop">Does the cell comparison repeat on a laptop?</h3>
 <p>For the cell comparison we replayed the original 400-definition chain once on a laptop. The table again shows mean <strong>checking / frame</strong> in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.</p>
 <div class="scroll" tabindex="0"><table>
@@ -804,16 +879,16 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <li><a href="graphs.html#experiment-0-0">Last use</a>. The graph still contains the whole chain. Only four steps per pass run because later definitions cannot observe the changed type. <a href="graphs.html#later_case-0-0">Move the last use</a> and the affected prefix grows to twelve.</li>
 <li><a href="graphs.html#sparse-0-0">Walk to the reader</a>, then <a href="graphs.html#sparse-1-0">jump to it</a>. In the jump, the second step calls the distant checker directly. The checker visits three definitions per pass, but only two DCG steps execute. The direct call creates no demand edge. Likewise the <a href="graphs.html#discovery-0-0">rename scan</a> runs outside the DCG.</li>
 </ul>
-<p>The viewer covers 116 edits from 30 fresh instrumented sessions, separate from the timing runs. We enumerated the runtime store and live edges after each selected edit. Animation replays writes, dirty marks and evaluations in recorded order on that layout. We retained all nodes, including isolated ones, and shared identical snapshots in the export. <a href="graphs.py">Check the traces</a> against the recorded store counts and the expected edges for each schedule. The viewer uses one representative size per benchmark family. DefStatics on its own has no Adapton graph.</p>
+<p>The viewer covers 132 edits from 34 fresh instrumented sessions, separate from the timing runs. We enumerated the runtime store and live edges after each selected edit. Animation replays writes, dirty marks and evaluations in recorded order on that layout. We retained all nodes, including isolated ones, and shared identical snapshots in the export. <a href="graphs.py">Check the traces</a> against the recorded store counts and the expected edges for each schedule. The viewer uses one representative size per benchmark family. DefStatics on its own has no Adapton graph.</p>
 <h3 id="where-could-adapton-help-hazel">Where could Adapton help Hazel?</h3>
 <p>The <a href="#does-the-cell-comparison-repeat-on-a-laptop">cell comparison</a> suggests a hybrid worth testing. Keep DefStatics in the visible editor. Give hidden checks access to individual definitions inside <code>answer</code>. Compare nested DefStatics with an Adapton demand for each active consumer. Supply both with the same name-resolution information and require the same diagnostics, including unused-variable warnings.</p>
 <p>To test the value of demand, vary how many hidden tests are open, close some and reopen them after edits. Count how often the same definition is checked under equivalent incoming contexts. Measure memory kept alive, time to resume a test and time to the next frame. Sharing is safe only when the relevant inputs agree. If DefStatics with the same dependency information matches those results with less retained state, the simpler implementation would be preferable.</p>
 <h3 id="where-could-this-fail">Where could this fail?</h3>
-<p>The experiments keep binding order fixed. Only the final rename experiment discovers the reader during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.</p>
+<p>The experiments keep binding order fixed. Only the final rename experiments discover the reader during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.</p>
 <h2 id="related-work">Related work</h2>
 <p>Hazel’s <a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors</a> supply the DefStatics baseline. The <a href="https://github.com/hazelgrove/hazel/pull/3580">cell interface</a> illustrates how the same program can appear in different contexts. <a href="https://adapton.org/">Adapton</a> supplies demand-driven reuse. <a href="https://adapton.github.io/adapton-reports/036/">Report 036</a> studies keeping a demand active across edits. Here the editor also has to prepare syntax, maintain hidden tests and display diagnostics. Those costs can change which implementation reaches the frame first.</p>
 <a id="recommendations" class="anchor"></a><h2 id="conclusion">Conclusion</h2>
-<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. Can we maintain that information across edits without scanning the entire program each time?</p>
+<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. For this flat chain, a name index maintains the resolution across renames. The next test is whether the index helps both checkers when several readers change at once.</p>
 <a id="reproduction" class="anchor"></a><h2 id="reproduction-and-implementation-notes">Reproduction and implementation notes</h2>
 <h3 id="how-the-parser-keeps-the-body">How the parser keeps the body</h3>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.browser17/cost37.py">focused driver</a> instruments Hazel’s compiled JavaScript. After checking the outermost let frame, empty left side and shared right siblings, it runs this code.</p>
@@ -830,44 +905,44 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <thead>
 <tr class="header">
 <th style="text-align: right;">Definitions</th>
-<th style="text-align: right;">Type</th>
-<th style="text-align: right;">Original</th>
+<th style="text-align: right;">Type of a0</th>
+<th style="text-align: right;">Whole expression</th>
 <th style="text-align: right;">Nested DefStatics</th>
-<th style="text-align: right;">Ordinary</th>
+<th style="text-align: right;">Prefix</th>
 <th style="text-align: right;">Standing</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td data-label="Definitions" style="text-align: right;">400</td>
-<td data-label="Type" style="text-align: right;">Same</td>
-<td data-label="Original" style="text-align: right;">33.7 / 44.4 / 367</td>
+<td data-label="Type of a0" style="text-align: right;">Same</td>
+<td data-label="Whole expression" style="text-align: right;">33.7 / 44.4 / 367</td>
 <td data-label="Nested DefStatics" style="text-align: right;">5.3 / 16.0 / 342</td>
-<td data-label="Ordinary" style="text-align: right;">1.3 / 11.9 / 337</td>
+<td data-label="Prefix" style="text-align: right;">1.3 / 11.9 / 337</td>
 <td data-label="Standing" style="text-align: right;">1.0 / 11.6 / 335</td>
 </tr>
 <tr class="even">
 <td data-label="Definitions" style="text-align: right;">400</td>
-<td data-label="Type" style="text-align: right;">Changed</td>
-<td data-label="Original" style="text-align: right;">37.1 / 49.4 / 1,014</td>
+<td data-label="Type of a0" style="text-align: right;">Changed</td>
+<td data-label="Whole expression" style="text-align: right;">37.1 / 49.4 / 1,014</td>
 <td data-label="Nested DefStatics" style="text-align: right;">5.2 / 16.3 / 892</td>
-<td data-label="Ordinary" style="text-align: right;">147.1 / 160.0 / 1,035</td>
+<td data-label="Prefix" style="text-align: right;">147.1 / 160.0 / 1,035</td>
 <td data-label="Standing" style="text-align: right;">148.9 / 160.0 / 1,019</td>
 </tr>
 <tr class="odd">
 <td data-label="Definitions" style="text-align: right;">1,000</td>
-<td data-label="Type" style="text-align: right;">Same</td>
-<td data-label="Original" style="text-align: right;">154.3 / 179.2 / 540</td>
+<td data-label="Type of a0" style="text-align: right;">Same</td>
+<td data-label="Whole expression" style="text-align: right;">154.3 / 179.2 / 540</td>
 <td data-label="Nested DefStatics" style="text-align: right;">11.8 / 41.9 / 470</td>
-<td data-label="Ordinary" style="text-align: right;">2.2 / 27.6 / 419</td>
+<td data-label="Prefix" style="text-align: right;">2.2 / 27.6 / 419</td>
 <td data-label="Standing" style="text-align: right;">2.1 / 27.3 / 429</td>
 </tr>
 <tr class="even">
 <td data-label="Definitions" style="text-align: right;">1,000</td>
-<td data-label="Type" style="text-align: right;">Changed</td>
-<td data-label="Original" style="text-align: right;">147.4 / 169.8 / 512</td>
+<td data-label="Type of a0" style="text-align: right;">Changed</td>
+<td data-label="Whole expression" style="text-align: right;">147.4 / 169.8 / 512</td>
 <td data-label="Nested DefStatics" style="text-align: right;">13.0 / 36.8 / 383</td>
-<td data-label="Ordinary" style="text-align: right;">919.7 / 947.4 / 1,305</td>
+<td data-label="Prefix" style="text-align: right;">919.7 / 947.4 / 1,305</td>
 <td data-label="Standing" style="text-align: right;">899.1 / 926.6 / 1,279</td>
 </tr>
 </tbody>

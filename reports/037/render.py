@@ -3,6 +3,7 @@ from itertools import cycle
 from scheduling import summarize
 from sparse import recorded as sparse_recorded
 from two_inputs import recorded as two_input_recorded
+from indexed import audit as audit_indexed
 from discovery import audit as audit_discovery
 from rename import audit as audit_rename
 from shadow import audit as audit_shadow
@@ -109,18 +110,18 @@ for size in sizes:
             inside, check, frame = [mean(a[k] for a in actions) for k in ['nested', 'checking', 'frame']]
             row.append(f'{inside:.1f} / {check:.1f} / {frame:,.0f}')
         nested_rows.append(row)
-nested_table = table(['Definitions', 'Type', 'Original', 'Nested DefStatics', 'Ordinary', 'Standing'], nested_rows)
+nested_table = table(['Definitions', 'Type of a0', 'Whole expression', 'Nested DefStatics', 'Prefix', 'Standing'], nested_rows)
 
 # Compare the same four implementations in both panels. Each axis starts at zero.
 largest = sizes[-1]
-labels = ['Original', 'Nested DefStatics', 'Ordinary', 'Standing']
+labels = ['Whole expression', 'Nested DefStatics', 'Prefix', 'Standing']
 parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="560" height="456" viewBox="0 0 560 456" role="img" aria-labelledby="nested-title">',
          f'<title id="nested-title">Mean time inside answer at {largest:,} definitions. Each panel has its own scale.</title>',
          '<rect width="560" height="456" fill="#f3f7f6" rx="10"/>',
          '<g fill="#16323a" font-family="sans-serif" font-size="16">',
          f'<text x="20" y="30" font-size="19" font-weight="bold">Inside answer · {largest:,} definitions</text>',
          '<text x="20" y="54">Mean ms per edit · separate scales</text>']
-for panel, (group, title) in enumerate([('preserve', 'Type preserved'), ('change', 'Type changed')]):
+for panel, (group, title) in enumerate([('preserve', 'a0 stays Int'), ('change', 'a0 changes type')]):
     values = [mean(a['nested'] for order in ('forward', 'reverse')
                    for a in replays[f'{largest}-{order}'][mode]['actions'][slice(0, 3) if panel == 0 else slice(3, 7)]) for mode in modes]
     step = 10 ** (math.floor(math.log10(max(values))) - 1)
@@ -182,6 +183,7 @@ audit_shadow()
 two_input_table, two_input_actions = repair_table(two_input_recorded())
 
 fields = {
+    'INDEXED': table(['Schedule', 'Reader', 'Build', 'Maintain index', 'Scan both trees'], audit_indexed()),
     'DISCOVERY': table(['Schedule', 'Reader', 'Scan (ms)', 'Inside answer (ms)', 'Frame (ms)'], audit_discovery()),
     'RENAME': table(['Schedule', 'Checked per pass', 'Inside answer (ms)', 'Frame (ms)'], audit_rename()),
     **{prefix + suffix: format(sparse_runs['1000-reverse'][key]['change'][metric], fmt)

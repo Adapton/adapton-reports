@@ -84,11 +84,11 @@ This hosted comparison uses whole incoming environments for Adapton. The [local 
 
 In this [controlled replay](nested.json), DefStatics handles the visible editor and the outer hidden cell throughout. We keep focused parsing and wrapper IDs fixed. Only the work inside `answer` varies.
 
-- **Original** checks the whole right-hand side whenever DefStatics reanalyzes `answer`.
+- **Whole expression** (called `Original` in the raw data) checks the entire right-hand side whenever DefStatics reanalyzes `answer`. This is a control inside the same instrumented build. None of the four columns measures an unmodified checkout of `dev`.
 - **Nested DefStatics** runs the same item loop and result assembly inside that binding. Each of the two checks of the right-hand side keeps its own cache.
 - **Ordinary (Prefix)** repairs an Adapton graph on request. **Standing** keeps the demand active. Both use the same slots, scope comparison and saved body.
 
-Start at the first literal and append `2`, `3` and `4`. All three edits preserve its integer type. Paste `.5` to get `1234.5`, then undo, redo and undo. All four transitions change the type. We verify the inferred type after each action.
+The type in the chart is the type of **`a0`**, the first binding. Start at the first literal and append `2`, `3` and `4`. All three edits preserve its integer type. Paste `.5` to get `1234.5`, then undo, redo and undo. All four transitions change the type. We verify the inferred type after each action.
 
 We sum both calls inside the binding and average over the edits of each kind in two runs with opposite orders. The [timing table](#nested-timings) also gives total checking and frame times.
 
@@ -96,7 +96,18 @@ We sum both calls inside the binding and average over the edits of each kind in 
 
 At 1,000 definitions, giving DefStatics access to the nested definitions reduced mean time inside `answer` from 154.3 to 11.8 ms on digit edits. Ordinary repair took 2.2 ms and Standing took 2.1 ms. That small difference gives little evidence for a scheduling advantage.
 
-On type changes, nested DefStatics took 13.0 ms. Ordinary repair took 919.7 ms and Standing took 899.1 ms. Both were slower even than the original wrapper. The difference reached the screen. Nested DefStatics averaged 383 ms to the frame against 1,305 ms for ordinary repair and 1,279 ms for Standing.
+Why does the lower panel look so different? In `let a0 = 1234.5 in let b0 = a0 in let a1 = 1 in let b1 = a1 + b0 in …`, the first two names now denote floats. The integer addition reports an error but still has result type `Int`. That leaves the input type of the next sum unchanged.
+
+| What does each step depend on? | Work per pass on the type change |
+| --- | --- |
+| Whole expression | Check the entire right-hand side again. |
+| Nested DefStatics | Walk the items. Reanalyze `a0`, `b0` and `b1`. |
+| Prefix and Standing in this chart | Compare the entire incoming environment. Every later step still sees the changed types of `a0` and `b0`, so all steps run. |
+| [Later last-use experiment](#can-we-stop-at-the-last-use) | Stop after `b1`. The walk reaches four bindings, including `a1` on the way. |
+
+The last row uses an extra index. The graph above measures the earlier implementations without it. Changing the schedule alone leaves the environment comparison intact.
+
+On type changes, nested DefStatics took 13.0 ms. Ordinary repair took 919.7 ms and Standing took 899.1 ms. Both were slower than checking the whole expression again. The difference reached the screen. Nested DefStatics averaged 383 ms to the frame against 1,305 ms for ordinary repair and 1,279 ms for Standing.
 
 Digit edits were less decisive at the screen. In the forward run, Standing reached the frame before nested DefStatics, 372 versus 512 ms. In the reverse run, nested DefStatics reached it first, 428 versus 487 ms.
 
@@ -243,6 +254,18 @@ The scan found the correct reader on **all 24 actions**. Each pass checked only 
 
 Run [`python3 discovery.py`](discovery.py) on the [warning and discovery records](discovery.jsonl.gz) to verify all four warning observations per binding, the resolved positions, the edits and the timings.
 
+### Can a name index avoid the second scan?
+
+We kept two ordered lists per name, one for definitions and one for uses. Renaming the second binding removes its position from the old name’s list and inserts it in the new one. For each name we look for uses after the edit through the next definition of that name. That definition’s own right-hand side still sees the preceding binding.
+
+The index inspected **two binder names and one use** on each edit. We located the changed binder by walking from the start, so a late edit can still require a long search. The index uses arrays, where inserting or removing a definition can shift other entries. Parsing still processes the whole program.
+
+@@INDEXED@@
+
+Times are in milliseconds. Build measures one initial index construction. The last two columns give **total time for 768 lookups per method**, excluding construction. After each of six real edits we used the same pair of parsed trees to replay the edit and its inverse 16 times per batch. We discarded one warm-up batch per method, then alternated which method went first over four measured pairs. Some short batches fell below the timer resolution. This measures repeated lookup on warm inputs and does not establish a frame-time improvement.
+
+Both methods identified the same changed use and the same old and new binders in every replay. After each real edit we compared all 399 resolutions and all 400 binder names with a fresh scan. The full diagnostic and elaboration checks passed for both schedules at both reader positions. [Replay the graph](graphs.html#index199-0-0) or run [`python3 indexed.py`](indexed.py) on the [recorded sessions](indexed.jsonl.gz). The index lives outside the DCG. Either checker could use it.
+
 ### Does the cell comparison repeat on a laptop?
 
 For the cell comparison we replayed the original 400-definition chain once on a laptop. The table again shows mean **checking / frame** in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.
@@ -277,7 +300,7 @@ Try these comparisons with the same 400 definitions.
 - [Last use](graphs.html#experiment-0-0). The graph still contains the whole chain. Only four steps per pass run because later definitions cannot observe the changed type. [Move the last use](graphs.html#later_case-0-0) and the affected prefix grows to twelve.
 - [Walk to the reader](graphs.html#sparse-0-0), then [jump to it](graphs.html#sparse-1-0). In the jump, the second step calls the distant checker directly. The checker visits three definitions per pass, but only two DCG steps execute. The direct call creates no demand edge. Likewise the [rename scan](graphs.html#discovery-0-0) runs outside the DCG.
 
-The viewer covers 116 edits from 30 fresh instrumented sessions, separate from the timing runs. We enumerated the runtime store and live edges after each selected edit. Animation replays writes, dirty marks and evaluations in recorded order on that layout. We retained all nodes, including isolated ones, and shared identical snapshots in the export. [Check the traces](graphs.py) against the recorded store counts and the expected edges for each schedule. The viewer uses one representative size per benchmark family. DefStatics on its own has no Adapton graph.
+The viewer covers 132 edits from 34 fresh instrumented sessions, separate from the timing runs. We enumerated the runtime store and live edges after each selected edit. Animation replays writes, dirty marks and evaluations in recorded order on that layout. We retained all nodes, including isolated ones, and shared identical snapshots in the export. [Check the traces](graphs.py) against the recorded store counts and the expected edges for each schedule. The viewer uses one representative size per benchmark family. DefStatics on its own has no Adapton graph.
 
 ### Where could Adapton help Hazel?
 
@@ -287,7 +310,7 @@ To test the value of demand, vary how many hidden tests are open, close some and
 
 ### Where could this fail?
 
-The experiments keep binding order fixed. Only the final rename experiment discovers the reader during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
+The experiments keep binding order fixed. Only the final rename experiments discover the reader during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
 
 ## Related work
 
@@ -295,7 +318,7 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 
 ## Conclusion
 
-Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. Can we maintain that information across edits without scanning the entire program each time?
+Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. For this flat chain, a name index maintains the resolution across renames. The next test is whether the index helps both checkers when several readers change at once.
 
 ## Reproduction and implementation notes
 
