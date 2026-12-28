@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const canvas=$('view'),ctx=canvas.getContext('2d'),studies=$('study'),methods=$('method'),edits=$('edit');
-const colors={join:'#aa98df',input:'#7eaebb',step:'#6cdbc0',output:'#8c9cae',context:'#7eaebb',seed:'#8c9cae'};
+const colors={binding:'#ff98cf',join:'#aa98df',input:'#7eaebb',step:'#6cdbc0',output:'#8c9cae',context:'#7eaebb',seed:'#8c9cae'};
 const active=['#ffb56c','#fc8094','#f5ed88'],verbs=['Write','Mark dirty','Reevaluate'];
 let drift=0,ready=false,canPlay=false,pending=false,stepEvents=[],directTarget=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -40,6 +40,7 @@ function progress(p){
  let text='Before repair. Follow the input write, dirty marks and step evaluations.';
  if(!events.length)text='This edit is outside the binding loop. No DCG steps ran.';
  else if(called)text='Step '+current+' called the checker for '+directTarget+' directly. The DCG step at '+directTarget+' did not run.';
+ else if(run.code.endsWith('trie')&&finished&&executed.size===3)text='Steps '+[...executed].join(' → ')+' ran. The lookup of b0 skipped '+(current-3)+' intervening steps.';
  else if(finished&&executed.size===400)text='All 400 steps ran. Each step compared the entire incoming environment.';
  else if(finished&&executed.size)text='Stopped after step '+current+'. '+(400-executed.size)+(executed.size===399?' step':' steps')+' in this band never ran.';
  else if(p)text=executed.size?'Step '+current+' ran. Watch whether its output changes and triggers the next step.':'A dirty mark requests a check. It does not mean that the step has run.';
@@ -79,8 +80,8 @@ function layout(){
   const level=n.kind==='join'?height(n)/max:0;
   n.x=n.index>=0?(n.index-199.5)*2.32:n.kind==='seed'?-487:-476;
   n.y=(n.band-(groups+1)/2)*249+(n.kind==='join'?5-116*level:
-       ({input:35,step:63,output:92,seed:92,context:35})[n.kind])-(joins.length?0:63);
-  n.z=({input:-31,step:0,output:31,context:-31,seed:31,join:-18-55*level})[n.kind];
+       ({binding:116,input:35,step:63,output:92,seed:92,context:35})[n.kind])-(joins.length?0:63);
+  n.z=({binding:-26,input:-31,step:0,output:31,context:-31,seed:31,join:-18-55*level})[n.kind];
  }
 }
 function load(){
@@ -92,6 +93,8 @@ function load(){
  const call=run.policy.endsWith('Direct')&&edit.visited.length>steps;
  const msg=call?' The checker also called definition '+(edit.visited.at(-1)+1)+' directly during repair. The jump adds no DCG edge.':'';
  const explanation={
+  nametrie:'The lookup of b0 creates a dependency from step 399 to binding 2. The graph can now run step 399 itself.',
+  neartrie:'The same expression moved to step 199. Its read of b0 now connects step 199 to binding 2.',
   precision:'The step compares the entire incoming environment. A change can propagate well past the last use.',
   experiment:'The last-use check can stop repair once later expressions cannot observe a changed type.',
   later_case:'An extra use of a0 at definition 12 extends the affected prefix.',
@@ -142,6 +145,11 @@ function draw(){
  for(const tree of [false,true]){
   ctx.strokeStyle=tree?'#9f93d365':'#82c4c562';ctx.beginPath();
   for(const [a,b] of graph.edges)if((nodes[a].kind==='join')===tree)line(a,b);
+  ctx.stroke();
+ }
+ if(run.code.endsWith('trie')){
+  ctx.strokeStyle='#ff98cf';ctx.lineWidth=2;ctx.beginPath();
+  for(const [a,b] of graph.edges)if(nodes[b].kind==='binding'&&nodes[b].index===1&&nodes[a].index>2)line(a,b);
   ctx.stroke();
  }
  if(hot>=0){
@@ -246,7 +254,7 @@ function resize(){
 }
 studies.onchange=study;methods.onchange=method;edits.onchange=load;
 const [code,m,e]=location.hash.slice(1).split('-');
-choices(studies,[...new Set(captures.runs.map(r=>r.study))],captures.runs.find(r=>r.code===(code||'experiment'))?.study);
+choices(studies,[...new Set(captures.runs.map(r=>r.study))],captures.runs.find(r=>r.code===(code||'nametrie'))?.study);
 resize();study();
 if(+m&&methods.options[m]){methods.selectedIndex=+m;method()}
 if(+e&&edits.options[e]){edits.selectedIndex=+e;load()}

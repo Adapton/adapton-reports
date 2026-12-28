@@ -53,6 +53,7 @@ canvas{height:clamp(285px,42vh,570px)}
 <button data-case="experiment,0,0">Last use · stop after 4</button>
 <button data-case="sparse,0,0">Walk · reach 399</button>
 <button data-case="sparse,1,0">Jump · call 399 directly</button>
+<button data-case="nametrie,0,0">Trie · run 1, 2, 399</button>
 </nav>
 <div class="tools">
 <label>Experiment<select id="study"></select></label><label>Schedule<select id="method"></select></label>
@@ -68,7 +69,7 @@ canvas{height:clamp(285px,42vh,570px)}
 </section>
 <p id="note"></p>
 <article><section><h2>How to read the graph</h2>
-<p>Every point represents one stored runtime node. Read each band from left to right in definition order. Each step reads an input and writes an output. The next step reads that output. The two dots at the left of each band are the outer context and the loop seed. Some nodes have no incident edges.</p>
+<p>Every point represents one stored runtime node. Read each band from left to right in definition order. Each step reads an input and writes an output. The next step reads that output. In the trie experiment, pink points store bindings. The long pink edge connects the distant reader to binding 2. The two dots at the left of each band are the outer context and the loop seed. Some nodes have no incident edges.</p>
 <p>Prefix adds a tree of demand nodes over the steps. A parent demands its children and one step. Standing keeps the steps active through a queue, with no demand tree. Both schedules use one definition per chunk here.</p></section>
 <section><h2>Replay an edit</h2>
 <p>Drag to rotate, shift-drag to pan or scroll to zoom. Select <b>Find event</b> for a close view. Use the arrow keys to step through activity. Highlight a node to see its immediate neighbors. Zoom in if points overlap.</p>

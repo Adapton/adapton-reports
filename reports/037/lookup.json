@@ -1,0 +1,968 @@
+[
+  {
+    "case": "nametrie-Prefix",
+    "edits": [
+      {
+        "kind": "preserve",
+        "sha": "8f244a4da7ec80bbeb88bee228c59d469030e87d3c85d0d01334a1bc2f508017",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35165
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 2,
+        "reads": 0,
+        "visited": [
+          1,
+          1
+        ],
+        "lookupHits": 0
+      },
+      {
+        "kind": "preserve",
+        "sha": "138d321584d0d117e7768af480ded1650795ff318cb221e8dae6c9550abe7a49",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35165
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 2,
+        "reads": 0,
+        "visited": [
+          1,
+          1
+        ],
+        "lookupHits": 0
+      },
+      {
+        "kind": "preserve",
+        "sha": "f8e2eaaad6733d26d3ce7af40f9dc740d9dd119150ba8e97b55835cec99d0c12",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35165
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 2,
+        "reads": 0,
+        "visited": [
+          1,
+          1
+        ],
+        "lookupHits": 0
+      },
+      {
+        "kind": "float",
+        "sha": "13572da61edd181eb1ff024b4821ecf3ecb18a3e6364599b68c348d14bbd5a51",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 40
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 77
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 2,
+            "expected": 2,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          399,
+          1,
+          2,
+          399
+        ],
+        "lookupHits": 16
+      },
+      {
+        "kind": "int",
+        "sha": "f8e2eaaad6733d26d3ce7af40f9dc740d9dd119150ba8e97b55835cec99d0c12",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          399,
+          1,
+          2,
+          399
+        ],
+        "lookupHits": 16
+      },
+      {
+        "kind": "float",
+        "sha": "13572da61edd181eb1ff024b4821ecf3ecb18a3e6364599b68c348d14bbd5a51",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 40
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 77
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 2,
+            "expected": 2,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          399,
+          1,
+          2,
+          399
+        ],
+        "lookupHits": 16
+      },
+      {
+        "kind": "int",
+        "sha": "f8e2eaaad6733d26d3ce7af40f9dc740d9dd119150ba8e97b55835cec99d0c12",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          399,
+          1,
+          2,
+          399
+        ],
+        "lookupHits": 16
+      }
+    ]
+  },
+  {
+    "case": "nametrie-Standing",
+    "edits": [
+      {
+        "kind": "preserve",
+        "sha": "8f244a4da7ec80bbeb88bee228c59d469030e87d3c85d0d01334a1bc2f508017",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35165
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 2,
+        "reads": 0,
+        "visited": [
+          1,
+          1
+        ],
+        "lookupHits": 0
+      },
+      {
+        "kind": "preserve",
+        "sha": "138d321584d0d117e7768af480ded1650795ff318cb221e8dae6c9550abe7a49",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35165
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 2,
+        "reads": 0,
+        "visited": [
+          1,
+          1
+        ],
+        "lookupHits": 0
+      },
+      {
+        "kind": "preserve",
+        "sha": "f8e2eaaad6733d26d3ce7af40f9dc740d9dd119150ba8e97b55835cec99d0c12",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35165
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 2,
+        "reads": 0,
+        "visited": [
+          1,
+          1
+        ],
+        "lookupHits": 0
+      },
+      {
+        "kind": "float",
+        "sha": "13572da61edd181eb1ff024b4821ecf3ecb18a3e6364599b68c348d14bbd5a51",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 40
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 77
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 2,
+            "expected": 2,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          399,
+          1,
+          2,
+          399
+        ],
+        "lookupHits": 16
+      },
+      {
+        "kind": "int",
+        "sha": "f8e2eaaad6733d26d3ce7af40f9dc740d9dd119150ba8e97b55835cec99d0c12",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          399,
+          1,
+          2,
+          399
+        ],
+        "lookupHits": 16
+      },
+      {
+        "kind": "float",
+        "sha": "13572da61edd181eb1ff024b4821ecf3ecb18a3e6364599b68c348d14bbd5a51",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 40
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 77
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 2,
+            "expected": 2,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          399,
+          1,
+          2,
+          399
+        ],
+        "lookupHits": 16
+      },
+      {
+        "kind": "int",
+        "sha": "f8e2eaaad6733d26d3ce7af40f9dc740d9dd119150ba8e97b55835cec99d0c12",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          399,
+          1,
+          2,
+          399
+        ],
+        "lookupHits": 16
+      }
+    ]
+  },
+  {
+    "case": "neartrie-Prefix",
+    "edits": [
+      {
+        "kind": "preserve",
+        "sha": "ffeab1cf808f3d9bd5e73dd78478f0d834c54ea2d685fcdcd589eac4318526ea",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35165
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 2,
+        "reads": 0,
+        "visited": [
+          1,
+          1
+        ],
+        "lookupHits": 0
+      },
+      {
+        "kind": "preserve",
+        "sha": "100302dfa8cebe297319addd17a23fe50125e780bf0767dee08155d316d27915",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35165
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 2,
+        "reads": 0,
+        "visited": [
+          1,
+          1
+        ],
+        "lookupHits": 0
+      },
+      {
+        "kind": "preserve",
+        "sha": "b861a67362ec2b0f5b10bd5fc37d99068b63a21fc66fbe1cb62b351cc842e67a",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35165
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 2,
+        "reads": 0,
+        "visited": [
+          1,
+          1
+        ],
+        "lookupHits": 0
+      },
+      {
+        "kind": "float",
+        "sha": "94e6e9de9ec25434476e3f71f514b49f376a9e205d1dfb30bc1bfde0ee26553c",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 40
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 77
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 2,
+            "expected": 2,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          199,
+          1,
+          2,
+          199
+        ],
+        "lookupHits": 16
+      },
+      {
+        "kind": "int",
+        "sha": "b861a67362ec2b0f5b10bd5fc37d99068b63a21fc66fbe1cb62b351cc842e67a",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          199,
+          1,
+          2,
+          199
+        ],
+        "lookupHits": 16
+      },
+      {
+        "kind": "float",
+        "sha": "94e6e9de9ec25434476e3f71f514b49f376a9e205d1dfb30bc1bfde0ee26553c",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 40
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": false,
+            "diag": {
+              "ok": true,
+              "count": 77
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 2,
+            "expected": 2,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          199,
+          1,
+          2,
+          199
+        ],
+        "lookupHits": 16
+      },
+      {
+        "kind": "int",
+        "sha": "b861a67362ec2b0f5b10bd5fc37d99068b63a21fc66fbe1cb62b351cc842e67a",
+        "audit": {
+          "1": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 1
+            },
+            "elab": {
+              "ok": true,
+              "count": 35031
+            },
+            "n": 0,
+            "expected": 0,
+            "root": 16
+          },
+          "2": {
+            "hasType": true,
+            "sameType": true,
+            "diag": {
+              "ok": true,
+              "count": 38
+            },
+            "elab": {
+              "ok": true,
+              "count": 35219
+            },
+            "n": 1,
+            "expected": 1,
+            "root": 16
+          }
+        },
+        "checked": 6,
+        "reads": 16,
+        "visited": [
+          1,
+          2,
+          199,
+          1,
+          2,
+          199
+        ],
+        "lookupHits": 16
+      }
+    ]
+  }
+]

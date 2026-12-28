@@ -402,6 +402,16 @@ The list rechecked all 401 expressions. Every trie configuration rechecked exact
 
 The client writes one trie version per definition and one result cell per expression. Input edits replace a fixed slot. Counts exclude edit submission and validation. This component test establishes which work the graph avoided. Startup, memory, batched publication, arbitrary insertions and end-to-end Hazel crossover remain open.
 
+### Can a lookup wake a distant Hazel step?
+
+Yes, for the two-input program with fixed names. We changed the browser adapter so that a variable lookup in Hazel’s binding checker reads the named Adapton cell for the visible binder. A persistent nine-bit hash trie maps spellings to those handles. The trie paths are ordinary JavaScript objects outside the graph. Each binding cell stores Hazel’s variable entry, including its identity and type. We checked each lookup against Hazel’s list lookup, including the extra scope used to test for recursion.
+
+**A type change now runs three steps per pass.** Pasting `.5` changes the type at definition 1. Definition 2 copies that value into `b0`. The addition at definition 399 reads `b0` and `b198`. In [Prefix](graphs.html#nametrie-0-0) and [Standing](graphs.html#nametrie-1-0), the recorded steps were 1, 2 and 399. Moving the addition to [definition 199](graphs.html#neartrie-0-0) moved the dependency and the third evaluation with it. The driver supplied no reader position to the repair algorithm. In the [earlier direct call](graphs.html#twoinputs-1-0), the driver supplied that position and the distant DCG step stayed idle.
+
+A separate control shows why both changes matter. Checking cached reads through the trie while publishing the full context at every step still visited 400 positions per pass, even though only three binding checks ran. The selective version keeps the original spine output stable. It sends updated entries through binding cells and applies changed information-map writes separately to the editor answer. A reawakened reader sees the new bindings overlaid on its saved context.
+
+**Validation and limits.** Each of the three [captured sessions](lookup.json) used three digit edits, a paste, undo, redo and undo. Digit edits evaluated step 1 alone in each pass. The four type transitions repeated the three-step path. Diagnostics and elaboration matched a fresh check in both passes after every edit. [Trace checks](graphs.py) verify the actual edges and evaluation order. The observations cover this generated flat program with unique, fixed binder names, one binding per chunk and edits to the first literal. The browser adapter does not yet track renames, missing-name dependencies or edits to multiple sites. The saved intermediate contexts have not been validated for other editor consumers. Lookup comparisons ran inside the experiment, so these runs establish no speedup.
+
 ### Inside the demanded computation graph
 
 [Open the interactive 3D replays](graphs.html). Pick a test, a schedule and an edit. Every point is a node in the browser’s Adapton store. An edge records a read, a write or a demand. Drag to rotate, zoom to separate adjacent nodes and step through the events to see which computations ran.
@@ -414,7 +424,7 @@ Try these comparisons with the same 400 definitions.
 - [Last use](graphs.html#experiment-0-0). The graph still contains the whole chain. Only four steps per pass run because later definitions cannot observe the changed type. [Move the last use](graphs.html#later_case-0-0) and the affected prefix grows to twelve.
 - [Walk to the reader](graphs.html#sparse-0-0), then [jump to it](graphs.html#sparse-1-0). In the jump, the second step calls the distant checker directly. The checker visits three definitions per pass, but only two DCG steps execute. The direct call creates no demand edge. Likewise the [rename scan](graphs.html#discovery-0-0) runs outside the DCG.
 
-The viewer covers 132 edits from 34 fresh instrumented sessions, separate from the timing runs. We enumerated the runtime store and live edges after each selected edit. Animation replays writes, dirty marks and evaluations in recorded order on that layout. We retained all nodes, including isolated ones, and shared identical snapshots in the export. [Check the traces](graphs.py) against the recorded store counts and the expected edges for each schedule. The viewer uses one representative size per benchmark family. DefStatics on its own has no Adapton graph.
+The viewer covers 141 edits from 37 fresh instrumented sessions, separate from the timing runs. We enumerated the runtime store and live edges after each selected edit. Animation replays writes, dirty marks and evaluations in recorded order on that layout. We retained all nodes, including isolated ones, and shared identical snapshots in the export. [Check the traces](graphs.py) against the recorded store counts and the expected edges for each schedule. The viewer uses one representative size per benchmark family. DefStatics on its own has no Adapton graph.
 
 ### Where could Adapton help Hazel?
 
@@ -424,7 +434,7 @@ To test the value of demand, vary how many hidden tests are open, close some and
 
 ### Where could this fail?
 
-The experiments keep binding order fixed. Only the final rename experiments discover the reader during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
+The experiments keep binding order fixed. The context trie records readers during checking, while the rename experiments update name resolution during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
 
 ## Related work
 
