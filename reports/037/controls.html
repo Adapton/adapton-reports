@@ -1,0 +1,60 @@
+<style>
+main .models37{max-width:44rem;margin:1.7rem auto;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px}
+main .models37 svg{margin:.65em auto;display:block;width:100%;max-width:37rem}
+main .models37 svg[hidden]{display:none}
+.models37 nav,.models37 footer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.models37 button{font:inherit;font-size:.89rem;line-height:1.4;padding:.42em .8em;background:transparent;color:var(--link);border:1px solid var(--rule);border-radius:9px;cursor:pointer}
+.models37 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.models37 input{flex:1;min-width:80px;max-width:21em;accent-color:var(--link)}
+.models37 output{display:block;font-variant-numeric:tabular-nums;font-size:.9rem;text-align:center;margin-top:.6em}
+.models37 label{font-size:.9rem;min-width:6em}
+@media print{main .models37 svg[hidden]{display:block}.models37 nav,.models37 footer,.models37 output{display:none}}
+</style>
+<script>
+for (const box of document.querySelectorAll('.models37')) {
+  const charts=Array.from(box.querySelectorAll('svg[data-model]'))
+  const nav=document.createElement('nav'), controls=document.createElement('footer')
+  const slider=document.createElement('input'), label=document.createElement('label'), result=document.createElement('output')
+  slider.type='range';slider.min=0;slider.max=10;slider.value=0
+  slider.id='edits-'+charts[0].dataset.model;label.htmlFor=slider.id
+  result.setAttribute('aria-live','polite')
+  controls.append(label,slider);box.prepend(nav);box.append(controls,result)
+  const initial=charts.find(chart=>chart.dataset.model.endsWith('-mixed')) || charts[0]
+  let current=initial
+  const show=()=>{
+    const n=Number(slider.value)
+    label.textContent='Edits · '+n
+    const vals=Array.from(current.querySelectorAll('[data-engine]'),g=>{
+      const v=Number(g.dataset.b)+n*Number(g.dataset.a)
+      return [g.querySelector('text').textContent,v]
+    })
+    result.textContent=vals.sort((a,b)=>a[1]-b[1]).map(([name,v])=>name+' '+v.toFixed(2)+' ms').join('   ·   ')
+    current.querySelector('.cursor37').setAttribute('x1',68+46.1*n)
+    current.querySelector('.cursor37').setAttribute('x2',68+46.1*n)
+  }
+  slider.oninput=show
+  charts.forEach((chart,i)=>{
+    const cursor=document.createElementNS('http://www.w3.org/2000/svg','line')
+    for(const [key,v] of Object.entries({y1:78,y2:284,stroke:'#153642','stroke-dasharray':'2 3',class:'cursor37'}))cursor.setAttribute(key,v)
+    chart.append(cursor)
+    chart.onclick=evt=>{
+      const pt=new DOMPoint(evt.clientX,evt.clientY).matrixTransform(chart.getScreenCTM().inverse())
+      if(pt.y<=307){slider.value=Math.round((pt.x-68)/46.1);show()}
+    }
+    if(charts.length>1){
+      const button=document.createElement('button')
+      button.textContent=chart.querySelector('text').textContent
+      button.setAttribute('aria-pressed',String(chart===initial));chart.hidden=chart!==initial
+      chart.toggleAttribute('hidden',chart!==initial)
+      button.onclick=()=>{
+        current=chart
+        charts.forEach(c=>c.toggleAttribute('hidden',c!==chart))
+        Array.from(nav.children).forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+        show()
+      }
+      nav.append(button)
+    }
+  })
+  show()
+}
+</script>

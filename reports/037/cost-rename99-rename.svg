@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 614" role="img" aria-labelledby="cost-rename99-rename-title" data-model="cost-rename99-rename">
+<title id="cost-rename99-rename-title">Changing the nearest binder. Modeled cumulative hidden checking time in milliseconds.</title>
+<rect width="560" height="614" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Changing the nearest binder</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >500</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >1000</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >1500</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >2000</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="61.1000000015" data-a="42.5999999978">
+<path d="M68,277.707L529,233.829" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="277.707" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >61.10</text>
+<text x="389" y="393" text-anchor="end" >42.60</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="NestedDS" data-b="77.8500000015" data-a="8.0000000000">
+<path d="M68,275.981L529,267.741" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="275.981" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="13" fill="#22599a" font-weight="600">Nested DefStatics*</text>
+<text x="264" y="424" text-anchor="end" >77.85</text>
+<text x="389" y="424" text-anchor="end" >8.00</text>
+<text x="536" y="424" text-anchor="end" >1</text>
+</g>
+<g data-engine="Prefix" data-b="131.1000000015" data-a="138.2000000030">
+<path d="M68,270.497L529,128.151" stroke="#b4471e" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="270.497" r="4" fill="#b4471e"/>
+<path d="M20,450h29" stroke="#b4471e" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="455" text-anchor="start" font-size="16" fill="#b4471e" font-weight="600">Prefix</text>
+<text x="264" y="455" text-anchor="end" >131.10</text>
+<text x="389" y="455" text-anchor="end" >138.20</text>
+<text x="536" y="455" text-anchor="end" >never</text>
+</g>
+<g data-engine="Standing" data-b="138.2000000030" data-a="161.9000000022">
+<path d="M68,269.765L529,103.008" stroke="#007263" stroke-width="3.2" stroke-dasharray="9 3"/>
+<circle cx="68" cy="269.765" r="4" fill="#007263"/>
+<path d="M20,481h29" stroke="#007263" stroke-width="3.2" stroke-dasharray="9 3"/>
+<text x="58" y="486" text-anchor="start" font-size="16" fill="#007263" font-weight="600">Standing</text>
+<text x="264" y="486" text-anchor="end" >138.20</text>
+<text x="389" y="486" text-anchor="end" >161.90</text>
+<text x="536" y="486" text-anchor="end" >never</text>
+</g>
+<g data-engine="PrefixScan" data-b="131.0500000007" data-a="16.1499999985">
+<path d="M68,270.502L529,253.867" stroke="#94366a" stroke-width="3.2" stroke-dasharray="3 3"/>
+<circle cx="68" cy="270.502" r="4" fill="#94366a"/>
+<path d="M20,512h29" stroke="#94366a" stroke-width="3.2" stroke-dasharray="3 3"/>
+<text x="58" y="517" text-anchor="start" font-size="16" fill="#94366a" font-weight="600">Prefix scan</text>
+<text x="264" y="517" text-anchor="end" >131.05</text>
+<text x="389" y="517" text-anchor="end" >16.15</text>
+<text x="536" y="517" text-anchor="end" >3</text>
+</g>
+<g data-engine="StandingScan" data-b="117.7500000037" data-a="15.5500000045">
+<path d="M68,271.872L529,255.855" stroke="#645206" stroke-width="3.2" stroke-dasharray="11 4"/>
+<circle cx="68" cy="271.872" r="4" fill="#645206"/>
+<path d="M20,543h29" stroke="#645206" stroke-width="3.2" stroke-dasharray="11 4"/>
+<text x="58" y="548" text-anchor="start" font-size="16" fill="#645206" font-weight="600">Standing scan</text>
+<text x="264" y="548" text-anchor="end" >117.75</text>
+<text x="389" y="548" text-anchor="end" >15.55</text>
+<text x="536" y="548" text-anchor="end" >3</text>
+</g>
+<text x="20" y="602" text-anchor="start" font-size="15" font-weight="600" fill="#913a21">* Missing warning here. Timing only.</text>
+</g></svg>

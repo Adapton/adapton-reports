@@ -1,6 +1,11 @@
 """Regenerate the GitHub and Pages editions from the audited measurements."""
 import browser_cost
+import crossover
+import chunk_cost
+import layout_cost
+import visible_cost
 import replacement
+import hybrid
 import extended as long_replay
 from scope import audit as audit_scope
 from chunks import audit as audit_chunks
@@ -115,11 +120,11 @@ for size in sizes:
             inside, check, frame = [mean(a[k] for a in actions) for k in ['nested', 'checking', 'frame']]
             row.append(f'{inside:.1f} / {check:.1f} / {frame:,.0f}')
         nested_rows.append(row)
-nested_table = table(['Definitions', 'Type of a0', 'Whole expression', 'Nested DefStatics', 'Prefix', 'Standing'], nested_rows)
+nested_table = table(['Definitions', 'Type of a0', 'Whole expression', 'Nested DefStatics*', 'Prefix', 'Standing'], nested_rows)
 
 # Compare the same four implementations in both panels. Each axis starts at zero.
 largest = sizes[-1]
-labels = ['Whole expression', 'Nested DefStatics', 'Prefix', 'Standing']
+labels = ['Whole expression', 'Nested DefStatics*', 'Prefix', 'Standing']
 parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="560" height="456" viewBox="0 0 560 456" role="img" aria-labelledby="nested-title">',
          f'<title id="nested-title">Mean time inside answer at {largest:,} definitions. Each panel has its own scale.</title>',
          '<rect width="560" height="456" fill="#f3f7f6" rx="10"/>',
@@ -163,7 +168,7 @@ for direction, replay in readers.items():
         for group in [acts[:3], acts[3:]]:
             timings.append(' / '.join(f"{mean(a[k] for a in group):,.1f}"
                                       for k in ['nested', 'checking', 'frame']))
-        label = {'NestedDS': 'Nested DefStatics', 'Prefix': 'Prefix', 'Standing': 'Standing'}[mode]
+        label = {'NestedDS': 'Nested DefStatics*', 'Prefix': 'Prefix', 'Standing': 'Standing'}[mode]
         read_rows.append([direction.split('-')[1].title(), label, *timings])
 
 def repair_table(runs):
@@ -174,7 +179,7 @@ def repair_table(runs):
         replay = runs[sample]
         for key, label in [('Prefix', 'Prefix · walk'), ('PrefixDirect', 'Prefix · jump'),
                            ('Standing', 'Standing · walk'), ('StandingDirect', 'Standing · jump'),
-                           ('NestedDS', 'Nested DefStatics')]:
+                           ('NestedDS', 'Nested DefStatics*')]:
             run = replay[key]
             actions.extend(run['actions'])
             times = [f"{run['change'][k]:,.1f}" for k in ('nested', 'checking', 'frame')]
@@ -192,10 +197,28 @@ cost_headers = ['Order', 'Method', 'Paste', 'Digit', 'Type', 'Edits', 'Total', '
 extended_runs, probe = long_replay.load()
 long_totals, long_phases, curves = long_replay.compare(extended_runs)
 long_charts = [('session-cost', long_replay.chart(curves)), ('warm-cost', long_replay.chart(curves, True))]
+hybrid_rows, hybrid_curves = hybrid.audit()
+hybrid_chart = long_replay.chart(hybrid_curves).replace('session-title', 'hybrid-title').replace('Paste and edits', 'Linear paste and edits')
+long_charts.append(('hybrid-cost', hybrid_chart))
+long_charts = [(name, svg.replace('DefStatics', 'DefStatics*')) for name,svg in long_charts]
+cross_fields, cross_charts = crossover.render()
+chunk_rows, chunk_charts = chunk_cost.render()
+cross_charts.extend(chunk_charts)
+layout_rows, layout_charts = layout_cost.render()
+cross_charts.extend(layout_charts)
+visible_rows, visible_charts = visible_cost.render()
+cross_charts.extend(visible_charts)
+cross_fields['VISIBLE'] = table(['Program','Fresh B','Fresh A','DefStatics B','DefStatics A','Sustained','Audited edits'],visible_rows)
+cross_fields['LAYOUT'] = table(['Schedule at K0','Trie','Initial B','Median A','A by order','Sustained','Measured 7','Model 100'],layout_rows)
+cross_fields['SWEEP'] = table(['Schedule at D9 w1','Loop K','Initial B','Median A','First','Sustained','Measured 7','Model 31','Model 100'],chunk_rows)
+long_charts.extend(cross_charts)
 for filename, markup in long_charts:
     Path(filename + '.svg').write_text(markup + '\n')
 paste_rows, paste_ratio, paste_medians = replacement.paste()
 fields = {
+    **cross_fields,
+    'HYBRID': table(['Order', 'Hidden checker', 'Paste', 'Edits', 'Total', 'Median',
+                     'First', 'Sustained', 'Saved'], hybrid_rows),
     'PASTERATIO': paste_ratio,
     'PASTEMEDIANS': paste_medians,
     'PASTEPAIRS': table(['Pair', 'First', 'Original finish', 'Original refresh',
@@ -273,6 +296,13 @@ for name, chart in long_charts + [('nested', nested_svg), ('swap', svg), ('spars
 html = re.sub(r'(<div class="sourceCode"[^>]*><pre class="sourceCode javascript".*?</div>)\s*(<blockquote>.*?</blockquote>)',
               r'<div class="listing">\1\2</div>', html, flags=re.S)
 
+for key in crossover.SHAPES+['chunkprefix','chunkstanding','layoutprefix','layoutstanding','visible']:
+    group = [svg for name,svg in cross_charts if name.startswith('cost-'+key+'-')]
+    if group:
+        assert all(html.count(svg)==1 for svg in group)
+        html = html.replace(group[0], '<div class="models37">'+group[0])
+        html = html.replace(group[-1],group[-1]+'</div>')
+html += Path('controls.html').read_text()
 # Preserve the published shortcuts to parts of the study that still have a counterpart.
 aliases = {
     'techniques-and-experimental-setup': ['modular', 'modular-editors-and-defstatics'],
@@ -285,6 +315,7 @@ aliases = {
     'discussion': ['decision', 'discussion-and-recommendation', 'standing', 'does-standing-demand-help'],
     'why-does-focused-standing-check-an-early-edit-faster-wip': ['where-defstatics-spends-its-time',
                                                                 'swap-one-cell-at-a-time'],
+    'introduction': ['what-should-hazel-reuse-when-you-edit-a-program'],
     'conclusion': ['recommendations'],
     'reproduction-and-implementation-notes': ['reproduction'],
 }
