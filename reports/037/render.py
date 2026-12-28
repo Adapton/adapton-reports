@@ -1,5 +1,6 @@
 """Regenerate the GitHub and Pages editions from the audited measurements."""
 import browser_cost
+import extended as long_replay
 from scope import audit as audit_scope
 from chunks import audit as audit_chunks
 from itertools import cycle
@@ -187,7 +188,15 @@ two_input_table, two_input_actions = repair_table(two_input_recorded())
 
 browser_runs = browser_cost.audit()
 cost_headers = ['Order', 'Method', 'Paste', 'Digit', 'Type', 'Edits', 'Total', 'Lead']
+extended_runs, probe = long_replay.load()
+long_totals, long_phases, curves = long_replay.compare(extended_runs)
+long_charts = [('session-cost', long_replay.chart(curves)), ('warm-cost', long_replay.chart(curves, True))]
+for filename, markup in long_charts:
+    Path(filename + '.svg').write_text(markup + '\n')
 fields = {
+    'LONGTOTALS': table(['Order', 'Method', 'Paste', 'Edits', 'Total', 'Lead'], long_totals),
+    'LONGPHASES': table(['Order', 'Method', 'Edit', 'Wait', 'Inside', 'Wrapper',
+                        'Visible', 'Frame', 'Total'], long_phases),
     'HIDDENCOST': table(cost_headers, browser_cost.rows(browser_runs, 0)),
     'FRAMECOST': table(cost_headers, browser_cost.rows(browser_runs, 1)),
     'INDEXED': table(['Schedule', 'Reader', 'Build', 'Maintain index', 'Scan both trees'], audit_indexed()),
@@ -251,7 +260,7 @@ def label_cells(match):
 html = re.sub(r'<table[^>]*>', '<table>', html)
 html = re.sub('<table>.*?</table>', label_cells, html, flags=re.S)
 html = html.replace('<table>', '<div class="scroll" tabindex="0"><table>').replace('</table>', '</table></div>')
-for name, chart in [('nested', nested_svg), ('swap', svg), ('sparse', Path('sparse.svg').read_text())]:
+for name, chart in long_charts + [('nested', nested_svg), ('swap', svg), ('sparse', Path('sparse.svg').read_text())]:
     html = re.sub(r'<figure>(?:(?!</figure>).)*?' + name + r'\.svg.*?</figure>', chart, html, flags=re.S)
 html = re.sub(r'(<div class="sourceCode"[^>]*><pre class="sourceCode javascript".*?</div>)\s*(<blockquote>.*?</blockquote>)',
               r'<div class="listing">\1\2</div>', html, flags=re.S)

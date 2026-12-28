@@ -2,11 +2,11 @@
 
 **Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026**
 
-[3D graph replays](graphs.html) · [Browser crossover](#does-selective-repair-repay-startup-in-the-browser) · [Setup](#techniques-and-experimental-setup) · [Results](#results) · [Nested comparison](#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests) · [Last use](#can-we-stop-at-the-last-use) · [Sparse repair](#can-repair-skip-unrelated-definitions) · [Two inputs](#what-if-the-reader-needs-a-binding-inside-the-gap) · [Why the gap?](#why-does-focused-standing-check-an-early-edit-faster-wip) · [Conclusion](#conclusion) · [Reproduction](#reproduction-and-implementation-notes)
+[3D graph replays](graphs.html) · [31-edit trace](#what-happens-over-a-longer-editing-session) · [Browser crossover](#does-selective-repair-repay-startup-in-the-browser) · [Setup](#techniques-and-experimental-setup) · [Results](#results) · [Nested comparison](#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests) · [Last use](#can-we-stop-at-the-last-use) · [Sparse repair](#can-repair-skip-unrelated-definitions) · [Two inputs](#what-if-the-reader-needs-a-binding-inside-the-gap) · [Why the gap?](#why-does-focused-standing-check-an-early-edit-faster-wip) · [Conclusion](#conclusion) · [Reproduction](#reproduction-and-implementation-notes)
 
 ## Abstract
 
-Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, tracking the last use of each name let Adapton stop early. Calling a distant reader’s checker directly also let Adapton skip the definitions in between. To do this safely in our examples, it had to combine the changed types with the names visible at the reader. Recording binding reads inside the graph let a distant reader wake on its own. In a short browser replay, this recovered the extra setup cost inside the hidden checker. The full editor wait still favored DefStatics over the session.
+Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, tracking the last use of each name let Adapton stop early. Calling a distant reader’s checker directly also let Adapton skip the definitions in between. To do this safely in our examples, it had to combine the changed types with the names visible at the reader. Recording binding reads inside the graph let a distant reader wake on its own. In a short browser replay, this recovered the extra setup cost inside the hidden checker. DefStatics finished the shorter session first. Both trie schedules pulled ahead in longer sessions with repeated type changes. Most of the wait for an update came before checking started.
 
 ## Introduction
 
@@ -448,6 +448,50 @@ At the frame, Prefix saved 37 and 44 ms over the seven updates. Standing saved 3
 
 We used the [pinned session build](https://github.com/hazelgrove/hazel/actions/runs/52132792769), Playwright 1.55 and Chromium 140 on AC power. Both trie schedules used one binding per chunk and nine routing bits. Timing runs disabled graph capture, the list lookup oracle and fresh result comparisons. Shared profiling hooks remained active. A separate validation session per method checked both passes against fresh diagnostics and elaboration after each edit. All sessions checked the program text after each action. The original post-run script applied a trie counter assertion to DefStatics. We restricted that assertion to the trie schedules and revalidated all nine saved sessions. The timed code and observations were unchanged. The two orders share a browser process. They show sensitivity to run order and variation between sessions. They cannot establish a typical user wait or a general crossover.
 
+### What happens over a longer editing session?
+
+We extended the seven-edit trace by twelve more redo and undo pairs at the same literal. This gives 31 completed edits, including 28 type transitions. The first three digits preserve the type. This is a test of repeating a known change in an open editor. It samples very little of the variation in ordinary typing. The editor always finished refreshing before the next action.
+
+**Wait for a refreshed frame, in milliseconds.** Each row is one browser session. Edits excludes the initial paste. Total includes it. Lead uses the same sustained criterion as the shorter study. Order 1 starts with DefStatics. Order 2 ends with it.
+
+| Order | Method | Paste | Edits | Total | Lead |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | DefStatics | 10,209 | 9,819 | 20,028 | — |
+| 1 | Prefix | 10,230 | 9,334 | 19,564 | 2 |
+| 1 | Standing | 10,604 | 9,404 | 20,008 | 30 |
+| 2 | Standing | 10,447 | 9,352 | 19,799 | 12 |
+| 2 | Prefix | 10,416 | 9,359 | 19,775 | 10 |
+| 2 | DefStatics | 10,306 | 9,823 | 20,128 | — |
+
+![Cumulative milliseconds saved against nested DefStatics including the initial paste in each order.](session-cost.svg)
+
+Prefix finished 465 and 353 ms ahead of DefStatics. Standing finished 20 and 330 ms ahead. The lead began at different edits in each order. Standing took until edit 30 in the first run. A 20 ms margin on a 20 second session is too small to rank implementations reliably. Each trace here started with a new paste. Extending the earlier seven-edit *sequence* did not preserve its original startup costs.
+
+**An already open program.** Removing the paste from these same recordings makes the two orders look more alike. Over all 31 edits Prefix saved 485 and 463 ms, and Standing saved 415 and 471 ms. These are sums of the observed waits. A reader who pauses for a check after each edit would experience small savings on many separate occasions.
+
+![Cumulative milliseconds saved against nested DefStatics for edits only in each order.](warm-cost.svg)
+
+**Where the wait went.** These means cover the 28 type changes in each session. Edit runs from keydown to the editor history marker. Wait runs from there until the hidden check starts. Inside sums both passes inside `answer`. Wrapper covers the rest of the hidden cell calculation. Visible is the visible cell calculation. Frame runs from the refresh notification to the second animation-frame callback. Total includes the small gaps between cells and refresh. The trace records callbacks rather than a physical screen update.
+
+| Order | Method | Edit | Wait | Inside | Wrapper | Visible | Frame | Total |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | DefStatics | 10.7 | 234.4 | 16.7 | 8.2 | 9.2 | 33.4 | 312.6 |
+| 1 | Prefix | 8.3 | 234.7 | 1.9 | 14.2 | 10.1 | 27.1 | 296.4 |
+| 1 | Standing | 9.2 | 234.7 | 1.8 | 13.9 | 10.1 | 29.5 | 299.3 |
+| 2 | Standing | 9.9 | 234.6 | 1.8 | 13.6 | 10.0 | 28.1 | 297.9 |
+| 2 | Prefix | 10.1 | 234.5 | 1.8 | 13.4 | 10.2 | 27.9 | 297.9 |
+| 2 | DefStatics | 10.0 | 234.6 | 18.7 | 8.7 | 10.3 | 31.5 | 313.7 |
+
+The interval before checking accounted for roughly three quarters of the wait. A separate [timer probe](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/util/StaticsTiming.re#L100-L150) recorded a 225 ms delay request on each of the seven edits. The remaining interval includes scheduling and frame work. Within the hidden cell the trie saved about 15–17 ms per type change inside `answer`. The surrounding work cost about 5–6 ms more.
+
+**Why did the initial paste take seconds?** In a separate Nested DefStatics probe we selected all the existing text and pasted. Hazel’s [boundary check](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L221-L244) reported a possible merge with a neighboring token. The editor took the [character-by-character path](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L63-L84). It spent 13.08 seconds there before finishing the paste.
+
+We repeated the probe with the same clipboard contents, first pressing Backspace on the selection and waiting for the empty editor. The fast parser accepted the paste. The history marker arrived 73 ms after paste keydown. Both routes produced identical source text and the same diagnostics on the subsequent edits. These probes overlapped validation and excluded the preliminary deletion and pause. They identify different parser paths. They do not measure a controlled speedup. A useful next test is whether the replacement can check token boundaries after accounting for the selected text while preserving a single undo step.
+
+[Action records](extended.json.gz) · [Checks and prefix calculations](extended.py)
+
+We repeated all actions separately for validation with each method. Both passes matched fresh diagnostics and elaboration after every edit. All runs verified the text and final diagnostic counts. The same build, browser and comparison rules apply as in the shorter study. The validation run and the extra probes contribute no times to the tables.
+
 ### Inside the demanded computation graph
 
 [Open the interactive 3D replays](graphs.html). Pick a test, a schedule and an edit. Every point is a node in the browser’s Adapton store. An edge records a read, a write or a demand. Drag to rotate, zoom to separate adjacent nodes and step through the events to see which computations ran.
@@ -478,7 +522,7 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 
 ## Conclusion
 
-Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. For this flat chain, a name index maintains the resolution across renames. Recording the lookup itself let the graph find the distant reader. That saved time inside the hidden checker. For the full session, the initial paste mattered more. The next comparison should measure selective repair on already open programs and give both checkers the same name-resolution information.
+Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. For this flat chain, a name index maintains the resolution across renames. Recording the lookup itself let the graph find the distant reader. That saved time inside the hidden checker. In the editor, repeated type changes eventually repaid setup in the longer runs. The initial paste changed when this happened, and the typing timer still accounted for most of the wait. The next comparison should measure selective repair on already open programs and give both checkers the same name-resolution information.
 
 ## Reproduction and implementation notes
 
