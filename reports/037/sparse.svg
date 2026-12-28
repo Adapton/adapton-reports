@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 236" width="560" height="236" role="img" aria-labelledby="sparse-title sparse-desc">
+  <title id="sparse-title">Which bindings does Adapton check after a type change?</title>
+  <desc id="sparse-desc">The linear walk checks bindings 1 through 999. Direct repair checks only 1, 2 and 999. Both reuse the last binding. The gap is compressed.</desc>
+  <rect width="560" height="236" fill="#f3f7f6" rx="10"/>
+  <g font-family="sans-serif" fill="#16323a" font-size="16">
+    <text x="18" y="29" font-weight="bold">Type change · 1,000 bindings</text>
+    <text x="542" y="29" text-anchor="end" font-size="14">Gap compressed</text>
+    <g text-anchor="middle">
+      <text x="137" y="66">1</text>
+      <text x="198" y="66">2</text>
+      <text x="318" y="66">3–998</text>
+      <text x="438" y="66">999</text>
+      <text x="507" y="66">1,000</text>
+    </g>
+    <text x="18" y="99">Linear</text>
+    <text x="18" y="180">Direct</text>
+    <g fill="#04735e">
+      <rect x="110" y="77" width="54" height="32" rx="4"/>
+      <rect x="171" y="77" width="54" height="32" rx="4"/>
+      <rect x="232" y="77" width="172" height="32" rx="4"/>
+      <rect x="411" y="77" width="54" height="32" rx="4"/>
+      <rect x="110" y="158" width="54" height="32" rx="4"/>
+      <rect x="171" y="158" width="54" height="32" rx="4"/>
+      <rect x="411" y="158" width="54" height="32" rx="4"/>
+    </g>
+    <g fill="#dfebea" stroke="#95adaa">
+      <rect x="472" y="77" width="70" height="32" rx="4"/>
+      <rect x="232" y="158" width="172" height="32" rx="4"/>
+      <rect x="472" y="158" width="70" height="32" rx="4"/>
+    </g>
+    <path d="M198 153V132H438V152m-6-7 6 7 6-7" stroke="#04735e" stroke-width="2.5" fill="none"/>
+    <g fill="#fff" text-anchor="middle" font-weight="bold">
+      <text x="318" y="99">996 checked</text>
+      <text x="137" y="180">a0</text>
+      <text x="198" y="180">b0</text>
+      <text x="438" y="180">a499</text>
+    </g>
+    <text x="318" y="180" text-anchor="middle">996 skipped</text>
+    <rect x="110" y="208" width="14" height="14" fill="#04735e" rx="2"/>
+    <text x="133" y="221">Checked</text>
+    <rect x="261" y="208" width="14" height="14" fill="#dfebea" stroke="#95adaa" rx="2"/>
+    <text x="284" y="221">Reused</text>
+  </g>
+</svg>

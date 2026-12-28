@@ -312,5 +312,14 @@
     "date": "2026-12-26",
     "kind": "Implementation report",
     "blurb": "An editor and a Problems panel share a type checker. Compare Standing with Jane Street Incremental in OCaml and Rust Incremental in Rust. Explore all 3,200 edits and check the last 2,048 repairs separately."
+  },
+  {
+    "n": 37,
+    "wip": true,
+    "title": "What should Hazel reuse when you edit a program?",
+    "subtitle": "How far should a type change travel through hidden tests?",
+    "date": "2026-12-27",
+    "kind": "Implementation report",
+    "blurb": "Append a digit, then add a decimal point. Inside Hazel’s hidden tests, a type change can cause every later definition to be checked again. We test whether Hazel can skip unrelated definitions when a changed name has a distant reader."
   }
 ]

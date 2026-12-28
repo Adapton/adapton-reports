@@ -30,7 +30,19 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==36:
+    if number==37:
+        text(150,23,'Inside answer · ms',16)
+        text(150,44,'400 definitions',13)
+        # Report 037 nested.json, means over both session orders.
+        text(159,70,'Same type',13,teal)
+        text(248,70,'Changed',13,violet)
+        for y,label,same,changed in [(97,'Nested DS','5.3','5.2'),
+                                     (126,'Ordinary','1.3','147.1'),
+                                     (155,'Standing','1.0','148.9')]:
+            text(60,y,label,14)
+            text(159,y,same,14,teal)
+            text(248,y,changed,14,violet)
+    elif number==36:
         # Report 036, opening through edit 3200, sampled every 40 edits.
         text(150,26,'v9 · Hybrid Adapton',16)
         path('M28 42V146H272',line,1.5)
