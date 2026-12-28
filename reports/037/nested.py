@@ -62,11 +62,9 @@ def check(folder):
     modes = ['Original', 'Prefix', 'Standing', 'NestedDS']
     if order == modes:
         direction = 'forward'
-    elif order == modes[::-1]:
-        direction = 'reverse'
     else:
-        assert order == modes[:0:-1]
-        direction = 'pilot'
+        assert order == modes[::-1]
+        direction = 'reverse'
     return f'{n}-{direction}', results
 
 

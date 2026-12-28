@@ -84,7 +84,7 @@ In this [controlled replay](nested.json), DefStatics handles the visible editor 
 
 - **Original** checks the whole right-hand side whenever DefStatics reanalyzes `answer`.
 - **Nested DefStatics** runs the same item loop and result assembly inside that binding. Each of the two checks of the right-hand side keeps its own cache.
-- **Ordinary** repairs an Adapton graph on request. **Standing** keeps the demand active. Both use the same slots, scope comparison and saved body.
+- **Ordinary (Prefix)** repairs an Adapton graph on request. **Standing** keeps the demand active. Both use the same slots, scope comparison and saved body.
 
 Start at the first literal and append `2`, `3` and `4`. All three edits preserve its integer type. Paste `.5` to get `1234.5`, then undo, redo and undo. All four transitions change the type. We verify the inferred type after each action.
 
@@ -126,7 +126,7 @@ Two simpler explanations look insufficient. At 1,000 definitions, stabilizing th
 
 For a float edit, `a0` changes type, so `b0` changes too. The next sum, `a1 + b0`, reports a type error. Nested DefStatics reanalyzes three items per pass, consistent with the path from `a0` through `b0` to `b1`. The Adapton prototype compares the entire incoming environment at each step. That environment still contains the changed binding, even at steps that never read it. At 1,000 definitions, the counters record 999 downstream misses per pass for each schedule, all at the incoming environment comparison.
 
-The next experiment should give both Adapton schedules dependencies on the names each definition actually reads.
+Can both Adapton schedules stop once no later definition reads a name whose type changed?
 
 ### Does the cell comparison repeat on a laptop?
 
@@ -179,13 +179,13 @@ var value=[0,[16,root[1][1],rhs,root[1][3]],root[2]];
 
 ### Nested timings
 
-Each entry gives **time inside `answer` / total checking / frame** in ms. Each mean covers six digit edits or eight type changes across the two orders. The intervals overlap.
+These are the [controlled replay](nested.json) results for the unmodified schedules. Each entry gives **time inside `answer` / total checking / frame** in ms. Each mean covers six digit edits or eight type changes across the two orders. The intervals overlap.
 
 @@NESTED@@
 
 ### Returning the nested result
 
-An [early prototype](https://github.com/hazelgrove/hazel/actions/runs/52189383805) agreed on elaboration but lost a hidden diagnostic. DefStatics analyzes each definition with a temporary hole for its body. The [corrected driver](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py) returns the final expression’s type to the enclosing binding. Here is the essential step with descriptive names.
+DefStatics analyzes each definition with a temporary hole for its body. The [nested driver](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py) returns the final expression’s type to the enclosing binding. Here is the essential step with descriptive names.
 
 ```javascript
 const info = rootInfo.slice()
@@ -204,7 +204,7 @@ Use the [session build](https://github.com/hazelgrove/hazel/actions/runs/5213279
 
 The [nested workflow](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.github/workflows/measure-undo.yml) runs Original, Ordinary, Standing and Nested DefStatics on one runner and the reverse on another at each size. All sessions include after-frame audits. Each order runs once, so machine effects and order effects are confounded. The [development pilot](https://github.com/hazelgrove/hazel/actions/runs/52189752350) used the edit category to limit the shortcut. The reported driver lets the scope comparison decide on every edit. One extra parse request arrived after we read the counter and before the audit. We included its successful check.
 
-The pilot and main jobs cover 400–1,000 and 1,500–2,500 definitions respectively. Those jobs and the matched comparison audit first, then reverse the order for timing, running ordinary DefStatics first and focused Standing last. The phase job runs Standing, DefStatics with the redundant parse skipped, then DefStatics. The cell job runs both Standing, Standing only in the hidden cell, Standing only in the visible cell, then both DefStatics with stable and original wrapper IDs. Each uses one audited pass. These earlier comparisons have no independent repeats or confidence intervals. The main and matched JSON files include individual samples. History pools four undo and redo actions separately from forward edits.
+The small-chain and main jobs cover 400–1,000 and 1,500–2,500 definitions respectively. Those jobs and the matched comparison audit first, then reverse the order for timing, running ordinary DefStatics first and focused Standing last. The phase job runs Standing, DefStatics with the redundant parse skipped, then DefStatics. The cell job runs both Standing, Standing only in the hidden cell, Standing only in the visible cell, then both DefStatics with stable and original wrapper IDs. Each uses one audited pass. These earlier comparisons have no independent repeats or confidence intervals. The main and matched JSON files include individual samples. History pools four undo and redo actions separately from forward edits.
 
 We check source hashes, key sequences, action kinds and diagnostic counts across sessions. @@REFRESH@@ Unpack one artifact per size into its own directory. From this report directory, run the following commands with Python 3 and Pandoc.
 
@@ -265,5 +265,3 @@ This local diagnostic used the same session build, [Cells driver](https://github
 We added two counters to the compiled bundle through the driver. We cleared them before each action and counted calls to the repair callbacks that enter `cTk(t)` and `bRi(c);return x(0)`, respectively. The `dispatch` pair records those counts in that order. We kept this instrumentation in both modes. Each action entered the selected callback once. These counts identify the path taken. They do not measure time inside the scheduler.
 
 [Raw rows in run order](scheduling.jsonl.gz) · [Audit and aggregation](scheduling.py). Run `python3 scheduling.py` from this directory to check the recorded sessions and print their means. With fresh samples, pass the two `rows.jsonl` paths in run order. All @@SCHEDCHECKS@@ hidden-cell comparisons and @@SCHEDPARSES@@ focused parse checks passed. The four sessions agreed on the source and diagnostic counts after each action.
-
-The [previous edition](https://github.com/Adapton/adapton-reports/blob/9798fe8f5e8ce76f0c56062cae5da56bf5d5fc21/reports/037/README.md) preserves the earlier timer, history, scope and repair experiments with their data and reproduction instructions.

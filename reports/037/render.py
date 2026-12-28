@@ -54,7 +54,7 @@ refresh = ('Three actions in the matched run at 2,000 definitions refreshed twic
            'all at the end of the program. Counts agreed. We retained all measured time.')
 
 experiments = [
-    ('Pilot', '5864394269b44f0fa28bc23e4a778fd5b84ff749', 52181300515, 'focused'),
+    ('Small chains', '5864394269b44f0fa28bc23e4a778fd5b84ff749', 52181300515, 'focused'),
     ('Main', '8c6cd82f91a147a3745b8bff45bb2c813a0c83e3', 52181905681, 'focused'),
     ('Matched', '7b0ec5322af4ab3e17db50fe6895b830bc0606a4', 52182191836, 'matched'),
     ('Extended', 'a0e9ac696ddd6b58eee2e81fe3ff298980205a19', 52181976444, 'focused'),

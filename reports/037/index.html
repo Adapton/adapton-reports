@@ -187,7 +187,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <ul>
 <li><strong>Original</strong> checks the whole right-hand side whenever DefStatics reanalyzes <code>answer</code>.</li>
 <li><strong>Nested DefStatics</strong> runs the same item loop and result assembly inside that binding. Each of the two checks of the right-hand side keeps its own cache.</li>
-<li><strong>Ordinary</strong> repairs an Adapton graph on request. <strong>Standing</strong> keeps the demand active. Both use the same slots, scope comparison and saved body.</li>
+<li><strong>Ordinary (Prefix)</strong> repairs an Adapton graph on request. <strong>Standing</strong> keeps the demand active. Both use the same slots, scope comparison and saved body.</li>
 </ul>
 <p>Start at the first literal and append <code>2</code>, <code>3</code> and <code>4</code>. All three edits preserve its integer type. Paste <code>.5</code> to get <code>1234.5</code>, then undo, redo and undo. All four transitions change the type. We verify the inferred type after each action.</p>
 <p>We sum both calls inside the binding and average over the edits of each kind in two runs with opposite orders. The <a href="#nested-timings">timing table</a> also gives total checking and frame times.</p>
@@ -281,7 +281,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <h3 id="why-does-changing-the-type-reverse-the-result">Why does changing the type reverse the result?</h3>
 <p><strong>The checkers track different dependencies.</strong> For a digit edit, both Adapton schedules see that <code>a0</code> still exports an integer. Each evaluates the first binding once per pass and reuses the finished body. Nested DefStatics reanalyzes only that binding but still visits the remaining items and assembles the answer.</p>
 <p>For a float edit, <code>a0</code> changes type, so <code>b0</code> changes too. The next sum, <code>a1 + b0</code>, reports a type error. Nested DefStatics reanalyzes three items per pass, consistent with the path from <code>a0</code> through <code>b0</code> to <code>b1</code>. The Adapton prototype compares the entire incoming environment at each step. That environment still contains the changed binding, even at steps that never read it. At 1,000 definitions, the counters record 999 downstream misses per pass for each schedule, all at the incoming environment comparison.</p>
-<p>The next experiment should give both Adapton schedules dependencies on the names each definition actually reads.</p>
+<p>Can both Adapton schedules stop once no later definition reads a name whose type changed?</p>
 <h3 id="does-the-cell-comparison-repeat-on-a-laptop">Does the cell comparison repeat on a laptop?</h3>
 <p>We replayed the same 400-definition chain once on a laptop. The table again shows mean <strong>checking / frame</strong> in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.</p>
 <div class="scroll" tabindex="0"><table>
@@ -362,7 +362,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>The new focus has no parents. A changed expression constructor sends Hazel back to the full parser. Otherwise the new let points at the saved body, <code>root[1][3]</code>.</p>
 </blockquote></div>
 <h3 id="nested-timings">Nested timings</h3>
-<p>Each entry gives <strong>time inside <code>answer</code> / total checking / frame</strong> in ms. Each mean covers six digit edits or eight type changes across the two orders. The intervals overlap.</p>
+<p>These are the <a href="nested.json">controlled replay</a> results for the unmodified schedules. Each entry gives <strong>time inside <code>answer</code> / total checking / frame</strong> in ms. Each mean covers six digit edits or eight type changes across the two orders. The intervals overlap.</p>
 <div class="scroll" tabindex="0"><table>
 
 <thead>
@@ -411,7 +411,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </tbody>
 </table></div>
 <h3 id="returning-the-nested-result">Returning the nested result</h3>
-<p>An <a href="https://github.com/hazelgrove/hazel/actions/runs/52189383805">early prototype</a> agreed on elaboration but lost a hidden diagnostic. DefStatics analyzes each definition with a temporary hole for its body. The <a href="https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py">corrected driver</a> returns the final expression’s type to the enclosing binding. Here is the essential step with descriptive names.</p>
+<p>DefStatics analyzes each definition with a temporary hole for its body. The <a href="https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py">nested driver</a> returns the final expression’s type to the enclosing binding. Here is the essential step with descriptive names.</p>
 <div class="listing"><div class="sourceCode" id="cb3"><pre class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> info <span class="op">=</span> rootInfo<span class="op">.</span><span class="fu">slice</span>()</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>info[<span class="dv">6</span>] <span class="op">=</span> terminalInfo[<span class="dv">6</span>]</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>info[<span class="dv">5</span>] <span class="op">=</span> expected</span>
@@ -432,7 +432,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </thead>
 <tbody>
 <tr class="odd">
-<td data-label="Experiment">Pilot</td>
+<td data-label="Experiment">Small chains</td>
 <td data-label="Driver"><a href="https://github.com/hazelgrove/hazel/blob/5864394269b44f0fa28bc23e4a778fd5b84ff749/.browser17/cost37.py">58643942</a></td>
 <td data-label="Actions run"><a href="https://github.com/hazelgrove/hazel/actions/runs/52181300515">52181300515</a></td>
 <td data-label="Samples"><a href="focused.json">focused.json</a></td>
@@ -476,7 +476,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </tbody>
 </table></div>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.github/workflows/measure-undo.yml">nested workflow</a> runs Original, Ordinary, Standing and Nested DefStatics on one runner and the reverse on another at each size. All sessions include after-frame audits. Each order runs once, so machine effects and order effects are confounded. The <a href="https://github.com/hazelgrove/hazel/actions/runs/52189752350">development pilot</a> used the edit category to limit the shortcut. The reported driver lets the scope comparison decide on every edit. One extra parse request arrived after we read the counter and before the audit. We included its successful check.</p>
-<p>The pilot and main jobs cover 400–1,000 and 1,500–2,500 definitions respectively. Those jobs and the matched comparison audit first, then reverse the order for timing, running ordinary DefStatics first and focused Standing last. The phase job runs Standing, DefStatics with the redundant parse skipped, then DefStatics. The cell job runs both Standing, Standing only in the hidden cell, Standing only in the visible cell, then both DefStatics with stable and original wrapper IDs. Each uses one audited pass. These earlier comparisons have no independent repeats or confidence intervals. The main and matched JSON files include individual samples. History pools four undo and redo actions separately from forward edits.</p>
+<p>The small-chain and main jobs cover 400–1,000 and 1,500–2,500 definitions respectively. Those jobs and the matched comparison audit first, then reverse the order for timing, running ordinary DefStatics first and focused Standing last. The phase job runs Standing, DefStatics with the redundant parse skipped, then DefStatics. The cell job runs both Standing, Standing only in the hidden cell, Standing only in the visible cell, then both DefStatics with stable and original wrapper IDs. Each uses one audited pass. These earlier comparisons have no independent repeats or confidence intervals. The main and matched JSON files include individual samples. History pools four undo and redo actions separately from forward edits.</p>
 <p>We check source hashes, key sequences, action kinds and diagnostic counts across sessions. Three actions in the matched run at 2,000 definitions refreshed twice, all at the end of the program. Counts agreed. We retained all measured time. Unpack one artifact per size into its own directory. From this report directory, run the following commands with Python 3 and Pandoc.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> focused.py test<span class="pp">*</span>/ <span class="op">&gt;</span> focused.json</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> focused.py match<span class="pp">*</span>/ <span class="op">&gt;</span> matched.json</span>
@@ -517,5 +517,4 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>This local diagnostic used the same session build, <a href="https://github.com/hazelgrove/hazel/blob/bec24fe26f2838c3482a51f7fcac3802726fa101/.browser17/cost37.py">Cells driver</a>, laptop, browser and actions as the local replay. We changed the outer loop to run only <code>Prefix-ReuseSlotsCutTailIdentityPartialUserDS</code> then <code>Standing-ReuseSlotsCutTailIdentityPartialUserDS</code> in trial zero, with audits on. We launched a fresh browser for the reverse order. Each session used a new browser context. Prefix selects mode 1 and Standing selects mode 2.</p>
 <p>We added two counters to the compiled bundle through the driver. We cleared them before each action and counted calls to the repair callbacks that enter <code>cTk(t)</code> and <code>bRi(c);return x(0)</code>, respectively. The <code>dispatch</code> pair records those counts in that order. We kept this instrumentation in both modes. Each action entered the selected callback once. These counts identify the path taken. They do not measure time inside the scheduler.</p>
 <p><a href="scheduling.jsonl.gz">Raw rows in run order</a> · <a href="scheduling.py">Audit and aggregation</a>. Run <code>python3 scheduling.py</code> from this directory to check the recorded sessions and print their means. With fresh samples, pass the two <code>rows.jsonl</code> paths in run order. All 48 hidden-cell comparisons and 132 focused parse checks passed. The four sessions agreed on the source and diagnostic counts after each action.</p>
-<p>The <a href="https://github.com/Adapton/adapton-reports/blob/9798fe8f5e8ce76f0c56062cae5da56bf5d5fc21/reports/037/README.md">previous edition</a> preserves the earlier timer, history, scope and repair experiments with their data and reproduction instructions.</p>
 </main></body></html>
