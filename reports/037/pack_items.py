@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as td:
     code=subprocess.check_output(['git','archive',overlay,*['.browser17/report037/'+p for p in paths]],cwd=hazel)
     subprocess.run(['tar','xf','-','--strip-components=2'],input=code,cwd=root,check=True)
     (root/'study').mkdir()
-    files='art-canopy.webp art-leaf.webp art-sections.webp art-roots.webp graphs-data.js graphs.js graphs.html graphs.py lookup.json draft.md SHARED.md item-path.svg header.html render.py controls.html crossover.py test_items.py item_models.py shared-items.json.gz'
+    files='check_zoom.py art-canopy.webp art-leaf.webp art-sections.webp art-roots.webp graphs-data.js graphs.js graphs.html graphs.py lookup.json draft.md SHARED.md item-path.svg header.html render.py controls.html crossover.py test_items.py item_models.py shared-items.json.gz'
     if (study/'stress.txt').exists():files+=' stress.txt'
     for name in files.split():
         (root/'study'/name).write_bytes((study/name).read_bytes())

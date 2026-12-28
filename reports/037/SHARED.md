@@ -56,3 +56,5 @@ The [older timer protocol](MEASUREMENT.md) and [earlier reproduction guide](REPR
 ## Regenerate the study archive
 
 From the reports repository, run `python3 reports/037/pack_items.py /path/to/hazel` with GNU tar and Git. The packer verifies the base artifact from report revision da55f79, takes the overlay from Hazel 1522a83e0 and adds the current measured rows and report sources. Readers using the downloadable kit do not need either Git checkout.
+
+After setup and rendering, verify the shared Fresh controls at desktop and mobile widths with `PLAYWRIGHT_BROWSERS_PATH="$PWD/browsers" .pw/bin/python study/check_zoom.py`. This tests synchronized visibility, rescaling, navigation by edit link, legend changes and restoration of each chart’s selected edit.

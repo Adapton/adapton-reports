@@ -115,6 +115,8 @@ Each plot models cumulative milliseconds as **B + A × edits**. B is median init
 
 {{costs1600}}
 
+Clear **Show Fresh on all plots** beneath any interactive chart to zoom in on the incremental engines throughout the page. The vertical scale tightens and the legend switches to the first edit that beats DefStatics. Select the checkbox again to restore Fresh. Your edit positions stay in place.
+
 ### A digit and a type change
 
 @@item-1600-digit item-1600-type@@

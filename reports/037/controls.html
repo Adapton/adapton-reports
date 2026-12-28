@@ -5,10 +5,12 @@ main .models37 svg[hidden]{display:none}
 .models37 nav,.models37 footer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
 .models37 button{font:inherit;font-size:.89rem;line-height:1.4;padding:.42em .8em;background:transparent;color:var(--link);border:1px solid var(--rule);border-radius:9px;cursor:pointer}
 .models37 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.models37 input{flex:1;min-width:80px;max-width:21em;accent-color:var(--link)}
+.models37 input[type=range]{flex:1;min-width:80px;max-width:21em;accent-color:var(--link)}
 .models37 output{display:block;font-variant-numeric:tabular-nums;font-size:.9rem;text-align:center;margin-top:.6em}
 .models37 label{font-size:.9rem;min-width:6em}
-@media print{main .models37 svg[hidden]{display:block}.models37 nav,.models37 footer,.models37 output{display:none}}
+.models37 .fresh37{display:flex;align-items:center;justify-content:center;gap:.55em;cursor:pointer;min-height:44px;color:var(--link);font-weight:600}
+.models37 .fresh37 input{width:1.2rem;height:1.2rem;min-width:0;accent-color:var(--link);cursor:pointer}
+@media print{.models37 .fresh37{display:none}main .models37 svg[hidden]{display:block}.models37 nav,.models37 footer,.models37 output{display:none}}
 </style>
 <style>
 .models37 a.at37{color:var(--link);font-size:.85rem}
@@ -18,6 +20,7 @@ main .models37 svg[hidden]{display:none}
 </style>
 <script>
 const points37=new Map()
+const freshViews37=[]
 
 for (const box of document.querySelectorAll('.models37')) {
   const charts=Array.from(box.querySelectorAll('svg[data-model]'))
@@ -30,6 +33,27 @@ for (const box of document.querySelectorAll('.models37')) {
   link.className='at37'
   link.textContent='Link to this edit'
   controls.append(label,slider,link);box.prepend(nav);box.append(controls,result)
+  const toggle=document.createElement('input')
+  toggle.type='checkbox'
+  toggle.checked=true
+  const caption=document.createElement('label')
+  caption.className='fresh37'
+  caption.append(toggle,'Show Fresh on all plots')
+  controls.append(caption)
+  const pairs=charts.map(chart=>{
+    const alternate=chart.nextElementSibling.content.querySelector('svg')
+    return {chart,full:chart.querySelector('g'),close:alternate.querySelector('g')}
+  })
+  toggle.onchange=()=>{
+    for(const update of freshViews37)update(toggle.checked)
+  }
+  freshViews37.push(visible=>{
+    toggle.checked=visible
+    for(const {chart,full,close} of pairs){
+      chart.querySelector('g').replaceWith(visible?full:close)
+    }
+    show()
+  })
   const initial=charts.find(chart=>chart.dataset.model.endsWith('-mixed')) || charts[0]
   let current=initial
   const show=()=>{
