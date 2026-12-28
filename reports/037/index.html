@@ -36,9 +36,9 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </style></head><body><main><p><a href="../">← Adapton reports</a></p>
 <h1 id="what-should-hazel-reuse-when-you-edit-a-program">What should Hazel reuse when you edit a program?</h1>
 <p><strong>Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026</strong></p>
-<p><a href="#techniques-and-experimental-setup">Setup</a> · <a href="#results">Results</a> · <a href="#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests">Nested comparison</a> · <a href="#can-we-stop-at-the-last-use">Last use</a> · <a href="#can-repair-skip-unrelated-definitions">Sparse repair</a> · <a href="#why-does-focused-standing-check-an-early-edit-faster-wip">Why the gap?</a> · <a href="#conclusion">Conclusion</a> · <a href="#reproduction-and-implementation-notes">Reproduction</a></p>
+<p><a href="#techniques-and-experimental-setup">Setup</a> · <a href="#results">Results</a> · <a href="#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests">Nested comparison</a> · <a href="#can-we-stop-at-the-last-use">Last use</a> · <a href="#can-repair-skip-unrelated-definitions">Sparse repair</a> · <a href="#what-if-the-reader-needs-a-binding-inside-the-gap">Two inputs</a> · <a href="#why-does-focused-standing-check-an-early-edit-faster-wip">Why the gap?</a> · <a href="#conclusion">Conclusion</a> · <a href="#reproduction-and-implementation-notes">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
-<p>Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, tracking the last use of each name let Adapton stop early. When the only reader was far away, calling its checker directly also let Adapton skip the definitions in between.</p>
+<p>Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, tracking the last use of each name let Adapton stop early. Calling a distant reader’s checker directly also let Adapton skip the definitions in between. To do this safely in our examples, it had to combine the changed types with the names visible at the reader.</p>
 <h2 id="introduction">Introduction</h2>
 <p>Suppose a student changes <code>let a0 = 1</code> to <code>let a0 = 12</code>. Every later sum might have a different value. The type checker has a simpler job. If later definitions still see <code>a0</code> as an integer, their typing decisions can stay the same.</p>
 <p>There is a catch. The editor sees the definitions individually. The hidden tests see a binding that looks like <code>let answer = (student program) in …</code>. Even a tiny edit changes the right-hand side of that binding. Can Hazel keep the unchanged syntax and reuse the checking work <strong>inside</strong> <code>answer</code>? What changes if the student adds a decimal point and the sums now expect the wrong type?</p>
@@ -511,8 +511,122 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </table></div>
 <p><strong>The gap narrowed considerably by the time the frame arrived.</strong> At 1,000 definitions, Standing took 710.1 ms inside <code>answer</code> with the walk and 1.7 ms with the jump. Nested DefStatics took 33.2 ms there. The corresponding waits for a frame were 1,092, 388 and 427 ms. These sessions show that skipping the gap is possible. They give little evidence for choosing one scheduler over the other.</p>
 <p>The jump is a shortcut inside the second binding’s repair. The scheduler still runs the first two steps. Directly calling the checker for the third affected definition avoids scheduling all the intervening steps. This tests the value of knowing the reader on this program. It does not establish that either scheduler automatically discovers sparse dependencies.</p>
+<h3 id="what-if-the-reader-needs-a-binding-inside-the-gap">What if the reader needs a binding inside the gap?</h3>
+<p>Change one operand in the preceding example. Binding 999 now computes <code>a499 = b0 + b498</code>. The last skipped definition supplies <code>b498</code>, the sum accumulated over the independent chain. The checker needs the <strong>new type of <code>b0</code></strong> and the <strong>unchanged binding of <code>b498</code></strong> at the same time.</p>
+<p>The two incomplete versions fail in opposite ways. We ran these controls at 400 definitions, where the second operand is <code>b198</code>.</p>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th>Context used for the distant addition</th>
+<th>What the hidden checker reported</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Context used for the distant addition">Only the new context just after <code>b0</code></td>
+<td data-label="What the hidden checker reported">One extra diagnostic on each of the four type changes. The gap operand was missing.</td>
+</tr>
+<tr class="even">
+<td data-label="Context used for the distant addition">Only the context saved at the addition</td>
+<td data-label="What the hidden checker reported">The real error was missing on paste and redo. The old <code>b0</code> still had integer type.</td>
+</tr>
+<tr class="odd">
+<td data-label="Context used for the distant addition">Saved context with refreshed prefix bindings</td>
+<td data-label="What the hidden checker reported">The error appeared on paste and redo and cleared on both undos.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The elaborated trees agreed even when the diagnostics were wrong.</strong> Comparing the two outputs separately caught both mistakes.</p>
+<p>For the third version we started with the context at the distant addition. We used Hazel’s pattern checker to bind <code>a0</code> and <code>b0</code> there again with their original patterns and current types. That left the independent sum available. Both Adapton schedules checked just the first two bindings and the addition on each type change. They checked only the first binding on digit edits.</p>
+<p>These are local arithmetic means in ms over the four type changes in each session. As above, <strong>inside answer</strong> sums the two passes inside the hidden binding. Compare methods within each size. We excluded both incomplete contexts from the timing table. Each method ran once per size, in the <a href="#sparse-replay">same order as the single-input test</a>.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Definitions</th>
+<th>Repair</th>
+<th>Inside answer</th>
+<th>Checking</th>
+<th>Frame</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Definitions">400</td>
+<td data-label="Repair">Prefix · walk</td>
+<td data-label="Inside answer">124.2</td>
+<td data-label="Checking">136.7</td>
+<td data-label="Frame">427.3</td>
+</tr>
+<tr class="even">
+<td data-label="Definitions">400</td>
+<td data-label="Repair">Prefix · jump</td>
+<td data-label="Inside answer">1.9</td>
+<td data-label="Checking">18.8</td>
+<td data-label="Frame">323.5</td>
+</tr>
+<tr class="odd">
+<td data-label="Definitions">400</td>
+<td data-label="Repair">Standing · walk</td>
+<td data-label="Inside answer">123.2</td>
+<td data-label="Checking">135.8</td>
+<td data-label="Frame">430.8</td>
+</tr>
+<tr class="even">
+<td data-label="Definitions">400</td>
+<td data-label="Repair">Standing · jump</td>
+<td data-label="Inside answer">1.8</td>
+<td data-label="Checking">19.7</td>
+<td data-label="Frame">324.9</td>
+</tr>
+<tr class="odd">
+<td data-label="Definitions">400</td>
+<td data-label="Repair">Nested DefStatics</td>
+<td data-label="Inside answer">19.3</td>
+<td data-label="Checking">31.4</td>
+<td data-label="Frame">330.3</td>
+</tr>
+<tr class="even">
+<td data-label="Definitions">1,000</td>
+<td data-label="Repair">Prefix · walk</td>
+<td data-label="Inside answer">718.8</td>
+<td data-label="Checking">750.8</td>
+<td data-label="Frame">1,117.2</td>
+</tr>
+<tr class="odd">
+<td data-label="Definitions">1,000</td>
+<td data-label="Repair">Prefix · jump</td>
+<td data-label="Inside answer">2.6</td>
+<td data-label="Checking">39.8</td>
+<td data-label="Frame">392.6</td>
+</tr>
+<tr class="even">
+<td data-label="Definitions">1,000</td>
+<td data-label="Repair">Standing · walk</td>
+<td data-label="Inside answer">686.8</td>
+<td data-label="Checking">716.4</td>
+<td data-label="Frame">1,071.8</td>
+</tr>
+<tr class="odd">
+<td data-label="Definitions">1,000</td>
+<td data-label="Repair">Standing · jump</td>
+<td data-label="Inside answer">2.5</td>
+<td data-label="Checking">36.0</td>
+<td data-label="Frame">372.0</td>
+</tr>
+<tr class="even">
+<td data-label="Definitions">1,000</td>
+<td data-label="Repair">Nested DefStatics</td>
+<td data-label="Inside answer">33.6</td>
+<td data-label="Checking">61.4</td>
+<td data-label="Frame">417.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>At 1,000 definitions, Standing spent 2.5 ms inside <code>answer</code> with the jump and 686.8 ms with the walk. Nested DefStatics took 33.6 ms there. The corresponding waits for a frame were 372, 1,072 and 417 ms. The jump kept both inputs available without traversing the intervening chain. This example leaves the entire gap unchanged, so its saved bindings remain usable.</p>
+<p><a href="#two-input-replay">Two-input protocol and checks</a> · <a href="two-inputs.jsonl.gz">Action data including both incomplete contexts</a></p>
 <h3 id="does-the-cell-comparison-repeat-on-a-laptop">Does the cell comparison repeat on a laptop?</h3>
-<p>We replayed the same 400-definition chain once on a laptop. The table again shows mean <strong>checking / frame</strong> in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.</p>
+<p>For the cell comparison we replayed the original 400-definition chain once on a laptop. The table again shows mean <strong>checking / frame</strong> in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.</p>
 <div class="scroll" tabindex="0"><table>
 
 <thead>
@@ -580,7 +694,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <h2 id="related-work">Related work</h2>
 <p>Hazel’s <a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors</a> supply the DefStatics baseline. The <a href="https://github.com/hazelgrove/hazel/pull/3580">cell interface</a> illustrates how the same program can appear in different contexts. <a href="https://adapton.org/">Adapton</a> supplies demand-driven reuse. <a href="https://adapton.github.io/adapton-reports/036/">Report 036</a> studies keeping a demand active across edits. Here the editor also has to prepare syntax, maintain hidden tests and display diagnostics. Those costs can change which implementation reaches the frame first.</p>
 <a id="recommendations" class="anchor"></a><h2 id="conclusion">Conclusion</h2>
-<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. The next challenge is to preserve the reader’s context when it uses several bindings, especially when one shadows another.</p>
+<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. Before applying this to ordinary programs, test what happens when two bindings have the same name or a reader changes its dependencies.</p>
 <a id="reproduction" class="anchor"></a><h2 id="reproduction-and-implementation-notes">Reproduction and implementation notes</h2>
 <h3 id="how-the-parser-keeps-the-body">How the parser keeps the body</h3>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.browser17/cost37.py">focused driver</a> instruments Hazel’s compiled JavaScript. After checking the outermost let frame, empty left side and shared right siblings, it runs this code.</p>
@@ -774,6 +888,17 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </blockquote></div>
 <p>At 400 definitions the order was Prefix walk, Prefix jump, Nested DefStatics, Standing jump and Standing walk. At 1,000 the order was reversed. This leaves order and size confounded. The experimental driver is staged locally in Hazel with SHA-256 <code>c7115040a68162ccb3ebc32fde73c2b4e2fce9652a1dadf91cd3f2d1ec059940</code>. Both Adapton paths recorded the zero-based positions on every pass, including the direct call. The cost of recording those positions is included in the times.</p>
 <p>Run <code>python3 sparse.py</code> to <a href="sparse.py">audit</a> the <a href="sparse.jsonl.gz">recorded rows</a>. Check both passes, including positions and evaluation counts for Adapton and visits and reanalysis counts for DefStatics. All 140 cell comparisons and 340 focused parse checks passed. Each action refreshed once.</p>
+<h3 id="two-input-replay">Two-input replay</h3>
+<p>Use the <a href="#sparse-replay">sparse replay</a> with <code>a199 = b0 + b198</code> or <code>a499 = b0 + b498</code>. The changed binding must have a single distant reader whose other operand comes from the intervening chain. The index checks both inputs before enabling the jump. Only the context used to check the distant addition changes in the following sketch.</p>
+<div class="listing"><div class="sourceCode" id="cb9"><pre class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> scope <span class="op">=</span> savedReader<span class="op">.</span><span class="at">incomingScope</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (<span class="kw">const</span> binding <span class="kw">of</span> repairedPrefix) {</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  scope <span class="op">=</span> <span class="fu">bindPattern</span>(scope<span class="op">,</span> binding<span class="op">.</span><span class="at">originalPattern</span><span class="op">,</span> binding<span class="op">.</span><span class="at">currentType</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> result <span class="op">=</span> <span class="fu">checkBinding</span>(savedReaderSyntax<span class="op">,</span> scope<span class="op">,</span> currentMap)</span></code></pre></div><blockquote>
+<p>The updated context is temporary. No intervening binding changes, and all binding names are unique. Rebinding by name alone could hide a nearer binding in a program with shadowing.</p>
+</blockquote></div>
+<p>The <a href="two-inputs.jsonl.gz">data</a> begin with two 400-definition Prefix jump sessions. The first uses the prefix context alone and the second uses the saved reader context unchanged. The <a href="two_inputs.py">audit</a> requires the specific diagnostic differences shown above and checks both controls against the successful Prefix jump session. The ten measured sessions follow in the same order as the single-input experiment, once per size and method.</p>
+<p>Run <code>python3 two_inputs.py</code> from the report directory. The measured sessions passed 140 cell comparisons and 340 focused parse checks. The local Hazel driver extends the <a href="https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py">nested client</a> and has SHA-256 <code>53795fad66a857e6e6b6da6742aaddd20d9eb5abac1a733515f7fe08fc9b5967</code>.</p>
 <h3 id="scheduling-replay">Scheduling replay</h3>
 <p>This local diagnostic used the same session build, <a href="https://github.com/hazelgrove/hazel/blob/bec24fe26f2838c3482a51f7fcac3802726fa101/.browser17/cost37.py">Cells driver</a>, laptop, browser and actions as the local replay. We changed the outer loop to run only <code>Prefix-ReuseSlotsCutTailIdentityPartialUserDS</code> then <code>Standing-ReuseSlotsCutTailIdentityPartialUserDS</code> in trial zero, with audits on. We launched a fresh browser for the reverse order. Each session used a new browser context. Prefix selects mode 1 and Standing selects mode 2.</p>
 <p>We added two counters to the compiled bundle through the driver. We cleared them before each action and counted calls to the repair callbacks that enter <code>cTk(t)</code> and <code>bRi(c);return x(0)</code>, respectively. The <code>dispatch</code> pair records those counts in that order. We kept this instrumentation in both modes. Each action entered the selected callback once. These counts identify the path taken. They do not measure time inside the scheduler.</p>

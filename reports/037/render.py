@@ -2,6 +2,7 @@
 from itertools import cycle
 from scheduling import summarize
 from sparse import recorded as sparse_recorded
+from two_inputs import recorded as two_input_recorded
 from last_use import check_later, load as load_last_use
 import json
 import math
@@ -156,25 +157,34 @@ for direction, replay in readers.items():
         label = {'NestedDS': 'Nested DefStatics', 'Prefix': 'Prefix', 'Standing': 'Standing'}[mode]
         read_rows.append([direction.split('-')[1].title(), label, *timings])
 
+def repair_table(runs):
+    rows = []
+    actions = []
+    for sample in ('400-forward', '1000-reverse'):
+        size, _ = sample.split('-')
+        replay = runs[sample]
+        for key, label in [('Prefix', 'Prefix · walk'), ('PrefixDirect', 'Prefix · jump'),
+                           ('Standing', 'Standing · walk'), ('StandingDirect', 'Standing · jump'),
+                           ('NestedDS', 'Nested DefStatics')]:
+            run = replay[key]
+            actions.extend(run['actions'])
+            times = [f"{run['change'][k]:,.1f}" for k in ('nested', 'checking', 'frame')]
+            rows.append([f"{int(size):,}", label, *times])
+    return table(['Definitions', 'Repair', 'Inside answer', 'Checking', 'Frame'], rows, False), actions
+
+
 sparse_runs = sparse_recorded()
-sparse_rows = []
-sparse_actions = []
-for sample in ('400-forward', '1000-reverse'):
-    size, _ = sample.split('-')
-    replay = sparse_runs[sample]
-    for key, label in [('Prefix', 'Prefix · walk'), ('PrefixDirect', 'Prefix · jump'),
-                       ('Standing', 'Standing · walk'), ('StandingDirect', 'Standing · jump'),
-                       ('NestedDS', 'Nested DefStatics')]:
-        run = replay[key]
-        sparse_actions.extend(run['actions'])
-        times = [f"{run['change'][k]:,.1f}" for k in ('nested', 'checking', 'frame')]
-        sparse_rows.append([f"{int(size):,}", label, *times])
+sparse_table, sparse_actions = repair_table(sparse_runs)
+two_input_table, two_input_actions = repair_table(two_input_recorded())
 
 fields = {
     **{prefix + suffix: format(sparse_runs['1000-reverse'][key]['change'][metric], fmt)
        for prefix, key in [('WALK', 'Standing'), ('JUMP', 'StandingDirect'), ('NEST', 'NestedDS')]
        for suffix, metric, fmt in [('MS', 'nested', ',.1f'), ('FRAME', 'frame', ',.0f')]},
-    'SPARSE': table(['Definitions', 'Repair', 'Inside answer', 'Checking', 'Frame'], sparse_rows, False),
+    'SPARSE': sparse_table,
+    'TWO': two_input_table,
+    'TWOCHECKS': 2 * len(two_input_actions),
+    'TWOPARSES': sum(a['syntax'] for a in two_input_actions),
     'GAPCHECKS': 2 * len(sparse_actions),
     'GAPPARSES': sum(a['syntax'] for a in sparse_actions),
     'GAPREFRESH': ('Each action refreshed once.' if all(a['refreshes'] == 1 for a in sparse_actions)
