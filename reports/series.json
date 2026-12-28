@@ -320,6 +320,6 @@
     "subtitle": "Ordinary DefStatics and Adapton across eight editing cases",
     "date": "2026-12-28",
     "kind": "Implementation report",
-    "blurb": "Which edits make reuse pay? Change a digit, a type or a binding and follow the work through the visible editor and hidden tests. Compare startup, repair and cumulative time for DefStatics, Prefix and Standing."
+    "blurb": "Compare ordinary DefStatics and Adapton on the same prepared program. Explore repair costs, startup, chunk boundaries and the cost of sending results to the evaluator."
   }
 ]
