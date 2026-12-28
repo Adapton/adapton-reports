@@ -80,13 +80,13 @@ def model(trials,indices):
 
 def cross(line,base):
     # First integer with a strict, sustained lead under the two linear models.
-    b,a=line
-    d,c=base
+    b,a=(round(v*10**9) for v in line)
+    d,c=(round(v*10**9) for v in base)
     if a>c or (a==c and b>=d):
         return None
     if b<d:
         return 0
-    x=math.floor((b-d)/(c-a))+1
+    x=(b-d)//(c-a)+1
     assert b+a*x < d+c*x+1e-8 and b+a*(x-1)>=d+c*(x-1)-1e-8
     return x
 
@@ -113,7 +113,7 @@ if __name__ == '__main__':
             print(key,[(k,round(b,1),round(a,2),cross((b,a),lines['Fresh'])) for k,(b,a) in lines.items()])
 
 
-def plot(slug,title,lines,horizon=10,failed=False):
+def plot(slug,title,lines,horizon=10,failed=False,baseline='Fresh'):
     """Static chart plus a compact legend showing the inputs to every line."""
     note='NestedDS' in lines
     height=394+31*len(lines)+(34 if note else 0)
@@ -137,7 +137,7 @@ def plot(slug,title,lines,horizon=10,failed=False):
     for i in range(0,horizon+1,max(1,horizon//8)):
         text(x(i),307,i,'middle')
     text(298,331,'Edits','middle')
-    for xx,t in [(20,'Engine'),(264,'Initial B'),(389,'Median A'),(536,'Beat Fresh')]:
+    for xx,t in [(20,'Engine'),(264,'Initial B'),(389,'Median A'),(536,'Beat Fresh' if baseline=='Fresh' else 'Beat DS')]:
         text(xx,366,t,'start' if xx==20 else 'end','font-weight="650"')
     for i,(name,(b,a)) in enumerate(lines.items()):
         col,dash=STYLE[name]
@@ -147,12 +147,12 @@ def plot(slug,title,lines,horizon=10,failed=False):
         out.append(f'<path d="M68,{y(b):.3f}L529,{y(b+horizon*a):.3f}" {stroke}/>')
         out.append(f'<circle cx="68" cy="{y(b):.3f}" r="4" fill="{col}"/>')
         out.append(f'<path d="M20,{row-5}h29" {stroke}/>')
-        label_size=13 if name=='NestedDS' or name.endswith(('Shared','Tagged','Edge')) else 16
+        label_size=13 if name=='NestedDS' or name.endswith(('Shared','Tagged','Edge','Batch','Short','Tags')) else 16
         text(58,row,NAMES[name],extra=f'font-size="{label_size}" fill="{col}" font-weight="600"')
         text(264,row,f'{b:.2f}','end')
         text(389,row,f'{a:.2f}','end')
-        beat=cross((b,a),lines['Fresh'])
-        text(536,row,'—' if name=='Fresh' else 'never' if beat is None else str(beat),'end')
+        beat=cross((b,a),lines[baseline])
+        text(536,row,'—' if name==baseline else 'never' if beat is None else str(beat),'end')
         out.append('</g>')
     if note:
         message=('* Missing warning here. Timing only.' if failed else '* Passed this trace. Misses warnings on other inputs.')
@@ -200,8 +200,7 @@ def evidence(engines,excluded=()):
         if name=='Fresh': continue
         metrics=[observed(runs,engines['Fresh'],t) for t in (1,2)]
         first,held,over,repair,final=zip(*metrics)
-        band=('No sustained lead' if None in held else 'Well polished' if max(held)<=6 and max(over)<=6
-              else 'Polished' if max(held)<10 and max(over)<10 else 'Outside')
+        band='Component only'
         if name in excluded: band='Missing warning'
         def pair(v): return ' / '.join('none' if x is None else str(x) for x in v)
         def gains(v): return ' / '.join(f'{x:.2f}×' for x in v)

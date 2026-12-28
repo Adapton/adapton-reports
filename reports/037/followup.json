@@ -1,0 +1,7082 @@
+{
+ "400-split-pair": {
+  "two": {
+   "Ordinary": {
+    "1": {
+     "actions": [
+      {
+       "check": 29.8,
+       "cell": 41,
+       "encode": 9.3,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 2.2,
+       "cell": 5.3,
+       "encode": 1,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.7,
+       "cell": 4.5,
+       "encode": 1,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 2.3,
+       "cell": 4.7,
+       "encode": 0.8,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 6,
+       "cell": 9.3,
+       "encode": 1.7,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 4.5,
+       "cell": 9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 4.4,
+       "cell": 8.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 4.1,
+       "cell": 8.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      78.3,
+      91.9
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 31.9,
+       "cell": 42.8,
+       "encode": 9,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 2.7,
+       "cell": 6,
+       "encode": 1.1,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.7,
+       "cell": 5.1,
+       "encode": 1.4,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.4,
+       "cell": 3.9,
+       "encode": 0.9,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 5.7,
+       "cell": 9,
+       "encode": 1.7,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 4.4,
+       "cell": 8.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 4.6,
+       "cell": 8.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 4.4,
+       "cell": 9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      78.3,
+      91.8
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 35.4,
+       "cell": 48.2,
+       "encode": 10.6,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 2.2,
+       "cell": 5.4,
+       "encode": 1.2,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 1.6,
+       "cell": 4.4,
+       "encode": 0.9,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 1.7,
+       "cell": 4,
+       "encode": 0.8,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 4.9,
+       "cell": 8.3,
+       "encode": 1.6,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 4.6,
+       "cell": 8.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 4.2,
+       "cell": 10.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 4.6,
+       "cell": 10.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      }
+     ],
+     "heap": [
+      79.8,
+      93.9
+     ]
+    }
+   },
+   "StandingWasm": {
+    "1": {
+     "actions": [
+      {
+       "check": 33.8,
+       "cell": 44.7,
+       "encode": 9.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 2.2,
+       "cell": 11.3,
+       "encode": 7.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.4,
+       "cell": 10.3,
+       "encode": 7.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.3,
+       "cell": 9.9,
+       "encode": 7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.7,
+       "cell": 12,
+       "encode": 8.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 1.4,
+       "cell": 5.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.6,
+       "cell": 6.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 1.4,
+       "cell": 5.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      79.0,
+      91.7
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 36.6,
+       "cell": 49.7,
+       "encode": 11.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 2.4,
+       "cell": 11,
+       "encode": 6.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.4,
+       "cell": 10.4,
+       "encode": 7.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.5,
+       "cell": 10,
+       "encode": 7.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.9,
+       "cell": 12.1,
+       "encode": 8.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 1.6,
+       "cell": 5.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.4,
+       "cell": 5.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 1.5,
+       "cell": 5.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      78.9,
+      91.6
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 61.9,
+       "cell": 73.4,
+       "encode": 9.4,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 2.2,
+       "cell": 11.1,
+       "encode": 7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.3,
+       "cell": 10.2,
+       "encode": 7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.3,
+       "cell": 9.9,
+       "encode": 7.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.9,
+       "cell": 12.5,
+       "encode": 8.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.4,
+       "cell": 6.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.6,
+       "cell": 7.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.4,
+       "cell": 6.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      }
+     ],
+     "heap": [
+      80.5,
+      93.6
+     ]
+    }
+   },
+   "StandingWasmSplit": {
+    "1": {
+     "actions": [
+      {
+       "check": 39.5,
+       "cell": 58.1,
+       "encode": 16.7,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 2.3,
+       "cell": 6.5,
+       "encode": 1.7,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.4,
+       "cell": 4.8,
+       "encode": 1.7,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.4,
+       "cell": 5,
+       "encode": 2.1,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.8,
+       "cell": 4.9,
+       "encode": 1.7,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 1.4,
+       "cell": 5.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.4,
+       "cell": 5.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 1.6,
+       "cell": 5.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      79.5,
+      92.1
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 33.5,
+       "cell": 53.8,
+       "encode": 18.2,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 2.4,
+       "cell": 5.9,
+       "encode": 1.7,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.5,
+       "cell": 5.3,
+       "encode": 2,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.3,
+       "cell": 4.7,
+       "encode": 1.8,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.7,
+       "cell": 5.3,
+       "encode": 1.9,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 1.5,
+       "cell": 5.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 1.6,
+       "cell": 6.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 1.5,
+       "cell": 5.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      79.4,
+      92.0
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 68.5,
+       "cell": 95.6,
+       "encode": 25.2,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 2.1,
+       "cell": 13.5,
+       "encode": 8.9,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.3,
+       "cell": 11.9,
+       "encode": 8.8,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.4,
+       "cell": 11.5,
+       "encode": 8.6,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 2.2,
+       "cell": 15.7,
+       "encode": 11.8,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 2.5,
+       "cell": 9.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.9,
+       "cell": 6.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.4,
+       "cell": 5.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      }
+     ],
+     "heap": [
+      81.1,
+      94.1
+     ]
+    }
+   }
+  }
+ },
+ "400-wire3": {
+  "two": {
+   "StandingWasmSplit": {
+    "0": {
+     "actions": [
+      {
+       "check": 74.5,
+       "cell": 115.3,
+       "encode": 37.7,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 3.1,
+       "cell": 28.9,
+       "encode": 23.2,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.4,
+       "cell": 19.6,
+       "encode": 16.3,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.6,
+       "cell": 25.3,
+       "encode": 21.7,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 2.3,
+       "cell": 26.3,
+       "encode": 21.8,
+       "requests": [
+        "pieces"
+       ],
+       "reuse": 399,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.6,
+       "cell": 6.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 2,
+       "cell": 9.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 1.5,
+       "cell": 5.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      }
+     ],
+     "heap": [
+      81.2,
+      94.2
+     ]
+    }
+   }
+  }
+ },
+ "1600-sizeprobe": {
+  "two": {
+   "Ordinary": {
+    "0": {
+     "actions": [
+      {
+       "check": 181.7,
+       "cell": 232.3,
+       "encode": 40.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      },
+      {
+       "check": 10.3,
+       "cell": 56.1,
+       "encode": 38,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      },
+      {
+       "check": 6.6,
+       "cell": 48.4,
+       "encode": 34,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      },
+      {
+       "check": 5.9,
+       "cell": 47.6,
+       "encode": 36.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      },
+      {
+       "check": 21.3,
+       "cell": 71.1,
+       "encode": 42.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      },
+      {
+       "check": 19.7,
+       "cell": 42.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      },
+      {
+       "check": 18.7,
+       "cell": 41.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      },
+      {
+       "check": 18.9,
+       "cell": 38.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      }
+     ],
+     "heap": [
+      118.7,
+      168.5
+     ]
+    }
+   },
+   "StandingWasm": {
+    "0": {
+     "actions": [
+      {
+       "check": 269.2,
+       "cell": 315,
+       "encode": 37.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 1600,
+       "inputs": 0,
+       "frames": 1600,
+       "verified": 19205
+      },
+      {
+       "check": 9.3,
+       "cell": 53.7,
+       "encode": 34.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 1,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 19205
+      },
+      {
+       "check": 7.5,
+       "cell": 49.7,
+       "encode": 34.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 1,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 19205
+      },
+      {
+       "check": 5.1,
+       "cell": 45.5,
+       "encode": 31.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 1,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 19205
+      },
+      {
+       "check": 6.1,
+       "cell": 48.2,
+       "encode": 35.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 19205
+      },
+      {
+       "check": 6,
+       "cell": 30.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 19205
+      },
+      {
+       "check": 5.7,
+       "cell": 24.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 19205
+      },
+      {
+       "check": 6.4,
+       "cell": 27.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 19205
+      }
+     ],
+     "heap": [
+      117.7,
+      166.6
+     ]
+    }
+   },
+   "PrefixWasm": {
+    "0": {
+     "actions": [
+      {
+       "check": 279.6,
+       "cell": 321.9,
+       "encode": 34.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 1600,
+       "inputs": 0,
+       "frames": 1600,
+       "verified": 24005
+      },
+      {
+       "check": 8.9,
+       "cell": 48.4,
+       "encode": 34.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 1,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 24005
+      },
+      {
+       "check": 5.6,
+       "cell": 45.8,
+       "encode": 34.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 1,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 24005
+      },
+      {
+       "check": 5.7,
+       "cell": 48,
+       "encode": 37.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 1,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 24005
+      },
+      {
+       "check": 6.4,
+       "cell": 52.6,
+       "encode": 39.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 24005
+      },
+      {
+       "check": 6.7,
+       "cell": 27.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 24005
+      },
+      {
+       "check": 9.1,
+       "cell": 33,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 24005
+      },
+      {
+       "check": 7.5,
+       "cell": 28.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 24005
+      }
+     ],
+     "heap": [
+      178.0,
+      168.8
+     ]
+    }
+   }
+  }
+ },
+ "400-scoped-pair": {
+  "rename99": {
+   "Ordinary": {
+    "1": {
+     "actions": [
+      {
+       "check": 29.3,
+       "cell": 45.3,
+       "encode": 14,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 4.1,
+       "cell": 14.7,
+       "encode": 7.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 3.7,
+       "cell": 10.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 3.9,
+       "cell": 9.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 3,
+       "cell": 11.6,
+       "encode": 7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 3.3,
+       "cell": 8.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 3.4,
+       "cell": 8.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "heap": [
+      91.0,
+      113.9
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 29,
+       "cell": 43.9,
+       "encode": 13,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 4,
+       "cell": 14.2,
+       "encode": 7.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 3.4,
+       "cell": 8.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 3.9,
+       "cell": 10.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 3.1,
+       "cell": 12.7,
+       "encode": 8.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 3.3,
+       "cell": 7.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 3.4,
+       "cell": 11.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "heap": [
+      91.1,
+      114.0
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 29.7,
+       "cell": 45.3,
+       "encode": 13.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 4.9,
+       "cell": 19.5,
+       "encode": 10.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 4.1,
+       "cell": 10.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 8.4,
+       "cell": 28.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 5.3,
+       "cell": 14.3,
+       "encode": 7.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 3.4,
+       "cell": 8.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 3.6,
+       "cell": 8.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 0
+      }
+     ],
+     "heap": [
+      92.1,
+      114.0
+     ]
+    }
+   },
+   "PrefixWasm": {
+    "1": {
+     "actions": [
+      {
+       "check": 44.6,
+       "cell": 60.5,
+       "encode": 13.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 19.6,
+       "cell": 29.1,
+       "encode": 6.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14.3,
+       "cell": 19.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 15,
+       "cell": 22.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 15.1,
+       "cell": 23.6,
+       "encode": 7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 14.7,
+       "cell": 21.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 13.6,
+       "cell": 19.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      92.3,
+      116.5
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 40.2,
+       "cell": 52.6,
+       "encode": 10.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 16.3,
+       "cell": 27.6,
+       "encode": 7.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14.6,
+       "cell": 19,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 13.7,
+       "cell": 20.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14.9,
+       "cell": 23.4,
+       "encode": 7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 13.2,
+       "cell": 20.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 12.1,
+       "cell": 16.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      92.3,
+      116.6
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 66.6,
+       "cell": 78.4,
+       "encode": 10.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 6005
+      },
+      {
+       "check": 18,
+       "cell": 28,
+       "encode": 6.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 15.2,
+       "cell": 21.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 13.4,
+       "cell": 19.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 12.7,
+       "cell": 21.8,
+       "encode": 7.4,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 14.9,
+       "cell": 21.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 21.6,
+       "cell": 28,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      93.7,
+      117.2
+     ]
+    }
+   },
+   "StandingWasm": {
+    "1": {
+     "actions": [
+      {
+       "check": 35.7,
+       "cell": 48.8,
+       "encode": 11.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 20.6,
+       "cell": 30.3,
+       "encode": 6.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 15.1,
+       "cell": 20.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 13.5,
+       "cell": 20,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14.1,
+       "cell": 23.1,
+       "encode": 7.4,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 13.4,
+       "cell": 21,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 12.5,
+       "cell": 16.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      92.1,
+      116.5
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 36.3,
+       "cell": 48.7,
+       "encode": 10.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 18.2,
+       "cell": 27.7,
+       "encode": 6.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14.2,
+       "cell": 18.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 16.1,
+       "cell": 23.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14.9,
+       "cell": 23.2,
+       "encode": 6.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 14.6,
+       "cell": 19.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 12.6,
+       "cell": 16.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      92.0,
+      116.2
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 82.8,
+       "cell": 100.8,
+       "encode": 15.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 23.9,
+       "cell": 38.1,
+       "encode": 10.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 15.9,
+       "cell": 22.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 13.3,
+       "cell": 19.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 13.1,
+       "cell": 22.8,
+       "encode": 7.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 15,
+       "cell": 21.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 12.4,
+       "cell": 19,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      120.1,
+      116.9
+     ]
+    }
+   }
+  },
+  "rename199": {
+   "Ordinary": {
+    "1": {
+     "actions": [
+      {
+       "check": 31.1,
+       "cell": 46,
+       "encode": 13.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 6.5,
+       "cell": 16.7,
+       "encode": 8.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 5.3,
+       "cell": 11.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 6.4,
+       "cell": 12.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 4.2,
+       "cell": 16.2,
+       "encode": 10.4,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 4.5,
+       "cell": 10.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 4.1,
+       "cell": 8.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "heap": [
+      78.0,
+      89.6
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 33,
+       "cell": 46,
+       "encode": 10.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 6.2,
+       "cell": 16.4,
+       "encode": 8.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 4.7,
+       "cell": 9.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 6.2,
+       "cell": 12.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 3.9,
+       "cell": 13.3,
+       "encode": 7.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 3.8,
+       "cell": 8.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ]
+      },
+      {
+       "check": 4.4,
+       "cell": 12,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      }
+     ],
+     "heap": [
+      78.1,
+      89.7
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 29.3,
+       "cell": 45.2,
+       "encode": 13.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 5.1,
+       "cell": 14.5,
+       "encode": 7.4,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 4.5,
+       "cell": 9.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 4.4,
+       "cell": 8.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 4.1,
+       "cell": 14.1,
+       "encode": 8.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 3.8,
+       "cell": 7.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 0
+      },
+      {
+       "check": 4.1,
+       "cell": 8.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 0
+      }
+     ],
+     "heap": [
+      79.5,
+      90.1
+     ]
+    }
+   },
+   "PrefixWasm": {
+    "1": {
+     "actions": [
+      {
+       "check": 39.3,
+       "cell": 51.3,
+       "encode": 10,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 16,
+       "cell": 25.5,
+       "encode": 7.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14.4,
+       "cell": 21,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 13.7,
+       "cell": 18.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 13,
+       "cell": 21.7,
+       "encode": 7.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 13.6,
+       "cell": 18.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14,
+       "cell": 19.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      79.4,
+      91.8
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 40.2,
+       "cell": 53.4,
+       "encode": 11.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 17.9,
+       "cell": 27.2,
+       "encode": 7.4,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14.8,
+       "cell": 23.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 13.3,
+       "cell": 19.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 13.1,
+       "cell": 22.1,
+       "encode": 7.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 18.7,
+       "cell": 23.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 13.6,
+       "cell": 19,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      79.4,
+      91.9
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 64.3,
+       "cell": 77.2,
+       "encode": 11,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 6005
+      },
+      {
+       "check": 18.6,
+       "cell": 27.5,
+       "encode": 6.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14.9,
+       "cell": 19.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 14.5,
+       "cell": 20.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 12.2,
+       "cell": 21.4,
+       "encode": 7.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 11.8,
+       "cell": 17.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 12.4,
+       "cell": 16.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 6005,
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      80.9,
+      92.5
+     ]
+    }
+   },
+   "StandingWasm": {
+    "1": {
+     "actions": [
+      {
+       "check": 36.4,
+       "cell": 51.3,
+       "encode": 13,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 17.4,
+       "cell": 27.6,
+       "encode": 8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 15.2,
+       "cell": 22,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 14.2,
+       "cell": 18.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 13.8,
+       "cell": 23.9,
+       "encode": 8.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 14.4,
+       "cell": 20.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 13.8,
+       "cell": 19.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      79.1,
+      91.6
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 37,
+       "cell": 50.3,
+       "encode": 10.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ]
+      },
+      {
+       "check": 18,
+       "cell": 28.8,
+       "encode": 8.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 16.1,
+       "cell": 23.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 14.3,
+       "cell": 19.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 13.7,
+       "cell": 22.8,
+       "encode": 7.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 13,
+       "cell": 17.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 13.2,
+       "cell": 18.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      79.1,
+      91.7
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 56.9,
+       "cell": 71.8,
+       "encode": 12.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 19,
+       "cell": 29,
+       "encode": 7.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 14.7,
+       "cell": 19,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 14.2,
+       "cell": 19.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 13.7,
+       "cell": 23.2,
+       "encode": 7.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        1,
+        0
+       ]
+      },
+      {
+       "check": 14.6,
+       "cell": 21.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        0,
+        1
+       ]
+      },
+      {
+       "check": 12,
+       "cell": 16,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        2,
+        1,
+        1,
+        1
+       ],
+       "verified": 4805,
+       "uses": [
+        1,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      80.7,
+      92.3
+     ]
+    }
+   }
+  }
+ },
+ "400-fold-pair": {
+  "end": {
+   "Ordinary": {
+    "1": {
+     "actions": [
+      {
+       "check": 32.5,
+       "cell": 45.3,
+       "encode": 10.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 6.2,
+       "cell": 19.8,
+       "encode": 9.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.8,
+       "cell": 19.4,
+       "encode": 13.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.8,
+       "cell": 11.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.6,
+       "cell": 9.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.4,
+       "cell": 14,
+       "encode": 8.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      }
+     ],
+     "heap": [
+      78.0,
+      86.6
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 26.4,
+       "cell": 37.9,
+       "encode": 9.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 5.8,
+       "cell": 17.7,
+       "encode": 8.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 4.5,
+       "cell": 16,
+       "encode": 9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.6,
+       "cell": 11.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.5,
+       "cell": 10.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.2,
+       "cell": 14.3,
+       "encode": 8.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      }
+     ],
+     "heap": [
+      78.0,
+      86.7
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 31.6,
+       "cell": 44.1,
+       "encode": 10.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 5.5,
+       "cell": 17.7,
+       "encode": 9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 4.3,
+       "cell": 14.2,
+       "encode": 7.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.7,
+       "cell": 10.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 4.1,
+       "cell": 10.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.9,
+       "cell": 13.1,
+       "encode": 6.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      }
+     ],
+     "heap": [
+      79.3,
+      87.1
+     ]
+    }
+   },
+   "StandingWasm": {
+    "1": {
+     "actions": [
+      {
+       "check": 36,
+       "cell": 50.1,
+       "encode": 12.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 9.2,
+       "cell": 20.7,
+       "encode": 8.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 7.7,
+       "cell": 19.2,
+       "encode": 9.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 7.5,
+       "cell": 15.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 8.3,
+       "cell": 14.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 7.5,
+       "cell": 18.8,
+       "encode": 9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      }
+     ],
+     "heap": [
+      78.8,
+      88.1
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 34.9,
+       "cell": 45.9,
+       "encode": 9.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 11.7,
+       "cell": 23.6,
+       "encode": 7.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 7.6,
+       "cell": 19,
+       "encode": 9.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 7.4,
+       "cell": 15.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 7.4,
+       "cell": 13,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 7.7,
+       "cell": 19.3,
+       "encode": 9.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      }
+     ],
+     "heap": [
+      78.9,
+      88.2
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 56.9,
+       "cell": 67.5,
+       "encode": 8.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 8.2,
+       "cell": 18,
+       "encode": 7.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 7.9,
+       "cell": 17.5,
+       "encode": 7.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 7.2,
+       "cell": 13.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 7.6,
+       "cell": 14.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 6.9,
+       "cell": 16.9,
+       "encode": 7.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "finish": {
+        "hit": 0,
+        "miss": 0,
+        "saved": 0
+       }
+      }
+     ],
+     "heap": [
+      80.5,
+      88.9
+     ]
+    }
+   },
+   "StandingWasmFold": {
+    "1": {
+     "actions": [
+      {
+       "check": 35.5,
+       "cell": 46.8,
+       "encode": 9.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 400,
+        "saved": 400
+       }
+      },
+      {
+       "check": 3.8,
+       "cell": 18.3,
+       "encode": 11.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.3,
+       "cell": 14.1,
+       "encode": 8.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 2.8,
+       "cell": 10.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 2.8,
+       "cell": 9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.3,
+       "cell": 12.3,
+       "encode": 6.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      }
+     ],
+     "heap": [
+      79.0,
+      87.4
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 38.2,
+       "cell": 49,
+       "encode": 8.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "finish": {
+        "hit": 0,
+        "miss": 400,
+        "saved": 400
+       }
+      },
+      {
+       "check": 4.5,
+       "cell": 18.4,
+       "encode": 11,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.3,
+       "cell": 14.7,
+       "encode": 8.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.1,
+       "cell": 11.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 2.9,
+       "cell": 8.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 2.6,
+       "cell": 11.4,
+       "encode": 6.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      }
+     ],
+     "heap": [
+      79.0,
+      87.5
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 58.2,
+       "cell": 69.9,
+       "encode": 9.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "finish": {
+        "hit": 0,
+        "miss": 400,
+        "saved": 400
+       }
+      },
+      {
+       "check": 3.2,
+       "cell": 14.7,
+       "encode": 9.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 3.2,
+       "cell": 12.3,
+       "encode": 7.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 2.9,
+       "cell": 9.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 2.6,
+       "cell": 9.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      },
+      {
+       "check": 5,
+       "cell": 14,
+       "encode": 6.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "prefix": 400,
+       "finish": {
+        "hit": 400,
+        "miss": 0,
+        "saved": 0
+       }
+      }
+     ],
+     "heap": [
+      80.5,
+      88.1
+     ]
+    }
+   }
+  }
+ },
+ "400-negative": {
+  "end": {
+   "StandingWasmFold": {
+    "0": {
+     "actions": [
+      {
+       "check": 57.3,
+       "cell": 68.4,
+       "encode": 9.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "finish": {
+        "hit": 0,
+        "miss": 400,
+        "saved": 400
+       }
+      },
+      {
+       "check": 9.2,
+       "cell": 18.3,
+       "encode": 6.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 4805,
+       "prefix": 400,
+       "finish": {
+        "hit": 0,
+        "miss": 400,
+        "saved": 400
+       }
+      },
+      {
+       "check": 8.3,
+       "cell": 14,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805,
+       "prefix": 400,
+       "finish": {
+        "hit": 0,
+        "miss": 400,
+        "saved": 400
+       }
+      },
+      {
+       "check": 8.2,
+       "cell": 17.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        1,
+        0,
+        1
+       ],
+       "verified": 4805,
+       "prefix": 400,
+       "finish": {
+        "hit": 0,
+        "miss": 400,
+        "saved": 400
+       }
+      }
+     ],
+     "heap": [
+      80.6,
+      86.1
+     ]
+    }
+   }
+  }
+ },
+ "400-fancheck": {
+  "fan": {
+   "Ordinary": {
+    "0": {
+     "actions": [
+      {
+       "check": 32.7,
+       "cell": 44.8,
+       "encode": 10.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "visits": 401,
+       "verified": 0
+      },
+      {
+       "check": 9.9,
+       "cell": 21.9,
+       "encode": 9.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ],
+       "visits": 401,
+       "verified": 0
+      },
+      {
+       "check": 10.4,
+       "cell": 16.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "visits": 401,
+       "verified": 0
+      }
+     ],
+     "heap": [
+      80.0,
+      88.1
+     ]
+    }
+   },
+   "StandingWasm": {
+    "0": {
+     "actions": [
+      {
+       "check": 62.6,
+       "cell": 71.9,
+       "encode": 7.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "names": 4805,
+       "steps": 400,
+       "inputs": 0,
+       "frames": 400,
+       "verified": 4805
+      },
+      {
+       "check": 7.2,
+       "cell": 31.8,
+       "encode": 21,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ],
+       "names": 0,
+       "steps": 52,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 4805
+      },
+      {
+       "check": 9,
+       "cell": 14.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "names": 0,
+       "steps": 52,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 4805
+      }
+     ],
+     "heap": [
+      81.2,
+      88.8
+     ]
+    }
+   }
+  }
+ },
+ "1600-fancheck": {
+  "fan": {
+   "Ordinary": {
+    "0": {
+     "actions": [
+      {
+       "check": 190,
+       "cell": 240.6,
+       "encode": 43.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      },
+      {
+       "check": 35,
+       "cell": 81.2,
+       "encode": 41,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      },
+      {
+       "check": 29.1,
+       "cell": 50.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "visits": 1601,
+       "verified": 0
+      }
+     ],
+     "heap": [
+      184.1,
+      143.0
+     ]
+    }
+   },
+   "StandingWasm": {
+    "0": {
+     "actions": [
+      {
+       "check": 274.2,
+       "cell": 322.9,
+       "encode": 38.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "names": 19205,
+       "steps": 1600,
+       "inputs": 0,
+       "frames": 1600,
+       "verified": 19205
+      },
+      {
+       "check": 19.2,
+       "cell": 67.3,
+       "encode": 40.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ],
+       "names": 0,
+       "steps": 52,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 19205
+      },
+      {
+       "check": 12.9,
+       "cell": 37.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "names": 0,
+       "steps": 52,
+       "inputs": 1,
+       "frames": 0,
+       "verified": 19205
+      }
+     ],
+     "heap": [
+      118.1,
+      143.8
+     ]
+    }
+   }
+  }
+ },
+ "400-fan": {
+  "fan": {
+   "Cold": {
+    "1": {
+     "actions": [
+      {
+       "check": 31.6,
+       "cell": 46.3,
+       "encode": 12.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 30.3,
+       "cell": 41.6,
+       "encode": 9.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 31.3,
+       "cell": 37.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      78.0,
+      89.2
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 33.5,
+       "cell": 45.6,
+       "encode": 10.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 30.3,
+       "cell": 41.2,
+       "encode": 8.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 43.5,
+       "cell": 52.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      78.0,
+      89.2
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 33.7,
+       "cell": 47.3,
+       "encode": 12,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 31.2,
+       "cell": 43.9,
+       "encode": 10.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 31.8,
+       "cell": 37.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      }
+     ],
+     "heap": [
+      79.5,
+      89.5
+     ]
+    }
+   },
+   "Ordinary": {
+    "1": {
+     "actions": [
+      {
+       "check": 33.6,
+       "cell": 46.5,
+       "encode": 11.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 12.8,
+       "cell": 23.9,
+       "encode": 9.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 9.7,
+       "cell": 16.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      78.5,
+      87.7
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 30.8,
+       "cell": 42.4,
+       "encode": 9.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 16.1,
+       "cell": 34.1,
+       "encode": 16.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 10.7,
+       "cell": 17.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      78.5,
+      87.7
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 30.9,
+       "cell": 43.8,
+       "encode": 11.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 10.7,
+       "cell": 22.8,
+       "encode": 10.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 10,
+       "cell": 16,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      }
+     ],
+     "heap": [
+      80.0,
+      88.1
+     ]
+    }
+   },
+   "StandingWasm": {
+    "1": {
+     "actions": [
+      {
+       "check": 35,
+       "cell": 44.7,
+       "encode": 7.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 6.8,
+       "cell": 18.2,
+       "encode": 9.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 5.7,
+       "cell": 13.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      79.6,
+      88.2
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 33.5,
+       "cell": 43.5,
+       "encode": 8.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 6.9,
+       "cell": 19.4,
+       "encode": 10.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 5.9,
+       "cell": 11.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      79.5,
+      88.2
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 61,
+       "cell": 72.2,
+       "encode": 9.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 10.1,
+       "cell": 22.3,
+       "encode": 10,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ],
+       "verified": 4805
+      },
+      {
+       "check": 7.6,
+       "cell": 15.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 4805
+      }
+     ],
+     "heap": [
+      81.1,
+      88.8
+     ]
+    }
+   }
+  }
+ },
+ "1600-scaled": {
+  "two": {
+   "Cold": {
+    "1": {
+     "actions": [
+      {
+       "check": 186.8,
+       "cell": 232.3,
+       "encode": 37.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 200.1,
+       "cell": 246.1,
+       "encode": 40.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 180.5,
+       "cell": 206.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      111.4,
+      135.4
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 191.2,
+       "cell": 241,
+       "encode": 42.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 203.1,
+       "cell": 252.4,
+       "encode": 42.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 176.2,
+       "cell": 201.7,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      111.3,
+      135.2
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 193.1,
+       "cell": 240.6,
+       "encode": 38.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 206.7,
+       "cell": 253.6,
+       "encode": 41.4,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 175.7,
+       "cell": 195.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      }
+     ],
+     "heap": [
+      168.7,
+      148.5
+     ]
+    }
+   },
+   "Ordinary": {
+    "1": {
+     "actions": [
+      {
+       "check": 189.8,
+       "cell": 236.1,
+       "encode": 38.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 21.2,
+       "cell": 70.4,
+       "encode": 43.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 23.2,
+       "cell": 45.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      112.8,
+      133.9
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 200.3,
+       "cell": 248,
+       "encode": 40.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 24.9,
+       "cell": 70.7,
+       "encode": 40.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 17.7,
+       "cell": 39,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      113.5,
+      134.4
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 199.3,
+       "cell": 248,
+       "encode": 41.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 22,
+       "cell": 72.4,
+       "encode": 44.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 23.3,
+       "cell": 46.3,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      }
+     ],
+     "heap": [
+      171.4,
+      140.9
+     ]
+    }
+   },
+   "StandingWasm": {
+    "1": {
+     "actions": [
+      {
+       "check": 201.4,
+       "cell": 249.9,
+       "encode": 37.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 10.6,
+       "cell": 54.4,
+       "encode": 37.7,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 7.1,
+       "cell": 27.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      116.3,
+      136.2
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 206.2,
+       "cell": 249.4,
+       "encode": 35.3,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 10.3,
+       "cell": 52.7,
+       "encode": 36.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ]
+      },
+      {
+       "check": 7.7,
+       "cell": 27.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      117.1,
+      136.9
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 272.3,
+       "cell": 319.1,
+       "encode": 38.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 19205
+      },
+      {
+       "check": 10.4,
+       "cell": 56,
+       "encode": 39.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "verified": 19205
+      },
+      {
+       "check": 6.9,
+       "cell": 28.8,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 19205
+      }
+     ],
+     "heap": [
+      164.7,
+      142.3
+     ]
+    }
+   }
+  },
+  "fan": {
+   "Cold": {
+    "1": {
+     "actions": [
+      {
+       "check": 197.5,
+       "cell": 248.9,
+       "encode": 43.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 198.6,
+       "cell": 246.4,
+       "encode": 42.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 175.3,
+       "cell": 196.4,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      111.1,
+      135.3
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 187,
+       "cell": 237.5,
+       "encode": 43,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 210.9,
+       "cell": 260.6,
+       "encode": 43.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 177.7,
+       "cell": 202.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      111.5,
+      136.0
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 191.5,
+       "cell": 245.3,
+       "encode": 45.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 197.1,
+       "cell": 249.2,
+       "encode": 46.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 187,
+       "cell": 216.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      }
+     ],
+     "heap": [
+      177.3,
+      149.2
+     ]
+    }
+   },
+   "Ordinary": {
+    "1": {
+     "actions": [
+      {
+       "check": 194.2,
+       "cell": 244.8,
+       "encode": 42.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 35.8,
+       "cell": 83,
+       "encode": 41,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 30.5,
+       "cell": 56.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      113.7,
+      135.6
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 190.1,
+       "cell": 240.3,
+       "encode": 42.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 32,
+       "cell": 82.2,
+       "encode": 44.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 24.9,
+       "cell": 51.2,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      113.2,
+      134.7
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 182.8,
+       "cell": 234.3,
+       "encode": 44,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 30.7,
+       "cell": 82,
+       "encode": 45.8,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ],
+       "verified": 0
+      },
+      {
+       "check": 30.3,
+       "cell": 52,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 0
+      }
+     ],
+     "heap": [
+      164.1,
+      142.9
+     ]
+    }
+   },
+   "StandingWasm": {
+    "1": {
+     "actions": [
+      {
+       "check": 198.3,
+       "cell": 245.7,
+       "encode": 39,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 18.3,
+       "cell": 64.3,
+       "encode": 40.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 15.8,
+       "cell": 39,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      117.6,
+      138.1
+     ]
+    },
+    "2": {
+     "actions": [
+      {
+       "check": 688.4,
+       "cell": 891.2,
+       "encode": 177.9,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      },
+      {
+       "check": 18.6,
+       "cell": 67.5,
+       "encode": 43,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ]
+      },
+      {
+       "check": 12.9,
+       "cell": 35.1,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ]
+      }
+     ],
+     "heap": [
+      116.9,
+      137.4
+     ]
+    },
+    "0": {
+     "actions": [
+      {
+       "check": 274.7,
+       "cell": 319,
+       "encode": 36.5,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 19205
+      },
+      {
+       "check": 17.1,
+       "cell": 65,
+       "encode": 40.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        51,
+        0,
+        50,
+        0
+       ],
+       "verified": 19205
+      },
+      {
+       "check": 13.4,
+       "cell": 39.5,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "verified": 19205
+      }
+     ],
+     "heap": [
+      119.6,
+      143.9
+     ]
+    }
+   }
+  }
+ },
+ "400-wrapper": {
+  "two": {
+   "StandingWasm": {
+    "0": {
+     "actions": [
+      {
+       "check": 56.3,
+       "cell": 68.5,
+       "encode": 10.2,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "names": 4805,
+       "steps": 400,
+       "inputs": 0,
+       "frames": 400,
+       "errors": 1601,
+       "warnings": 1601,
+       "optional": 0,
+       "projection": 0,
+       "verified": 4805
+      },
+      {
+       "check": 2.8,
+       "cell": 14.4,
+       "encode": 9.4,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "names": 0,
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "errors": 1601,
+       "warnings": 1601,
+       "optional": 0,
+       "projection": 0,
+       "verified": 4805
+      },
+      {
+       "check": 1.7,
+       "cell": 5.9,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "names": 0,
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "errors": 1601,
+       "warnings": 1601,
+       "optional": 0,
+       "projection": 0,
+       "verified": 4805
+      }
+     ],
+     "heap": [
+      80.5,
+      86.9
+     ]
+    }
+   }
+  }
+ },
+ "1600-wrapper": {
+  "two": {
+   "StandingWasm": {
+    "0": {
+     "actions": [
+      {
+       "check": 272.9,
+       "cell": 323.5,
+       "encode": 43.1,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "names": 19205,
+       "steps": 1600,
+       "inputs": 0,
+       "frames": 1600,
+       "errors": 6401,
+       "warnings": 6401,
+       "optional": 0,
+       "projection": 0,
+       "verified": 19205
+      },
+      {
+       "check": 10.5,
+       "cell": 55,
+       "encode": 34.6,
+       "requests": [
+        "whole"
+       ],
+       "reuse": 0,
+       "counts": [
+        2,
+        0,
+        1,
+        0
+       ],
+       "names": 0,
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "errors": 6401,
+       "warnings": 6401,
+       "optional": 0,
+       "projection": 0,
+       "verified": 19205
+      },
+      {
+       "check": 6.4,
+       "cell": 28.6,
+       "encode": 0,
+       "requests": [],
+       "reuse": 0,
+       "counts": [
+        1,
+        0,
+        0,
+        0
+       ],
+       "names": 0,
+       "steps": 3,
+       "inputs": 1,
+       "frames": 0,
+       "errors": 6401,
+       "warnings": 6401,
+       "optional": 0,
+       "projection": 0,
+       "verified": 19205
+      }
+     ],
+     "heap": [
+      121.8,
+      142.3
+     ]
+    }
+   }
+  }
+ }
+}

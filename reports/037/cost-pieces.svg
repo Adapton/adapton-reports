@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 487" role="img" aria-labelledby="cost-pieces-title" data-model="cost-pieces">
+<title id="cost-pieces-title">Visible cell · evaluator requests. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="487" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Visible cell · evaluator requests</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >40</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >80</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >120</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >160</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat DS</text>
+<g data-engine="Ordinary" data-b="41.9000000000" data-a="8.1500000000">
+<path d="M68,230.054L529,125.123" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="230.054" r="4" fill="#22599a"/>
+<path d="M20,388h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="393" text-anchor="end" >41.90</text>
+<text x="389" y="393" text-anchor="end" >8.15</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Standing" data-b="47.2000000000" data-a="9.9500000000">
+<path d="M68,223.230L529,95.124" stroke="#007263" stroke-width="3.2" stroke-dasharray="9 3"/>
+<circle cx="68" cy="223.230" r="4" fill="#007263"/>
+<path d="M20,419h29" stroke="#007263" stroke-width="3.2" stroke-dasharray="9 3"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#007263" font-weight="600">Standing</text>
+<text x="264" y="424" text-anchor="end" >47.20</text>
+<text x="389" y="424" text-anchor="end" >9.95</text>
+<text x="536" y="424" text-anchor="end" >never</text>
+</g>
+<g data-engine="Split" data-b="55.9500000000" data-a="5.3500000000">
+<path d="M68,211.964L529,143.083" stroke="#923366" stroke-width="3.2" stroke-dasharray="3 3"/>
+<circle cx="68" cy="211.964" r="4" fill="#923366"/>
+<path d="M20,450h29" stroke="#923366" stroke-width="3.2" stroke-dasharray="3 3"/>
+<text x="58" y="455" text-anchor="start" font-size="16" fill="#923366" font-weight="600">Standing pieces</text>
+<text x="264" y="455" text-anchor="end" >55.95</text>
+<text x="389" y="455" text-anchor="end" >5.35</text>
+<text x="536" y="455" text-anchor="end" >6</text>
+</g>
+</g></svg>

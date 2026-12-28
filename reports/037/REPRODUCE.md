@@ -1,5 +1,37 @@
 # Report 037 reproduction guide
 
+## Current browser experiments
+
+Download [browser-037.tar.gz](browser-037.tar.gz) into a fresh directory. It includes the original kit, the breadth study, and the follow-up. The original embedded guide covers the reference series. Verify before regenerating.
+
+```sh
+tar xzf browser-037.tar.gz
+cd experiments-037
+python3 reproduce.py verify
+sha256sum -c breadth/SHA256SUMS
+sha256sum -c next/SHA256SUMS
+python3 breadth/render.py --repeat
+python3 breadth/check_models.py
+python3 next/analyze.py
+bash next/native.sh
+```
+
+Compare breadth/models.json, breadth/index.html and next/summary.json with models.json, comparisons.html and followup.json here. The native check uses OCaml 5.4.1 and Dune 3.25.0 with default native flags and the bundled adapton-ml source at ba8203c49494a1d951591e90600656729bf23876. It asserts every result and diffs next/root.csv. The work counts carry no timing claims.
+
+For live runs use Linux, Python 3.12, Playwright 1.55.0 and Chromium 140.0.7339.16. See breadth/README.md for the original stripped-timer runs. Run the following from the extracted root for the follow-up, using a fresh destination. Record CPU, power, browser, compiler and any differences. The scripts serve the bundle locally. Keep ports 8386 through 8391 and 8394 free. The largest paste can time out and is diagnostic only.
+
+```sh
+python3 reproduce.py setup
+python3 next/clean.py ../new-run
+export REPORT_PYTHON="$PWD/.pw/bin/python" PLAYWRIGHT_BROWSERS_PATH="$PWD/browsers"
+cd ../new-run
+REPORT_PORTABLE=1 bash next/replay.sh
+```
+
+The checker expects the recorded high-fanout failure and excludes it. A change to this failure requires inspection. The short scaling traces use a paste and undo. The timing ranks exclude trial zero. From this report directory use Python 3 and Pandoc 2.19.2 to run `python3 test_phase_cost.py` and `python3 render.py`.
+
+## Reference experiments
+
 Before interpreting or extending timings, read [the measurement protocol](MEASUREMENT.md). After the phase replay run `python3 cross/test_phase_cost.py` in the kit.
 
 Run from the extracted experiments-037 directory. Read this before starting
@@ -58,6 +90,7 @@ separate from the loaner timings.
 - `python3 reproduce.py sweep --tag sweep` uses the two-input graph and
   recorded K0, K1, K3 and K5 partitions. See cross/bounds.json. Both
   schedules receive the same partition for a given pass and K.
+- `python3 reproduce.py families --tag family` runs 30 sessions across two browser experiments. It checks initial and repaired answers against Fresh, helper counts, input hashes, evaluator paths and timing boundaries before writing cross/family-cost.json.gz. Reprint results with `python3 cross/family_cost.py`. For the separate native allocation test (client 87018e6, included under native/tools/symbol37), use `cd native` then `dune exec --profile release tools/symbol37/symbol37.exe > symbol37.csv` with OCaml 5.4.1. This test exercises symbol construction only.
 - `python3 reproduce.py startup --tag cold` runs 42 more sessions on the same two-input program. Run phases first for the K0 reference. This replays level 3, two K0 instrumentation passes and a fixed partition with four singleton definitions at either end and groups of eight inside. It then times Symbol.make separately and compares the original schedules against versions sharing the three constant tag texts per visible update. The fixed partition overrides the level for this 400-item visible loop. Its entry in the log carries LEVEL=3. Use `python3 cross/startup_cost.py` for the summaries. Timers inside each step perturb the profile, so use the unprofiled K0 measurements from phases in startup comparisons.
 - `python3 reproduce.py phases --tag scope` replays the two-input phase study. The first nine sessions trace the normal evaluator request. The next twelve force whole-program requests in the visible cell and time the static answer separately. The analysis checks all input hashes, static audits and request paths. It writes `cross/phase-cost.json.gz`. Run `python3 cross/phase_cost.py` to print the medians again. The columns matched, cell, c9$, answer, djn and b4r mean the common answer timer (second study only), total visible cell, term preparation, inner checker entry, result update and encoding. Nested timers overlap.
 - `python3 reproduce.py four-way --tag compare` runs the visible-cell
