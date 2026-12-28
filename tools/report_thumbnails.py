@@ -31,17 +31,8 @@ def thumbnail(number):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
     if number==37:
-        text(150,24,'Type change · 1,600 lets',16)
-        text(150,46,'Median checker cost (ms)',13)
-        # Report 037 shared-items.json.gz, sparse type changes.
-        text(159,73,'Initial',14,teal)
-        text(248,73,'Repair',14,violet)
-        for y,label,start,repair in [(98,'Fresh','178.95','178.40'),
-                                     (126,'DefStatics','180.20','17.45'),
-                                     (154,'Adapton','192.75','13.10')]:
-            text(60,y,label,14)
-            text(159,y,start,14,teal)
-            text(248,y,repair,14,violet)
+        return ('<img src="037/art-sections.webp" alt="" width="1536" height="1024" '
+                'style="display:block;width:100%;height:auto;border-radius:6px">')
     elif number==36:
         # Report 036, opening through edit 3200, sampled every 40 edits.
         text(150,26,'v9 · Hybrid Adapton',16)
