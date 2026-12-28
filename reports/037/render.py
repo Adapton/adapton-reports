@@ -1,4 +1,5 @@
 """Regenerate the GitHub and Pages editions from the audited measurements."""
+from chunks import audit as audit_chunks
 from itertools import cycle
 from scheduling import summarize
 from sparse import recorded as sparse_recorded
@@ -217,6 +218,8 @@ fields = {
     'SWAPS': table(['Definitions', *pairs], swaps),
     'CHECKS': sum(s['comparisons'] for s in sessions),
     'PARSES': sum(len(a['syntax_checks']) for s in sessions for a in s['audit']),
+    'CHUNKS': table(['K', 'Schedule', 'First chunk widths', 'Visits before', 'Visits with saved step'],
+                    [[str(x) for x in row] for row in audit_chunks()]),
     'REFRESH': refresh,
     'RUNS': table(['Experiment', 'Driver', 'Actions run', 'Samples'], runs, False),
 }

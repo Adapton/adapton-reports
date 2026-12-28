@@ -288,6 +288,20 @@ Each early edit recorded two evaluations in either mode. Both detected that the 
 
 This replay measures whole-editor checking on the original chain. The nested experiment above times work inside `answer` separately and tests changes to exported types. [Scheduling data and checks](#scheduling-replay)
 
+### Why did a cache hit send repair down the whole chain?
+
+In the [browser build](https://github.com/hazelgrove/hazel/blob/81084cc0e006f96624f411afa1b98a31e926cf62/.github/workflows/measure-undo.yml#L11-L38), [Hazel's context](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/language/statics/Ctx.re#L46-L56) stores a list. Extending it shares the earlier entries. [Variable lookup](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/language/statics/Ctx.re#L124-L131) scans from the newest entry. The [Adapton step](https://github.com/hazelgrove/hazel/blob/81084cc0e006f96624f411afa1b98a31e926cf62/.browser17/schedule.py#L48-L63) reads its predecessor’s result, which includes the whole context. There is no hash trie or DCG edge for an individual variable lookup in this experiment.
+
+We changed the first integer three times in a chain of 400 definitions. Each edit left its type alone. Each checker pass could stop propagating at the first binding. With several bindings in the first chunk, the loop still ran the next binding. A cache hit there replayed the map writes and built a new step result. The prototype explicitly treats distinct step objects as changed. The next chunk therefore ran too.
+
+We replayed each recorded partition with one change. For a later binding with matching checker arguments, the identical incoming information map and an empty output list in slots mode, the checker reused the saved step object. The existing first-binding cutoff still delivered the edited information to the editor through its separate map update. This rule is specific to the fixed chain and its single edit site.
+
+@@CHUNKS@@
+
+Counts cover both passes per digit edit. Each column repeated exactly for all three edits. Both versions checked two bindings. Every other visit was a cache hit. K sets a threshold on symbol levels. Each schedule drew its own boundaries, so compare the two versions within a row. Only the two initial chunks ran after the change. The viewer below shows the original single-binding configuration.
+
+Pasting `.5`, undoing, redoing and undoing again still checked all 800 positions each time. Both passes matched fresh diagnostics and elaboration throughout. The [counted replays](chunks.json.gz) and [audit](chunks.py) measure work, with no timing claim. A separate [scope experiment](https://github.com/Adapton/adapton-consensus/blob/main/standard/general-chunking.md) suggests a next test. Give each lookup a dependency on the visible binder and type for that name, including an absent result. Vary trie granularity independently of K and check shadowing and restoration.
+
 ### Inside the demanded computation graph
 
 [Open the interactive 3D replays](graphs.html). Pick a test, a schedule and an edit. Every point is a node in the browser’s Adapton store. An edge records a read, a write or a demand. Drag to rotate, zoom to separate adjacent nodes and step through the events to see which computations ran.

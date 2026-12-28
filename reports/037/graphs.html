@@ -26,20 +26,44 @@ footer{border-top:1px solid #294951}
 article{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 h2{font:normal 25px Georgia;margin:10px 0}
 @media(max-width:680px){article{display:block}label{width:45%;min-width:0}select{width:100%;min-width:0}#summary{width:100%}.bar,.legend,footer{padding:8px;gap:6px}.legend{font-size:12px}button{padding:7px}#event{font-size:12px}}
+.tour{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tour button{font-size:13px}
+#progress{background:#12333c;padding:10px 16px}
+#progress strong{color:#fff1a2}
+#breakdown{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+#detail{min-height:24px;margin:4px 0 0;font-size:14px;color:#b7ddd6}
+#strip{display:flex;gap:4px;align-items:stretch;margin-top:8px;overflow:hidden}
+#strip span{flex:1;background:#234650;border-radius:5px;font:13px/2.1 ui-monospace,monospace;text-align:center;white-space:nowrap}
+#strip .ran{color:#f7efa5;background:#474d36}
+#strip .here{background:#faf19d;color:#14363a}
+#strip .call{border:1px dashed #fca97b;color:#ffc799}
+#strip .gap{background:none;flex:.4}
+#stage button:disabled{opacity:.55}
+#stage #play{background:#b9f6dc;color:#12333c;min-width:88px;font-weight:650}
+canvas{height:clamp(285px,42vh,570px)}
+@media(max-width:680px){#strip span{font-size:11px}#breakdown{gap:5px 10px}#progress{padding:8px}#stage #play{min-width:70px}}
 </style>
 <main>
 <header><a target="_top" href="./#inside-the-demanded-computation-graph">← Report 037</a><span>Hazel · 400 definitions</span></header>
 <h1>Inside a Hazel edit</h1>
 <p>Follow one edit through the demanded computation graph (DCG). Switch schedules to see how the same program can demand work differently.</p>
+<nav class="tour" aria-label="Compare repairs">
+<button data-case="precision,0,1">Digit · stop after 1</button>
+<button data-case="precision,0,0">Type change · all 400</button>
+<button data-case="experiment,0,0">Last use · stop after 4</button>
+<button data-case="sparse,0,0">Walk · reach 399</button>
+<button data-case="sparse,1,0">Jump · call 399 directly</button>
+</nav>
 <div class="tools">
 <label>Experiment<select id="study"></select></label><label>Schedule<select id="method"></select></label>
 <label>Edit<select id="edit"></select></label>
 </div>
 <section id="stage">
 <div class="bar"><span id="summary"></span><button id="orbit" aria-pressed="true">Orbit</button><button id="pan" aria-pressed="false">Pan</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="focus">Find event</button><button id="reset">Fit all</button></div>
+<div id="progress"><div id="breakdown"></div><div id="strip"></div><p id="detail"></p></div>
 <canvas id="view" tabindex="0" aria-label="3D runtime graph. Drag to orbit, shift-drag to pan, scroll to zoom. Arrow keys step through events."></canvas>
 <div class="legend"><b style="--c:#a598dc">Demand tree</b><b style="--c:#7eaebb">Input</b><b style="--c:#6cdbc0">Step</b><b style="--c:#8c9cae">Output</b><b style="--c:#ffb56c">Write</b><b style="--c:#fc8094">Dirty</b><b style="--c:#f5ed88">Reevaluate</b></div>
-<footer><button id="play">Play</button><button id="back" aria-label="Previous event">‹</button><input type="range" id="seek" min="0" value="0" aria-label="Recorded event"><button id="next" aria-label="Next event">›</button><span id="count"></span></footer>
+<footer><button id="play">Play</button><button id="back" aria-label="Previous event">‹</button><input type="range" id="seek" min="0" value="0" aria-label="Recorded event"><button id="next" aria-label="Next event">›</button><button id="evaluation">Next step</button><span id="count"></span></footer>
 <footer><span id="event"></span><span id="inspect">Hover or tap a node to inspect it</span></footer>
 </section>
 <p id="note"></p>
@@ -48,6 +72,6 @@ h2{font:normal 25px Georgia;margin:10px 0}
 <p>Prefix adds a tree of demand nodes over the steps. A parent demands its children and one step. Standing keeps the steps active through a queue, with no demand tree. Both schedules use one definition per chunk here.</p></section>
 <section><h2>Replay an edit</h2>
 <p>Drag to rotate, shift-drag to pan or scroll to zoom. Select <b>Find event</b> for a close view. Use the arrow keys to step through activity. Highlight a node to see its immediate neighbors. Zoom in if points overlap.</p>
-<p>The layout is computed from the recorded edges. Playback follows event order, with time rescaled. A dirty mark signals possible work. A yellow step actually ran. The final colors retain each node’s latest event. Parsing, direct checker calls and ordinary DefStatics work outside the DCG have no graph nodes here.</p></section></article>
+<p>The enlarged strip shows binding positions near the current step. Yellow means a step ran. Dark positions have not run in that band. A dashed position is a direct checker call recorded separately. The layout is computed from the recorded edges. Playback follows event order, with time rescaled. A dirty mark signals possible work. A yellow step actually ran. The final colors retain each node’s latest event. Parsing, direct checker calls and ordinary DefStatics work outside the DCG have no graph nodes here.</p></section></article>
 <p><a href="graphs-data.js">Recorded nodes, edges and events</a> · <a href="graphs.py">Trace checks</a></p>
 </main><script src="graphs-data.js"></script><script src="graphs.js"></script></html>

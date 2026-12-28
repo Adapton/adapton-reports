@@ -3,7 +3,49 @@ const $=id=>document.getElementById(id);
 const canvas=$('view'),ctx=canvas.getContext('2d'),studies=$('study'),methods=$('method'),edits=$('edit');
 const colors={join:'#aa98df',input:'#7eaebb',step:'#6cdbc0',output:'#8c9cae',context:'#7eaebb',seed:'#8c9cae'};
 const active=['#ffb56c','#fc8094','#f5ed88'],verbs=['Write','Mark dirty','Reevaluate'];
-let drift=0;
+let drift=0,ready=false,canPlay=false,pending=false,stepEvents=[],directTarget=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function leavePaused(){pending=false;stop()}
+function schedule(){
+ if(!ready||!events.length||reduced.matches)return;
+ seek(0);
+ if(canPlay)play();else pending=true;
+}
+function tour(code,m,e){
+ ready=false;
+ studies.value=captures.runs.find(r=>r.code===code).study;
+ study();methods.selectedIndex=+m;method();edits.selectedIndex=+e;ready=true;load();
+}
+for(const btn of document.querySelectorAll('[data-case]'))btn.onclick=()=>tour(...btn.dataset.case.split(','));
+function progress(p){
+ const completed=stepEvents.filter(x=>x.pos<=p);
+ const band=p?nodes[events[p-1][1]].band:1;
+ const executed=new Set(completed.filter(x=>x.band===band).map(x=>x.num));
+ const current=completed.filter(x=>x.band===band).at(-1)?.num||stepEvents.find(x=>x.band===band)?.num||1;
+ const finished=!stepEvents.some(x=>x.band===band&&x.pos>p);
+ const called=directTarget&&finished&&executed.size;
+ const total=new Set(completed.map(x=>x.id)).size;
+ const key=[band,current,executed.size,total,finished,p===events.length].join('/');
+ if($('strip').dataset.frame===key)return;
+ $('strip').dataset.frame=key;
+ $('breakdown').innerHTML='<strong>Band '+band+' of '+groups+'</strong><span>'+executed.size+' / 400 steps ran here</span><span>'+total+' ran across all bands</span><span>'+(groups*400-total)+' '+(p===events.length?'never ran':'not yet run')+'</span>';
+ const size=W<600?6:10,start=Math.min(401-size,Math.max(1,current-Math.floor(size*.55)));
+ let strip='';
+ for(let n=start;n<start+size;n++){
+   const cls=executed.has(n)?n===current?'here':'ran':'';
+   strip+='<span class="'+cls+'">'+n+'</span>';
+ }
+ if(directTarget)strip+='<span class="gap">⋯</span><span class="'+(called?'call':'')+'">'+directTarget+'</span>';
+ $('strip').innerHTML=strip;
+ let text='Before repair. Follow the input write, dirty marks and step evaluations.';
+ if(!events.length)text='This edit is outside the binding loop. No DCG steps ran.';
+ else if(called)text='Step '+current+' called the checker for '+directTarget+' directly. The DCG step at '+directTarget+' did not run.';
+ else if(finished&&executed.size===400)text='All 400 steps ran. Each step compared the entire incoming environment.';
+ else if(finished&&executed.size)text='Stopped after step '+current+'. '+(400-executed.size)+(executed.size===399?' step':' steps')+' in this band never ran.';
+ else if(p)text=executed.size?'Step '+current+' ran. Watch whether its output changes and triggers the next step.':'A dirty mark requests a check. It does not mean that the step has run.';
+ $('detail').textContent=text;
+}
+
 let run,edit,graph,nodes,events,groups,angles,scale,dx,dy,W,H,hover=-1,pan=false,playing=false,last=0,frame;
 function choices(menu,values,preferred){
  menu.replaceChildren(...values.map(v=>new Option(v,v)));
@@ -42,13 +84,13 @@ function layout(){
  }
 }
 function load(){
- stop();
+ leavePaused();
  edit=run.edits[edits.selectedIndex];graph=captures.graphs[edit.graph];events=edit.events;
  layout();
  $('summary').textContent=nodes.length.toLocaleString()+' nodes  ·  '+graph.edges.length.toLocaleString()+' edges  ·  '+groups+' band'+(groups===1?'':'s');
  const steps=events.filter(([k,i])=>k===2&&nodes[i].kind==='step').length;
  const call=run.policy.endsWith('Direct')&&edit.visited.length>steps;
- const msg=call?' The checker also called definition '+(edit.visited[1]+1)+' directly during repair. The jump adds no DCG edge.':'';
+ const msg=call?' The checker also called definition '+(edit.visited.at(-1)+1)+' directly during repair. The jump adds no DCG edge.':'';
  const explanation={
   precision:'The step compares the entire incoming environment. A change can propagate well past the last use.',
   experiment:'The last-use check can stop repair once later expressions cannot observe a changed type.',
@@ -68,7 +110,11 @@ function load(){
   (events.length?'':' The terminal expression lies outside the loop. This edit produced no recorded graph activity.');
  $('seek').max=events.length;$('seek').value=0;
  for(const id of ['play','back','next','seek','focus'])$(id).disabled=!events.length;
- reset();seek(events.length);
+ stepEvents=events.flatMap(([k,id],i)=>k===2&&nodes[id].kind==='step'?[{pos:i+1,id,band:nodes[id].band,num:nodes[id].index+1}]:[]);
+ directTarget=call?edit.visited.at(-1)+1:0;
+ $('strip').dataset.frame='';
+ $('evaluation').disabled=!stepEvents.length;
+ reset();seek(events.length);schedule();
  location.hash!==('#'+run.code+'-'+methods.selectedIndex+'-'+edits.selectedIndex)&&history.replaceState(null,'','#'+run.code+'-'+methods.selectedIndex+'-'+edits.selectedIndex);
 }
 function reset(){drift=0;angles=[-.09,.24];dx=dy=0;scale=1;hover=-1;draw()}
@@ -85,7 +131,9 @@ function project(){
 function draw(){
  if(!nodes||!W)return;
  project();ctx.clearRect(0,0,W,H);
- const p=+$('seek').value,i=p?events[p-1][1]:-1,hot=hover>=0?hover:i;
+ const p=+$('seek').value,i=p?events[p-1][1]:-1;
+ const step=stepEvents.findLast(x=>x.pos<=p);
+ const hot=hover>=0?hover:playing&&step?step.id:i;
  ctx.lineWidth=.75;
  function line(a,b){
   const u=nodes[a],v=nodes[b];
@@ -129,27 +177,34 @@ function seek(p){
  for(const n of nodes)n.state=undefined;
  for(let j=0;j<p;j++){const [k,id]=events[j];nodes[id].state=k}
  $('event').textContent=p?verbs[events[p-1][0]]+' · '+describe(events[p-1][1]):events.length?'Before the edit':'No graph writes, dirty marks or evaluations';
+ progress(p);
  $('count').textContent=p+' / '+events.length;
  draw();
 }
-function stop(){playing=false;cancelAnimationFrame(frame);$('play').textContent='▶ Play'}
+function stop(){playing=false;cancelAnimationFrame(frame);$('play').textContent=events?.length&&+$('seek').value===events.length?'↻ Replay':'▶ Play'}
 function tick(t){
  if(!playing)return;
- const portion=Math.min(1,(t-last)/Math.min(14000,Math.max(2300,events.length*200)));
+ const portion=Math.min(1,(t-last)/Math.min(16000,Math.max(4800,events.length*170)));
  if(!drag&&scale===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)drift=.17*Math.sin(Math.PI*portion);
  seek(Math.floor(events.length*portion));
  if(portion>=1)stop();else frame=requestAnimationFrame(tick);
 }
 function play(){
+ pending=false;
  if(playing)return stop();
  if(!events.length)return;
  const pos=+$('seek').value;
  if(pos===events.length)seek(0);
  hover=-1;playing=true;$('play').textContent='Pause';
- last=performance.now()- +$('seek').value/events.length*Math.min(14000,Math.max(2300,events.length*200));
+ last=performance.now()- +$('seek').value/events.length*Math.min(16000,Math.max(4800,events.length*170));
  frame=requestAnimationFrame(tick);
 }
-function step(d){stop();seek(+$('seek').value+d)}
+$('evaluation').onclick=()=>{
+ leavePaused();hover=-1;
+ const n=stepEvents.find(x=>x.pos>+$('seek').value)||stepEvents[0];
+ if(n)seek(n.pos);
+};
+function step(d){leavePaused();seek(+$('seek').value+d)}
 $('play').onclick=play;$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('seek').oninput=()=>step(0);
 $('reset').onclick=reset;
@@ -191,9 +246,15 @@ function resize(){
 }
 studies.onchange=study;methods.onchange=method;edits.onchange=load;
 const [code,m,e]=location.hash.slice(1).split('-');
-choices(studies,[...new Set(captures.runs.map(r=>r.study))],captures.runs.find(r=>r.code===code)?.study);
+choices(studies,[...new Set(captures.runs.map(r=>r.study))],captures.runs.find(r=>r.code===(code||'experiment'))?.study);
 resize();study();
 if(+m&&methods.options[m]){methods.selectedIndex=+m;method()}
 if(+e&&edits.options[e]){edits.selectedIndex=+e;load()}
 new ResizeObserver(resize).observe(canvas);
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
+ready=true;
+new IntersectionObserver(([entry])=>{
+ canPlay=entry.isIntersecting;
+ if(!canPlay&&playing){stop();pending=true}
+ if(canPlay&&pending)play();
+},{threshold:.25}).observe(canvas);
+schedule();
