@@ -316,10 +316,10 @@
   {
     "n": 37,
     "wip": true,
-    "title": "What should Hazel reuse when you edit a program?",
-    "subtitle": "How far should a type change travel through hidden tests?",
-    "date": "2026-12-27",
+    "title": "When does reusing Hazel’s type checks pay off?",
+    "subtitle": "How many edits does it take to beat Fresh?",
+    "date": "2026-12-28",
     "kind": "Implementation report",
-    "blurb": "Append a digit, then add a decimal point. Inside Hazel’s hidden tests, a type change can cause every later definition to be checked again. We test whether Hazel can skip unrelated definitions when a changed name has a distant reader."
+    "blurb": "Follow eight editing cases from the first answer through repeated repairs. Compare ordinary and nested DefStatics, Prefix and Standing, see where the nested checker misses warnings, and explore how loop chunks and trie layouts affect the crossover."
   }
 ]

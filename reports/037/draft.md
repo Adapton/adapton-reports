@@ -1,18 +1,241 @@
-# What should Hazel reuse when you edit a program?
+# When does reusing Hazel’s type checks pay off?
 
-**Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026**
+**Adapton implementation notes · Report 037 · Work in progress · Updated 28 December 2026**
 
-[3D graph replays](graphs.html) · [Setup](#techniques-and-experimental-setup) · [Results](#results) · [Nested comparison](#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests) · [Last use](#can-we-stop-at-the-last-use) · [Sparse repair](#can-repair-skip-unrelated-definitions) · [Two inputs](#what-if-the-reader-needs-a-binding-inside-the-gap) · [Why the gap?](#why-does-focused-standing-check-an-early-edit-faster-wip) · [Conclusion](#conclusion) · [Reproduction](#reproduction-and-implementation-notes)
+[Read the plots](#reading-the-crossover-plots) · [Edit cases](#what-does-each-edit-invalidate) · [Chunk sizes](#which-chunk-size-wins) · [Editor session](#when-does-the-hybrid-checker-pull-ahead-with-faster-paste) · [3D graph replays](graphs.html) · [Reproduce](#reproduction-and-implementation-notes)
 
 ## Abstract
 
-Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, tracking the last use of each name let Adapton stop early. Calling a distant reader’s checker directly also let Adapton skip the definitions in between. To do this safely in our examples, it had to combine the changed types with the names visible at the reader.
+**The first checker to beat Fresh can still lose the session.** In a program with 400 definitions, we edited a number that supplied one input to a distant sum. Nested DefStatics\* recovered its setup cost after one edit. Prefix and Standing took two. By edit seven, both had spent less time checking than DefStatics in both run orders.
+
+Move the cursor to the final expression and the answer changes. Nested DefStatics starts cheaper than either graph schedule and also repairs faster. Waiting longer gives the graphs no advantage in this model.
+
+**\* The nested adapter can miss warnings.** It passes both examples above. It fails the second-use case and both rename cases. Ordinary DefStatics preserved the warnings in the visible program.
+
+Two practical results follow. In the [visible program](#how-does-ordinary-defstatics-do), ordinary DefStatics leads by the first edit in all eight cases. Inside the hidden binding, [one definition per loop chunk](#which-chunk-size-wins) wins both the early crossover and the long-run comparison on the two-input example. [Wider trie branches](#how-wide-should-a-trie-branch-be) barely change the slope here.
 
 ## Introduction
 
-Suppose a student changes `let a0 = 1` to `let a0 = 12`. Every later sum might have a different value. The type checker has a simpler job. If later definitions still see `a0` as an integer, their typing decisions can stay the same.
+Imagine typing another digit in `let a0 = 1`. Every later sum might change value, but the type checker can still tell readers that `a0` is an integer. Now add a decimal point and a digit. Which sums need a new diagnostic? Which can keep their old answers?
 
-There is a catch. The editor sees the definitions individually. The hidden tests see a binding that looks like `let answer = (student program) in …`. Even a tiny edit changes the right-hand side of that binding. Can Hazel keep the unchanged syntax and reuse the checking work **inside** `answer`? What changes if the student adds a decimal point and the sums now expect the wrong type?
+Hazel checks the student’s code on its own and again inside hidden tests. The tests see one large binding, `let answer = (student program) in …`. This lets us ask a precise question. How much does it cost to remember the definitions **inside** that binding, and how much checking does that save on the next edit?
+
+Read each plot from left to right. Start at zero for the price of the first answer. Find where each line drops below Fresh. Then keep going and see which line is lowest when the student stops typing. We change the dependency between the edit and its readers first, then change how many definitions the checker groups together.
+
+## What does each edit invalidate?
+
+Take the program apart along its **typing dependencies**. In the example below, an arrow points from a binding to a reader of its type. A new value can flow all the way to the result while the type checker stops at the first binding. A new type can travel through a copy, reach an addition and stop there. A new spelling can change which definition supplies an input even when both definitions keep their types.
+
+[Nearby use](#a-copy-and-a-nearby-sum) · [Second use](#a-second-use-farther-down) · [Distant use](#one-reader-across-a-gap) · [Two inputs](#a-reader-with-two-inputs) · [Shadowing](#two-definitions-with-the-same-name) · [Final expression](#editing-the-final-expression) · [Rename](#moving-a-name-between-binders)
+
+### Reading the crossover plots
+
+All eight cases use 400 definitions. We time the two checks inside the hidden `answer` binding together. The visible editor always uses DefStatics.
+
+- **Fresh** checks the whole expression from scratch on every edit.
+- **Nested DefStatics\*** walks the definitions inside `answer`. We added this adapter to give DefStatics the same opportunity as Prefix and Standing to reuse work inside the binding.
+- **Prefix** repairs the dependency graph when the answer is requested.
+- **Standing** keeps that request active. It shares Prefix’s binding trie in the fixed-name examples.
+
+**\* Nested DefStatics is not yet sound for diagnostics.** It can miss an unused-variable warning, even on the first check. We keep its timing line so readers can see what the approach might cost. On a failing input, a crossing describes time alone. We give it no rating and leave it out of the winners. Elsewhere the asterisk means it passed this trace but has known failures. [Ordinary DefStatics](#how-does-ordinary-defstatics-do) checks the student’s definitions directly.
+
+**Edit zero is a measured first answer.** The plot shows cumulative milliseconds after X edits, **Y = A × X + B**. B is the median first check in two opposite run orders. A is the median repair cost for the selected kind of edit, pooling both orders. Select a tab to change the mix. Move the slider to compare totals at the same edit. “Beat Fresh” is the first whole edit where the line is strictly lower and stays lower.
+
+Suppose Fresh costs 40 ms both initially and per edit. A checker starting at 120 ms and repairing in 1 ms catches up after 80 / 39 ≈ 2.05 edits. It wins on edit 3. This explains why initial overhead and crossover can look like the same whole number. If repair costs 30 ms instead, the very same build first wins on edit 9.
+
+**The tables use measured sequences.** Each pair shows forward / reverse order. First records the first strict cumulative lead over Fresh. Sustained requires the lead to hold through the last recorded edit. Initial divides the checker’s first cost by Fresh’s. Repair gain divides Fresh’s median update by the checker’s. Final gain divides Fresh’s full recorded sum by the checker’s, including edit zero. A model can miss a slow redo or a costly first repair. The timing excludes the outer editor, painting, parsing and debounce. The [browser session](#when-does-the-hybrid-checker-pull-ahead-with-faster-paste) includes those costs.
+
+For this report’s **crossover bands**, “well polished” requires at most 6× initial overhead and a sustained lead by edit 6 in both orders. “Polished” requires less than 10× and a sustained lead before edit 10. These labels describe this component on this trace. The [whole-benchmark criteria](../022/#inventory) also require evidence about chunking, demand and output costs. Each timing order has one session per method. A separate replay compares diagnostics and elaborated expressions with fresh checks. Each plot flags any mismatch.
+
+### A copy and a nearby sum
+
+`a0 → b0 → b1` is the short path. Start with `a0 = 1` and `b0 = a0`. Append 2, 3 and 4 to the literal. Each edit changes the integer value. The type available to the copy is still an integer. Prefix and Standing repair the first binding and reuse the rest. DefStatics also rechecks only that binding, but walks the item list.
+
+Paste `.5`, undo, redo and undo. Now the copy changes type too. The expression `b1 = a1 + b0` reports an error on the float steps, but integer addition still produces the type `Int`. The error changes and the type exported to the next sum stays fixed. See [what happens if we compare the whole environment](#why-does-changing-the-type-reverse-the-result).
+
+Nested DefStatics wins back setup first, on edit 1. The graph schedules start above 100 ms but spend about 1 ms per extra digit. Both pass Fresh on edit 2 and finish ahead of DefStatics. Adding the decimal costs more than a digit for all three repair methods.
+
+@@CROSSNEAR@@
+
+### A second use farther down
+
+Change `b5 = a5 + b4` to `b5 = a5 + a0`. Now the changed type reaches two sums. The checker has to revisit the second sum even though the first sum’s result type stayed fixed. A sequential [last-use walk](#can-we-stop-at-the-last-use) reaches binding 12. The named reads let the graph follow both paths. Repeat the same three digits and four type transitions.
+
+**A counterexample at edit zero.** This change removes the only use of `b4`. Fresh reports the unused binding in both cells. Nested DefStatics misses it in the hidden cell on the very first demand in both timing orders, before any repair. In the validation replay the hidden cell was short one diagnostic on all seven edits, even though the elaborated expression agreed every time. Its timing here is for reference only. Prefix and Standing preserved the warning.
+
+The requested result includes warnings, so the experimental adapter fails diagnostic equivalence. The [separate hole control](#why-did-the-unused-variable-warning-disappear) explains how a definition can lose a warning even on a fresh check. This example provides no evidence of an ill-typed term being accepted. It tests the nested adapter in the browser prototype.
+
+Prefix and Standing both cross Fresh on edit 2 in both orders. Following the extra read still leaves the median cost of a type change close to 2 ms.
+
+@@CROSSLATER@@
+
+### One reader across a gap
+
+Keep the copy `b0 = a0`, but start a separate chain at `b1 = a1`. At binding 399 put `a199 = b0 + 1`. Only a single operand links the distant sum back to the edit. A [walk to the last use](#can-repair-skip-unrelated-definitions) crosses the entire gap. Recording the read lets the graph reach the addition without checking each unrelated definition.
+
+Move the sum away and the nested DefStatics median for a type change rises from 12.35 to 19.15 ms. Prefix and Standing stay near 2 ms. The distance changes the slopes more than the crossover with Fresh, which still comes on edits 1 and 2 respectively.
+
+@@CROSSONE@@
+
+### A reader with two inputs
+
+Change the distant addition to `a199 = b0 + b198`. The left input carries the changed type. The right comes from the independent chain. Repair must retain the right input and replace the left. Dropping either one gives the [wrong diagnostics](#what-if-the-reader-needs-a-binding-inside-the-gap), even when the elaborated program agrees. This is the input for the longer session and the chunk comparison.
+
+Here is the tradeoff from the opening example. Standing starts at 108.3 ms against 66.8 ms for DefStatics. Across the mix of edits it saves about 12 ms per repair relative to DefStatics. That pays back the 41.5 ms difference on edit 4 in the model. Prefix follows the same pattern. The measured seven-edit totals favor both graph schedules, with their order changing between runs.
+
+@@CROSSTWO@@
+
+### Two definitions with the same name
+
+Rename `b198` and its uses to `a0`. The copy still reads the first `a0`. The distant sum reads the second one. Changing the first literal to a float should reach the addition through `b0` alone. Refreshing every name called `a0` at that point [introduces a spurious error](#which-a0-does-the-addition-read).
+
+Standing takes the lead over Fresh on edit 2 in both runs. Prefix takes 2 or 3 edits. Look at the left edge to see why. Prefix starts about 29 ms higher than Standing here, while the two repair costs differ by only 0.2 ms across the mix.
+
+@@CROSSSHADOW@@
+
+### Editing the final expression
+
+Leave the 400 bindings alone and edit the last `5` in `b199 + 5`. Append 2, append 3, undo, redo and append 4. No later definition depends on this literal. This isolates what it costs to find and reuse the unchanged prefix when only the result expression changes.
+
+Here Nested DefStatics keeps the lead. Its first answer costs 64.5 ms and each edit costs 8.75 ms at the median. Both graph methods start higher and spend over 14 ms per edit. Both still beat Fresh by edit 3 in the recorded sessions. The straight line for Prefix predicts edit 4, a reminder that medians smooth out the order of slow and fast edits.
+
+@@CROSSEND@@
+
+### Moving a name between binders
+
+Start with `a = 1.5` and `a0 = 1`. Delete the zero in the second name. The use `a + 1` now reads the nearer integer. Undo and redo, then append `x` to make `ax`, undo and redo again. Neither literal changed. Each edit switches the use between two binders. The two programs put the reader at binding 199 and 399 respectively.
+
+Here the ordinary schedules walk the bindings. The scan variants [resolve both trees](#can-the-checker-find-the-reader-after-a-rename) and jump to the changed reader. We charge the scan once per action in addition to the two hidden passes. The [unused-variable warning](#why-did-the-unused-variable-warning-disappear) is part of the requested answer.
+
+**Reader at binding 199**
+
+Here, paying to find the reader saves time. Both scan variants beat Fresh from edit 2 in one order and edit 3 in the other. Their median repair, including the scan, is about 16 ms. The ordinary walks spend over 130 ms per edit against 42.6 ms for Fresh. Nested DefStatics drops a warning in the hidden cell on every action, so its low line buys an incomplete answer.
+
+@@CROSSRENAME99@@
+
+**Reader at binding 399**
+
+Moving the reader another 200 definitions changes little about the choice. The two scans cost roughly 14 ms per edit and both stay ahead from edit 2 in each order. The ordinary walks still cost over 120 ms per edit. The nested adapter again misses a warning.
+
+@@CROSSRENAME199@@
+
+[Per-action evidence](crossover.json.gz) · [Model and checks](crossover.py)
+
+## How does ordinary DefStatics do?
+
+Lift the student’s definitions out of `answer`. This is the program the student sees. Ordinary DefStatics can check each definition directly. In a separate comparison we run the visible cell with its history intact and with that history cleared before each check (**Fresh**). Both lines include the whole visible cell. The hidden charts above cover two calls inside another binding, so compare lines within each plot.
+
+**Ordinary DefStatics preserved the warnings.** Its diagnostics and elaborated program matched fresh checking on all 52 edits, including the 19 edits across the three cases where the nested adapter missed a warning. The distinction matters. A fast check of the visible definitions does not establish that the same code can be used safely inside `answer`.
+
+On the nearby sum, a new digit rechecks one definition. Changing the type rechecks three. Moving that sum to binding 399 still rechecks three. Adding a second use raises the count to four. Fresh analyzes all 401 positions every time, including the final expression. This explains why the visible checker’s line is so much flatter even though both lines start together.
+
+**By edit 1, ordinary DefStatics is ahead in every case and both orders.** On the two-input program, the first answers cost 41.65 ms for DefStatics and 41.95 ms for Fresh. Repairs cost 7.95 and 34.60 ms at the median. Some runs show a lead at edit zero. Neither method has useful history then, so read those small initial differences as run variation.
+
+![Visible DefStatics and Fresh, near](cost-visible-near.svg)
+
+![Visible DefStatics and Fresh, later](cost-visible-later.svg)
+
+![Visible DefStatics and Fresh, one](cost-visible-one.svg)
+
+![Visible DefStatics and Fresh, two](cost-visible-two.svg)
+
+![Visible DefStatics and Fresh, shadow](cost-visible-shadow.svg)
+
+![Visible DefStatics and Fresh, end](cost-visible-end.svg)
+
+![Visible DefStatics and Fresh, rename99](cost-visible-rename99.svg)
+
+![Visible DefStatics and Fresh, rename199](cost-visible-rename199.svg)
+
+The table uses the full edit mix, with B and A in milliseconds. Sustained gives the first lasting lead in each order. We checked source hashes and diagnostic counts against the original replay at every step. In the separate validation run we compared the ordinary visible cell’s diagnostics and elaboration against checking with history cleared after every edit. Initial checks compare counts only.
+
+@@VISIBLE@@
+
+[Visible-cell measurements](visible.json.gz) · [Cross-check with the audit](visible_cost.py)
+
+## Which chunk size wins?
+
+Keep the [two-input sum](#a-reader-with-two-inputs) and the same seven edits. Change just the groups of definitions the graph can reuse as a unit. A larger group can cost less to build, but an edit that touches one member can force more work inside that group. Does the cheapest way to beat Fresh also give the cheapest long session?
+
+Three settings determine how the checker groups work.
+
+| Setting | What it controls | Browser comparison |
+| --- | --- | --- |
+| K | Where the loop cuts between definitions | K0, K1, K3, K5 |
+| D | Total hash bits used to select a trie leaf | 9 bits |
+| w | Hash bits consumed at each branch | 1 bit, two children |
+
+**Only K changes in these plots.** We replay four recorded loop partitions. K0 puts each definition in its own group. K1, K3 and K5 use progressively fewer groups. The two hidden passes have separate boundaries. For each K, Prefix and Standing replay exactly the same boundaries. This is a separate run, so use its own Fresh line.
+
+**At D9 w1, K0 wins both ways.** For either schedule it beats Fresh from edit 2, costs least through edit 7 and has the lowest median repair cost in both orders. K1 takes 4 to 7 edits. K3 and K5 save time on the first answer, but neither recovers its setup cost in seven edits. The separation between early and long-run winners in the [engine comparison](#a-reader-with-two-inputs) disappears when we hold the engine fixed and vary K.
+
+Why so large a difference? On a digit edit all four settings check just one binding per pass. K0 visits no other cached bindings. K1, K3 and K5 replay 798 cached results across the two passes, including the writes that put those results back in the answer. A cache hit still costs time.
+
+**What if we tune D instead?** The [native experiment](#can-the-context-tell-us-which-expression-to-recheck) varies both settings. Hold K at 0 and change D from 0 to 3, 6 and 9. A type change visits 400, 87, 12 and 5 loop positions respectively. Hold D at 9 and change K from 0 to 1, 3 and 5. Visits rise from 5 to 6, 34 and 121. That experiment counts work in a small checker. Below we time the same two-input edit in the browser at K0.
+
+### Prefix
+
+![Prefix chunks for digit edits](cost-chunkprefix-digits.svg)
+
+![Prefix chunks for type changes](cost-chunkprefix-type.svg)
+
+![Prefix chunks for the mixed session](cost-chunkprefix-mixed.svg)
+
+### Standing
+
+![Standing chunks for digit edits](cost-chunkstanding-digits.svg)
+
+![Standing chunks for type changes](cost-chunkstanding-type.svg)
+
+![Standing chunks for the mixed session](cost-chunkstanding-mixed.svg)
+
+### Short and long sessions
+
+First and Sustained count edits against Fresh in each order. Measured 7 includes startup and all seven observed actions. Model 31 and Model 100 extend the mixed median slope. They answer what would happen if that cost held steady. All costs are in milliseconds.
+
+@@SWEEP@@
+
+[Partition boundaries and samples](sweep.json.gz) · [Compare winners by run order](chunk_cost.py)
+
+## How wide should a trie branch be?
+
+**What if we widen the branches?** At D9, w1 takes nine binary hops. With w3, the same nine bits select the same leaf in three eight-way hops. A lookup traverses fewer nodes, while a writer copies wider arrays. [Report 017](../017/index.html#fan-results) tested that tradeoff in Hazel. Its eight-way General checker beat the original binary General checker in all 27 paired traces. Across nine workloads, median time for setup plus 12 edits fell 11–40%. That comparison also changed the branch representation and count maintenance. Here the trie is a JavaScript index outside the dependency graph, so its costs need their own measurement.
+
+Keep a single definition in each loop chunk. First compare D3, D6 and D9 at w1. That changes how many names can land together in a leaf. Then compare w1, w3 and w6 at D9. Each spelling still lands with the same neighbors. At w6 the last hop uses only the three remaining bits. All five layouts use the same array code in this run.
+
+**All five layouts beat Fresh on edit 2 in both orders, for both schedules.** The median slopes span 1.60–1.85 ms. Loop chunking made a much larger difference on this input.
+
+For Prefix, D9 w6 gives the lowest pooled slope and saves 4.6 and 1.4 ms over binary D9 through seven edits. For Standing, eight-way D9 w3 trims the median from 1.7 to 1.6 ms per edit. It wins the first seven-edit run against binary D9 by 3.9 ms and loses the second by 8.0 ms. A tenth of a millisecond per edit takes a long time to overcome even a small difference at setup. These two orders leave the choice of width open.
+
+### Prefix with different trie layouts
+
+![Prefix at K0, digit edits](cost-layoutprefix-digits.svg)
+
+![Prefix at K0, type edits](cost-layoutprefix-type.svg)
+
+![Prefix at K0, mixed edits](cost-layoutprefix-mixed.svg)
+
+### Standing with different trie layouts
+
+![Standing at K0, digit edits](cost-layoutstanding-digits.svg)
+
+![Standing at K0, type edits](cost-layoutstanding-type.svg)
+
+![Standing at K0, mixed edits](cost-layoutstanding-mixed.svg)
+
+Read the repair medians by order alongside the pooled slope. A difference that changes direction between runs gives little reason to prefer one layout. The 100-edit column projects the pooled median. The seven-edit totals are measured.
+
+@@LAYOUT@@
+
+[Browser layout samples](layout.json.gz) · [Validation and comparison](layout_cost.py)
+
+## How much of this reaches the editor?
+
+The lines above cover the work inside the hidden binding. The student waits for more. In the [31-edit replay with faster paste](#when-does-the-hybrid-checker-pull-ahead-with-faster-paste), Standing stayed ahead of nested DefStatics from edit 6 in one order and edit 4 in the other. Prefix took 8 and 13 edits. These are cumulative times through the browser frame, with the actual edits in order. They include the cost of getting the program into the editor.
+
+The rest of the report traces those costs. We start with [parsing](#does-keeping-the-syntax-help), follow [which bindings get checked](#can-repair-skip-unrelated-definitions), and end with [what the student waits for](#what-happens-over-a-longer-editing-session).
+
+**Measurement limits.** The browser ran on AC power with the balanced profile in Chromium 140.0.7339.16. We used two timing orders and a separate validation replay. The laptop also ran a low-priority, single-job compiler build during part of the rename campaign. Each plot uses a contemporaneous Fresh baseline. Compare methods within a plot and treat small differences between orders cautiously.
 
 ## Techniques and experimental setup
 
@@ -38,7 +261,7 @@ We vary how Hazel prepares the syntax and how it checks each cell.
 
 **Checking** sums the timed checker calls across both cells. It excludes the tutorial’s preparation of the input term. **Frame** measures keydown to the second animation callback after refresh, including the editor’s delay, preparation, checking and browser work. It approximates when the student sees the answer. Checking can include calls during settling outside the frame interval. Do not add the times. Both are arithmetic means in milliseconds over the three forward edits at each location.
 
-We exclude opening, pasting and moving the cursor. This study compares incremental repairs in a new editor prototype. It measures neither startup nor a cumulative crossover against fresh checking.
+The hosted parser experiments below exclude opening, pasting and moving the cursor. Their tables cover repairs only. The [matched crossover replays](#what-does-each-edit-invalidate) separately measure the first answer and compare with Fresh.
 
 ## Results
 
@@ -72,7 +295,7 @@ The end-of-program mean at 5,000 definitions is sensitive to one slow frame. Def
 
 ### Did the answers agree?
 
-**All @@CHECKS@@ cell comparisons and @@PARSES@@ focused parse checks passed** across the preceding experiments. We compared each focused parse with a fresh whole parse, including syntax IDs, and checked the completion source and segment whenever reused. After each audited action we compared Standing with DefStatics on the same assembled term in each cell. This covered ordered diagnostic IDs, node kinds, complete marks and warning payloads, and the full elaborated trees.
+**All @@CHECKS@@ cell comparisons and @@PARSES@@ focused parse checks passed** in the hosted parser comparisons in this section. We compared each focused parse with a fresh whole parse, including syntax IDs, and checked the completion source and segment whenever reused. After each audited action we compared Standing with DefStatics on the same assembled term in each cell. This covered ordered diagnostic IDs, node kinds, complete marks and warning payloads, and the full elaborated trees.
 
 At 400 definitions we also appended `x` to `1234` and undid it. Both checkers agreed as the additional errors appeared and cleared. We excluded those actions from the means. These traces produced no warnings. The [later-read check](#can-we-stop-at-the-last-use) below exercises nonempty warnings.
 
@@ -82,13 +305,15 @@ This hosted comparison uses whole incoming environments for Adapton. The [local 
 
 **The answer depends on whether the edit changes a type.** On digit edits, ordinary repair and Standing can both stop at the first definition. When the type changes, nested DefStatics can limit reanalysis to the few definitions that use the changed information.
 
+The asterisk on the nested checker marks the [known diagnostic failures](#a-second-use-farther-down). Its agreement on this earlier trace is local to the edits tested here.
+
 In this [controlled replay](nested.json), DefStatics handles the visible editor and the outer hidden cell throughout. We keep focused parsing and wrapper IDs fixed. Only the work inside `answer` varies.
 
-- **Original** checks the whole right-hand side whenever DefStatics reanalyzes `answer`.
+- **Whole expression** (called `Original` in the raw data) checks the entire right-hand side whenever DefStatics reanalyzes `answer`. This is a control inside the same instrumented build. None of the four columns measures an unmodified checkout of `dev`.
 - **Nested DefStatics** runs the same item loop and result assembly inside that binding. Each of the two checks of the right-hand side keeps its own cache.
 - **Ordinary (Prefix)** repairs an Adapton graph on request. **Standing** keeps the demand active. Both use the same slots, scope comparison and saved body.
 
-Start at the first literal and append `2`, `3` and `4`. All three edits preserve its integer type. Paste `.5` to get `1234.5`, then undo, redo and undo. All four transitions change the type. We verify the inferred type after each action.
+The type in the chart is the type of **`a0`**, the first binding. Start at the first literal and append `2`, `3` and `4`. All three edits preserve its integer type. Paste `.5` to get `1234.5`, then undo, redo and undo. All four transitions change the type. We verify the inferred type after each action.
 
 We sum both calls inside the binding and average over the edits of each kind in two runs with opposite orders. The [timing table](#nested-timings) also gives total checking and frame times.
 
@@ -96,7 +321,18 @@ We sum both calls inside the binding and average over the edits of each kind in 
 
 At 1,000 definitions, giving DefStatics access to the nested definitions reduced mean time inside `answer` from 154.3 to 11.8 ms on digit edits. Ordinary repair took 2.2 ms and Standing took 2.1 ms. That small difference gives little evidence for a scheduling advantage.
 
-On type changes, nested DefStatics took 13.0 ms. Ordinary repair took 919.7 ms and Standing took 899.1 ms. Both were slower even than the original wrapper. The difference reached the screen. Nested DefStatics averaged 383 ms to the frame against 1,305 ms for ordinary repair and 1,279 ms for Standing.
+Why does the lower panel look so different? In `let a0 = 1234.5 in let b0 = a0 in let a1 = 1 in let b1 = a1 + b0 in …`, the first two names now denote floats. The integer addition reports an error but still has result type `Int`. That leaves the input type of the next sum unchanged.
+
+| What does each step depend on? | Work per pass on the type change |
+| --- | --- |
+| Whole expression | Check the entire right-hand side again. |
+| Nested DefStatics | Walk the items. Reanalyze `a0`, `b0` and `b1`. |
+| Prefix and Standing in this chart | Compare the entire incoming environment. Every later step still sees the changed types of `a0` and `b0`, so all steps run. |
+| [Later last-use experiment](#can-we-stop-at-the-last-use) | Stop after `b1`. The walk reaches four bindings, including `a1` on the way. |
+
+The last row uses an extra index. The graph above measures the earlier implementations without it. Changing the schedule alone leaves the environment comparison intact.
+
+On type changes, nested DefStatics took 13.0 ms. Ordinary repair took 919.7 ms and Standing took 899.1 ms. Both were slower than checking the whole expression again. The difference reached the screen. Nested DefStatics averaged 383 ms to the frame against 1,305 ms for ordinary repair and 1,279 ms for Standing.
 
 Digit edits were less decisive at the screen. In the forward run, Standing reached the frame before nested DefStatics, 372 versus 512 ms. In the reverse run, nested DefStatics reached it first, 428 versus 487 ms.
 
@@ -243,6 +479,18 @@ The scan found the correct reader on **all 24 actions**. Each pass checked only 
 
 Run [`python3 discovery.py`](discovery.py) on the [warning and discovery records](discovery.jsonl.gz) to verify all four warning observations per binding, the resolved positions, the edits and the timings.
 
+### Can a name index avoid the second scan?
+
+We kept two ordered lists per name, one for definitions and one for uses. Renaming the second binding removes its position from the old name’s list and inserts it in the new one. For each name we look for uses after the edit through the next definition of that name. That definition’s own right-hand side still sees the preceding binding.
+
+The index inspected **two binder names and one use** on each edit. We located the changed binder by walking from the start, so a late edit can still require a long search. The index uses arrays, where inserting or removing a definition can shift other entries. Parsing still processes the whole program.
+
+@@INDEXED@@
+
+Times are in milliseconds. Build measures one initial index construction. The last two columns give **total time for 768 lookups per method**, excluding construction. After each of six real edits we used the same pair of parsed trees to replay the edit and its inverse 16 times per batch. We discarded one warm-up batch per method, then alternated which method went first over four measured pairs. Some short batches fell below the timer resolution. This measures repeated lookup on warm inputs and does not establish a frame-time improvement.
+
+Both methods identified the same changed use and the same old and new binders in every replay. After each real edit we compared all 399 resolutions and all 400 binder names with a fresh scan. The full diagnostic and elaboration checks passed for both schedules at both reader positions. [Replay the graph](graphs.html#index199-0-0) or run [`python3 indexed.py`](indexed.py) on the [recorded sessions](indexed.jsonl.gz). The index lives outside the DCG. Either checker could use it.
+
 ### Does the cell comparison repeat on a laptop?
 
 For the cell comparison we replayed the original 400-definition chain once on a laptop. The table again shows mean **checking / frame** in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.
@@ -265,6 +513,136 @@ Each early edit recorded two evaluations in either mode. Both detected that the 
 
 This replay measures whole-editor checking on the original chain. The nested experiment above times work inside `answer` separately and tests changes to exported types. [Scheduling data and checks](#scheduling-replay)
 
+### Why did a cache hit send repair down the whole chain?
+
+In the [browser build](https://github.com/hazelgrove/hazel/blob/81084cc0e006f96624f411afa1b98a31e926cf62/.github/workflows/measure-undo.yml#L11-L38), [Hazel's context](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/language/statics/Ctx.re#L46-L56) stores a list. Extending it shares the earlier entries. [Variable lookup](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/language/statics/Ctx.re#L124-L131) scans from the newest entry. The [Adapton step](https://github.com/hazelgrove/hazel/blob/81084cc0e006f96624f411afa1b98a31e926cf62/.browser17/schedule.py#L48-L63) reads its predecessor’s result, which includes the whole context. There is no hash trie or DCG edge for an individual variable lookup in this experiment.
+
+We changed the first integer three times in a chain of 400 definitions. Each edit left its type alone. Each checker pass could stop propagating at the first binding. With several bindings in the first chunk, the loop still ran the next binding. A cache hit there replayed the map writes and built a new step result. The prototype explicitly treats distinct step objects as changed. The next chunk therefore ran too.
+
+We replayed each recorded partition with one change. For a later binding with matching checker arguments, the identical incoming information map and an empty output list in slots mode, the checker reused the saved step object. The existing first-binding cutoff still delivered the edited information to the editor through its separate map update. This rule is specific to the fixed chain and its single edit site.
+
+@@CHUNKS@@
+
+Counts cover both passes per digit edit. Each column repeated exactly for all three edits. Both versions checked two bindings. Every other visit was a cache hit. K sets a threshold on symbol levels. Each schedule drew its own boundaries, so compare the two versions within a row. Only the two initial chunks ran after the change. The viewer below shows the original single-binding configuration.
+
+Pasting `.5`, undoing, redoing and undoing again still checked all 800 positions each time. Both passes matched fresh diagnostics and elaboration throughout. The [counted replays](chunks.json.gz) and [audit](chunks.py) measure work, with no timing claim.
+
+### Can the context tell us which expression to recheck?
+
+We tested this question separately in native OCaml using the [Adapton library pinned by the browser build](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/hash_trie.ml). The small checker records the binder and type of each operand, its result type and an error count. Integer addition reports a float operand and still returns integer type. This rule comes from the [arithmetic example](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/experiments/typecheck.ml#L55-L66). The pilot omits Hazel's parser, elaborator and editor.
+
+Each definition extends either a list or a persistent hash trie. A trie node has a name derived from the definition site and its path. A lookup reads the selected child at each branch and the selected spelling at the leaf. The expression checker has its own memoized call inside the loop. A writer can therefore rerun while the expression it publishes stays cached.
+
+**Changing the type of a distant operand.** In the two-input example, definition 1 changes from integer to float. Definition 2 copies it. Definition 399 adds that copy to an independent integer. The table counts loop positions visited during one repair, including the final expression as position 401. K controls cuts between definitions. D is the number of hash bits used to select a leaf.
+
+@@SCOPE@@
+
+The list rechecked all 401 expressions. Every trie configuration rechecked exactly definitions 1, 2 and 399. At K0 and D9, the other two visits were definitions 33 and 226. Their writers ran with cached expression results. At D0 all spellings share a leaf. Projecting the lookup by spelling still saved expression checks, while the writers read the entire leaf. Greater depth also costs space. The empty D9 trie allocates 1,023 cells before the first definition.
+
+**Why renaming can still visit the suffix.** At K0 and D9, renaming the second definition to shadow the first visited 399 positions. A branch stores a count of distinct keys. Shadowing changed that count at the root, which every subsequent writer read. Keeping counts only at the root and leaves still visited 399 positions. A lookup-only version that omitted all branch counts visited 23. It cannot answer a map-size query from the root. In a separate edit that made a missing name visible, the same three layouts visited 399, 32 and 32 positions. These two edits each rechecked only the distant reader in the trie.
+
+**Checks and limits.** The [records](scope.tsv.gz) and [audit](scope.py) cover 1,440 demands including repeated list controls. Each of four programs ran at four K settings, five context choices and three count policies. Each run built once, demanded again without edits and applied four edits. We compared every operand resolution, result type, error count and final visible binding with a fresh backward scan. The tests include replacing a binder with a new identity at the same type, restoring a shadowed name and restoring absence. No clean demand visited a position. We repeated the sweep with identical records.
+
+The client writes one trie version per definition and one result cell per expression. Input edits replace a fixed slot. Counts exclude edit submission and validation. This component test establishes which work the graph avoided. Startup, memory, batched publication, arbitrary insertions and end-to-end Hazel crossover remain open.
+
+### Can a lookup wake a distant Hazel step?
+
+Yes, for the two-input program with fixed names. We changed the browser adapter so that a variable lookup in Hazel’s binding checker reads the named Adapton cell for the visible binder. A persistent nine-bit hash trie maps spellings to those handles. The trie paths are ordinary JavaScript objects outside the graph. Each binding cell stores Hazel’s variable entry, including its identity and type. We checked each lookup against Hazel’s list lookup, including the extra scope used to test for recursion.
+
+**A type change now runs three steps per pass.** Pasting `.5` changes the type at definition 1. Definition 2 copies that value into `b0`. The addition at definition 399 reads `b0` and `b198`. In [Prefix](graphs.html#nametrie-0-0) and [Standing](graphs.html#nametrie-1-0), the recorded steps were 1, 2 and 399. Moving the addition to [definition 199](graphs.html#neartrie-0-0) moved the dependency and the third evaluation with it. The driver supplied no reader position to the repair algorithm. In the [earlier direct call](graphs.html#twoinputs-1-0), the driver supplied that position and the distant DCG step stayed idle.
+
+A separate control shows why both changes matter. Checking cached reads through the trie while publishing the full context at every step still visited 400 positions per pass, even though only three binding checks ran. The selective version keeps the original spine output stable. It sends updated entries through binding cells and applies changed information-map writes separately to the editor answer. A reawakened reader sees the new bindings overlaid on its saved context.
+
+**Validation and limits.** Each of the three [captured sessions](lookup.json) used three digit edits, a paste, undo, redo and undo. Digit edits evaluated step 1 alone in each pass. The four type transitions repeated the three-step path. Diagnostics and elaboration matched a fresh check in both passes after every edit. [Trace checks](graphs.py) verify the actual edges and evaluation order. The observations cover this generated flat program with unique, fixed binder names, one binding per chunk and edits to the first literal. The browser adapter does not yet track renames, missing-name dependencies or edits to multiple sites. The saved intermediate contexts have not been validated for other editor consumers. Lookup comparisons ran inside the experiment, so these runs establish no speedup.
+
+### Does selective repair repay startup in the browser?
+
+We replayed the same two-input program in the instrumented Hazel editor. The visible editor always ran DefStatics. For the two checks inside the hidden `answer`, we used nested DefStatics, Prefix with the context trie, or Standing with the same trie. In the first order we ran these methods left to right. We reversed that order in the second run. Each session started in a new browser context. This comparison uses the local prototypes on one laptop.
+
+We pasted 400 definitions, appended the digits 2, 3 and 4 to the first integer, pasted `.5`, then used undo, redo and undo. The three digit edits kept the type. The four remaining edits changed it. Every type transition rechecked three bindings in each pass with every method. DefStatics visited the whole sequence. The [trie replay](graphs.html#nametrie-0-0) shows how the distant addition ran without visiting the intervening steps.
+
+**Time inside the hidden answer.** Each measurement sums both passes in milliseconds. Paste is the initial cost. Digit and type are the mean costs per edit in their respective groups. Edits sums all seven updates. Total includes the paste. Lead gives the first edit after which the cumulative cost stayed strictly below DefStatics through the end of that run. A lead at zero starts on the paste.
+
+@@HIDDENCOST@@
+
+**Time until the editor refreshed.** The same calculation now runs from keydown through the frame recorded after the result refresh. This includes paste handling, syntax preparation, the visible editor, the hidden checks, debounce and rendering. Application launch, cursor positioning and pauses between actions are excluded. Totals are sums of those waits.
+
+@@FRAMECOST@@
+
+**The two measurements give different answers.** The trie saved 86.7–88.6 ms of hidden checking over seven edits. With paste included, Standing pulled ahead inside the checker at edit 4 in the first order and edit 5 in the second. Prefix pulled ahead at edits 4 and 7. The second Prefix run led for only the final observation, by 2.5 ms.
+
+At the frame, Prefix saved 37 and 44 ms over the seven updates. Standing saved 36 ms in one order and cost 17 ms more in the other. Neither schedule recovered its initial wait within the trace. In the slowest session, the second Prefix paste took 14.25 s. The first 13.59 s elapsed before the editor recorded the edit. We retained that session. The data cannot attribute the startup difference to the trie.
+
+[Session records](browser-cost.json.gz) · [Audit and cumulative calculations](browser_cost.py)
+
+We used the [pinned session build](https://github.com/hazelgrove/hazel/actions/runs/52132792769), Playwright 1.55 and Chromium 140 on AC power. Both trie schedules used one binding per chunk and nine routing bits. Timing runs disabled graph capture, the list lookup oracle and fresh result comparisons. Shared profiling hooks remained active. A separate validation session per method checked both passes against fresh diagnostics and elaboration after each edit. All sessions checked the program text after each action. The original post-run script applied a trie counter assertion to DefStatics. We restricted that assertion to the trie schedules and revalidated all nine saved sessions. The timed code and observations were unchanged. The two orders share a browser process. They show sensitivity to run order and variation between sessions. They cannot establish a typical user wait or a general crossover.
+
+### What happens over a longer editing session?
+
+We extended the seven-edit trace by twelve more redo and undo pairs at the same literal. This gives 31 completed edits, including 28 type transitions. The first three digits preserve the type. This is a test of repeating a known change in an open editor. It samples very little of the variation in ordinary typing. The editor always finished refreshing before the next action.
+
+**Wait for a refreshed frame, in milliseconds.** Each row is one browser session. Edits excludes the initial paste. Total includes it. Lead uses the same sustained criterion as the shorter study. Order 1 starts with DefStatics. Order 2 ends with it.
+
+@@LONGTOTALS@@
+
+![Cumulative milliseconds saved against nested DefStatics including the initial paste in each order.](session-cost.svg)
+
+Prefix finished 465 and 353 ms ahead of DefStatics. Standing finished 20 and 330 ms ahead. The lead began at different edits in each order. Standing took until edit 30 in the first run. A 20 ms margin on a 20 second session is too small to rank implementations reliably. Each trace here started with a new paste. Extending the earlier seven-edit *sequence* did not preserve its original startup costs.
+
+**An already open program.** Removing the paste from these same recordings makes the two orders look more alike. Over all 31 edits Prefix saved 485 and 463 ms, and Standing saved 415 and 471 ms. These are sums of the observed waits. A reader who pauses for a check after each edit would experience small savings on many separate occasions.
+
+![Cumulative milliseconds saved against nested DefStatics for edits only in each order.](warm-cost.svg)
+
+**Where the wait went.** These means cover the 28 type changes in each session. Edit runs from keydown to the editor history marker. Wait runs from there until the hidden check starts. Inside sums both passes inside `answer`. Wrapper covers the rest of the hidden cell calculation. Visible is the visible cell calculation. Frame runs from the refresh notification to the second animation-frame callback. Total includes the small gaps between cells and refresh. The trace records callbacks rather than a physical screen update.
+
+@@LONGPHASES@@
+
+The interval before checking accounted for roughly three quarters of the wait. A separate [timer probe](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/util/StaticsTiming.re#L100-L150) recorded a 225 ms delay request on each of the seven edits. The remaining interval includes scheduling and frame work. Within the hidden cell the trie saved about 15–17 ms per type change inside `answer`. The surrounding work cost about 5–6 ms more.
+
+**Why did the initial paste take seconds?** In a separate Nested DefStatics probe we selected all the existing text and pasted. Hazel’s [boundary check](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L221-L244) reported a possible merge with a neighboring token. The editor took the [character-by-character path](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L63-L84). It spent 13.08 seconds there before finishing the paste.
+
+We repeated the probe with the same clipboard contents, first pressing Backspace on the selection and waiting for the empty editor. The fast parser accepted the paste. The history marker arrived 73 ms after paste keydown. Both routes produced identical source text and the same diagnostics on the subsequent edits. These probes overlapped validation and excluded the preliminary deletion and pause. They identify different parser paths. They do not measure a controlled speedup.
+
+[Action records](extended.json.gz) · [Checks and prefix calculations](extended.py)
+
+### Can a paste replace the selection in one undo step?
+
+We selected the entire 60-character starter program and pasted 400 definitions (7,964 characters). **Original** checked for a token merge while the selected text was still present. **Selected** ran the [same boundary check](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L17-L36) on a copy of the editor state with the selection removed. The actual paste remained a single edit. The original took the character-by-character path in every pair. The modified browser bundle used the linear parser each time.
+
+We ran four pairs on the loaner on AC power with the balanced profile, alternating which version ran first. Each sample used a fresh headless Chromium 140 process, the same instrumented release bundle and nested DefStatics. Times below are milliseconds from paste keydown. Finish ends when the synchronous paste handler finishes its history update. Refresh includes the typing delay, checking and the second animation-frame callback. Browser startup, clipboard preparation, undo and redo are outside both intervals.
+
+@@PASTEPAIRS@@
+
+Median refresh time fell from @@PASTEMEDIANS@@. The median of the four original-to-selected refresh ratios was **@@PASTERATIO@@**. Each paste reproduced the full expected program. One undo restored the starter text and one redo restored the paste. Diagnostic counts matched across all eight runs. This measures whole-program replacement in the pinned build. Replacing part of a token can still require the slower path.
+
+[Eight paste records](paste.json) · [Verify both comparisons](replacement.py)
+
+### Which edits benefit from the hybrid checker?
+
+We returned to the [31-edit recordings](extended.json.gz) and excluded each session’s initial paste. The visible editor used DefStatics throughout. Only the checker inside the hidden answer varied. These are sums of keydown-to-refresh times in milliseconds for each group of edits. The two orders reverse the sequence of checkers.
+
+@@WARMGROUPS@@
+
+Across the 28 type changes, Prefix saved about 454 and 441 ms against nested DefStatics. Standing saved about 373 and 441 ms. Standing finished the three digit edits first in both orders, but its lead over Prefix was only 11 and 7 ms in total. With two orders and a single repeated edit pattern, we cannot pick a general winner. Both schedules reduced the wait for type changes in an already open program. The separate paste experiment used DefStatics alone. To measure when each schedule recovers its setup cost, we need to replay the entire session with the faster parser.
+
+We repeated all actions separately for validation with each method. Both passes matched fresh diagnostics and elaboration after every edit. All runs verified the text and final diagnostic counts. The same build, browser and comparison rules apply as in the shorter study. The validation run and the extra probes contribute no times to the tables.
+
+### When does the hybrid checker pull ahead with faster paste?
+
+We reran the complete 400-definition trace with the selection removed from the parser’s boundary check. All three methods used the linear parser for the initial paste. The visible editor kept DefStatics. We changed only the method used for the two passes inside the hidden answer. Each order ran three fresh editor sessions in one shared browser process on AC power. Order 1 ran DefStatics, Prefix and Standing. Order 2 reversed them.
+
+**Read the table in milliseconds.** Paste covers replacement of the starter program. Edits sums the 31 later waits. Total adds both before rounding. Median describes a single later edit. Each wait starts at keydown and ends at the second animation frame after refresh. We excluded the pauses between actions. First gives the first edit with a strictly lower cumulative wait than DefStatics in the same order. Sustained gives the first such point that holds through edit 31. Zero means the paste alone. Saved is the final difference from DefStatics.
+
+@@HYBRID@@
+
+![Cumulative milliseconds saved with linear paste, including all edits through the current point.](hybrid-cost.svg)
+
+Standing finished first in both orders, saving 455 and 398 ms over DefStatics. It briefly led by just 0.2 ms after the second digit in order 1, fell behind on the next digit and stayed ahead from edit 6. In order 2 it stayed ahead from edit 4. Prefix saved 377 and 276 ms, with sustained leads from edits 8 and 13. Both schedules recovered their initial cost in each order. Two observations per method give little evidence about how often Standing would win on another run.
+
+The timing sessions verified program text and diagnostic counts. Three additional sessions replayed the same edits with fresh diagnostic and elaboration checks for each hidden pass. Those sessions contribute no timings. The comparison covers repeated changes at one location in one program. It leaves open how the schedules behave when edits move between definitions.
+
+[Session records](hybrid.json.gz) · [Recompute strict leads](hybrid.py) · [Shared replay checks](extended.py)
+
 ### Inside the demanded computation graph
 
 [Open the interactive 3D replays](graphs.html). Pick a test, a schedule and an edit. Every point is a node in the browser’s Adapton store. An edge records a read, a write or a demand. Drag to rotate, zoom to separate adjacent nodes and step through the events to see which computations ran.
@@ -277,17 +655,17 @@ Try these comparisons with the same 400 definitions.
 - [Last use](graphs.html#experiment-0-0). The graph still contains the whole chain. Only four steps per pass run because later definitions cannot observe the changed type. [Move the last use](graphs.html#later_case-0-0) and the affected prefix grows to twelve.
 - [Walk to the reader](graphs.html#sparse-0-0), then [jump to it](graphs.html#sparse-1-0). In the jump, the second step calls the distant checker directly. The checker visits three definitions per pass, but only two DCG steps execute. The direct call creates no demand edge. Likewise the [rename scan](graphs.html#discovery-0-0) runs outside the DCG.
 
-The viewer covers 116 edits from 30 fresh instrumented sessions, separate from the timing runs. We enumerated the runtime store and live edges after each selected edit. Animation replays writes, dirty marks and evaluations in recorded order on that layout. We retained all nodes, including isolated ones, and shared identical snapshots in the export. [Check the traces](graphs.py) against the recorded store counts and the expected edges for each schedule. The viewer uses one representative size per benchmark family. DefStatics on its own has no Adapton graph.
+The viewer covers 141 edits from 37 fresh instrumented sessions, separate from the timing runs. We enumerated the runtime store and live edges after each selected edit. Animation replays writes, dirty marks and evaluations in recorded order on that layout. We retained all nodes, including isolated ones, and shared identical snapshots in the export. [Check the traces](graphs.py) against the recorded store counts and the expected edges for each schedule. The viewer uses one representative size per benchmark family. DefStatics on its own has no Adapton graph.
 
 ### Where could Adapton help Hazel?
 
-The [cell comparison](#does-the-cell-comparison-repeat-on-a-laptop) suggests a hybrid worth testing. Keep DefStatics in the visible editor. Give hidden checks access to individual definitions inside `answer`. Compare nested DefStatics with an Adapton demand for each active consumer. Supply both with the same name-resolution information and require the same diagnostics, including unused-variable warnings.
+The [cell comparison](#does-the-cell-comparison-repeat-on-a-laptop) and the [browser crossover test](#does-selective-repair-repay-startup-in-the-browser) support keeping DefStatics in the visible editor while testing selective repair inside hidden checks. Compare nested DefStatics with an Adapton demand for each active consumer. Supply both with the same name-resolution information and require the same diagnostics, including unused-variable warnings.
 
 To test the value of demand, vary how many hidden tests are open, close some and reopen them after edits. Count how often the same definition is checked under equivalent incoming contexts. Measure memory kept alive, time to resume a test and time to the next frame. Sharing is safe only when the relevant inputs agree. If DefStatics with the same dependency information matches those results with less retained state, the simpler implementation would be preferable.
 
 ### Where could this fail?
 
-The experiments keep binding order fixed. Only the final rename experiment discovers the reader during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
+The experiments keep binding order fixed. The context trie records readers during checking, while the rename experiments update name resolution during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
 
 ## Related work
 
@@ -295,9 +673,13 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 
 ## Conclusion
 
-Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. Can we maintain that information across edits without scanning the entire program each time?
+For a short session, compare initial costs first. For repeated changes, look at the slope and check that the reader really gets the right inputs. On the distant sum, either graph schedule can skip hundreds of unrelated definitions. On the final expression, Nested DefStatics beats both graph schedules on setup and repair. On the second-use example, a missing warning rules out the nested DefStatics result before speed enters the comparison.
+
+The plots isolate hidden checking. A student also waits for paste, parsing, the editor timer and painting. In the [31-edit browser replay](#when-does-the-hybrid-checker-pull-ahead-with-faster-paste), both selective schedules earned back their setup cost with faster paste, but the order of edits mattered. A useful next test would move the cursor between these locations in one session and give each checker the same name-resolution information.
 
 ## Reproduction and implementation notes
+
+Start with the [agent reproduction guide](REPRODUCE.md) and [experiment kit](experiments-037.tar.gz). The kit contains the pinned session bundle, browser drivers, recorded partition inputs, native client and checksums. Run `python3 reproduce.py verify` after extracting it, then follow the setup and smoke-test instructions. The historical workflows below describe how the original artifacts were produced.
 
 ### How the parser keeps the body
 
