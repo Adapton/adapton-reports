@@ -3,6 +3,7 @@ from itertools import cycle
 from scheduling import summarize
 from sparse import recorded as sparse_recorded
 from two_inputs import recorded as two_input_recorded
+from shadow import audit as audit_shadow
 from last_use import check_later, load as load_last_use
 import json
 import math
@@ -175,6 +176,7 @@ def repair_table(runs):
 
 sparse_runs = sparse_recorded()
 sparse_table, sparse_actions = repair_table(sparse_runs)
+audit_shadow()
 two_input_table, two_input_actions = repair_table(two_input_recorded())
 
 fields = {

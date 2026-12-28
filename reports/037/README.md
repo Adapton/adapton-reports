@@ -244,6 +244,16 @@ At 1,000 definitions, Standing spent 2.5 ms inside `answer` with the jump and 68
 
 [Two-input protocol and checks](#two-input-replay) · [Action data including both incomplete contexts](two-inputs.jsonl.gz)
 
+### Which `a0` does the addition read?
+
+We renamed the 398th binding from `b198` to `a0` and updated its uses in the 400-definition example. Now `b0` still reads the first `a0`, but `a199 = b0 + a0` reads the nearer one. Pasting `.5` changes the first `a0` and `b0` to floats. The nearer `a0` remains an integer.
+
+Restoring both prefix bindings in Prefix hid that integer. On paste and redo the hidden check reported **three diagnostics where a full check reported two**. The elaborated trees still agreed.
+
+Before editing, we resolved each use to the nearest preceding definition. The addition reads bindings 2 and 398, so only binding 2 (`b0`) needed refreshing from the prefix. With this rule, Prefix and Standing matched the full diagnostics and elaboration on all seven actions each. Both visited bindings 1, 2 and 399 in each pass on type changes.
+
+This checks correctness for a fixed chain. An edit that changes which definition a use refers to would require revisiting the index. Run [`python3 shadow.py`](shadow.py) on the [three recorded sessions](shadow.jsonl.gz) to verify the control and both repairs. The records use zero-based positions.
+
 ### Does the cell comparison repeat on a laptop?
 
 For the cell comparison we replayed the original 400-definition chain once on a laptop. The table again shows mean **checking / frame** in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.
@@ -455,7 +465,7 @@ for (const binding of repairedPrefix) {
 const result = checkBinding(savedReaderSyntax, scope, currentMap)
 ```
 
-> The updated context is temporary. No intervening binding changes, and all binding names are unique. Rebinding by name alone could hide a nearer binding in a program with shadowing.
+> The updated context is temporary. No intervening binding changes, and all binding names are unique.
 
 The [data](two-inputs.jsonl.gz) begin with two 400-definition Prefix jump sessions. The first uses the prefix context alone and the second uses the saved reader context unchanged. The [audit](two_inputs.py) requires the specific diagnostic differences shown above and checks both controls against the successful Prefix jump session. The ten measured sessions follow in the same order as the single-input experiment, once per size and method.
 
