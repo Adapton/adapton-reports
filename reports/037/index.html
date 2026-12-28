@@ -36,9 +36,9 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </style></head><body><main><p><a href="../">← Adapton reports</a></p>
 <h1 id="what-should-hazel-reuse-when-you-edit-a-program">What should Hazel reuse when you edit a program?</h1>
 <p><strong>Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026</strong></p>
-<p><a href="#techniques-and-experimental-setup">Setup</a> · <a href="#results">Results</a> · <a href="#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests">Nested comparison</a> · <a href="#why-does-focused-standing-check-an-early-edit-faster-wip">Why the gap?</a> · <a href="#conclusion">Conclusion</a> · <a href="#reproduction-and-implementation-notes">Reproduction</a></p>
+<p><a href="#techniques-and-experimental-setup">Setup</a> · <a href="#results">Results</a> · <a href="#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests">Nested comparison</a> · <a href="#can-we-stop-at-the-last-use">Last use</a> · <a href="#why-does-focused-standing-check-an-early-edit-faster-wip">Why the gap?</a> · <a href="#conclusion">Conclusion</a> · <a href="#reproduction-and-implementation-notes">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
-<p>Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names and avoid rechecking unrelated definitions.</p>
+<p>Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, telling Adapton where each name is last used let it stop early even after a type change.</p>
 <h2 id="introduction">Introduction</h2>
 <p>Suppose a student changes <code>let a0 = 1</code> to <code>let a0 = 12</code>. Every later sum might have a different value. The type checker has a simpler job. If later definitions still see <code>a0</code> as an integer, their typing decisions can stay the same.</p>
 <p>There is a catch. The editor sees the definitions individually. The hidden tests see a binding that looks like <code>let answer = (student program) in …</code>. Even a tiny edit changes the right-hand side of that binding. Can Hazel keep the unchanged syntax and reuse the checking work <strong>inside</strong> <code>answer</code>? What changes if the student adds a decimal point and the sums now expect the wrong type?</p>
@@ -180,8 +180,9 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>The end-of-program mean at 5,000 definitions is sensitive to one slow frame. DefStatics took 5,116, 15,290 and 5,332 ms. Standing took 4,608, 4,793 and 4,668 ms with the ordinary parser. The focused parser cannot explain that gap. We need repeated runs with the order reversed.</p>
 <a id="how-we-checked-the-answers" class="anchor"></a><a id="equivalence-on-the-replayed-edits" class="anchor"></a><h3 id="did-the-answers-agree">Did the answers agree?</h3>
 <p><strong>All 288 cell comparisons and 277 focused parse checks passed</strong> across the preceding experiments. We compared each focused parse with a fresh whole parse, including syntax IDs, and checked the completion source and segment whenever reused. After each audited action we compared Standing with DefStatics on the same assembled term in each cell. This covered ordered diagnostic IDs, node kinds, complete marks and warning payloads, and the full elaborated trees.</p>
-<p>At 400 definitions we also appended <code>x</code> to <code>1234</code> and undid it. Both checkers agreed as the additional errors appeared and cleared. We excluded those actions from the means. No trace produced a warning, so agreement on nonempty warnings remains untested.</p>
+<p>At 400 definitions we also appended <code>x</code> to <code>1234</code> and undid it. Both checkers agreed as the additional errors appeared and cleared. We excluded those actions from the means. These traces produced no warnings. The <a href="#can-we-stop-at-the-last-use">later-read check</a> below exercises nonempty warnings.</p>
 <h3 id="what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests">What if every checker can reuse definitions inside the hidden tests?</h3>
+<p>This hosted comparison uses whole incoming environments for Adapton. The <a href="#can-we-stop-at-the-last-use">local experiment</a> changes that stopping rule.</p>
 <p><strong>The answer depends on whether the edit changes a type.</strong> On digit edits, ordinary repair and Standing can both stop at the first definition. When the type changes, nested DefStatics can limit reanalysis to the few definitions that use the changed information.</p>
 <p>In this <a href="nested.json">controlled replay</a>, DefStatics handles the visible editor and the outer hidden cell throughout. We keep focused parsing and wrapper IDs fixed. Only the work inside <code>answer</code> varies.</p>
 <ul>
@@ -281,7 +282,96 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <h3 id="why-does-changing-the-type-reverse-the-result">Why does changing the type reverse the result?</h3>
 <p><strong>The checkers track different dependencies.</strong> For a digit edit, both Adapton schedules see that <code>a0</code> still exports an integer. Each evaluates the first binding once per pass and reuses the finished body. Nested DefStatics reanalyzes only that binding but still visits the remaining items and assembles the answer.</p>
 <p>For a float edit, <code>a0</code> changes type, so <code>b0</code> changes too. The next sum, <code>a1 + b0</code>, reports a type error. Nested DefStatics reanalyzes three items per pass, consistent with the path from <code>a0</code> through <code>b0</code> to <code>b1</code>. The Adapton prototype compares the entire incoming environment at each step. That environment still contains the changed binding, even at steps that never read it. At 1,000 definitions, the counters record 999 downstream misses per pass for each schedule, all at the incoming environment comparison.</p>
-<p>Can both Adapton schedules stop once no later definition reads a name whose type changed?</p>
+<h3 id="can-we-stop-at-the-last-use">Can we stop at the last use?</h3>
+<p><strong>Yes, on this chain.</strong> After a type change, both Adapton schedules evaluated four bindings per pass out of 400. They still evaluated just one after a digit edit. Nested DefStatics reanalyzed three bindings per type change and visited the whole chain.</p>
+<p>The key question at the end of a binding is whether any later expression can still observe a type that changed. Follow the first four definitions.</p>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th>Binding</th>
+<th>What changes when <code>a0</code> becomes a float?</th>
+<th>Why continue or stop?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Binding"><code>a0 = 1234.5</code></td>
+<td data-label="Why continue or stop?">Its type changes.</td>
+<td data-label="Binding"><code>b0</code> reads it.</td>
+</tr>
+<tr class="even">
+<td data-label="Why continue or stop?"><code>b0 = a0</code></td>
+<td data-label="Binding">Its type changes too.</td>
+<td data-label="Why continue or stop?"><code>b1</code> reads it.</td>
+</tr>
+<tr class="odd">
+<td data-label="Binding"><code>a1 = 1</code></td>
+<td data-label="Why continue or stop?">Its type stays the same.</td>
+<td data-label="Binding">The loop still has to reach <code>b1</code>.</td>
+</tr>
+<tr class="even">
+<td data-label="Why continue or stop?"><code>b1 = a1 + b0</code></td>
+<td data-label="Binding">The sum acquires an error. Its exported type stays the same.</td>
+<td data-label="Why continue or stop?">No later expression reads <code>a0</code> or <code>b0</code>. Keep the error and reuse the remaining body.</td>
+</tr>
+</tbody>
+</table></div>
+<p>We computed each name’s last use from the generated program before loading the editor. The checker walks consecutive bindings until it has passed every use of a changed type. It patches the saved analysis with the entries from the bindings it just checked. The extra visit to <code>a1</code> shows how this differs from jumping directly between affected definitions.</p>
+<p><strong>What if we use <code>a0</code> again?</strong> In a separate check we changed <code>b5 = a5 + b4</code> to <code>b5 = a5 + a0</code>. The checker now had to reach the twelfth binding. Both schedules did. They reported the extra type error when we pasted <code>.5</code> and cleared it on undo. Replacing the read of <code>b4</code> also introduced a warning in each cell. The warning payloads agreed with the reference throughout.</p>
+<p>We repeated the seven edits on the original chain on the <a href="#local-replay">same laptop</a> with focused parsing and fixed wrapper IDs. Each row gives means in ms for <strong>inside <code>answer</code> / total checking / frame</strong> over three digit edits or four type changes. We show both orders and retain slow frames. Compare only within this local experiment.</p>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th>Order</th>
+<th>Inside answer</th>
+<th>Digit edits</th>
+<th>Type changes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Order">Forward</td>
+<td data-label="Inside answer">Prefix</td>
+<td data-label="Digit edits">2.0 / 15.8 / 340.3</td>
+<td data-label="Type changes">1.7 / 17.9 / 1,096.9</td>
+</tr>
+<tr class="even">
+<td data-label="Order">Forward</td>
+<td data-label="Inside answer">Standing</td>
+<td data-label="Digit edits">2.3 / 17.7 / 341.3</td>
+<td data-label="Type changes">1.0 / 13.6 / 1,017.6</td>
+</tr>
+<tr class="odd">
+<td data-label="Order">Forward</td>
+<td data-label="Inside answer">Nested DefStatics</td>
+<td data-label="Digit edits">11.2 / 22.9 / 342.7</td>
+<td data-label="Type changes">8.2 / 19.1 / 773.6</td>
+</tr>
+<tr class="even">
+<td data-label="Order">Reverse</td>
+<td data-label="Inside answer">Nested DefStatics</td>
+<td data-label="Digit edits">10.1 / 22.3 / 336.4</td>
+<td data-label="Type changes">9.5 / 20.5 / 749.6</td>
+</tr>
+<tr class="odd">
+<td data-label="Order">Reverse</td>
+<td data-label="Inside answer">Standing</td>
+<td data-label="Digit edits">2.3 / 18.7 / 343.1</td>
+<td data-label="Type changes">1.3 / 16.1 / 753.3</td>
+</tr>
+<tr class="even">
+<td data-label="Order">Reverse</td>
+<td data-label="Inside answer">Prefix</td>
+<td data-label="Digit edits">2.5 / 16.6 / 345.0</td>
+<td data-label="Type changes">1.5 / 16.4 / 728.6</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Checking inside the binding was faster in both orders.</strong> On type changes, the two Adapton schedules averaged 1.0–1.7 ms inside <code>answer</code>, compared with 8.2–9.5 ms for nested DefStatics. These are separate session means on the laptop. The hosted timings above use different machines.</p>
+<p><strong>The screen still stalled on redo.</strong> In all six sessions the first paste reached the frame in 373–384 ms, but redoing the same change took 1,811–3,245 ms. The two slowest redos each refreshed twice. We kept all the frames. The measurements do not establish what caused that delay.</p>
+<p><a href="#last-use-replay">Local protocol and audits</a> · <a href="last-use.jsonl.gz">Recorded actions</a></p>
 <h3 id="does-the-cell-comparison-repeat-on-a-laptop">Does the cell comparison repeat on a laptop?</h3>
 <p>We replayed the same 400-definition chain once on a laptop. The table again shows mean <strong>checking / frame</strong> in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.</p>
 <div class="scroll" tabindex="0"><table>
@@ -351,7 +441,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <h2 id="related-work">Related work</h2>
 <p>Hazel’s <a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors</a> supply the DefStatics baseline. The <a href="https://github.com/hazelgrove/hazel/pull/3580">cell interface</a> illustrates how the same program can appear in different contexts. <a href="https://adapton.org/">Adapton</a> supplies demand-driven reuse. <a href="https://adapton.github.io/adapton-reports/036/">Report 036</a> studies keeping a demand active across edits. Here the editor also has to prepare syntax, maintain hidden tests and display diagnostics. Those costs can change which implementation reaches the frame first.</p>
 <a id="recommendations" class="anchor"></a><h2 id="conclusion">Conclusion</h2>
-<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. For a student changing a type, prefer the finer dependencies of nested DefStatics on this workload. The remaining question is whether Adapton can combine both kinds of reuse.</p>
+<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last-use experiment combined early stopping with a short repair on this chain. Test binding identity and the editor’s intermediate maps before generalizing it.</p>
 <a id="reproduction" class="anchor"></a><h2 id="reproduction-and-implementation-notes">Reproduction and implementation notes</h2>
 <h3 id="how-the-parser-keeps-the-body">How the parser keeps the body</h3>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.browser17/cost37.py">focused driver</a> instruments Hazel’s compiled JavaScript. After checking the outermost let frame, empty left side and shared right siblings, it runs this code.</p>
@@ -513,6 +603,24 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="ex">python3</span> <span class="st">&quot;</span><span class="va">$report</span><span class="st">/cells.py&quot;</span> . <span class="op">&gt;</span>local-cells.json</span>
 <span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="kw">)</span></span></code></pre></div>
 <p>To check the published means without running Hazel, decompress <a href="local-rows.jsonl.gz">the recorded rows</a> into <code>swap400/rows.jsonl</code> and run <code>python3 cells.py swap400</code> from the report directory.</p>
+<h3 id="last-use-replay">Last-use replay</h3>
+<p>This local diagnostic adapts the <a href="https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py">nested driver</a>. Use its session build and <code>chain400</code> with <code>GAP=65</code>. Run Prefix, Standing and NestedDS in that order, then in reverse in a fresh browser. Keep the driver’s suffix, two passes, type assertions and checks of the fully elaborated cells. Only the Adapton modes use the new rule.</p>
+<p>Before the paste, number the generated bindings from zero. Scan each right-hand side for its earlier <code>aN</code> and <code>bN</code> names. Record the greatest reader index for each binder, including the final expression at index 400. Use the defining index for an unused name. This preparation is outside the measured edits and relies on unique names and unchanged reads. The following pseudocode describes the change to the binding loop.</p>
+<div class="listing"><div class="sourceCode" id="cb7"><pre class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> through <span class="op">=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (<span class="kw">const</span> i <span class="kw">of</span> repairedPrefix) {</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collectMapEdits</span>(previous[i]<span class="op">,</span> current[i])</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="op">!</span><span class="fu">sameType</span>(previous[i]<span class="op">,</span> current[i]))</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    through <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(through<span class="op">,</span> lastRead[i])</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (i <span class="op">&gt;=</span> through <span class="op">&amp;&amp;</span> i <span class="op">&lt;</span> finalBinding <span class="op">&amp;&amp;</span> <span class="fu">guardsHold</span>(i)) {</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">patchSavedMapsWithAllCollectedEdits</span>()</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fu">previousStepOutput</span>(i)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><blockquote>
+<p>A changed type moves the stopping point to its last reader. At that reader, a new type change can move it farther. The final expression can force a full repair.</p>
+</blockquote></div>
+<p>The local patch requires consecutive steps starting at zero, both operation logs at each step and the expected chain length. It retains the seed, expected input and binder checks. At step zero it also requires the original scope comparison. At later steps it compares the exported type of each repaired binding and uses the last-reader test in place of whole-context equality. It removes the previous entries and applies the new entries to both saved maps. The unchanged-body and expected-type checks still guard reuse of the finished answer.</p>
+<p>Run <code>python3 last_use.py</code> to <a href="last_use.py">check the saved samples</a>, or supply the two <code>rows.jsonl</code> files in run order. All 84 cell comparisons and 216 focused parse checks passed. We retained 2 additional refreshes. For the <a href="later-read.jsonl.gz">later-read check</a>, change just the indicated right-hand side in the generator before computing the last uses. Run Prefix then Standing. The audit checks the 14 additional actions separately, including all 28 cell comparisons and 72 focused parse checks. We exclude those actions from the timing table.</p>
+<p>The modified driver is staged locally in a Hazel checkout. Its SHA-256 digest for the original chain is <code>e53a6e9318b702d39cc9b3a457151ed4f7e50547c768d2e7575d262c551befff</code>. The linked upstream driver implements the whole-environment control.</p>
 <h3 id="scheduling-replay">Scheduling replay</h3>
 <p>This local diagnostic used the same session build, <a href="https://github.com/hazelgrove/hazel/blob/bec24fe26f2838c3482a51f7fcac3802726fa101/.browser17/cost37.py">Cells driver</a>, laptop, browser and actions as the local replay. We changed the outer loop to run only <code>Prefix-ReuseSlotsCutTailIdentityPartialUserDS</code> then <code>Standing-ReuseSlotsCutTailIdentityPartialUserDS</code> in trial zero, with audits on. We launched a fresh browser for the reverse order. Each session used a new browser context. Prefix selects mode 1 and Standing selects mode 2.</p>
 <p>We added two counters to the compiled bundle through the driver. We cleared them before each action and counted calls to the repair callbacks that enter <code>cTk(t)</code> and <code>bRi(c);return x(0)</code>, respectively. The <code>dispatch</code> pair records those counts in that order. We kept this instrumentation in both modes. Each action entered the selected callback once. These counts identify the path taken. They do not measure time inside the scheduler.</p>

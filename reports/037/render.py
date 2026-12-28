@@ -1,6 +1,7 @@
 """Regenerate the GitHub and Pages editions from the audited measurements."""
 from itertools import cycle
 from scheduling import summarize
+from last_use import check_later, load as load_last_use
 import json
 import math
 import os
@@ -139,7 +140,26 @@ for i, run in enumerate(paired):
     times = [f"{run[k]['checking']:.1f} / {run[k]['frame']:.0f}" for k in ('first', 'last')]
     schedule_rows.append([str(i // 2 + 1), run['mode'], *times])
 
+readers = load_last_use([Path('last-use.jsonl.gz')])
+later = check_later()
+read_rows = []
+read_actions = []
+for direction, replay in readers.items():
+    for mode, result in replay.items():
+        acts = result['actions']
+        read_actions.extend(acts)
+        timings = []
+        for group in [acts[:3], acts[3:]]:
+            timings.append(' / '.join(f"{mean(a[k] for a in group):,.1f}"
+                                      for k in ['nested', 'checking', 'frame']))
+        label = {'NestedDS': 'Nested DefStatics', 'Prefix': 'Prefix', 'Standing': 'Standing'}[mode]
+        read_rows.append([direction.split('-')[1].title(), label, *timings])
+
 fields = {
+    'READERS': table(['Order', 'Inside answer', 'Digit edits', 'Type changes'], read_rows, False),
+    'READCHECKS': 2 * len(read_actions),
+    'READPARSES': sum(a['syntax'] for a in read_actions),
+    'READLATE': sum(a['refreshes'] - 1 for a in read_actions),
     'SCHEDULE': table(['Run', 'Hidden scheduler', 'Start', 'End'], schedule_rows, False),
     'SCHEDCHECKS': sum(r['comparisons'] for r in paired),
     'SCHEDPARSES': sum(r['parses'] for r in paired),

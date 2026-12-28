@@ -317,9 +317,9 @@
     "n": 37,
     "wip": true,
     "title": "What should Hazel reuse when you edit a program?",
-    "subtitle": "Why a type change reverses the result inside hidden tests",
+    "subtitle": "How far should a type change travel through hidden tests?",
     "date": "2026-12-27",
     "kind": "Implementation report",
-    "blurb": "Append a digit, then add a decimal point. Inside Hazel’s hidden tests, ordinary repair and Standing can skip the rest of the program after the digit. Nested DefStatics rechecks fewer definitions when the type changes."
+    "blurb": "Append a digit, then add a decimal point. Inside Hazel’s hidden tests, a type change can cause every later definition to be checked again. We test whether tracking the last use of each name lets Hazel stop sooner."
   }
 ]

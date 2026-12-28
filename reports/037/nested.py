@@ -7,6 +7,10 @@ from statistics import mean
 
 def check(folder):
     sessions = list(map(json.loads, (Path(folder) / 'rows.jsonl').read_text().splitlines()))
+    return audit(sessions)
+
+
+def audit(sessions, *, last_use=False, later=False):
     n = int(sessions[0]['name'].removeprefix('chain'))
     results = {}
     signature = None
@@ -30,14 +34,18 @@ def check(folder):
             assert len(refreshes) == r['refreshes'] >= 1
             assert all(counts == r['diag'] for counts in refreshes)
             preserve = r['kind'] == 'preserve'
-            assert r['diag'] == ([2, 0, 1, 0] if r['kind'] == 'float' else [1, 0, 0, 0])
+            if later:
+                assert r['diag'] == ([3, 1, 2, 1] if r['kind'] == 'float' else [1, 1, 0, 1])
+            else:
+                assert r['diag'] == ([2, 0, 1, 0] if r['kind'] == 'float' else [1, 0, 0, 0])
             if mode == 'NestedDS':
                 assert all(c['warm'] and c['visited'] == n + 1 for c in calls)
                 assert all(c['analyzed'] == (1 if preserve else 3) for c in calls)
             elif mode in ('Prefix', 'Standing'):
-                assert r['reasons'].get('4', 0) == (0 if preserve else 2 * (n - 1))
-                assert r['tails'] == r['cuts'] == (2 if preserve else 0)
-                assert r['evaluated'] == (2 if preserve else 2 * n)
+                steps = (12 if later else 4) if last_use else n
+                assert r['reasons'].get('4', 0) == (0 if preserve else 2 * (steps - 1))
+                assert r['tails'] == r['cuts'] == (2 if preserve or last_use else 0)
+                assert r['evaluated'] == (2 if preserve else 2 * steps)
             assert [c['hidden'] for c in r['cells']] == [1, 0] * len(refreshes)
             assert all(c['ds'] for c in r['cells'])
             # The audit list is read after the counter. Keep late requests too.
@@ -60,6 +68,11 @@ def check(folder):
                                   for k in ['nested', 'checking', 'frame', 'evaluated', 'cuts', 'hits']}
     order = list(results)
     modes = ['Original', 'Prefix', 'Standing', 'NestedDS']
+    if last_use:
+        modes = modes[1:]
+    if later:
+        assert last_use and order == ['Prefix', 'Standing']
+        return f'{n}-later', results
     if order == modes:
         direction = 'forward'
     else:

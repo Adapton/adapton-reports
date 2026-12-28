@@ -2,11 +2,11 @@
 
 **Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026**
 
-[Setup](#techniques-and-experimental-setup) · [Results](#results) · [Nested comparison](#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests) · [Why the gap?](#why-does-focused-standing-check-an-early-edit-faster-wip) · [Conclusion](#conclusion) · [Reproduction](#reproduction-and-implementation-notes)
+[Setup](#techniques-and-experimental-setup) · [Results](#results) · [Nested comparison](#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests) · [Last use](#can-we-stop-at-the-last-use) · [Why the gap?](#why-does-focused-standing-check-an-early-edit-faster-wip) · [Conclusion](#conclusion) · [Reproduction](#reproduction-and-implementation-notes)
 
 ## Abstract
 
-Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names and avoid rechecking unrelated definitions.
+Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, telling Adapton where each name is last used let it stop early even after a type change.
 
 ## Introduction
 
@@ -74,9 +74,11 @@ The end-of-program mean at 5,000 definitions is sensitive to one slow frame. Def
 
 **All @@CHECKS@@ cell comparisons and @@PARSES@@ focused parse checks passed** across the preceding experiments. We compared each focused parse with a fresh whole parse, including syntax IDs, and checked the completion source and segment whenever reused. After each audited action we compared Standing with DefStatics on the same assembled term in each cell. This covered ordered diagnostic IDs, node kinds, complete marks and warning payloads, and the full elaborated trees.
 
-At 400 definitions we also appended `x` to `1234` and undid it. Both checkers agreed as the additional errors appeared and cleared. We excluded those actions from the means. No trace produced a warning, so agreement on nonempty warnings remains untested.
+At 400 definitions we also appended `x` to `1234` and undid it. Both checkers agreed as the additional errors appeared and cleared. We excluded those actions from the means. These traces produced no warnings. The [later-read check](#can-we-stop-at-the-last-use) below exercises nonempty warnings.
 
 ### What if every checker can reuse definitions inside the hidden tests?
+
+This hosted comparison uses whole incoming environments for Adapton. The [local experiment](#can-we-stop-at-the-last-use) changes that stopping rule.
 
 **The answer depends on whether the edit changes a type.** On digit edits, ordinary repair and Standing can both stop at the first definition. When the type changes, nested DefStatics can limit reanalysis to the few definitions that use the changed information.
 
@@ -126,7 +128,32 @@ Two simpler explanations look insufficient. At 1,000 definitions, stabilizing th
 
 For a float edit, `a0` changes type, so `b0` changes too. The next sum, `a1 + b0`, reports a type error. Nested DefStatics reanalyzes three items per pass, consistent with the path from `a0` through `b0` to `b1`. The Adapton prototype compares the entire incoming environment at each step. That environment still contains the changed binding, even at steps that never read it. At 1,000 definitions, the counters record 999 downstream misses per pass for each schedule, all at the incoming environment comparison.
 
-Can both Adapton schedules stop once no later definition reads a name whose type changed?
+### Can we stop at the last use?
+
+**Yes, on this chain.** After a type change, both Adapton schedules evaluated four bindings per pass out of 400. They still evaluated just one after a digit edit. Nested DefStatics reanalyzed three bindings per type change and visited the whole chain.
+
+The key question at the end of a binding is whether any later expression can still observe a type that changed. Follow the first four definitions.
+
+| Binding | What changes when `a0` becomes a float? | Why continue or stop? |
+| --- | --- | --- |
+| `a0 = 1234.5` | Its type changes. | `b0` reads it. |
+| `b0 = a0` | Its type changes too. | `b1` reads it. |
+| `a1 = 1` | Its type stays the same. | The loop still has to reach `b1`. |
+| `b1 = a1 + b0` | The sum acquires an error. Its exported type stays the same. | No later expression reads `a0` or `b0`. Keep the error and reuse the remaining body. |
+
+We computed each name’s last use from the generated program before loading the editor. The checker walks consecutive bindings until it has passed every use of a changed type. It patches the saved analysis with the entries from the bindings it just checked. The extra visit to `a1` shows how this differs from jumping directly between affected definitions.
+
+**What if we use `a0` again?** In a separate check we changed `b5 = a5 + b4` to `b5 = a5 + a0`. The checker now had to reach the twelfth binding. Both schedules did. They reported the extra type error when we pasted `.5` and cleared it on undo. Replacing the read of `b4` also introduced a warning in each cell. The warning payloads agreed with the reference throughout.
+
+We repeated the seven edits on the original chain on the [same laptop](#local-replay) with focused parsing and fixed wrapper IDs. Each row gives means in ms for **inside `answer` / total checking / frame** over three digit edits or four type changes. We show both orders and retain slow frames. Compare only within this local experiment.
+
+@@READERS@@
+
+**Checking inside the binding was faster in both orders.** On type changes, the two Adapton schedules averaged 1.0–1.7 ms inside `answer`, compared with 8.2–9.5 ms for nested DefStatics. These are separate session means on the laptop. The hosted timings above use different machines.
+
+**The screen still stalled on redo.** In all six sessions the first paste reached the frame in 373–384 ms, but redoing the same change took 1,811–3,245 ms. The two slowest redos each refreshed twice. We kept all the frames. The measurements do not establish what caused that delay.
+
+[Local protocol and audits](#last-use-replay) · [Recorded actions](last-use.jsonl.gz)
 
 ### Does the cell comparison repeat on a laptop?
 
@@ -160,7 +187,7 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 
 ## Conclusion
 
-Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. For a student changing a type, prefer the finer dependencies of nested DefStatics on this workload. The remaining question is whether Adapton can combine both kinds of reuse.
+Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last-use experiment combined early stopping with a short repair on this chain. Test binding identity and the editor’s intermediate maps before generalizing it.
 
 ## Reproduction and implementation notes
 
@@ -257,6 +284,33 @@ For each run use a fresh directory because the driver instruments the JavaScript
 ```
 
 To check the published means without running Hazel, decompress [the recorded rows](local-rows.jsonl.gz) into `swap400/rows.jsonl` and run `python3 cells.py swap400` from the report directory.
+
+### Last-use replay
+
+This local diagnostic adapts the [nested driver](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py). Use its session build and `chain400` with `GAP=65`. Run Prefix, Standing and NestedDS in that order, then in reverse in a fresh browser. Keep the driver’s suffix, two passes, type assertions and checks of the fully elaborated cells. Only the Adapton modes use the new rule.
+
+Before the paste, number the generated bindings from zero. Scan each right-hand side for its earlier `aN` and `bN` names. Record the greatest reader index for each binder, including the final expression at index 400. Use the defining index for an unused name. This preparation is outside the measured edits and relies on unique names and unchanged reads. The following pseudocode describes the change to the binding loop.
+
+```javascript
+let through = -1
+for (const i of repairedPrefix) {
+  collectMapEdits(previous[i], current[i])
+  if (!sameType(previous[i], current[i]))
+    through = Math.max(through, lastRead[i])
+  if (i >= through && i < finalBinding && guardsHold(i)) {
+    patchSavedMapsWithAllCollectedEdits()
+    return previousStepOutput(i)
+  }
+}
+```
+
+> A changed type moves the stopping point to its last reader. At that reader, a new type change can move it farther. The final expression can force a full repair.
+
+The local patch requires consecutive steps starting at zero, both operation logs at each step and the expected chain length. It retains the seed, expected input and binder checks. At step zero it also requires the original scope comparison. At later steps it compares the exported type of each repaired binding and uses the last-reader test in place of whole-context equality. It removes the previous entries and applies the new entries to both saved maps. The unchanged-body and expected-type checks still guard reuse of the finished answer.
+
+Run `python3 last_use.py` to [check the saved samples](last_use.py), or supply the two `rows.jsonl` files in run order. All @@READCHECKS@@ cell comparisons and @@READPARSES@@ focused parse checks passed. We retained @@READLATE@@ additional refreshes. For the [later-read check](later-read.jsonl.gz), change just the indicated right-hand side in the generator before computing the last uses. Run Prefix then Standing. The audit checks the 14 additional actions separately, including all 28 cell comparisons and 72 focused parse checks. We exclude those actions from the timing table.
+
+The modified driver is staged locally in a Hazel checkout. Its SHA-256 digest for the original chain is `e53a6e9318b702d39cc9b3a457151ed4f7e50547c768d2e7575d262c551befff`. The linked upstream driver implements the whole-environment control.
 
 ### Scheduling replay
 
