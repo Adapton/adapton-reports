@@ -35,7 +35,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 @media(max-width:600px){body{font-size:16px}main{margin-top:1.7em}td,th{padding:.43em .52em}}
 </style></head><body><main><p><a href="../">← Adapton reports</a></p>
 <h1 id="what-should-hazel-reuse-when-you-edit-a-program">What should Hazel reuse when you edit a program?</h1>
-<p><strong>Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026</strong></p>
+<p><strong>Adapton implementation notes · Report 037 · Work in progress · Updated 28 December 2026</strong></p>
 <p><a href="graphs.html">3D graph replays</a> · <a href="#what-happens-over-a-longer-editing-session">31-edit trace</a> · <a href="#does-selective-repair-repay-startup-in-the-browser">Browser crossover</a> · <a href="#techniques-and-experimental-setup">Setup</a> · <a href="#results">Results</a> · <a href="#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests">Nested comparison</a> · <a href="#can-we-stop-at-the-last-use">Last use</a> · <a href="#can-repair-skip-unrelated-definitions">Sparse repair</a> · <a href="#what-if-the-reader-needs-a-binding-inside-the-gap">Two inputs</a> · <a href="#why-does-focused-standing-check-an-early-edit-faster-wip">Why the gap?</a> · <a href="#conclusion">Conclusion</a> · <a href="#reproduction-and-implementation-notes">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
 <p>Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, tracking the last use of each name let Adapton stop early. Calling a distant reader’s checker directly also let Adapton skip the definitions in between. To do this safely in our examples, it had to combine the changed types with the names visible at the reader. Recording binding reads inside the graph let a distant reader wake on its own. In a short browser replay, this recovered the extra setup cost inside the hidden checker. DefStatics finished the shorter session first. Both trie schedules pulled ahead in longer sessions with repeated type changes. Most of the wait for an update came before checking started.</p>
@@ -1427,8 +1427,111 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </table></div>
 <p>The interval before checking accounted for roughly three quarters of the wait. A separate <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/util/StaticsTiming.re#L100-L150">timer probe</a> recorded a 225 ms delay request on each of the seven edits. The remaining interval includes scheduling and frame work. Within the hidden cell the trie saved about 15–17 ms per type change inside <code>answer</code>. The surrounding work cost about 5–6 ms more.</p>
 <p><strong>Why did the initial paste take seconds?</strong> In a separate Nested DefStatics probe we selected all the existing text and pasted. Hazel’s <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L221-L244">boundary check</a> reported a possible merge with a neighboring token. The editor took the <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L63-L84">character-by-character path</a>. It spent 13.08 seconds there before finishing the paste.</p>
-<p>We repeated the probe with the same clipboard contents, first pressing Backspace on the selection and waiting for the empty editor. The fast parser accepted the paste. The history marker arrived 73 ms after paste keydown. Both routes produced identical source text and the same diagnostics on the subsequent edits. These probes overlapped validation and excluded the preliminary deletion and pause. They identify different parser paths. They do not measure a controlled speedup. A useful next test is whether the replacement can check token boundaries after accounting for the selected text while preserving a single undo step.</p>
+<p>We repeated the probe with the same clipboard contents, first pressing Backspace on the selection and waiting for the empty editor. The fast parser accepted the paste. The history marker arrived 73 ms after paste keydown. Both routes produced identical source text and the same diagnostics on the subsequent edits. These probes overlapped validation and excluded the preliminary deletion and pause. They identify different parser paths. They do not measure a controlled speedup.</p>
 <p><a href="extended.json.gz">Action records</a> · <a href="extended.py">Checks and prefix calculations</a></p>
+<h3 id="can-a-paste-replace-the-selection-in-one-undo-step">Can a paste replace the selection in one undo step?</h3>
+<p>We selected the entire 60-character starter program and pasted 400 definitions (7,964 characters). <strong>Original</strong> checked for a token merge while the selected text was still present. <strong>Selected</strong> ran the <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L17-L36">same boundary check</a> on a copy of the editor state with the selection removed. The actual paste remained a single edit. The original took the character-by-character path in every pair. The modified browser bundle used the linear parser each time.</p>
+<p>We ran four pairs on the loaner on AC power with the balanced profile, alternating which version ran first. Each sample used a fresh headless Chromium 140 process, the same instrumented release bundle and nested DefStatics. Times below are milliseconds from paste keydown. Finish ends when the synchronous paste handler finishes its history update. Refresh includes the typing delay, checking and the second animation-frame callback. Browser startup, clipboard preparation, undo and redo are outside both intervals.</p>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: right;">Pair</th>
+<th style="text-align: right;">First</th>
+<th style="text-align: right;">Original finish</th>
+<th style="text-align: right;">Original refresh</th>
+<th style="text-align: right;">Selected finish</th>
+<th style="text-align: right;">Selected refresh</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Pair" style="text-align: right;">1</td>
+<td data-label="First" style="text-align: right;">Original</td>
+<td data-label="Original finish" style="text-align: right;">10,381.9</td>
+<td data-label="Original refresh" style="text-align: right;">10,832.0</td>
+<td data-label="Selected finish" style="text-align: right;">79.7</td>
+<td data-label="Selected refresh" style="text-align: right;">543.4</td>
+</tr>
+<tr class="even">
+<td data-label="Pair" style="text-align: right;">2</td>
+<td data-label="First" style="text-align: right;">Selected</td>
+<td data-label="Original finish" style="text-align: right;">9,230.2</td>
+<td data-label="Original refresh" style="text-align: right;">9,687.7</td>
+<td data-label="Selected finish" style="text-align: right;">73.4</td>
+<td data-label="Selected refresh" style="text-align: right;">521.7</td>
+</tr>
+<tr class="odd">
+<td data-label="Pair" style="text-align: right;">3</td>
+<td data-label="First" style="text-align: right;">Original</td>
+<td data-label="Original finish" style="text-align: right;">9,554.1</td>
+<td data-label="Original refresh" style="text-align: right;">10,239.8</td>
+<td data-label="Selected finish" style="text-align: right;">83.0</td>
+<td data-label="Selected refresh" style="text-align: right;">555.5</td>
+</tr>
+<tr class="even">
+<td data-label="Pair" style="text-align: right;">4</td>
+<td data-label="First" style="text-align: right;">Selected</td>
+<td data-label="Original finish" style="text-align: right;">9,550.5</td>
+<td data-label="Original refresh" style="text-align: right;">10,119.0</td>
+<td data-label="Selected finish" style="text-align: right;">78.8</td>
+<td data-label="Selected refresh" style="text-align: right;">649.6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Median refresh time fell from 10.18 seconds to 0.55 seconds. The median of the four original-to-selected refresh ratios was <strong>18.5×</strong>. Each paste reproduced the full expected program. One undo restored the starter text and one redo restored the paste. Diagnostic counts matched across all eight runs. This measures whole-program replacement in the pinned build. Replacing part of a token can still require the slower path.</p>
+<p><a href="paste.json">Eight paste records</a> · <a href="replacement.py">Verify both comparisons</a></p>
+<h3 id="which-edits-benefit-from-the-hybrid-checker">Which edits benefit from the hybrid checker?</h3>
+<p>We returned to the <a href="extended.json.gz">31-edit recordings</a> and excluded each session’s initial paste. The visible editor used DefStatics throughout. Only the checker inside the hidden answer varied. These are sums of keydown-to-refresh times in milliseconds for each group of edits. The two orders reverse the sequence of checkers.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Order</th>
+<th style="text-align: right;">Hidden checker</th>
+<th style="text-align: right;">Three digit edits</th>
+<th style="text-align: right;">28 type changes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Order" style="text-align: right;">1</td>
+<td data-label="Hidden checker" style="text-align: right;">DefStatics</td>
+<td data-label="Three digit edits" style="text-align: right;">1,066.2</td>
+<td data-label="28 type changes" style="text-align: right;">8,752.5</td>
+</tr>
+<tr class="even">
+<td data-label="Order" style="text-align: right;">1</td>
+<td data-label="Hidden checker" style="text-align: right;">Prefix</td>
+<td data-label="Three digit edits" style="text-align: right;">1,035.5</td>
+<td data-label="28 type changes" style="text-align: right;">8,298.2</td>
+</tr>
+<tr class="odd">
+<td data-label="Order" style="text-align: right;">1</td>
+<td data-label="Hidden checker" style="text-align: right;">Standing</td>
+<td data-label="Three digit edits" style="text-align: right;">1,024.9</td>
+<td data-label="28 type changes" style="text-align: right;">8,379.3</td>
+</tr>
+<tr class="even">
+<td data-label="Order" style="text-align: right;">2</td>
+<td data-label="Hidden checker" style="text-align: right;">DefStatics</td>
+<td data-label="Three digit edits" style="text-align: right;">1,039.7</td>
+<td data-label="28 type changes" style="text-align: right;">8,782.9</td>
+</tr>
+<tr class="odd">
+<td data-label="Order" style="text-align: right;">2</td>
+<td data-label="Hidden checker" style="text-align: right;">Prefix</td>
+<td data-label="Three digit edits" style="text-align: right;">1,017.0</td>
+<td data-label="28 type changes" style="text-align: right;">8,342.4</td>
+</tr>
+<tr class="even">
+<td data-label="Order" style="text-align: right;">2</td>
+<td data-label="Hidden checker" style="text-align: right;">Standing</td>
+<td data-label="Three digit edits" style="text-align: right;">1,009.8</td>
+<td data-label="28 type changes" style="text-align: right;">8,341.9</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across the 28 type changes, Prefix saved about 454 and 441 ms against nested DefStatics. Standing saved about 373 and 441 ms. Standing finished the three digit edits first in both orders, but its lead over Prefix was only 11 and 7 ms in total. With two orders and a single repeated edit pattern, we cannot pick a general winner. Both schedules reduced the wait for type changes in an already open program. The paste experiment used DefStatics alone, so it cannot tell us when either schedule would repay setup with the faster parser.</p>
 <p>We repeated all actions separately for validation with each method. Both passes matched fresh diagnostics and elaboration after every edit. All runs verified the text and final diagnostic counts. The same build, browser and comparison rules apply as in the shorter study. The validation run and the extra probes contribute no times to the tables.</p>
 <h3 id="inside-the-demanded-computation-graph">Inside the demanded computation graph</h3>
 <details style="margin:1em auto">
@@ -1451,7 +1554,7 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <h2 id="related-work">Related work</h2>
 <p>Hazel’s <a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors</a> supply the DefStatics baseline. The <a href="https://github.com/hazelgrove/hazel/pull/3580">cell interface</a> illustrates how the same program can appear in different contexts. <a href="https://adapton.org/">Adapton</a> supplies demand-driven reuse. <a href="https://adapton.github.io/adapton-reports/036/">Report 036</a> studies keeping a demand active across edits. Here the editor also has to prepare syntax, maintain hidden tests and display diagnostics. Those costs can change which implementation reaches the frame first.</p>
 <a id="recommendations" class="anchor"></a><h2 id="conclusion">Conclusion</h2>
-<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. For this flat chain, a name index maintains the resolution across renames. Recording the lookup itself let the graph find the distant reader. That saved time inside the hidden checker. In the editor, repeated type changes eventually repaid setup in the longer runs. The initial paste changed when this happened, and the typing timer still accounted for most of the wait. The next comparison should measure selective repair on already open programs and give both checkers the same name-resolution information.</p>
+<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. For this flat chain, a name index maintains the resolution across renames. Recording the lookup itself let the graph find the distant reader. That saved time inside the hidden checker. In the editor, repeated type changes eventually repaid setup in the longer runs. The initial paste changed when this happened, and the typing timer still accounted for most of the wait. The next comparison should compare all three hidden checkers with the faster paste path and give each the same name-resolution information.</p>
 <a id="reproduction" class="anchor"></a><h2 id="reproduction-and-implementation-notes">Reproduction and implementation notes</h2>
 <h3 id="how-the-parser-keeps-the-body">How the parser keeps the body</h3>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.browser17/cost37.py">focused driver</a> instruments Hazel’s compiled JavaScript. After checking the outermost let frame, empty left side and shared right siblings, it runs this code.</p>

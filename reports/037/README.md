@@ -1,6 +1,6 @@
 # What should Hazel reuse when you edit a program?
 
-**Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026**
+**Adapton implementation notes · Report 037 · Work in progress · Updated 28 December 2026**
 
 [3D graph replays](graphs.html) · [31-edit trace](#what-happens-over-a-longer-editing-session) · [Browser crossover](#does-selective-repair-repay-startup-in-the-browser) · [Setup](#techniques-and-experimental-setup) · [Results](#results) · [Nested comparison](#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests) · [Last use](#can-we-stop-at-the-last-use) · [Sparse repair](#can-repair-skip-unrelated-definitions) · [Two inputs](#what-if-the-reader-needs-a-binding-inside-the-gap) · [Why the gap?](#why-does-focused-standing-check-an-early-edit-faster-wip) · [Conclusion](#conclusion) · [Reproduction](#reproduction-and-implementation-notes)
 
@@ -486,9 +486,42 @@ The interval before checking accounted for roughly three quarters of the wait. A
 
 **Why did the initial paste take seconds?** In a separate Nested DefStatics probe we selected all the existing text and pasted. Hazel’s [boundary check](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L221-L244) reported a possible merge with a neighboring token. The editor took the [character-by-character path](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L63-L84). It spent 13.08 seconds there before finishing the paste.
 
-We repeated the probe with the same clipboard contents, first pressing Backspace on the selection and waiting for the empty editor. The fast parser accepted the paste. The history marker arrived 73 ms after paste keydown. Both routes produced identical source text and the same diagnostics on the subsequent edits. These probes overlapped validation and excluded the preliminary deletion and pause. They identify different parser paths. They do not measure a controlled speedup. A useful next test is whether the replacement can check token boundaries after accounting for the selected text while preserving a single undo step.
+We repeated the probe with the same clipboard contents, first pressing Backspace on the selection and waiting for the empty editor. The fast parser accepted the paste. The history marker arrived 73 ms after paste keydown. Both routes produced identical source text and the same diagnostics on the subsequent edits. These probes overlapped validation and excluded the preliminary deletion and pause. They identify different parser paths. They do not measure a controlled speedup.
 
 [Action records](extended.json.gz) · [Checks and prefix calculations](extended.py)
+
+### Can a paste replace the selection in one undo step?
+
+We selected the entire 60-character starter program and pasted 400 definitions (7,964 characters). **Original** checked for a token merge while the selected text was still present. **Selected** ran the [same boundary check](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/zipper/Parser.re#L17-L36) on a copy of the editor state with the selection removed. The actual paste remained a single edit. The original took the character-by-character path in every pair. The modified browser bundle used the linear parser each time.
+
+We ran four pairs on the loaner on AC power with the balanced profile, alternating which version ran first. Each sample used a fresh headless Chromium 140 process, the same instrumented release bundle and nested DefStatics. Times below are milliseconds from paste keydown. Finish ends when the synchronous paste handler finishes its history update. Refresh includes the typing delay, checking and the second animation-frame callback. Browser startup, clipboard preparation, undo and redo are outside both intervals.
+
+| Pair | First | Original finish | Original refresh | Selected finish | Selected refresh |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | Original | 10,381.9 | 10,832.0 | 79.7 | 543.4 |
+| 2 | Selected | 9,230.2 | 9,687.7 | 73.4 | 521.7 |
+| 3 | Original | 9,554.1 | 10,239.8 | 83.0 | 555.5 |
+| 4 | Selected | 9,550.5 | 10,119.0 | 78.8 | 649.6 |
+
+Median refresh time fell from 10.18 seconds to 0.55 seconds. The median of the four original-to-selected refresh ratios was **18.5×**. Each paste reproduced the full expected program. One undo restored the starter text and one redo restored the paste. Diagnostic counts matched across all eight runs. This measures whole-program replacement in the pinned build. Replacing part of a token can still require the slower path.
+
+[Eight paste records](paste.json) · [Verify both comparisons](replacement.py)
+
+### Which edits benefit from the hybrid checker?
+
+We returned to the [31-edit recordings](extended.json.gz) and excluded each session’s initial paste. The visible editor used DefStatics throughout. Only the checker inside the hidden answer varied. These are sums of keydown-to-refresh times in milliseconds for each group of edits. The two orders reverse the sequence of checkers.
+
+| Order | Hidden checker | Three digit edits | 28 type changes |
+| ---: | ---: | ---: | ---: |
+| 1 | DefStatics | 1,066.2 | 8,752.5 |
+| 1 | Prefix | 1,035.5 | 8,298.2 |
+| 1 | Standing | 1,024.9 | 8,379.3 |
+| 2 | DefStatics | 1,039.7 | 8,782.9 |
+| 2 | Prefix | 1,017.0 | 8,342.4 |
+| 2 | Standing | 1,009.8 | 8,341.9 |
+
+Across the 28 type changes, Prefix saved about 454 and 441 ms against nested DefStatics. Standing saved about 373 and 441 ms. Standing finished the three digit edits first in both orders, but its lead over Prefix was only 11 and 7 ms in total. With two orders and a single repeated edit pattern, we cannot pick a general winner. Both schedules reduced the wait for type changes in an already open program. The paste experiment used DefStatics alone, so it cannot tell us when either schedule would repay setup with the faster parser.
+
 
 We repeated all actions separately for validation with each method. Both passes matched fresh diagnostics and elaboration after every edit. All runs verified the text and final diagnostic counts. The same build, browser and comparison rules apply as in the shorter study. The validation run and the extra probes contribute no times to the tables.
 
@@ -522,7 +555,7 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 
 ## Conclusion
 
-Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. For this flat chain, a name index maintains the resolution across renames. Recording the lookup itself let the graph find the distant reader. That saved time inside the hidden checker. In the editor, repeated type changes eventually repaid setup in the longer runs. The initial paste changed when this happened, and the typing timer still accounted for most of the wait. The next comparison should measure selective repair on already open programs and give both checkers the same name-resolution information.
+Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. For this flat chain, a name index maintains the resolution across renames. Recording the lookup itself let the graph find the distant reader. That saved time inside the hidden checker. In the editor, repeated type changes eventually repaid setup in the longer runs. The initial paste changed when this happened, and the typing timer still accounted for most of the wait. The next comparison should compare all three hidden checkers with the faster paste path and give each the same name-resolution information.
 
 ## Reproduction and implementation notes
 

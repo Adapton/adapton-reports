@@ -1,5 +1,6 @@
 """Regenerate the GitHub and Pages editions from the audited measurements."""
 import browser_cost
+import replacement
 import extended as long_replay
 from scope import audit as audit_scope
 from chunks import audit as audit_chunks
@@ -193,7 +194,14 @@ long_totals, long_phases, curves = long_replay.compare(extended_runs)
 long_charts = [('session-cost', long_replay.chart(curves)), ('warm-cost', long_replay.chart(curves, True))]
 for filename, markup in long_charts:
     Path(filename + '.svg').write_text(markup + '\n')
+paste_rows, paste_ratio, paste_medians = replacement.paste()
 fields = {
+    'PASTERATIO': paste_ratio,
+    'PASTEMEDIANS': paste_medians,
+    'PASTEPAIRS': table(['Pair', 'First', 'Original finish', 'Original refresh',
+                         'Selected finish', 'Selected refresh'], paste_rows),
+    'WARMGROUPS': table(['Order', 'Hidden checker', 'Three digit edits', '28 type changes'],
+                        replacement.warm(extended_runs)),
     'LONGTOTALS': table(['Order', 'Method', 'Paste', 'Edits', 'Total', 'Lead'], long_totals),
     'LONGPHASES': table(['Order', 'Method', 'Edit', 'Wait', 'Inside', 'Wrapper',
                         'Visible', 'Frame', 'Total'], long_phases),
