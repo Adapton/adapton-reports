@@ -1,42 +1,103 @@
-"""Regenerate the main article and the separate reference measurements."""
+"""Render the shared-item study from the checked per-call samples."""
 from pathlib import Path
-import os, re, json, subprocess, sys
-from statistics import median
 from itertools import cycle
+from statistics import median
+import re,os,subprocess
 import crossover as c
+from item_models import load,engines,names,titles
 os.chdir(Path(__file__).resolve().parent)
-subprocess.run([sys.executable,'technical.py'],check=True)
-data=json.loads(Path('followup.json').read_text())
-models=json.loads(Path('models.json').read_text())
-c.NAMES.update(Ordinary='DefStatics',Split='Standing pieces',Fold='Standing fold')
-c.STYLE.update(Ordinary=('#22599a',''),Split=('#923366','3 3'),Fold=('#923366','3 3'))
-names=dict(Ordinary='Ordinary',Cold='Fresh',PrefixWasm='Prefix',StandingWasm='Standing',StandingWasmSplit='Split',StandingWasmFold='Fold')
+cases=load()
+c.NAMES.update(names)
+c.STYLE.update(Ordinary=('#22599a',''),Adapton=('#ae410f',''))
+def site_picture():
+    # Plot the audited ranks. Adjacent sites can share a pixel.
+    rows=['digit','type','fan','end','rename','missing']
+    out=['<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sites-title" viewBox="0 0 760 433">',
+         '<title id="sites-title">Rechecked bodies and rebuilt summaries by position in the flat chain</title>',
+         '<rect width="760" height="433" fill="#fcfbf7" rx="16"/>',
+         '<g fill="#143542" font-family="system-ui,sans-serif" font-size="16">',
+         '<text x="22" y="32" font-size="20" font-weight="bold">Where work happens · 1,600 bindings</text>',
+         '<path d="M24 57h30" stroke="#176759" stroke-width="8"/><text x="64" y="62">Body rechecked</text>',
+         '<path d="M251 57h30" stroke="#b54d1d" stroke-width="8"/><text x="291" y="62">Summary rebuilt</text>',
+         '<text x="150" y="95">First</text><text x="400" y="95" text-anchor="middle">Middle</text>',
+         '<text x="650" y="95" text-anchor="end">Final</text>']
+    for i,t in enumerate(rows):
+        c=cases[1600,t]['Ordinary']['audit']['contexts']
+        y=121+53*i
+        out.append(f'<text x="22" y="{y+10}">{titles[t]}</text>')
+        for field,color,offset in [('sites','#176759',0),('sums','#b54d1d',16)]:
+            ranks=sorted(c[field])
+            a=b=ranks[0]
+            spans=[]
+            for point in ranks[1:]:
+                if point!=b+1:
+                    spans.append((a,b))
+                    a=point
+                b=point
+            spans.append((a,b))
+            out.append(f'<path d="M150 {y+offset}h500" stroke="#e6e9e5" stroke-width="8"/>')
+            for a,b in spans:
+                x=150+a*500/1601
+                w=max(2.5,(b-a+1)*500/1601)
+                out.append(f'<rect x="{x:.2f}" y="{y+offset-4}" width="{w:.2f}" height="8" fill="{color}"/>')
+            out.append(f'<text x="734" y="{y+offset+5}" text-anchor="end" fill="{color}">{len(ranks):,}</text>')
+    Path('item-sites.svg').write_text('\n'.join(out+['</g></svg>'])+'\n')
+site_picture()
 plots={}
-def chart(key,title,lines):
-    base='Fresh' if 'Fresh' in lines else 'Ordinary'
-    slug='cost-'+key
-    svg=c.plot(slug,title,lines,baseline=base)
-    Path(slug+'.svg').write_text(svg+'\n')
-    plots[key]=svg
-for kind,title in [('mixed','All seven edits'),('digits','Same type'),('type','Type changes')]:
-    chart('pair-'+kind,title,{names[k]:(v['B'],v['A']) for k,v in models['two400-'+kind].items()})
-for tag,sh,key,title in [
- ('400-split-pair','two','pieces','Visible cell · evaluator requests'),
- ('400-scoped-pair','rename99','middle','Rename · reader in let 199'),
- ('400-scoped-pair','rename199','last','Rename · reader in let 399'),
- ('400-fold-pair','end','finish','Final expression · cached finishing'),
- ('400-fan','fan','many','50 readers · 400 definitions'),
- ('1600-scaled','two','sparse','One distant reader · 1,600 definitions'),
- ('1600-scaled','fan','large','50 readers · 1,600 definitions')]:
-    if tag not in data:continue
-    field='cell' if key=='pieces' else 'check'
-    lines={}
-    for engine,runs in data[tag][sh].items():
-        if sh=='fan' and engine=='StandingWasm':continue
-        actions=[runs[i]['actions'] for i in ['1','2']]
-        lines[names[engine]]=median(a[0][field] for a in actions),median(x[field] for a in actions for x in a[1:])
-    chart(key,title,lines)
+def key(n,t):return f'item-{n}-{t}'
+def lines(rows):return {m:(x['B'],x['A']) for m,x in rows.items()}
+for (n,t),rows in cases.items():
+    tag=key(n,t)
+    svg=c.plot('cost-'+tag,f'{titles[t]} · {n:,} lets',lines(rows))
+    Path('cost-'+tag+'.svg').write_text(svg+'\n')
+    plots[tag]=svg
+def table(head,rows):
+    return '\n'.join('| '+' | '.join(map(str,line))+' |' for line in [head,['---']*len(head),*rows])
+def label(n,t):
+    return f'[{titles[t]}](#pt-{key(n,t)}-1)'
+def counts(n):
+    out=[]
+    for t in titles:
+        if (n,t) not in cases:continue
+        r=cases[n,t]
+        a=r['Ordinary']['audit']
+        g=r['Adapton']['audit']
+        ctx=a['contexts']
+        out.append([label(n,t),ctx['count'],a['bodies'],a['summed'],g['work']['lookups'],f"{ctx['stale']:,} / {ctx['expressions']:,}"])
+    return table(['Edit','Items','Bodies each','Sums each','Graph reads','Stale contexts each'],out)
+def costs(n):
+    out=[]
+    for t in titles:
+        if (n,t) not in cases:continue
+        v=lines(cases[n,t])
+        beat=c.cross(v['Adapton'],v['Ordinary'])
+        out.append([label(n,t),*[f'{v[m][0]:.2f} / {v[m][1]:.2f}' for m in engines],'Never' if beat is None else str(beat)])
+    return table(['Edit','Fresh B / A','DefStatics B / A','Adapton B / A','Graph beats DS'],out)
+def totals():
+    rows=[]
+    for t in list(titles)[1:]:
+        group=cases[1600,t]
+        row=[label(1600,t)]
+        for m in engines:
+            g=group[m];xs=g['observed']
+            row.append(f"{median(xs):.2f} ({min(xs):.2f}–{max(xs):.2f})")
+        rows.append(row)
+    return table(['Trace','Fresh','DefStatics','Adapton'],rows)
+def maxima():
+    rows=[]
+    for n in (1600,400,6400):
+        for t in titles:
+            if (n,t) not in cases:continue
+            group=cases[n,t]
+            rows.append([f'{n:,}',label(n,t),*[f"{group[m]['maximum']:.2f}" for m in engines]])
+    return table(['Lets','Edit',*names.values()],rows)
 doc=Path('draft.md').read_text()
+for n in (1600,400,6400):
+    if not any(size==n for size,t in cases):continue
+    doc=doc.replace(f'{{{{counts{n}}}}}',counts(n)).replace(f'{{{{costs{n}}}}}',costs(n))
+    doc=doc.replace(f'{{{{plots{n}}}}}', '@@'+' '.join(key(n,t) for t in titles if (n,t) in cases)+'@@')
+doc=doc.replace('{{totals}}',totals()).replace('{{maxima}}',maxima())
+assert '{{' not in doc
 def group(m):
     keys=m[1].split()
     assert all(k in plots for k in keys)
@@ -63,8 +124,5 @@ def embed(m):
     return '<div class="models37">'+anchors+''.join(plots[k] for k in keys)+'</div>'
 html=re.sub('<p>'+pattern+'</p>',embed,html)
 assert '@@' not in html
-tour=Path('edit-tour.html').read_text().replace("href='#pt-'","href='technical.html#pt-'")
-html=html.replace('<!-- EDIT-TOUR -->',tour)
 html+=Path('controls.html').read_text()
-html+='<script>if(location.hash.startsWith("#pt-")&&!document.getElementById(location.hash.slice(1)))location.replace("technical.html"+location.hash)</script>'
 Path('index.html').write_text(Path('header.html').read_text()+html+'</main></body></html>\n')

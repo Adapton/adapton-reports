@@ -1,130 +1,299 @@
 # Incremental Type-Checking in Hazel
 
-**Report 037 · Work in progress · 28 December 2026 · Component measurements**
+**Report 037 · Work in progress · 28 December 2026 · Prepared checker experiment**
 
-[Edits](#introduction) · [Setup](#techniques-and-experimental-setup) · [Results](#results) · [Demand audit](#demand-audit) · [Discussion](#discussion) · [Replay](#reproduction-and-implementation-notes) · [Loop API](#which-calls-repeat)
+[The edit](#the-edit) · [Design](#what-the-graph-replaces) · [Setup](#experimental-setup) · [Counts](#which-items-ran) · [Correctness](#what-the-checks-caught) · [Crossover plots](#what-reuse-costs) · [Discussion](#discussion) · [Reproduction](#reproduction)
 
 ## Abstract
 
-When a programmer changes a literal, the interesting part of type checking may be a distant use. Adapton can reach that use cheaply in our [fixed-name experiment](cost-pair-type.svg). Ordinary DefStatics has a stronger result when a [rename changes which binder is visible](cost-last.svg). The difference depends on what each implementation carries from one definition to the next. Our [demand audit](#demand-audit) found traversals that prevent the browser client from qualifying as a polished Adapton benchmark.
+When a binding changes, which parts of Hazel’s type checker need to run again? We keep DefStatics’s checker and replace one decision with an Adapton dependency graph. The graph discovers readers while the checker runs. On the tested edits it selected [the same bodies](#which-items-ran) as ordinary DefStatics. It cost more to start and often less to repair on [flat chains](#what-reuse-costs). The difference nearly disappeared with [nested definitions](#nested-bodies). Both incremental policies also kept [outdated scope information](#what-the-checks-caught). The practical question is whether recording reads can simplify the next language extension while preserving all the answers Hazel needs.
 
-## Introduction
+## The edit
 
-Consider a sequence of lets. Change the first integer to another integer and the following definitions can usually keep their types. Change it to a float and a distant integer addition may need a diagnostic. Now rename an inner binding so that it shadows an outer float. The spelling at the addition stays the same, but the use now refers to a different definition. Finally, change only the last expression. The definitions may all survive while their enclosing expressions need new answers.
+A programmer changes an integer to a float. The definition immediately below copies it. Far down the file, a sum uses the copy.
 
-<!-- EDIT-TOUR -->
+```ocaml
+let a0 = 12 in
+let b0 = a0 in
+let a1 = 1 in
+let b1 = a1 in
+(* independent definitions continue here *)
+let a799 = b0 + b798 in
+let b799 = a799 + b798 in
+b799 + 5
+```
 
-The illustrations link to the [earlier instrumented experiment](technical.html). The current [fixed-name plots](cost-pair-mixed.svg), [scope experiment](cost-middle.svg) and [final-expression experiment](cost-finish.svg) separate these questions.
+Changing `1` to `12` leaves the exported type alone. Pasting `.5` after `12` changes it. The copy now exports a float, and the integer addition needs a diagnostic. Why should this edit cost more than checking the changed definition, its copy and the sum?
 
-## Techniques and experimental setup
+![A type change travels forward to a distant use. The summary of that use travels back through the intervening definitions.](item-path.svg)
 
-Fresh checks from scratch. Ordinary DefStatics reuses per-definition answers. Prefix schedules chunks through a tree. Standing registers dependencies and schedules affected work. We use one definition per loop chunk (K0) and a separate name index with nine hash bits, one bit per hop (D9, w1). The graph variants use WebAssembly for symbol hashing. The [instrumented controls](technical.html#results) use different builds. Keep the series separate.
+Two kinds of work move in opposite directions. Binding information flows forward to readers. Each let also encloses the rest of the program. Its answer includes information about that body, so changing a late expression can force earlier summaries to be rebuilt. This study changes how the checker finds readers. The summary algorithm stays fixed.
 
-![Hazel timing boundaries](timers.svg)
+## What the graph replaces
 
-The **checker** timer starts after shared term preparation. It includes graph construction on the initial paste and ends when the visible checker returns its static answer. Hidden checking uses Fresh. The **visible cell** timer also includes evaluator request preparation. It ends before worker execution and paint. We hold the whole-request policy fixed for the checker comparison and test evaluator policies separately. Fresh validation runs outside both ranked samples.
+### The shared item
 
-We ran Chromium 140.0.7339.16 on AC power with the balanced profile, one warm page per arm, forward and reverse orders, and a separate audit. The [kit](browser-037.tar.gz) includes the pinned Hazel browser bundle, generated inputs, source guards and raw rows. See the [protocol](MEASUREMENT.md) for timing and exclusions. Nested DefStatics* remains in the [reference plots](technical.html#results) only. It can miss warnings.
+[DefStatics](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L15-L57) splits a top-level let chain into items. For each binding, [the checker](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L1517-L1555) temporarily replaces the remaining body with a hole. It can then analyze that definition independently given the incoming context. The final expression is an item too.
 
-**How to read a plot.** Cumulative milliseconds are modeled as **B + A × edits**. B is the median initial run across the two orders. A is the median over the selected repairs from both. Move the slider to zero to see startup. The legend gives the first whole edit where a line strictly beats the baseline and continues to do so under the model. DS means ordinary DefStatics. Where a follow-up lacks a matched Fresh timing we compare with DS directly. Projections beyond the trace are hypotheses. Actual key order can change the crossing.
+| Item field | What it records |
+| --- | --- |
+| `d_ctx_in`, `d_ctx_out` | Bindings in scope before and after this item |
+| `d_map` | Information attached to individual syntax nodes |
+| `d_exports` | Bindings made available to later items |
+| `d_free`, `d_tfree` | Free value and type names used to decide reuse |
+| `d_elab`, diagnostic IDs | Elaborated syntax and the identities of reported problems |
 
-## Results
+### Finding readers
 
-### A distant reader with two inputs
+Ordinary DefStatics compares old and new exports. It carries the names that may have changed along the chain and checks them against each item’s free names. Shadowing can remove a name from that set. An unchanged item can still need a new incoming context.
 
-Start with `a0 = 1`, `b0 = a0` and a distant `a199 = b0 + b198`. The intervening chain restarts at `b1 = a1`. Type three digits, paste `.5`, undo, redo and undo. The type panel groups the paste and history transitions. All panels share the same initial paste of 400 definitions.
+The [Adapton variant](https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37/chain.js) gives each item an input cell and a memoized computation. A lookup reads a version counter for the spelling, even when the lookup fails. The ordinary context still determines which binding is visible. If DefStatics’s [export comparison](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L394-L418) reports a change, the graph advances the affected counters. A reader can then run again without consulting its free-name list.
 
-![pair-mixed](cost-pair-mixed.svg)
+For example, delete the zero in `let a0 = 1` so it becomes `let a = 1`. If an outer `a` was a float, a later `a + 1` changes which binder it sees. If there was no outer `a`, the edit resolves an error. In the second case there was no successful binding to record. The failed lookup itself supplies the dependency.
 
-![pair-digits](cost-pair-digits.svg)
+### Deciding which summaries survive
 
-![pair-type](cost-pair-type.svg)
+[DefStatics’s summary pass](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L767-L850) walks back from the end. It uses `sums_still` to keep the unaffected suffix, then rebuilds summaries toward the start. Both incremental arms use this pass. Adapton’s binary tree schedules item checks. It does **not** combine the summaries. A tree of composable summaries would be a separate experiment.
 
-At [zero](cost-pair-mixed.svg), DefStatics costs 30.85 ms, Fresh 31.30, Standing 33.70 and Prefix 35.85. At [edit two](cost-pair-mixed.svg), Standing reaches 36.80 and Prefix 39.25 against 39.65 for DefStatics. The [measured sequences](comparisons.html#two400-mixed) sustain a lead over DefStatics from edit 4 in both orders for Standing and edits 5 and 4 for Prefix. The median model smooths over the order of cheap and expensive keys.
+### Returning Hazel’s answer
 
-The gap widens from [same-type edits](cost-pair-digits.svg) (1.50 ms Standing, 2.00 DefStatics) to [type changes](cost-pair-type.svg) (1.55 and 4.65). Compare the [near reader](comparisons.html#near400-mixed), [one operand](comparisons.html#one400-mixed), [shadowing](comparisons.html#shadow400-mixed) and [later use](comparisons.html#later400-mixed). The last case failed the warning check. The [full gallery](comparisons.html) also includes smaller and larger inputs and the earlier failed rename controls.
+Both arms use DefStatics’s map updates and overlays to reconstruct enclosing expressions, combine diagnostics and account for binders whose uses appear later. A future graph might retain separate outputs per subtree. That would still need to preserve diagnostic order, warning payloads, scope and elaboration. DefStatics’s nested module memo remains outside this experiment. Nested right-hand sides here are checked inside their enclosing item.
 
-### Why did Adapton look slower?
+## Experimental setup
 
-A checker can finish quickly and still leave Hazel with a large evaluator request. We tested ordinary DefStatics with its usual pieces, Standing with a whole request, and Standing with pieces derived from the graph. The next plot includes the surrounding visible cell.
+### Three lines on identical inputs
 
-![pieces](cost-pieces.svg)
+* **[Fresh](https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37/replay.js)** clears DefStatics history before every call. This is a from-scratch calculation with the same item decomposition.
+* **[DefStatics](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L2212-L2416)** retains the previous item list, maps and summaries. It runs the ordinary chain repair.
+* **[Adapton](https://github.com/hazelgrove/hazel/tree/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37)** retains the graph, item slots and ordinary aggregate state. It replaces the flat item-selection loop. Each repair scans incoming nodes, submits the changed input, demands one root, rethreads contexts and materializes the list DefStatics consumes.
 
-At [startup](cost-pieces.svg) the three costs are 41.90, 47.20 and 55.95 ms. Across seven keys the respective medians are 8.15, 9.95 and 5.35 ms. The pieces prototype reused 399 of 401 pieces on each of the four new requests. Median preparation on those keys was 1.05, 7.15 and 1.75 ms. History actions sent no new request. Across 14 timed edits per arm no visible cell exceeded 16.7 ms. Frame latency also includes other work.
+### From a key to a sample
 
-At [seven edits](cost-pieces.svg) the model favors Standing with pieces. Actual totals were 90.5 and 92.7 ms for DefStatics, 105.0 and 109.2 for whole requests, and 95.9 and 92.1 for graph pieces. The winner changed with order. In a separate worker audit all five decoded requests agreed with whole-request elaboration, targets and 1,201 projected entries. Full source-key coverage, modules and changing probes still need tests.
+1. In Chromium, paste a generated program and apply each edit. Check the complete source after every key. Save the visible cell’s settings, probes and prepared term for each state.
+2. Replay that same sequence through all three policies. In a separate audit, record the exact body and summary positions. Compare ordered diagnostic records, elaboration and sampled context lookups with another history-cleared calculation.
+3. Replay all six orders of the three policies. Start each trace with empty checker history and charge graph construction to its first call. Time only the common DefStatics entry point through return of its answer. Parsing, worker requests, rendering and validation sit outside the clock. This measures checker startup on a warm page. The Wasm symbol helper is already loaded.
+4. Report medians across these orders. The repetitions share one captured trace and browser session per fixture. Small differences may reflect run order, allocation or garbage collection. [Individual samples and site lists](shared-items.json.gz) are available for inspection.
 
-### Renaming a binder
+### The programs
 
-With outer `a = 1.5` and inner `a0 = 1`, delete the zero, undo, redo, add an x, undo and redo. The use `a + 1` moves between binders. The scoped prototype tracks referenced bindings and updates use counts. It normalizes a singleton unused warning on a top-level pattern to match the ordinary representation and retains the binder ID. Audit diagnostics and elaboration agreed on these traces.
+Our primary size is **1,600 let bindings**. We use 400 as a small control and attempt 6,400 as a stress test. Each flat chain adds a final expression. A [source survey of Gnome World](https://github.com/Adapton/adapton-reports/issues/88#issuecomment-8165518792) found roughly 74 top-level let lines out of 550 across 16 rule modules and a preamble. We use this ratio to generate a second shape with unevenly sized nested right-hand sides. At 1,600 lets it has 215 top-level bindings. This is a synthetic test of granularity. It does not recreate the modules, signatures or behavior of Gnome World.
 
-![middle](cost-middle.svg)
+| Trace | Edit sequence | Dependency being exercised |
+| --- | --- | --- |
+| Sparse | Append `2`, paste `.5`, undo, redo, undo | Same type first, then a changed type reaching one distant sum through a copy |
+| 50 readers | Same keys with 50 sums reading the copy | One export reaches many bodies |
+| Nested bodies | Same keys with a use inside the last right-hand side | One item can contain many local bindings |
+| Final expression | Append `2`, append `3`, undo, redo, append `4` | Only the last item changes |
+| Shadowing | Delete the zero, undo, redo, type `x`, undo, redo | The distant sum using `a` switches between an inner integer and an outer float |
+| Missing name | Same rename sequence with no outer `a` | An unbound use at binding 199 becomes bound and unbound again |
 
-![last](cost-last.svg)
+## Which items ran?
 
-With the use in [let 199](cost-middle.svg), median repair is 3.40 ms for ordinary DefStatics, 14.65 for Prefix and 14.40 for Standing. In [let 399](cost-last.svg) the corresponding costs are 4.60, 13.85 and 14.25. Both graph schedules reuse 397 of 399 steps after they wake. The step reads the preceding scope and accumulated answer together. A changed predecessor propagates before the local lookup can establish reuse.
+These are counts for the first edit of each indicated class. The digit and type rows use the same sparse program. The 50-reader and nested rows show the first type change. Fresh runs every body and every summary. The two incremental policies matched on the exact positions for every audited step. “Graph reads” counts lookup calls, including repeated queries. The last column counts expression records with at least one differing lookup.
 
-### Finishing a final expression
+![The flat chain in source order. Each pair shows the sites both incremental policies visited for analysis and for summary rebuilding. Nearby marks can overlap. The counts at right are exact.](item-sites.svg)
 
-![finish](cost-finish.svg)
+| Edit | Items | Bodies each | Sums each | Graph reads | Stale contexts each |
+| --- | --- | --- | --- | --- | --- |
+| [Digit](cost-item-1600-digit.svg) | 1601 | 1 | 1 | 1 | 0 / 4,801 |
+| [Type change](cost-item-1600-type.svg) | 1601 | 3 | 1599 | 9 | 4,793 / 4,801 |
+| [50 readers](cost-item-1600-fan.svg) | 1601 | 52 | 1599 | 254 | 4,695 / 4,899 |
+| [Nested bodies](cost-item-1600-bodies.svg) | 216 | 2 | 215 | 34 | 3,402 / 3,419 |
+| [Final expression](cost-item-1600-end.svg) | 1601 | 1 | 1601 | 1 | 0 / 4,801 |
+| [Shadowing](cost-item-1600-rename.svg) | 1601 | 2 | 1599 | 4 | 4,793 / 4,801 |
+| [Missing name](cost-item-1600-missing.svg) | 1601 | 2 | 199 | 4 | 4,793 / 4,801 |
 
-Changing the final literal leaves the definitions alone. Reusing the finishing result at each enclosing let reduced Standing's median from 7.65 to 3.20 ms against 3.70 for DefStatics. [At five edits](cost-finish.svg), startup still matters. The two observed totals were 51.5 and 54.6 ms with caching and 53.3 and 47.0 for DefStatics. All 400 frames were still visited. Removing the final use invalidated all 400 cached results in the negative control.
+The sparse type change reaches positions 0, 1 and 1,598, counting from zero. Moving from one distant sum to 50 changes the body count from 3 to 52. Both traces still rebuild 1,599 summaries. Changing the final literal checks just the last body and rebuilds all 1,601 summaries. A count of executed bodies alone conceals the main difference between the digit edit and the final edit.
 
-### More definitions and more readers
+## What the checks caught
 
-In the short trace we paste `.5` and undo. The sparse program has one distant sum using `b0`. The fan-out program distributes 50 such sums through the chain.
+### A current item can contain an old context
 
-![sparse](cost-sparse.svg)
+The audit asks about `a`, `a0`, `ax`, `b0`, `a1` and `absent`. All sampled incoming item lookups matched Fresh. Ordered diagnostic records and elaboration matched too. After the sparse type change, however, **4,793 of 4,801 expression records** in each incremental result gave a different answer for at least one sampled name. Undo restored agreement.
 
-At [1,600 definitions](cost-sparse.svg), initial costs are 189.00 ms Fresh, 195.05 DefStatics and 203.80 Standing. Median repair is 190.30, 22.20 and 9.00 ms. The [model at one edit](cost-sparse.svg) puts Standing ahead of DefStatics, but the first order took 212.0 versus 211.0 ms through paste. Through undo Standing led in both orders, 219.1 versus 234.2 and 224.2 versus 242.9. After collection, the two final JavaScript heap samples were 136.2 and 136.9 MiB for Standing, 133.9 and 134.4 for DefStatics. These are whole-page measurements.
+A clean item can receive a current `d_ctx_in` while keeping its previous `d_map`. A lookup through a stored expression context can therefore find an old type or binder. This measures a real difference in answers. It does not establish how often an editor user sees it. A completion query at an otherwise unchanged expression is a useful next test. We report timings for the diagnostic and elaboration comparison only. No full-context parity claim follows from these plots.
 
-![many](cost-many.svg)
+### Deliberately remove one dependency
 
-![large](cost-large.svg)
+In a separate [400-binding negative control](https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37/mutate.py), we removed `b0` from the ordinary free-name test. In a second run we suppressed the graph read for `b0` while allowing the lookup to return its value. Each modified checker ran two bodies instead of three and missed the error on paste and redo. All three original arms reported it. This control tests a single missing edge. It does not replay historical module bugs.
 
-The [400-definition case](cost-many.svg) and the [1,600-definition case](cost-large.svg) produced 50 visible diagnostics on each side but the first differed at field `.0.2` on paste. Elaboration agreed and undo passed. We exclude Standing until we distinguish ordering from a different diagnostic identity. In a separate sparse audit at 1,600 definitions, the graph submitted one input and ran three step callbacks on the type change. DefStatics visited 1,601 entries. These counts describe different operations.
+## What reuse costs
 
-The [6,400-definition browser attempt](large-paste.txt) timed out waiting for the first refresh after the initial paste in the ordinary arm at 300 seconds. We have no paired browser result at that size. The native counts below come from a separate workload.
+Each plot models cumulative milliseconds as **B + A × edits**. B is median initial cost. A is median repair cost for the selected edit class across all orders, including history actions in that class. The digit and type lines share B. Each model starts at edit zero and repeats its own class. The legend shows the first whole edit with a strict, sustained lead over Fresh. The table compares Adapton directly with DefStatics. “Never” means there is no sustained lead under the fitted lines.
 
-## Demand audit
+| Edit | Fresh B / A | DefStatics B / A | Adapton B / A | Graph beats DS |
+| --- | --- | --- | --- | --- |
+| [Digit](cost-item-1600-digit.svg) | 178.95 / 180.80 | 180.20 / 5.95 | 192.75 / 3.70 | 6 |
+| [Type change](cost-item-1600-type.svg) | 178.95 / 178.40 | 180.20 / 17.45 | 192.75 / 13.10 | 3 |
+| [50 readers](cost-item-1600-fan.svg) | 178.40 / 178.95 | 180.15 / 25.45 | 193.05 / 21.85 | 4 |
+| [Nested bodies](cost-item-1600-bodies.svg) | 89.85 / 90.70 | 89.65 / 3.80 | 97.65 / 3.90 | Never |
+| [Final expression](cost-item-1600-end.svg) | 183.95 / 181.45 | 176.45 / 14.05 | 194.00 / 11.65 | 8 |
+| [Shadowing](cost-item-1600-rename.svg) | 174.80 / 178.05 | 174.70 / 16.45 | 193.35 / 13.10 | 6 |
+| [Missing name](cost-item-1600-missing.svg) | 177.90 / 176.30 | 173.80 / 7.75 | 185.05 / 4.25 | 4 |
 
-[Report 22](../022/#classification) and the [design guide](../design-patterns/#linear-redemand) require direct access to the edit and to one cached result. A single call can hide a linear walk. The browser results are **component measurements** regardless of crossover.
+### A digit and a type change
 
-The [independent audit](https://github.com/Adapton/adapton-reports/issues/88#issuecomment-8164013160) identified work after the graph returns. We [counted callback invocations](https://github.com/hazelgrove/hazel/blob/34430111bf82cffef3acc7558a6c6754e7bd4c12/.browser17/report037/next/folds.py) within the visible checker timer in separate Standing runs. Paste and undo gave identical counts at each size.
+![item-1600-digit](cost-item-1600-digit.svg)
 
-| Definitions | Input submissions | Step bodies | Enclosing frames | Error entries visited | Warning entries visited |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 400 | 1 | 3 | 0 | 1,601 | 1,601 |
-| 1,600 | 1 | 3 | 0 | 6,401 | 6,401 |
+![item-1600-type](cost-item-1600-type.svg)
 
-The wrapper rebuilt diagnostic lists from the info map twice per edit, once for errors and once for warnings. A successful graph cutoff still leaves those scans inside the plotted cost. Neither probe callback executed on these inputs. The [raw summaries](followup.json) use keys `400-wrapper` and `1600-wrapper`.
+At [edit zero](cost-item-1600-type.svg), Adapton starts 12.55 ms behind DefStatics. After each modeled type change it recovers 4.35 ms. At [edit two](cost-item-1600-type.svg) the cumulative estimates are 218.95 and 215.10 ms. At [edit three](cost-item-1600-type.svg) they are 232.05 and 232.55 ms. A digit saves less each time, so its [modeled crossing is at six edits](cost-item-1600-digit.svg). We typed a single digit per trace. The six-digit projection extrapolates beyond that observation.
 
-Other paths have additional costs.
+### One reader or many
 
-* The fixed-name first-binding shortcut can submit a single input. General edits can rediscover and submit the let sequence.
-* Renames propagate a bundled answer down the suffix. A cache hit after that propagation still costs work.
-* Cached finishing visits the enclosing lets. Evaluator pieces scan statics to decide which pieces to reuse.
+![item-1600-fan](cost-item-1600-fan.svg)
 
-The intended path is **indexed write → one cached root → persistent answer**. Branches demand at most two children. Only a separate validator may enumerate the result. A real change to many readers may require proportional work. An unconditional walk to find them fails this protocol.
+With 50 readers the median repair costs rise to 25.45 ms for DefStatics and 21.85 ms for Adapton. At [four edits](cost-item-1600-fan.svg) Adapton’s modeled lead is 1.50 ms. Both policies recheck the same readers. The observed [whole traces](#whole-traces) differ by less than a millisecond at the median.
 
-A [native dependency test](root.ml) limits candidates to two possible binders. It checks the full persistent result against a separate left-to-right oracle after each change, including shadowing, missing names, restoration and a repeated write. With one distant reader at 400, 1,600 and 6,400 positions the first rename ran two leaves and 17, 21 and 25 joins. With 50 readers it ran 51 leaves and 202, 304 and 406 joins. An unchanged write ran zero bodies. The [counts](root.csv) include forces and readers scanned. This isolates dependency structure and omits Hazel type checking.
+### Two ways to change a name
+
+![item-1600-rename](cost-item-1600-rename.svg)
+
+![item-1600-missing](cost-item-1600-missing.svg)
+
+In [shadowing at edit six](cost-item-1600-rename.svg), the fitted lines put Adapton slightly ahead. In the actual six-edit trace DefStatics still has the lower median total. In the [missing-name case](cost-item-1600-missing.svg) Adapton crosses earlier. Both cases recheck two bodies, but the readers are at different positions. The earlier use needs only 199 summaries. This experiment cannot isolate a successful lookup from a failed one at the same distance.
+
+### The final expression
+
+![item-1600-end](cost-item-1600-end.svg)
+
+[After five edits](cost-item-1600-end.svg) the modeled totals are 246.70 ms for DefStatics and 252.25 ms for Adapton. Both the model and the trace favor DefStatics at that point. Adapton’s lower repair median produces a [projected lead at eight](cost-item-1600-end.svg). The actual trace ends before that crossing.
+
+### Nested bodies
+
+![item-1600-bodies](cost-item-1600-bodies.svg)
+
+[At startup](cost-item-1600-bodies.svg), the gap is 8.00 ms. The repair medians are 3.80 ms for DefStatics and 3.90 ms for Adapton. There is [no modeled recovery](cost-item-1600-bodies.svg). A tenth of a millisecond is too little to conclude that one policy consistently repairs faster. Both recheck the enclosing item that reads the changed name. Neither maintains a separate dependency graph for every inner let.
+
+### Whole traces
+
+These are observed sums of checker calls, including startup, in milliseconds. Each entry gives the median and range over the six orders. The type, 50-reader and nested traces each include a digit followed by four type-changing actions. Taking the median of a sum can give a different ordering than adding the medians.
+
+| Trace | Fresh | DefStatics | Adapton |
+| --- | --- | --- | --- |
+| [Type change](cost-item-1600-type.svg) | 1076.40 (974.40–1113.30) | 254.85 (224.60–374.40) | 252.15 (227.30–262.50) |
+| [50 readers](cost-item-1600-fan.svg) | 1077.50 (1039.40–1109.90) | 287.15 (275.80–457.20) | 286.20 (276.90–290.60) |
+| [Nested bodies](cost-item-1600-bodies.svg) | 544.10 (532.90–648.30) | 108.65 (106.90–111.00) | 114.95 (110.90–140.20) |
+| [Final expression](cost-item-1600-end.svg) | 1097.30 (1040.20–1233.10) | 248.15 (236.80–258.70) | 253.85 (242.80–271.80) |
+| [Shadowing](cost-item-1600-rename.svg) | 1256.10 (1236.00–1281.50) | 274.55 (271.10–293.60) | 276.60 (265.60–301.20) |
+| [Missing name](cost-item-1600-missing.svg) | 1237.40 (1141.30–1446.30) | 222.50 (202.60–238.10) | 211.70 (198.60–225.20) |
+
+### Small control
+
+At 400 lets, the [50-reader graph](cost-item-400-fan.svg) saves about a millisecond per repair, but the modeled lead begins at edit 12, beyond the slider. The [nested repair medians](cost-item-400-bodies.svg) coincide. The small and large flat programs differ in how far the final reader sits from the edit. Two sizes cannot establish a growth law.
+
+| Edit | Items | Bodies each | Sums each | Graph reads | Stale contexts each |
+| --- | --- | --- | --- | --- | --- |
+| [Digit](cost-item-400-digit.svg) | 401 | 1 | 1 | 1 | 0 / 1,201 |
+| [Type change](cost-item-400-type.svg) | 401 | 3 | 399 | 9 | 1,193 / 1,201 |
+| [50 readers](cost-item-400-fan.svg) | 401 | 52 | 399 | 254 | 1,095 / 1,299 |
+| [Nested bodies](cost-item-400-bodies.svg) | 55 | 2 | 54 | 34 | 841 / 858 |
+| [Final expression](cost-item-400-end.svg) | 401 | 1 | 401 | 1 | 0 / 1,201 |
+| [Shadowing](cost-item-400-rename.svg) | 401 | 2 | 399 | 4 | 1,193 / 1,201 |
+| [Missing name](cost-item-400-missing.svg) | 401 | 2 | 199 | 4 | 1,193 / 1,201 |
+
+| Edit | Fresh B / A | DefStatics B / A | Adapton B / A | Graph beats DS |
+| --- | --- | --- | --- | --- |
+| [Digit](cost-item-400-digit.svg) | 22.45 / 23.15 | 22.15 / 1.35 | 25.70 / 0.80 | 7 |
+| [Type change](cost-item-400-type.svg) | 22.45 / 23.25 | 22.15 / 4.15 | 25.70 / 3.55 | 6 |
+| [50 readers](cost-item-400-fan.svg) | 33.30 / 33.65 | 33.30 / 10.45 | 44.40 / 9.45 | 12 |
+| [Nested bodies](cost-item-400-bodies.svg) | 18.80 / 19.50 | 18.70 / 1.10 | 21.20 / 1.10 | Never |
+| [Final expression](cost-item-400-end.svg) | 22.80 / 21.70 | 21.45 / 2.80 | 23.95 / 2.35 | 6 |
+| [Shadowing](cost-item-400-rename.svg) | 21.05 / 21.35 | 21.60 / 3.20 | 28.70 / 2.60 | 12 |
+| [Missing name](cost-item-400-missing.svg) | 21.65 / 21.80 | 22.10 / 2.20 | 24.50 / 1.60 | 4 |
+
+![item-400-digit](cost-item-400-digit.svg)
+
+![item-400-type](cost-item-400-type.svg)
+
+![item-400-fan](cost-item-400-fan.svg)
+
+![item-400-bodies](cost-item-400-bodies.svg)
+
+![item-400-end](cost-item-400-end.svg)
+
+![item-400-rename](cost-item-400-rename.svg)
+
+![item-400-missing](cost-item-400-missing.svg)
+
+### Stress test
+
+The 6,400-let captures are in progress. We draw no timing line without a complete checked trace.
 
 ## Discussion
 
-The [distant use](cost-pair-type.svg) benefits from a direct binding edge. The [rename](cost-last.svg) exposes an additional predecessor edge. Removing it safely requires a way to invalidate lookups when a name becomes visible, disappears or acquires a nearer binder. An index of existing successful uses alone misses previously unbound uses. The [finishing experiment](cost-finish.svg) shows why making every visit cheaper still leaves a traversal.
+### What did the graph actually simplify?
 
-For the [Hazel draft](https://github.com/hazelgrove/hazel/pull/3633), keep the experiment opt-in. First maintain scoped lookup and warning summaries independently of the accumulated answer. Then return persistent elaboration, diagnostics and evaluator pieces through one bounded-degree root. Test probe changes and exact diagnostic identities. Count clean requests, visited frames, direct dependencies and worst repairs before revisiting chunk sizes. The [review thread](https://github.com/Adapton/adapton-reports/issues/88) tracks these checks.
+Ordinary DefStatics asks whether names an item might use intersect names whose exports changed. The graph asks the lookup operation to record what the checker actually requests. That shifts a maintenance obligation. A new expression form that uses the instrumented lookup inherits tracking for that read. A feature that consults a different environment still needs work. The [missing-edge experiment](#deliberately-remove-one-dependency) shows exactly how a bypass can fail.
+
+We kept the split into items, scratch analysis, export equality, scope construction, summary reuse, map overlays and the public result. Our prototype removed the ordinary dirty-name decision for these value lookups. It added a name-indexed set of signals, graph allocation, input comparison and the scheduling tree. It still scans every incoming item and emits a complete list after one demand. Under [Report 22’s reuse test](https://github.com/Adapton/adapton-reports/blob/main/reports/022/study/README.md) this is a component experiment. A low crossover by itself cannot qualify the client as polished.
+
+### How much special code remains?
+
+The pinned [ordinary chain repair](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L2212-L2416) occupies 205 physical lines including comments and blanks. The experimental [chain implementation](https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37/chain.js) occupies 77, plus [five patch lines](https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37/patch) that also include instrumentation. These source boundaries differ in scope. The ordinary version supports structural edits, type names, probes and module cases. The JavaScript prototype depends on a graph runtime and assumes stable positions, settings and probes. The rest of DefStatics remains in both builds.
+
+A fair simplicity test would give both policies the same feature and acceptance tests. Count production changes for dependency discovery, invalidation, identity, summary composition and consumer access separately. Keep the common checker, reusable library and test harness in their own columns.
+
+### Where generality might pay
+
+DefStatics’s [parity gate](https://github.com/hazelgrove/hazel/commit/04c55b2db8) makes the maintenance problem concrete. A [lowercase module alias](https://github.com/hazelgrove/hazel/commit/14b2a908b3) can carry type dependencies through a value name. A [constructor and a type](https://github.com/hazelgrove/hazel/commit/394a5912a0) can share a spelling without shadowing each other. A [signature change](https://github.com/hazelgrove/hazel/commit/3283b2e4744f4de33704e106e11c618c29d05366) can affect a module whose body did not change. These are documented fixes. Their history cannot tell us how many defects remain or whether the graph would have prevented them.
+
+Start with the signature case. Its fix touched DefStatics by 50 additions and two deletions, with 26 test lines. Replay the original example against an implementation that records signature reads. Count the code needed to support the feature and require agreement on both errors and elaboration. The current graph tracks value lookups only, so its cost for this extension is unknown. A missing summary pass, such as [unused bindings inside a module](https://github.com/hazelgrove/hazel/commit/f005a065e9), needs a correct decomposition in either design.
+
+The same question arises across stages. A digit may preserve the type but change a value displayed by a livelit. An evaluator needs the changed expression. A type-only consumer may reuse its answer. Sharing a graph could let each consumer observe the part it needs. That proposal needs a separate evaluation experiment with an oracle for values, probes and displayed results.
+
+### What explains the cost differences?
+
+On the [flat sparse trace](cost-item-1600-type.svg), Adapton spends more at startup to allocate symbols, cells and memoized computations. During repair it skips the ordinary dirty-name selection logic. The [body and summary counts](#which-items-ran) match, so fewer analyzed items cannot explain the measured advantage. The experiment changes several bookkeeping operations together. It does not isolate the cost of any one of them.
+
+The [nested trace](cost-item-1600-bodies.svg) has fewer item boundaries at which a different selection strategy can help. It also has a different use pattern. Varying the number of top-level items while holding the dependency positions fixed would test this explanation. A second experiment should move the edit inside a large helper and measure whether finer-grained checking earns its extra startup cost.
+
+### What should change next?
+
+First give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.
+
+Keep the [Hazel experiment](https://github.com/hazelgrove/hazel/pull/3633) opt-in. A smaller integration change could first expose the shared item checker and parity fixtures on the modular-editors branch. That would let reviewers assess the dependency mechanism separately from changes to the editor’s data structures.
 
 ## Conclusion
 
-The [fixed-name result](cost-pair-mixed.svg) makes selective dependency tracking worth pursuing. The [rename](cost-middle.svg) and [demand audit](#demand-audit) show where the current adapter still pays for unrelated definitions.
+Adapton can discover the same readers as a hand-written policy on these traces. [Flat edits](#what-reuse-costs) often recover the cost of building the graph. [Nested bodies](#nested-bodies) show how quickly that advantage can disappear. The harder test of generality is whether the next feature needs fewer special rules. The [scope discrepancy](#what-the-checks-caught) gives that test a concrete starting point. Ask what a programmer can see at an unchanged expression after a nearby binding changes.
 
-## Reproduction and implementation notes
+## Reproduction
 
-[Download the browser kit](browser-037.tar.gz) · [Replay instructions](REPRODUCE.md) · [Follow-up samples](followup.json) · [Original timer controls](technical.html) · [Code under review](https://github.com/hazelgrove/hazel/tree/71ab8b91813044a560db0c0a91ace3f2131703b5/.browser17/report037)
+[Study kit](shared-037.tar.gz) · [Commands and environment](SHARED.md) · [Raw measured calls](shared-items.json.gz) · [Validation script](item_models.py) · [Implementation](https://github.com/hazelgrove/hazel/tree/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37) · [Discussion thread](https://github.com/Adapton/adapton-reports/issues/88)
 
-## Appendix · Adapton calls in the definition loop
+## Appendix · What runs in the item loop?
 
-### Which calls repeat?
+| Operation | Call in the [pinned bundle overlay](https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37/chain.js) | When it runs |
+| --- | --- | --- |
+| Construct symbols | `aRa`, `awU` | During setup or the first lookup of a spelling |
+| Allocate an input | `bRd` | For each source item and each observed name |
+| Change an input | `bRe` | On a changed source node or export |
+| Observe a cell | `a$f` | When a body reads its source or looks up a value name |
+| Create a memoized computation | `bRf` | Once per item and binary join |
+| Demand a computation | `aw0` | Once at the root, recursively at joins during evaluation |
+| Analyze one item | `c_B` | The shared DefStatics plain-item checker |
+| Assemble the answer | `bZ7` | The shared summary and overlay pass |
 
-Setup derives names with `Symbol.text`, `Symbol.tag` and `Symbol.call`. The loop prepares handles and thunks. A step reads the input and relevant binding cells with `get` and publishes changed destinations with `put`. A cached root should be the only client demand. See the [call-by-call implementation notes](technical.html#which-calls-repeat) for the original API mapping and symbol allocation experiments.
+The short names come from the compiled build. The scheduling tree returns unit. Its leaves update item slots. A clean join can validate a dirty child without executing the join body again. The site lists in the raw file count actual checker and summary executions.
+
+### Slowest measured repairs
+
+Milliseconds per call. These maxima include all six orders and the actions in the selected class. They describe this sample only.
+
+| Lets | Edit | Fresh | DefStatics | Adapton |
+| --- | --- | --- | --- | --- |
+| 1,600 | [Digit](cost-item-1600-digit.svg) | 184.00 | 10.60 | 6.60 |
+| 1,600 | [Type change](cost-item-1600-type.svg) | 191.80 | 92.90 | 18.20 |
+| 1,600 | [50 readers](cost-item-1600-fan.svg) | 185.90 | 34.50 | 24.90 |
+| 1,600 | [Nested bodies](cost-item-1600-bodies.svg) | 168.20 | 5.90 | 6.40 |
+| 1,600 | [Final expression](cost-item-1600-end.svg) | 231.60 | 18.40 | 15.90 |
+| 1,600 | [Shadowing](cost-item-1600-rename.svg) | 232.50 | 23.80 | 16.80 |
+| 1,600 | [Missing name](cost-item-1600-missing.svg) | 329.80 | 11.50 | 8.40 |
+| 400 | [Digit](cost-item-400-digit.svg) | 24.20 | 1.60 | 2.00 |
+| 400 | [Type change](cost-item-400-type.svg) | 30.60 | 6.90 | 8.10 |
+| 400 | [50 readers](cost-item-400-fan.svg) | 70.10 | 17.20 | 13.60 |
+| 400 | [Nested bodies](cost-item-400-bodies.svg) | 48.60 | 1.30 | 3.10 |
+| 400 | [Final expression](cost-item-400-end.svg) | 24.60 | 5.50 | 5.30 |
+| 400 | [Shadowing](cost-item-400-rename.svg) | 25.90 | 15.80 | 5.10 |
+| 400 | [Missing name](cost-item-400-missing.svg) | 25.40 | 5.60 | 4.80 |
