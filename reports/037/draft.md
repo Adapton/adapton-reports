@@ -49,6 +49,8 @@ There are two questions to keep separate. If the editor is already open, **which
 
 [EvalSplit](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/util/EvalSplit.re#L797-L810) looks for a cached DefStatics analysis whose merged type information and elaboration are the same objects as the returned answer. A matching analysis lets Hazel reuse encoded pieces. If the match fails, Hazel [falls back to a whole program](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/util/EvalSplit.re#L879-L889). Equal types alone do not satisfy this identity check.
 
+[Startup experiments](#why-does-the-graph-cost-more-to-start) use the matched answer clock and vary the loop partition or the construction of graph names. They add 42 sessions in six batches. Each batch runs its settings in forward and reverse order plus one separate validation per setting. We reuse the reference Fresh and DefStatics results. The tag experiment includes new interleaved controls for both schedules.
+
 The phase study adds two replays. First we trace the usual request path for Standing shared, ordinary DefStatics and Prefix shared. Then we force the existing whole-program fallback for the visible cell, running Fresh, ordinary DefStatics, Prefix shared and Standing shared. This second replay records the direct answer timer **before** the request, as well as the surrounding cell timer. We reverse each order and validate each method separately against Fresh. These 21 sessions use one 400-definition input. The other seven inputs have whole-cell measurements only. Timing calls can perturb small differences.
 
 ### What is the same in each run?
@@ -144,6 +146,70 @@ This control asks how much the evaluator interface matters. We make the visible 
 Compare [one digit under the normal policy](#pt-facetwo-digits-1) with [one digit under the control](#pt-controlcell-digits-1). Ordinary DefStatics goes from 4.80 to 11.35 ms per digit. Standing shared stays at 10.35 ms. The separate normal-path trace above measured a similar 4.75 and 10.85 ms. Forcing the fallback removes a real advantage of today’s DefStatics integration. This control helps explain the gap. It is neither an estimate of current editor performance nor a proposal to turn off piece reuse.
 
 
+
+### Why does the graph cost more to start?
+
+At [edit zero](#pt-controlmatched-mixed-0), the two-input program costs 29.55 ms for ordinary DefStatics, 57.05 for Standing shared and 66.80 for Prefix shared. Those times end before evaluator request preparation. The encoding difference cannot explain the startup premium.
+
+We instrumented the same initial demand in two stages. First we timed the functions that check a definition and maintain its dependencies. Then we timed input creation, schedule construction and the first traversal around those functions. Each row below is one complete initialization in the second probe. All columns are disjoint and in ms. The phase timings include instrumentation overhead, so use the original plot when comparing engines.
+
+| Schedule and order | Inputs and names | Build schedule | Definition steps | Other traversal | Remaining work | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Prefix 1 | 8.8 | 20.2 | 25.2 | 2.7 | 7.8 | 64.7 |
+| Prefix 2 | 8.5 | 19.2 | 25.6 | 2.7 | 7.7 | 63.7 |
+| Standing 1 | 13.6 | 10.6 | 25.2 | 2.6 | 7.4 | 59.4 |
+| Standing 2 | 11.7 | 13.2 | 27.0 | 1.7 | 8.3 | 61.9 |
+
+The [loop implementation](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/loop.ml#L80-L102) allocates a destination for each step and a thunk for each chunk. Prefix also builds a tree over the chunks. Standing registers listeners. Input construction includes the Hazel adapter’s per-definition cells and names. The definition steps include lookup, checking and index maintenance. Remaining work includes finding the spine of definitions and finishing the answer. These measurements point to construction as a useful first target. The rows alone cannot assign a particular fraction of the gap to the library.
+
+### Can we buy a cheaper first answer with larger chunks?
+
+All lines below time the [same static answer](#pt-controlmatched-mixed-0). Keep the name index at D9 with one bit per hop. Compare three loop partitions. The shared line uses K0, one chunk per definition. K3 uses symbol levels to choose boundaries, with about eight definitions per chunk in expectation. The **edges** experiment uses four singletons at each end and 49 chunks of eight in the middle, 57 chunks altogether. It favors this particular trace. The edited literal, its copy and the reader at 399 all fall in singleton chunks. A middle edit could have very different costs.
+
+**Prefix**
+
+![Prefix partitions and digits](cost-initprefix-digits.svg)
+
+![Prefix partitions and type changes](cost-initprefix-type.svg)
+
+![Prefix partitions and mixed edits](cost-initprefix-mixed.svg)
+
+**Standing**
+
+![Standing partitions and digits](cost-initstanding-digits.svg)
+
+![Standing partitions and type changes](cost-initstanding-type.svg)
+
+![Standing partitions and mixed edits](cost-initstanding-mixed.svg)
+
+| Partition | Initial | Mixed repair | Measured total through seven edits |
+| --- | ---: | ---: | ---: |
+| Prefix K0 | 66.80 | 1.65 | 79.6 / 78.1 |
+| Prefix K3 | 53.60 | 25.10 | 232.3 / 239.0 |
+| Prefix edges | 52.25 | 1.65 | 66.0 / 63.0 |
+| Standing K0 | 57.05 | 1.75 | 69.8 / 69.1 |
+| Standing K3 | 51.75 | 24.30 | 227.8 / 158.0 |
+| Standing edges | 54.25 | 1.60 | 63.7 / 69.4 |
+
+Larger chunks alone can be expensive during repair. Under K3 an invalidation can run an entire group and disturb its successors. See the [earlier partition study](#which-chunk-size-wins) for examples of how far that work can travel. Both edge schedules project a first lead over ordinary DefStatics at edit 10. [Prefix](#pt-initprefix-mixed-10) reaches 68.75 ms and [Standing](#pt-initstanding-mixed-10) reaches 70.25 ms against 71.05 ms. DefStatics still wins both measured seven-edit sessions. A general policy would need to find useful boundaries without knowing which definition the student will edit next.
+
+### How much time goes into names?
+
+Each step has a name. The loop derives additional names for its value, its scheduled computation and, for Prefix, its tree node. [Loop naming](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/loop.ml#L35-L38) uses the same three text labels repeatedly. In a separate K0 probe we time calls to [Symbol.make](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/symbol.ml#L100-L116) across the entire first static answer. These calls occur inside several of the phases above. Do not add their cost to those rows.
+
+Prefix made 6,005 calls in each order, taking 29.3 and 31.5 ms in total. Standing made 4,805 calls, taking 25.2 and 24.6 ms. These figures include the cost of reading the clock around thousands of short calls. They identify a candidate for optimization. They do not estimate the time that a change would save.
+
+We then removed the symbol timers and tested one small change in the compiled browser adapter. On the lines labeled **tags**, the loop shares the text symbols for `step`, `value` and `node` within one visible update. It still constructs each derived name and uses K0. We ran Prefix shared, Prefix tags, Standing shared and Standing tags, then reversed the order. The shared lines in this plot are fresh controls from that batch.
+
+![Tag reuse for digits](cost-inittags-digits.svg)
+
+![Tag reuse for type changes](cost-inittags-type.svg)
+
+![Tag reuse for mixed edits](cost-inittags-mixed.svg)
+
+At [edit zero](#pt-inittags-mixed-0), Standing falls from 59.60 to 55.60 ms. The paired initial runs are 58.0 versus 54.8 and 61.2 versus 56.4 ms. Prefix moves from 64.50 to 65.15 ms and the orders disagree on the direction. The [mixed slopes](#pt-inittags-mixed-7) stay between 1.60 and 1.80 ms. This small browser experiment gives a reason to test constant tag reuse in adapton-ml with more repetitions. It does not explain the whole gap or establish a general speedup.
+
+[Startup measurements](startup-cost.json.gz) · [Summary and plots](startup_cost.py) · [Reproduction guide](REPRODUCE.md) · [Learning boundaries from edit history](#could-the-loop-learn-where-to-split)
 
 ### How does ordinary DefStatics do?
 
@@ -263,7 +329,19 @@ A result about hidden tests can point the other way. In the [hidden two-input pl
 
 ### Can chunking or a wider trie close the gap?
 
-The [loop comparison at X = 2](#pt-chunkstanding-mixed-2) suggests trying one definition per chunk first. On this trace it gives both the earliest lasting lead against Fresh and the cheapest long-run slope. The [branch-width comparison at X = 7](#pt-layoutstanding-mixed-7) shows how close the trie layouts are at that setting. These are experiments inside the hidden binding. We would need corresponding visible-cell measurements to make either tuning a recommendation for the editor.
+The [loop comparison at X = 2](#pt-chunkstanding-mixed-2) suggests trying one definition per chunk first. On this trace it gives both the earliest lasting lead against Fresh and the cheapest long-run slope. The [branch-width comparison at X = 7](#pt-layoutstanding-mixed-7) shows how close the trie layouts are at that setting. These are experiments inside the hidden binding. The [visible partition test](#pt-initstanding-mixed-7) covers one program. A recommendation for the editor needs wider coverage, including visible trie comparisons.
+
+### Could the loop learn where to split?
+
+The [Prefix partition experiment at edit zero](#pt-initprefix-mixed-0) and [at edit seven](#pt-initprefix-mixed-7) suggests a hypothesis. Keep fine boundaries where invalidations recur and group definitions that rarely change. We chose the edges with knowledge of this workload. A practical policy has to earn that information from past edits.
+
+**First, learn a layout for the next build.** Count edits and invalidations separately. The student never touches definition 399, but it depends on the edited literal through its copy. A counter based only on cursor position would miss that reader. Track how much time a chunk spends revisiting unaffected definitions. Prefer a split where it would avoid repeated work. Use stable binding identities across insertions. Treat unknown or ambiguous identities as new.
+
+Train on an earlier session and freeze the boundaries before the next one. Compare K0, K3, fixed groups of eight, the edge layout and the learned layout on exactly the same held-out edits. Try a repeated hotspot, a moving hotspot, alternating distant readers and scattered edits. Include a first visit with no history. Charge profiling, planning and construction to the session that pays them. Compare measured cumulative costs, tail latency and memory as well as median repair. A layout chosen with future edits visible can serve as an optimistic reference only.
+
+**Then try one live split at a time.** Start between completed demands with one fixed-length loop, stable names and no concurrent evaluation. Keep the region’s input and output cells stable. Build replacement chunks off the active path. Replay the affected region and check its output and dependencies before switching readers. A matching output today does not establish that the next edit will wake the right readers. Retire old listeners only when the new edges are active. Keep a full rebuild as the recovery path. Test unchanged input, a change on each side of the split, downstream invalidation, undo and redo against Fresh. Check for duplicate notifications and retained nodes.
+
+Charge the split to the edit that triggers it. If it costs C ms and saves S ms per future affected edit, the estimated break-even point is C / S such edits when S is positive. Require repeated evidence that a split could pay back. Limit changes per demand and wait before reconsidering a boundary. Add merging only after splits work. Use a longer quiet period for merging to avoid oscillation. Insertions, renames and changing graph topology can wait until the fixed loop is reliable.
 
 ### What would change the conclusion?
 
@@ -980,7 +1058,7 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 
 ## Reproduction and implementation notes
 
-Start with the [agent reproduction guide](REPRODUCE.md) and [experiment kit](experiments-037.tar.gz). The kit contains the pinned session bundle, browser drivers, recorded partition inputs, native client and checksums. Run `python3 reproduce.py verify` after extracting it, then follow the setup and smoke-test instructions. Run `python3 reproduce.py four-way --tag compare` for the main comparison, including both shared variants and the warning probes. The historical workflows below describe how the original artifacts were produced.
+Read the [measurement protocol](MEASUREMENT.md) before extending these comparisons. Start with the [agent reproduction guide](REPRODUCE.md) and [experiment kit](experiments-037.tar.gz). The kit contains the pinned session bundle, browser drivers, recorded partition inputs, native client and checksums. Run `python3 reproduce.py verify` after extracting it, then follow the setup and smoke-test instructions. Run `python3 reproduce.py four-way --tag compare` for the main comparison, including both shared variants and the warning probes. The historical workflows below describe how the original artifacts were produced.
 
 ### How the parser keeps the body
 

@@ -6,6 +6,7 @@ from pathlib import Path
 out=Path(__file__).with_name('phase-cost.json.gz')
 def extract(directory):
     root=Path(directory)
+    if not __debug__:raise RuntimeError("Validation requires assertions")
     power=[l for l in (root/'browser.log').read_text().splitlines() if l.startswith('POWER ')]
     assert len(power) in (18,24)
     samples=[]
@@ -53,20 +54,51 @@ def summarize(data):
             print(title,*[f'{median(v[k] for v in z):.2f}' for k in fields])
 def load():
     return json.loads(gzip.decompress(out.read_bytes()))
+SOURCES = (
+    'e1a4358d2240e7f37ea4f007c4fbb66d15ceee6bf715c999a487fbc814ab0cd4',
+    '8f244a4da7ec80bbeb88bee228c59d469030e87d3c85d0d01334a1bc2f508017',
+    '138d321584d0d117e7768af480ded1650795ff318cb221e8dae6c9550abe7a49',
+    'f8e2eaaad6733d26d3ce7af40f9dc740d9dd119150ba8e97b55835cec99d0c12',
+    '13572da61edd181eb1ff024b4821ecf3ecb18a3e6364599b68c348d14bbd5a51',
+    'f8e2eaaad6733d26d3ce7af40f9dc740d9dd119150ba8e97b55835cec99d0c12',
+    '13572da61edd181eb1ff024b4821ecf3ecb18a3e6364599b68c348d14bbd5a51',
+    'f8e2eaaad6733d26d3ce7af40f9dc740d9dd119150ba8e97b55835cec99d0c12',
+)
+
 def verify(pair):
-    baseline={}
+    """Report 037 two-input protocol v1. Check meaning, not which engine won."""
+    if not __debug__:
+        raise RuntimeError('Run validation without python -O')
+    assert len(pair)==2
     for forced,(power,samples) in enumerate(pair):
-        assert len(power)==(24 if forced else 18)
+        methods=['Cold','Ordinary','Prefix','Standing'] if forced else ['Standing','Ordinary','Prefix']
+        plan=[(m,t,i) for t in (1,2,0) for m in (methods[::-1] if t==2 else methods) for i in range(8)]
+        assert [(m,t,i) for m,t,i,*_ in samples]==plan,'missing, reordered or duplicate session'
+        assert len(power)==6*len(methods)
         for m,t,i,sha,cells in samples:
-            assert baseline.setdefault(i,sha)==sha
-            if not t:continue
+            assert sha==SOURCES[i] and cells,(m,t,i,'unexpected program or edit')
+            if not t:continue  # reference checking adds calls to validation runs
             for ms,g in cells:
-                assert sum(k=='matched' for k,*_ in g)==forced
+                where=(m,t,i)
+                def interval(name,lane=None):
+                    hits=[(x,x+d) for k,x,d,a in g if k==name and (lane is None or lane==a)]
+                    assert len(hits)==1 and hits[0][0]<=hits[0][1],(where,name,hits)
+                    return hits[0]
+                _,prepared=interval('c9$')
+                start,end=interval('b0e',0) if m in ('Cold','Ordinary') else interval('bZ$',1)
+                result,_=interval('djn')
+                if forced:
+                    left,right=interval('matched')
+                    assert prepared<=left<=start<=end<=right<=result,(where,'answer timer crosses phases')
+                    assert 0<right-left<=ms,(where,'invalid answer duration')
+                else:
+                    assert not any(k=='matched' for k,*_ in g)
+                    assert prepared<=start<=end<=result,where
                 paths=[k for k,*_ in g if k in ('whole','pieces')]
-                if i:
-                    expected='whole' if forced or m!='Ordinary' else 'pieces'
-                    assert paths==([expected] if i<=4 else []),(m,t,i,paths)
-                if forced:assert all(k!='pieces' for k,*_ in g)
+                expected='whole' if forced or m!='Ordinary' else 'pieces'
+                assert paths==([expected] if i<=4 else []),(where,'request path changed',paths)
+                assert all(a=='no analysis of these statics' for k,_,_,a in g if k=='whole'),where
+
 def lines(data,key,indices):
     methods={}
     for m in ['Cold','Ordinary','Prefix','Standing']:

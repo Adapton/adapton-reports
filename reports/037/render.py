@@ -214,6 +214,8 @@ cross_fields.update(face_fields)
 cross_charts.extend(face_charts)
 import phase_cost
 cross_charts.extend(phase_cost.charts())
+import startup_cost
+cross_charts.extend(startup_cost.charts())
 long_charts.extend((n,Path(n+'.svg').read_text().strip()) for n in ['timers','requests'])
 cross_fields['VISIBLE'] = table(['Program','Fresh B','Fresh A','DefStatics B','DefStatics A','Sustained','Audited edits'],visible_rows)
 cross_fields['LAYOUT'] = table(['Schedule at K0','Trie','Initial B','Median A','A by order','Sustained','Measured 7','Model 100'],layout_rows)
@@ -305,7 +307,7 @@ for name, chart in long_charts + [('nested', nested_svg), ('swap', svg), ('spars
 html = re.sub(r'(<div class="sourceCode"[^>]*><pre class="sourceCode javascript".*?</div>)\s*(<blockquote>.*?</blockquote>)',
               r'<div class="listing">\1\2</div>', html, flags=re.S)
 
-for key in crossover.SHAPES+['face'+shape for shape in crossover.SHAPES]+['controlmatched','controlcell','primer','chunkprefix','chunkstanding','layoutprefix','layoutstanding','visible']:
+for key in crossover.SHAPES+['face'+shape for shape in crossover.SHAPES]+['initprefix','initstanding','inittags','controlmatched','controlcell','primer','chunkprefix','chunkstanding','layoutprefix','layoutstanding','visible']:
     group = [svg for name,svg in cross_charts if name.startswith('cost-'+key+'-')]
     if group:
         assert all(html.count(svg)==1 for svg in group)

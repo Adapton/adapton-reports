@@ -183,6 +183,7 @@ show(1)
 </ol>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 455" role="img" aria-labelledby="requests-title"><title id="requests-title">How the evaluator gets a program</title><rect width="600" height="455" fill="#fbfaf5"/><g font-family="system-ui,sans-serif" text-anchor="middle" fill="#16323a"><text x="300" y="30" font-size="20" font-weight="700">How the evaluator gets a program</text><rect x="16.0" y="48" width="568.0" height="56" rx="8" fill="#caefe4"/><text x="300.0" y="70" font-size="17" font-weight="700">Static answer</text><text x="300.0" y="91" font-size="15">Elaborated program, type information and probe targets</text><path d="M300.0,104v19l-5,-6m5,6l5,-6" fill="none" stroke="#476265" stroke-width="2"/><rect x="16.0" y="127" width="568.0" height="56" rx="8" fill="#d9e9fc"/><text x="300.0" y="149" font-size="17" font-weight="700">EvalSplit checks identity</text><text x="300.0" y="170" font-size="15">Does this answer belong to its cached DefStatics analysis?</text><path d="M156.0,183v19l-5,-6m5,6l5,-6" fill="none" stroke="#476265" stroke-width="2"/><rect x="16.0" y="206" width="280.0" height="56" rx="8" fill="#caefe4"/><text x="156.0" y="228" font-size="17" font-weight="700">Yes · ordinary DefStatics</text><text x="156.0" y="249" font-size="15">Use the cached pieces</text><path d="M444.0,183v19l-5,-6m5,6l5,-6" fill="none" stroke="#476265" stroke-width="2"/><rect x="304.0" y="206" width="280.0" height="56" rx="8" fill="#fae4d6"/><text x="444.0" y="228" font-size="17" font-weight="700">No · shared Adapton</text><text x="444.0" y="249" font-size="15">Use the whole program</text><path d="M156.0,262v19l-5,-6m5,6l5,-6" fill="none" stroke="#476265" stroke-width="2"/><rect x="16.0" y="285" width="280.0" height="56" rx="8" fill="#caefe4"/><text x="156.0" y="307" font-size="17" font-weight="700">Encode changed pieces</text><text x="156.0" y="328" font-size="15">Reuse unchanged bytes</text><path d="M444.0,262v19l-5,-6m5,6l5,-6" fill="none" stroke="#476265" stroke-width="2"/><rect x="304.0" y="285" width="280.0" height="56" rx="8" fill="#fae4d6"/><text x="444.0" y="307" font-size="17" font-weight="700">Encode the whole piece</text><text x="444.0" y="328" font-size="15">When the cached piece changes</text><path d="M300.0,341v19l-5,-6m5,6l5,-6" fill="none" stroke="#476265" stroke-width="2"/><rect x="16.0" y="364" width="568.0" height="56" rx="8" fill="#e6eceb"/><text x="300.0" y="386" font-size="17" font-weight="700">Queue the request</text><text x="300.0" y="407" font-size="15">The worker runs separately. Undo and redo can skip this path.</text></g></svg>
 <p><a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/util/EvalSplit.re#L797-L810">EvalSplit</a> looks for a cached DefStatics analysis whose merged type information and elaboration are the same objects as the returned answer. A matching analysis lets Hazel reuse encoded pieces. If the match fails, Hazel <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/util/EvalSplit.re#L879-L889">falls back to a whole program</a>. Equal types alone do not satisfy this identity check.</p>
+<p><a href="#why-does-the-graph-cost-more-to-start">Startup experiments</a> use the matched answer clock and vary the loop partition or the construction of graph names. They add 42 sessions in six batches. Each batch runs its settings in forward and reverse order plus one separate validation per setting. We reuse the reference Fresh and DefStatics results. The tag experiment includes new interleaved controls for both schedules.</p>
 <p>The phase study adds two replays. First we trace the usual request path for Standing shared, ordinary DefStatics and Prefix shared. Then we force the existing whole-program fallback for the visible cell, running Fresh, ordinary DefStatics, Prefix shared and Standing shared. This second replay records the direct answer timer <strong>before</strong> the request, as well as the surrounding cell timer. We reverse each order and validate each method separately against Fresh. These 21 sessions use one 400-definition input. The other seven inputs have whole-cell measurements only. Timing calls can perturb small differences.</p>
 <h3 id="what-is-the-same-in-each-run">What is the same in each run?</h3>
 <p>We open a fresh Chromium editor on a generated program with 400 definitions. Each method gets the same text, cursor movement and edits. In the eight-program study we time the <strong>whole visible cell</strong> from entry to return, including preparation of the editor’s completion data, checking, diagnostic collection and the elaborated program. Elaboration adds the information needed to interpret the code. The timer excludes the hidden cell, typing delay and paint. The <a href="#when-does-the-hybrid-checker-pull-ahead-with-faster-paste">browser replay</a> measures a different interval through the next frame.</p>
@@ -831,6 +832,851 @@ show(1)
 </g>
 </g></svg></div>
 <p>Compare <a href="#pt-facetwo-digits-1">one digit under the normal policy</a> with <a href="#pt-controlcell-digits-1">one digit under the control</a>. Ordinary DefStatics goes from 4.80 to 11.35 ms per digit. Standing shared stays at 10.35 ms. The separate normal-path trace above measured a similar 4.75 and 10.85 ms. Forcing the fallback removes a real advantage of today’s DefStatics integration. This control helps explain the gap. It is neither an estimate of current editor performance nor a proposal to turn off piece reuse.</p>
+<h3 id="why-does-the-graph-cost-more-to-start">Why does the graph cost more to start?</h3>
+<p>At <a href="#pt-controlmatched-mixed-0">edit zero</a>, the two-input program costs 29.55 ms for ordinary DefStatics, 57.05 for Standing shared and 66.80 for Prefix shared. Those times end before evaluator request preparation. The encoding difference cannot explain the startup premium.</p>
+<p>We instrumented the same initial demand in two stages. First we timed the functions that check a definition and maintain its dependencies. Then we timed input creation, schedule construction and the first traversal around those functions. Each row below is one complete initialization in the second probe. All columns are disjoint and in ms. The phase timings include instrumentation overhead, so use the original plot when comparing engines.</p>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th>Schedule and order</th>
+<th style="text-align: right;">Inputs and names</th>
+<th style="text-align: right;">Build schedule</th>
+<th style="text-align: right;">Definition steps</th>
+<th style="text-align: right;">Other traversal</th>
+<th style="text-align: right;">Remaining work</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Schedule and order">Prefix 1</td>
+<td data-label="Inputs and names" style="text-align: right;">8.8</td>
+<td data-label="Build schedule" style="text-align: right;">20.2</td>
+<td data-label="Definition steps" style="text-align: right;">25.2</td>
+<td data-label="Other traversal" style="text-align: right;">2.7</td>
+<td data-label="Remaining work" style="text-align: right;">7.8</td>
+<td data-label="Total" style="text-align: right;">64.7</td>
+</tr>
+<tr class="even">
+<td data-label="Schedule and order">Prefix 2</td>
+<td data-label="Inputs and names" style="text-align: right;">8.5</td>
+<td data-label="Build schedule" style="text-align: right;">19.2</td>
+<td data-label="Definition steps" style="text-align: right;">25.6</td>
+<td data-label="Other traversal" style="text-align: right;">2.7</td>
+<td data-label="Remaining work" style="text-align: right;">7.7</td>
+<td data-label="Total" style="text-align: right;">63.7</td>
+</tr>
+<tr class="odd">
+<td data-label="Schedule and order">Standing 1</td>
+<td data-label="Inputs and names" style="text-align: right;">13.6</td>
+<td data-label="Build schedule" style="text-align: right;">10.6</td>
+<td data-label="Definition steps" style="text-align: right;">25.2</td>
+<td data-label="Other traversal" style="text-align: right;">2.6</td>
+<td data-label="Remaining work" style="text-align: right;">7.4</td>
+<td data-label="Total" style="text-align: right;">59.4</td>
+</tr>
+<tr class="even">
+<td data-label="Schedule and order">Standing 2</td>
+<td data-label="Inputs and names" style="text-align: right;">11.7</td>
+<td data-label="Build schedule" style="text-align: right;">13.2</td>
+<td data-label="Definition steps" style="text-align: right;">27.0</td>
+<td data-label="Other traversal" style="text-align: right;">1.7</td>
+<td data-label="Remaining work" style="text-align: right;">8.3</td>
+<td data-label="Total" style="text-align: right;">61.9</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/loop.ml#L80-L102">loop implementation</a> allocates a destination for each step and a thunk for each chunk. Prefix also builds a tree over the chunks. Standing registers listeners. Input construction includes the Hazel adapter’s per-definition cells and names. The definition steps include lookup, checking and index maintenance. Remaining work includes finding the spine of definitions and finishing the answer. These measurements point to construction as a useful first target. The rows alone cannot assign a particular fraction of the gap to the library.</p>
+<h3 id="can-we-buy-a-cheaper-first-answer-with-larger-chunks">Can we buy a cheaper first answer with larger chunks?</h3>
+<p>All lines below time the <a href="#pt-controlmatched-mixed-0">same static answer</a>. Keep the name index at D9 with one bit per hop. Compare three loop partitions. The shared line uses K0, one chunk per definition. K3 uses symbol levels to choose boundaries, with about eight definitions per chunk in expectation. The <strong>edges</strong> experiment uses four singletons at each end and 49 chunks of eight in the middle, 57 chunks altogether. It favors this particular trace. The edited literal, its copy and the reader at 399 all fall in singleton chunks. A middle edit could have very different costs.</p>
+<p><strong>Prefix</strong></p>
+<div class="models37"><span class="anchor" id="pt-initprefix-digits-0"></span><span class="anchor" id="pt-initprefix-digits-1"></span><span class="anchor" id="pt-initprefix-digits-2"></span><span class="anchor" id="pt-initprefix-digits-3"></span><span class="anchor" id="pt-initprefix-digits-4"></span><span class="anchor" id="pt-initprefix-digits-5"></span><span class="anchor" id="pt-initprefix-digits-6"></span><span class="anchor" id="pt-initprefix-digits-7"></span><span class="anchor" id="pt-initprefix-digits-8"></span><span class="anchor" id="pt-initprefix-digits-9"></span><span class="anchor" id="pt-initprefix-digits-10"></span><span class="anchor" id="pt-initprefix-type-0"></span><span class="anchor" id="pt-initprefix-type-1"></span><span class="anchor" id="pt-initprefix-type-2"></span><span class="anchor" id="pt-initprefix-type-3"></span><span class="anchor" id="pt-initprefix-type-4"></span><span class="anchor" id="pt-initprefix-type-5"></span><span class="anchor" id="pt-initprefix-type-6"></span><span class="anchor" id="pt-initprefix-type-7"></span><span class="anchor" id="pt-initprefix-type-8"></span><span class="anchor" id="pt-initprefix-type-9"></span><span class="anchor" id="pt-initprefix-type-10"></span><span class="anchor" id="pt-initprefix-mixed-0"></span><span class="anchor" id="pt-initprefix-mixed-1"></span><span class="anchor" id="pt-initprefix-mixed-2"></span><span class="anchor" id="pt-initprefix-mixed-3"></span><span class="anchor" id="pt-initprefix-mixed-4"></span><span class="anchor" id="pt-initprefix-mixed-5"></span><span class="anchor" id="pt-initprefix-mixed-6"></span><span class="anchor" id="pt-initprefix-mixed-7"></span><span class="anchor" id="pt-initprefix-mixed-8"></span><span class="anchor" id="pt-initprefix-mixed-9"></span><span class="anchor" id="pt-initprefix-mixed-10"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 549" role="img" aria-labelledby="cost-initprefix-digits-title" data-model="cost-initprefix-digits">
+<title id="cost-initprefix-digits-title">Same type. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="549" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Same type</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >80</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >160</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >240</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >320</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="34.3999999985" data-a="27.3499999978">
+<path d="M68,261.855L529,85.789" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="261.855" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >34.40</text>
+<text x="389" y="393" text-anchor="end" >27.35</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="29.5499999970" data-a="2.1000000015">
+<path d="M68,264.977L529,251.458" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.977" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >29.55</text>
+<text x="389" y="424" text-anchor="end" >2.10</text>
+<text x="536" y="424" text-anchor="end" >0</text>
+</g>
+<g data-engine="PrefixShared" data-b="66.7999999970" data-a="1.5000000037">
+<path d="M68,240.998L529,231.341" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<circle cx="68" cy="240.998" r="4" fill="#94366a"/>
+<path d="M20,450h29" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<text x="58" y="455" text-anchor="start" font-size="13" fill="#94366a" font-weight="600">Prefix shared</text>
+<text x="264" y="455" text-anchor="end" >66.80</text>
+<text x="389" y="455" text-anchor="end" >1.50</text>
+<text x="536" y="455" text-anchor="end" >2</text>
+</g>
+<g data-engine="PrefixK3" data-b="53.5999999978" data-a="24.0499999970">
+<path d="M68,249.495L529,94.673" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<circle cx="68" cy="249.495" r="4" fill="#965628"/>
+<path d="M20,481h29" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<text x="58" y="486" text-anchor="start" font-size="16" fill="#965628" font-weight="600">Prefix K3</text>
+<text x="264" y="486" text-anchor="end" >53.60</text>
+<text x="389" y="486" text-anchor="end" >24.05</text>
+<text x="536" y="486" text-anchor="end" >6</text>
+</g>
+<g data-engine="PrefixEdge" data-b="52.2500000000" data-a="1.7499999963">
+<path d="M68,250.364L529,239.098" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<circle cx="68" cy="250.364" r="4" fill="#6f458a"/>
+<path d="M20,512h29" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<text x="58" y="517" text-anchor="start" font-size="13" fill="#6f458a" font-weight="600">Prefix edges</text>
+<text x="264" y="517" text-anchor="end" >52.25</text>
+<text x="389" y="517" text-anchor="end" >1.75</text>
+<text x="536" y="517" text-anchor="end" >1</text>
+</g>
+</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 549" role="img" aria-labelledby="cost-initprefix-type-title" data-model="cost-initprefix-type">
+<title id="cost-initprefix-type-title">Type changes. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="549" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Type changes</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >80</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >160</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >240</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >320</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="34.3999999985" data-a="25.2000000030">
+<path d="M68,261.855L529,99.630" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="261.855" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >34.40</text>
+<text x="389" y="393" text-anchor="end" >25.20</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="29.5499999970" data-a="4.8000000007">
+<path d="M68,264.977L529,234.077" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.977" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >29.55</text>
+<text x="389" y="424" text-anchor="end" >4.80</text>
+<text x="536" y="424" text-anchor="end" >0</text>
+</g>
+<g data-engine="PrefixShared" data-b="66.7999999970" data-a="1.7500000000">
+<path d="M68,240.998L529,229.732" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<circle cx="68" cy="240.998" r="4" fill="#94366a"/>
+<path d="M20,450h29" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<text x="58" y="455" text-anchor="start" font-size="13" fill="#94366a" font-weight="600">Prefix shared</text>
+<text x="264" y="455" text-anchor="end" >66.80</text>
+<text x="389" y="455" text-anchor="end" >1.75</text>
+<text x="536" y="455" text-anchor="end" >2</text>
+</g>
+<g data-engine="PrefixK3" data-b="53.5999999978" data-a="26.1500000022">
+<path d="M68,249.495L529,81.154" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<circle cx="68" cy="249.495" r="4" fill="#965628"/>
+<path d="M20,481h29" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<text x="58" y="486" text-anchor="start" font-size="16" fill="#965628" font-weight="600">Prefix K3</text>
+<text x="264" y="486" text-anchor="end" >53.60</text>
+<text x="389" y="486" text-anchor="end" >26.15</text>
+<text x="536" y="486" text-anchor="end" >never</text>
+</g>
+<g data-engine="PrefixEdge" data-b="52.2500000000" data-a="1.6500000022">
+<path d="M68,250.364L529,239.742" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<circle cx="68" cy="250.364" r="4" fill="#6f458a"/>
+<path d="M20,512h29" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<text x="58" y="517" text-anchor="start" font-size="13" fill="#6f458a" font-weight="600">Prefix edges</text>
+<text x="264" y="517" text-anchor="end" >52.25</text>
+<text x="389" y="517" text-anchor="end" >1.65</text>
+<text x="536" y="517" text-anchor="end" >1</text>
+</g>
+</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 549" role="img" aria-labelledby="cost-initprefix-mixed-title" data-model="cost-initprefix-mixed">
+<title id="cost-initprefix-mixed-title">All seven edits. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="549" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">All seven edits</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >80</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >160</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >240</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >320</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="34.3999999985" data-a="26.2000000030">
+<path d="M68,261.855L529,93.192" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="261.855" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >34.40</text>
+<text x="389" y="393" text-anchor="end" >26.20</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="29.5499999970" data-a="4.1500000022">
+<path d="M68,264.977L529,238.262" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.977" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >29.55</text>
+<text x="389" y="424" text-anchor="end" >4.15</text>
+<text x="536" y="424" text-anchor="end" >0</text>
+</g>
+<g data-engine="PrefixShared" data-b="66.7999999970" data-a="1.6500000022">
+<path d="M68,240.998L529,230.376" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<circle cx="68" cy="240.998" r="4" fill="#94366a"/>
+<path d="M20,450h29" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<text x="58" y="455" text-anchor="start" font-size="13" fill="#94366a" font-weight="600">Prefix shared</text>
+<text x="264" y="455" text-anchor="end" >66.80</text>
+<text x="389" y="455" text-anchor="end" >1.65</text>
+<text x="536" y="455" text-anchor="end" >2</text>
+</g>
+<g data-engine="PrefixK3" data-b="53.5999999978" data-a="25.1000000015">
+<path d="M68,249.495L529,87.914" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<circle cx="68" cy="249.495" r="4" fill="#965628"/>
+<path d="M20,481h29" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<text x="58" y="486" text-anchor="start" font-size="16" fill="#965628" font-weight="600">Prefix K3</text>
+<text x="264" y="486" text-anchor="end" >53.60</text>
+<text x="389" y="486" text-anchor="end" >25.10</text>
+<text x="536" y="486" text-anchor="end" >18</text>
+</g>
+<g data-engine="PrefixEdge" data-b="52.2500000000" data-a="1.6500000022">
+<path d="M68,250.364L529,239.742" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<circle cx="68" cy="250.364" r="4" fill="#6f458a"/>
+<path d="M20,512h29" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<text x="58" y="517" text-anchor="start" font-size="13" fill="#6f458a" font-weight="600">Prefix edges</text>
+<text x="264" y="517" text-anchor="end" >52.25</text>
+<text x="389" y="517" text-anchor="end" >1.65</text>
+<text x="536" y="517" text-anchor="end" >1</text>
+</g>
+</g></svg></div>
+<p><strong>Standing</strong></p>
+<div class="models37"><span class="anchor" id="pt-initstanding-digits-0"></span><span class="anchor" id="pt-initstanding-digits-1"></span><span class="anchor" id="pt-initstanding-digits-2"></span><span class="anchor" id="pt-initstanding-digits-3"></span><span class="anchor" id="pt-initstanding-digits-4"></span><span class="anchor" id="pt-initstanding-digits-5"></span><span class="anchor" id="pt-initstanding-digits-6"></span><span class="anchor" id="pt-initstanding-digits-7"></span><span class="anchor" id="pt-initstanding-digits-8"></span><span class="anchor" id="pt-initstanding-digits-9"></span><span class="anchor" id="pt-initstanding-digits-10"></span><span class="anchor" id="pt-initstanding-type-0"></span><span class="anchor" id="pt-initstanding-type-1"></span><span class="anchor" id="pt-initstanding-type-2"></span><span class="anchor" id="pt-initstanding-type-3"></span><span class="anchor" id="pt-initstanding-type-4"></span><span class="anchor" id="pt-initstanding-type-5"></span><span class="anchor" id="pt-initstanding-type-6"></span><span class="anchor" id="pt-initstanding-type-7"></span><span class="anchor" id="pt-initstanding-type-8"></span><span class="anchor" id="pt-initstanding-type-9"></span><span class="anchor" id="pt-initstanding-type-10"></span><span class="anchor" id="pt-initstanding-mixed-0"></span><span class="anchor" id="pt-initstanding-mixed-1"></span><span class="anchor" id="pt-initstanding-mixed-2"></span><span class="anchor" id="pt-initstanding-mixed-3"></span><span class="anchor" id="pt-initstanding-mixed-4"></span><span class="anchor" id="pt-initstanding-mixed-5"></span><span class="anchor" id="pt-initstanding-mixed-6"></span><span class="anchor" id="pt-initstanding-mixed-7"></span><span class="anchor" id="pt-initstanding-mixed-8"></span><span class="anchor" id="pt-initstanding-mixed-9"></span><span class="anchor" id="pt-initstanding-mixed-10"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 549" role="img" aria-labelledby="cost-initstanding-digits-title" data-model="cost-initstanding-digits">
+<title id="cost-initstanding-digits-title">Same type. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="549" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Same type</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >80</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >160</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >240</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >320</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="34.3999999985" data-a="27.3499999978">
+<path d="M68,261.855L529,85.789" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="261.855" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >34.40</text>
+<text x="389" y="393" text-anchor="end" >27.35</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="29.5499999970" data-a="2.1000000015">
+<path d="M68,264.977L529,251.458" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.977" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >29.55</text>
+<text x="389" y="424" text-anchor="end" >2.10</text>
+<text x="536" y="424" text-anchor="end" >0</text>
+</g>
+<g data-engine="StandingShared" data-b="57.0500000045" data-a="1.4500000030">
+<path d="M68,247.274L529,237.940" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<circle cx="68" cy="247.274" r="4" fill="#725616"/>
+<path d="M20,450h29" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<text x="58" y="455" text-anchor="start" font-size="13" fill="#725616" font-weight="600">Standing shared</text>
+<text x="264" y="455" text-anchor="end" >57.05</text>
+<text x="389" y="455" text-anchor="end" >1.45</text>
+<text x="536" y="455" text-anchor="end" >1</text>
+</g>
+<g data-engine="StandingK3" data-b="51.7499999963" data-a="12.7500000000">
+<path d="M68,250.686L529,168.608" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<circle cx="68" cy="250.686" r="4" fill="#965628"/>
+<path d="M20,481h29" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<text x="58" y="486" text-anchor="start" font-size="16" fill="#965628" font-weight="600">Standing K3</text>
+<text x="264" y="486" text-anchor="end" >51.75</text>
+<text x="389" y="486" text-anchor="end" >12.75</text>
+<text x="536" y="486" text-anchor="end" >2</text>
+</g>
+<g data-engine="StandingEdge" data-b="54.2500000037" data-a="1.4499999993">
+<path d="M68,249.077L529,239.742" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<circle cx="68" cy="249.077" r="4" fill="#6f458a"/>
+<path d="M20,512h29" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<text x="58" y="517" text-anchor="start" font-size="13" fill="#6f458a" font-weight="600">Standing edges</text>
+<text x="264" y="517" text-anchor="end" >54.25</text>
+<text x="389" y="517" text-anchor="end" >1.45</text>
+<text x="536" y="517" text-anchor="end" >1</text>
+</g>
+</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 549" role="img" aria-labelledby="cost-initstanding-type-title" data-model="cost-initstanding-type">
+<title id="cost-initstanding-type-title">Type changes. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="549" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Type changes</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >80</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >160</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >240</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >320</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="34.3999999985" data-a="25.2000000030">
+<path d="M68,261.855L529,99.630" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="261.855" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >34.40</text>
+<text x="389" y="393" text-anchor="end" >25.20</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="29.5499999970" data-a="4.8000000007">
+<path d="M68,264.977L529,234.077" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.977" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >29.55</text>
+<text x="389" y="424" text-anchor="end" >4.80</text>
+<text x="536" y="424" text-anchor="end" >0</text>
+</g>
+<g data-engine="StandingShared" data-b="57.0500000045" data-a="1.8500000015">
+<path d="M68,247.274L529,235.365" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<circle cx="68" cy="247.274" r="4" fill="#725616"/>
+<path d="M20,450h29" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<text x="58" y="455" text-anchor="start" font-size="13" fill="#725616" font-weight="600">Standing shared</text>
+<text x="264" y="455" text-anchor="end" >57.05</text>
+<text x="389" y="455" text-anchor="end" >1.85</text>
+<text x="536" y="455" text-anchor="end" >1</text>
+</g>
+<g data-engine="StandingK3" data-b="51.7499999963" data-a="25.9500000030">
+<path d="M68,250.686L529,83.633" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<circle cx="68" cy="250.686" r="4" fill="#965628"/>
+<path d="M20,481h29" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<text x="58" y="486" text-anchor="start" font-size="16" fill="#965628" font-weight="600">Standing K3</text>
+<text x="264" y="486" text-anchor="end" >51.75</text>
+<text x="389" y="486" text-anchor="end" >25.95</text>
+<text x="536" y="486" text-anchor="end" >never</text>
+</g>
+<g data-engine="StandingEdge" data-b="54.2500000037" data-a="1.6500000022">
+<path d="M68,249.077L529,238.455" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<circle cx="68" cy="249.077" r="4" fill="#6f458a"/>
+<path d="M20,512h29" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<text x="58" y="517" text-anchor="start" font-size="13" fill="#6f458a" font-weight="600">Standing edges</text>
+<text x="264" y="517" text-anchor="end" >54.25</text>
+<text x="389" y="517" text-anchor="end" >1.65</text>
+<text x="536" y="517" text-anchor="end" >1</text>
+</g>
+</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 549" role="img" aria-labelledby="cost-initstanding-mixed-title" data-model="cost-initstanding-mixed">
+<title id="cost-initstanding-mixed-title">All seven edits. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="549" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">All seven edits</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >80</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >160</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >240</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >320</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="34.3999999985" data-a="26.2000000030">
+<path d="M68,261.855L529,93.192" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="261.855" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >34.40</text>
+<text x="389" y="393" text-anchor="end" >26.20</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="29.5499999970" data-a="4.1500000022">
+<path d="M68,264.977L529,238.262" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.977" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >29.55</text>
+<text x="389" y="424" text-anchor="end" >4.15</text>
+<text x="536" y="424" text-anchor="end" >0</text>
+</g>
+<g data-engine="StandingShared" data-b="57.0500000045" data-a="1.7500000000">
+<path d="M68,247.274L529,236.008" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<circle cx="68" cy="247.274" r="4" fill="#725616"/>
+<path d="M20,450h29" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<text x="58" y="455" text-anchor="start" font-size="13" fill="#725616" font-weight="600">Standing shared</text>
+<text x="264" y="455" text-anchor="end" >57.05</text>
+<text x="389" y="455" text-anchor="end" >1.75</text>
+<text x="536" y="455" text-anchor="end" >1</text>
+</g>
+<g data-engine="StandingK3" data-b="51.7499999963" data-a="24.3000000007">
+<path d="M68,250.686L529,94.255" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<circle cx="68" cy="250.686" r="4" fill="#965628"/>
+<path d="M20,481h29" stroke="#965628" stroke-width="3.2" stroke-dasharray="4 4"/>
+<text x="58" y="486" text-anchor="start" font-size="16" fill="#965628" font-weight="600">Standing K3</text>
+<text x="264" y="486" text-anchor="end" >51.75</text>
+<text x="389" y="486" text-anchor="end" >24.30</text>
+<text x="536" y="486" text-anchor="end" >10</text>
+</g>
+<g data-engine="StandingEdge" data-b="54.2500000037" data-a="1.5999999978">
+<path d="M68,249.077L529,238.777" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<circle cx="68" cy="249.077" r="4" fill="#6f458a"/>
+<path d="M20,512h29" stroke="#6f458a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<text x="58" y="517" text-anchor="start" font-size="13" fill="#6f458a" font-weight="600">Standing edges</text>
+<text x="264" y="517" text-anchor="end" >54.25</text>
+<text x="389" y="517" text-anchor="end" >1.60</text>
+<text x="536" y="517" text-anchor="end" >1</text>
+</g>
+</g></svg></div>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th>Partition</th>
+<th style="text-align: right;">Initial</th>
+<th style="text-align: right;">Mixed repair</th>
+<th style="text-align: right;">Measured total through seven edits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Partition">Prefix K0</td>
+<td data-label="Initial" style="text-align: right;">66.80</td>
+<td data-label="Mixed repair" style="text-align: right;">1.65</td>
+<td data-label="Measured total through seven edits" style="text-align: right;">79.6 / 78.1</td>
+</tr>
+<tr class="even">
+<td data-label="Partition">Prefix K3</td>
+<td data-label="Initial" style="text-align: right;">53.60</td>
+<td data-label="Mixed repair" style="text-align: right;">25.10</td>
+<td data-label="Measured total through seven edits" style="text-align: right;">232.3 / 239.0</td>
+</tr>
+<tr class="odd">
+<td data-label="Partition">Prefix edges</td>
+<td data-label="Initial" style="text-align: right;">52.25</td>
+<td data-label="Mixed repair" style="text-align: right;">1.65</td>
+<td data-label="Measured total through seven edits" style="text-align: right;">66.0 / 63.0</td>
+</tr>
+<tr class="even">
+<td data-label="Partition">Standing K0</td>
+<td data-label="Initial" style="text-align: right;">57.05</td>
+<td data-label="Mixed repair" style="text-align: right;">1.75</td>
+<td data-label="Measured total through seven edits" style="text-align: right;">69.8 / 69.1</td>
+</tr>
+<tr class="odd">
+<td data-label="Partition">Standing K3</td>
+<td data-label="Initial" style="text-align: right;">51.75</td>
+<td data-label="Mixed repair" style="text-align: right;">24.30</td>
+<td data-label="Measured total through seven edits" style="text-align: right;">227.8 / 158.0</td>
+</tr>
+<tr class="even">
+<td data-label="Partition">Standing edges</td>
+<td data-label="Initial" style="text-align: right;">54.25</td>
+<td data-label="Mixed repair" style="text-align: right;">1.60</td>
+<td data-label="Measured total through seven edits" style="text-align: right;">63.7 / 69.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Larger chunks alone can be expensive during repair. Under K3 an invalidation can run an entire group and disturb its successors. See the <a href="#which-chunk-size-wins">earlier partition study</a> for examples of how far that work can travel. Both edge schedules project a first lead over ordinary DefStatics at edit 10. <a href="#pt-initprefix-mixed-10">Prefix</a> reaches 68.75 ms and <a href="#pt-initstanding-mixed-10">Standing</a> reaches 70.25 ms against 71.05 ms. DefStatics still wins both measured seven-edit sessions. A general policy would need to find useful boundaries without knowing which definition the student will edit next.</p>
+<h3 id="how-much-time-goes-into-names">How much time goes into names?</h3>
+<p>Each step has a name. The loop derives additional names for its value, its scheduled computation and, for Prefix, its tree node. <a href="https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/loop.ml#L35-L38">Loop naming</a> uses the same three text labels repeatedly. In a separate K0 probe we time calls to <a href="https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/symbol.ml#L100-L116">Symbol.make</a> across the entire first static answer. These calls occur inside several of the phases above. Do not add their cost to those rows.</p>
+<p>Prefix made 6,005 calls in each order, taking 29.3 and 31.5 ms in total. Standing made 4,805 calls, taking 25.2 and 24.6 ms. These figures include the cost of reading the clock around thousands of short calls. They identify a candidate for optimization. They do not estimate the time that a change would save.</p>
+<p>We then removed the symbol timers and tested one small change in the compiled browser adapter. On the lines labeled <strong>tags</strong>, the loop shares the text symbols for <code>step</code>, <code>value</code> and <code>node</code> within one visible update. It still constructs each derived name and uses K0. We ran Prefix shared, Prefix tags, Standing shared and Standing tags, then reversed the order. The shared lines in this plot are fresh controls from that batch.</p>
+<div class="models37"><span class="anchor" id="pt-inittags-digits-0"></span><span class="anchor" id="pt-inittags-digits-1"></span><span class="anchor" id="pt-inittags-digits-2"></span><span class="anchor" id="pt-inittags-digits-3"></span><span class="anchor" id="pt-inittags-digits-4"></span><span class="anchor" id="pt-inittags-digits-5"></span><span class="anchor" id="pt-inittags-digits-6"></span><span class="anchor" id="pt-inittags-digits-7"></span><span class="anchor" id="pt-inittags-digits-8"></span><span class="anchor" id="pt-inittags-digits-9"></span><span class="anchor" id="pt-inittags-digits-10"></span><span class="anchor" id="pt-inittags-type-0"></span><span class="anchor" id="pt-inittags-type-1"></span><span class="anchor" id="pt-inittags-type-2"></span><span class="anchor" id="pt-inittags-type-3"></span><span class="anchor" id="pt-inittags-type-4"></span><span class="anchor" id="pt-inittags-type-5"></span><span class="anchor" id="pt-inittags-type-6"></span><span class="anchor" id="pt-inittags-type-7"></span><span class="anchor" id="pt-inittags-type-8"></span><span class="anchor" id="pt-inittags-type-9"></span><span class="anchor" id="pt-inittags-type-10"></span><span class="anchor" id="pt-inittags-mixed-0"></span><span class="anchor" id="pt-inittags-mixed-1"></span><span class="anchor" id="pt-inittags-mixed-2"></span><span class="anchor" id="pt-inittags-mixed-3"></span><span class="anchor" id="pt-inittags-mixed-4"></span><span class="anchor" id="pt-inittags-mixed-5"></span><span class="anchor" id="pt-inittags-mixed-6"></span><span class="anchor" id="pt-inittags-mixed-7"></span><span class="anchor" id="pt-inittags-mixed-8"></span><span class="anchor" id="pt-inittags-mixed-9"></span><span class="anchor" id="pt-inittags-mixed-10"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 580" role="img" aria-labelledby="cost-inittags-digits-title" data-model="cost-inittags-digits">
+<title id="cost-inittags-digits-title">Same type. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="580" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Same type</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >80</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >160</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >240</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >320</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="34.3999999985" data-a="27.3499999978">
+<path d="M68,261.855L529,85.789" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="261.855" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >34.40</text>
+<text x="389" y="393" text-anchor="end" >27.35</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="29.5499999970" data-a="2.1000000015">
+<path d="M68,264.977L529,251.458" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.977" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >29.55</text>
+<text x="389" y="424" text-anchor="end" >2.10</text>
+<text x="536" y="424" text-anchor="end" >0</text>
+</g>
+<g data-engine="PrefixShared" data-b="64.5000000000" data-a="1.7999999970">
+<path d="M68,242.478L529,230.891" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<circle cx="68" cy="242.478" r="4" fill="#94366a"/>
+<path d="M20,450h29" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<text x="58" y="455" text-anchor="start" font-size="13" fill="#94366a" font-weight="600">Prefix shared</text>
+<text x="264" y="455" text-anchor="end" >64.50</text>
+<text x="389" y="455" text-anchor="end" >1.80</text>
+<text x="536" y="455" text-anchor="end" >2</text>
+</g>
+<g data-engine="PrefixTagged" data-b="65.1500000022" data-a="1.7999999970">
+<path d="M68,242.060L529,230.472" stroke="#3c7231" stroke-width="3.2" stroke-dasharray="3 3"/>
+<circle cx="68" cy="242.060" r="4" fill="#3c7231"/>
+<path d="M20,481h29" stroke="#3c7231" stroke-width="3.2" stroke-dasharray="3 3"/>
+<text x="58" y="486" text-anchor="start" font-size="13" fill="#3c7231" font-weight="600">Prefix tags</text>
+<text x="264" y="486" text-anchor="end" >65.15</text>
+<text x="389" y="486" text-anchor="end" >1.80</text>
+<text x="536" y="486" text-anchor="end" >2</text>
+</g>
+<g data-engine="StandingShared" data-b="59.6000000015" data-a="1.8999999985">
+<path d="M68,245.632L529,233.401" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<circle cx="68" cy="245.632" r="4" fill="#725616"/>
+<path d="M20,512h29" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<text x="58" y="517" text-anchor="start" font-size="13" fill="#725616" font-weight="600">Standing shared</text>
+<text x="264" y="517" text-anchor="end" >59.60</text>
+<text x="389" y="517" text-anchor="end" >1.90</text>
+<text x="536" y="517" text-anchor="end" >1</text>
+</g>
+<g data-engine="StandingTagged" data-b="55.6000000015" data-a="1.5999999978">
+<path d="M68,248.207L529,237.908" stroke="#94366a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<circle cx="68" cy="248.207" r="4" fill="#94366a"/>
+<path d="M20,543h29" stroke="#94366a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<text x="58" y="548" text-anchor="start" font-size="13" fill="#94366a" font-weight="600">Standing tags</text>
+<text x="264" y="548" text-anchor="end" >55.60</text>
+<text x="389" y="548" text-anchor="end" >1.60</text>
+<text x="536" y="548" text-anchor="end" >1</text>
+</g>
+</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 580" role="img" aria-labelledby="cost-inittags-type-title" data-model="cost-inittags-type">
+<title id="cost-inittags-type-title">Type changes. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="580" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Type changes</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >80</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >160</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >240</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >320</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="34.3999999985" data-a="25.2000000030">
+<path d="M68,261.855L529,99.630" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="261.855" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >34.40</text>
+<text x="389" y="393" text-anchor="end" >25.20</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="29.5499999970" data-a="4.8000000007">
+<path d="M68,264.977L529,234.077" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.977" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >29.55</text>
+<text x="389" y="424" text-anchor="end" >4.80</text>
+<text x="536" y="424" text-anchor="end" >0</text>
+</g>
+<g data-engine="PrefixShared" data-b="64.5000000000" data-a="1.6000000015">
+<path d="M68,242.478L529,232.178" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<circle cx="68" cy="242.478" r="4" fill="#94366a"/>
+<path d="M20,450h29" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<text x="58" y="455" text-anchor="start" font-size="13" fill="#94366a" font-weight="600">Prefix shared</text>
+<text x="264" y="455" text-anchor="end" >64.50</text>
+<text x="389" y="455" text-anchor="end" >1.60</text>
+<text x="536" y="455" text-anchor="end" >2</text>
+</g>
+<g data-engine="PrefixTagged" data-b="65.1500000022" data-a="1.6000000015">
+<path d="M68,242.060L529,231.760" stroke="#3c7231" stroke-width="3.2" stroke-dasharray="3 3"/>
+<circle cx="68" cy="242.060" r="4" fill="#3c7231"/>
+<path d="M20,481h29" stroke="#3c7231" stroke-width="3.2" stroke-dasharray="3 3"/>
+<text x="58" y="486" text-anchor="start" font-size="13" fill="#3c7231" font-weight="600">Prefix tags</text>
+<text x="264" y="486" text-anchor="end" >65.15</text>
+<text x="389" y="486" text-anchor="end" >1.60</text>
+<text x="536" y="486" text-anchor="end" >2</text>
+</g>
+<g data-engine="StandingShared" data-b="59.6000000015" data-a="1.7999999970">
+<path d="M68,245.632L529,234.045" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<circle cx="68" cy="245.632" r="4" fill="#725616"/>
+<path d="M20,512h29" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<text x="58" y="517" text-anchor="start" font-size="13" fill="#725616" font-weight="600">Standing shared</text>
+<text x="264" y="517" text-anchor="end" >59.60</text>
+<text x="389" y="517" text-anchor="end" >1.80</text>
+<text x="536" y="517" text-anchor="end" >2</text>
+</g>
+<g data-engine="StandingTagged" data-b="55.6000000015" data-a="1.5500000007">
+<path d="M68,248.207L529,238.229" stroke="#94366a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<circle cx="68" cy="248.207" r="4" fill="#94366a"/>
+<path d="M20,543h29" stroke="#94366a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<text x="58" y="548" text-anchor="start" font-size="13" fill="#94366a" font-weight="600">Standing tags</text>
+<text x="264" y="548" text-anchor="end" >55.60</text>
+<text x="389" y="548" text-anchor="end" >1.55</text>
+<text x="536" y="548" text-anchor="end" >1</text>
+</g>
+</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 580" role="img" aria-labelledby="cost-inittags-mixed-title" data-model="cost-inittags-mixed">
+<title id="cost-inittags-mixed-title">All seven edits. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="580" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">All seven edits</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >80</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >160</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >240</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >320</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="34.3999999985" data-a="26.2000000030">
+<path d="M68,261.855L529,93.192" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="261.855" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >34.40</text>
+<text x="389" y="393" text-anchor="end" >26.20</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="29.5499999970" data-a="4.1500000022">
+<path d="M68,264.977L529,238.262" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.977" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >29.55</text>
+<text x="389" y="424" text-anchor="end" >4.15</text>
+<text x="536" y="424" text-anchor="end" >0</text>
+</g>
+<g data-engine="PrefixShared" data-b="64.5000000000" data-a="1.6000000015">
+<path d="M68,242.478L529,232.178" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<circle cx="68" cy="242.478" r="4" fill="#94366a"/>
+<path d="M20,450h29" stroke="#94366a" stroke-width="3.2" stroke-dasharray="4 3"/>
+<text x="58" y="455" text-anchor="start" font-size="13" fill="#94366a" font-weight="600">Prefix shared</text>
+<text x="264" y="455" text-anchor="end" >64.50</text>
+<text x="389" y="455" text-anchor="end" >1.60</text>
+<text x="536" y="455" text-anchor="end" >2</text>
+</g>
+<g data-engine="PrefixTagged" data-b="65.1500000022" data-a="1.6000000015">
+<path d="M68,242.060L529,231.760" stroke="#3c7231" stroke-width="3.2" stroke-dasharray="3 3"/>
+<circle cx="68" cy="242.060" r="4" fill="#3c7231"/>
+<path d="M20,481h29" stroke="#3c7231" stroke-width="3.2" stroke-dasharray="3 3"/>
+<text x="58" y="486" text-anchor="start" font-size="13" fill="#3c7231" font-weight="600">Prefix tags</text>
+<text x="264" y="486" text-anchor="end" >65.15</text>
+<text x="389" y="486" text-anchor="end" >1.60</text>
+<text x="536" y="486" text-anchor="end" >2</text>
+</g>
+<g data-engine="StandingShared" data-b="59.6000000015" data-a="1.7999999970">
+<path d="M68,245.632L529,234.045" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<circle cx="68" cy="245.632" r="4" fill="#725616"/>
+<path d="M20,512h29" stroke="#725616" stroke-width="3.2" stroke-dasharray="12 3"/>
+<text x="58" y="517" text-anchor="start" font-size="13" fill="#725616" font-weight="600">Standing shared</text>
+<text x="264" y="517" text-anchor="end" >59.60</text>
+<text x="389" y="517" text-anchor="end" >1.80</text>
+<text x="536" y="517" text-anchor="end" >2</text>
+</g>
+<g data-engine="StandingTagged" data-b="55.6000000015" data-a="1.5999999978">
+<path d="M68,248.207L529,237.908" stroke="#94366a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<circle cx="68" cy="248.207" r="4" fill="#94366a"/>
+<path d="M20,543h29" stroke="#94366a" stroke-width="3.2" stroke-dasharray="10 3"/>
+<text x="58" y="548" text-anchor="start" font-size="13" fill="#94366a" font-weight="600">Standing tags</text>
+<text x="264" y="548" text-anchor="end" >55.60</text>
+<text x="389" y="548" text-anchor="end" >1.60</text>
+<text x="536" y="548" text-anchor="end" >1</text>
+</g>
+</g></svg></div>
+<p>At <a href="#pt-inittags-mixed-0">edit zero</a>, Standing falls from 59.60 to 55.60 ms. The paired initial runs are 58.0 versus 54.8 and 61.2 versus 56.4 ms. Prefix moves from 64.50 to 65.15 ms and the orders disagree on the direction. The <a href="#pt-inittags-mixed-7">mixed slopes</a> stay between 1.60 and 1.80 ms. This small browser experiment gives a reason to test constant tag reuse in adapton-ml with more repetitions. It does not explain the whole gap or establish a general speedup.</p>
+<p><a href="startup-cost.json.gz">Startup measurements</a> · <a href="startup_cost.py">Summary and plots</a> · <a href="REPRODUCE.md">Reproduction guide</a> · <a href="#could-the-loop-learn-where-to-split">Learning boundaries from edit history</a></p>
 <h3 id="how-does-ordinary-defstatics-do">How does ordinary DefStatics do?</h3>
 <p>From here on we restore normal evaluator requests and compare the <strong>whole visible cell</strong>. These measurements include the downstream costs just illustrated. They cannot establish how the checker alone ranks on the other seven programs.</p>
 <p><strong>Start with the two-input case.</strong> The first answer costs <a href="#pt-facetwo-mixed-0">43.70 ms for ordinary DefStatics, 111.20 ms for Prefix and 98.15 ms for Standing</a>. After seven edits, the <a href="#visible-two-inputs">measured totals</a> are 97.6 / 93.8 ms for DefStatics, 268.7 / 266.1 ms for Prefix and 266.9 / 263.1 ms for Standing. A lead over Fresh can still leave a method far behind the ordinary incremental checker.</p>
@@ -3439,7 +4285,13 @@ show(1)
 </div>
 <p>A result about hidden tests can point the other way. In the <a href="#pt-two-mixed-7">hidden two-input plot at X = 7</a>, the graph starts from a prepared term. Its median repair costs under 2 ms for the two calls together. The visible comparison includes more work, and the hidden DefStatics line is a different, experimental adapter. Subtracting one plot from the other would conflate a new unit of work with a new baseline.</p>
 <h3 id="can-chunking-or-a-wider-trie-close-the-gap">Can chunking or a wider trie close the gap?</h3>
-<p>The <a href="#pt-chunkstanding-mixed-2">loop comparison at X = 2</a> suggests trying one definition per chunk first. On this trace it gives both the earliest lasting lead against Fresh and the cheapest long-run slope. The <a href="#pt-layoutstanding-mixed-7">branch-width comparison at X = 7</a> shows how close the trie layouts are at that setting. These are experiments inside the hidden binding. We would need corresponding visible-cell measurements to make either tuning a recommendation for the editor.</p>
+<p>The <a href="#pt-chunkstanding-mixed-2">loop comparison at X = 2</a> suggests trying one definition per chunk first. On this trace it gives both the earliest lasting lead against Fresh and the cheapest long-run slope. The <a href="#pt-layoutstanding-mixed-7">branch-width comparison at X = 7</a> shows how close the trie layouts are at that setting. These are experiments inside the hidden binding. The <a href="#pt-initstanding-mixed-7">visible partition test</a> covers one program. A recommendation for the editor needs wider coverage, including visible trie comparisons.</p>
+<h3 id="could-the-loop-learn-where-to-split">Could the loop learn where to split?</h3>
+<p>The <a href="#pt-initprefix-mixed-0">Prefix partition experiment at edit zero</a> and <a href="#pt-initprefix-mixed-7">at edit seven</a> suggests a hypothesis. Keep fine boundaries where invalidations recur and group definitions that rarely change. We chose the edges with knowledge of this workload. A practical policy has to earn that information from past edits.</p>
+<p><strong>First, learn a layout for the next build.</strong> Count edits and invalidations separately. The student never touches definition 399, but it depends on the edited literal through its copy. A counter based only on cursor position would miss that reader. Track how much time a chunk spends revisiting unaffected definitions. Prefer a split where it would avoid repeated work. Use stable binding identities across insertions. Treat unknown or ambiguous identities as new.</p>
+<p>Train on an earlier session and freeze the boundaries before the next one. Compare K0, K3, fixed groups of eight, the edge layout and the learned layout on exactly the same held-out edits. Try a repeated hotspot, a moving hotspot, alternating distant readers and scattered edits. Include a first visit with no history. Charge profiling, planning and construction to the session that pays them. Compare measured cumulative costs, tail latency and memory as well as median repair. A layout chosen with future edits visible can serve as an optimistic reference only.</p>
+<p><strong>Then try one live split at a time.</strong> Start between completed demands with one fixed-length loop, stable names and no concurrent evaluation. Keep the region’s input and output cells stable. Build replacement chunks off the active path. Replay the affected region and check its output and dependencies before switching readers. A matching output today does not establish that the next edit will wake the right readers. Retire old listeners only when the new edges are active. Keep a full rebuild as the recovery path. Test unchanged input, a change on each side of the split, downstream invalidation, undo and redo against Fresh. Check for duplicate notifications and retained nodes.</p>
+<p>Charge the split to the edit that triggers it. If it costs C ms and saves S ms per future affected edit, the estimated break-even point is C / S such edits when S is positive. Require repeated evidence that a split could pay back. Limit changes per demand and wait before reconsidering a boundary. Add merging only after splits work. Use a longer quiet period for merging to avoid oscillation. Insertions, renames and changing graph topology can wait until the fixed loop is reliable.</p>
 <h3 id="what-would-change-the-conclusion">What would change the conclusion?</h3>
 <p>We know which definition the driver edits. We have only two timing orders per method, one laptop, a regular program shape and short sequences. Even the <a href="#pt-facenear-mixed-6">nearby redo at X = 6</a> shows why an edit sequence can depart from its straight-line estimate. The shared variants ran later in a separate pair. A difference of a few tenths of a millisecond deserves more independent, interleaved runs. The individual edits within a session are correlated.</p>
 <p>First, give both engines a way to supply reusable evaluator pieces. Verify that applying the pieces reconstructs the same program and evaluation information as the whole request. Then count encoded bytes and time the normal result path. Keep the existing DefStatics optimization enabled.</p>
@@ -8630,7 +9482,7 @@ Earlier studies · parsing, graph replays, paste and frame latency
 <h2 id="related-work">Related work</h2>
 <p>Hazel’s <a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors</a> supply the DefStatics baseline. The <a href="https://github.com/hazelgrove/hazel/pull/3580">cell interface</a> illustrates how the same program can appear in different contexts. <a href="https://adapton.org/">Adapton</a> supplies demand-driven reuse. <a href="https://adapton.github.io/adapton-reports/036/">Report 036</a> studies keeping a demand active across edits. Here the editor also has to prepare syntax, maintain hidden tests and display diagnostics. Those costs can change which implementation reaches the frame first.</p>
 <a id="reproduction" class="anchor"></a><h2 id="reproduction-and-implementation-notes">Reproduction and implementation notes</h2>
-<p>Start with the <a href="REPRODUCE.md">agent reproduction guide</a> and <a href="experiments-037.tar.gz">experiment kit</a>. The kit contains the pinned session bundle, browser drivers, recorded partition inputs, native client and checksums. Run <code>python3 reproduce.py verify</code> after extracting it, then follow the setup and smoke-test instructions. Run <code>python3 reproduce.py four-way --tag compare</code> for the main comparison, including both shared variants and the warning probes. The historical workflows below describe how the original artifacts were produced.</p>
+<p>Read the <a href="MEASUREMENT.md">measurement protocol</a> before extending these comparisons. Start with the <a href="REPRODUCE.md">agent reproduction guide</a> and <a href="experiments-037.tar.gz">experiment kit</a>. The kit contains the pinned session bundle, browser drivers, recorded partition inputs, native client and checksums. Run <code>python3 reproduce.py verify</code> after extracting it, then follow the setup and smoke-test instructions. Run <code>python3 reproduce.py four-way --tag compare</code> for the main comparison, including both shared variants and the warning probes. The historical workflows below describe how the original artifacts were produced.</p>
 <h3 id="how-the-parser-keeps-the-body">How the parser keeps the body</h3>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.browser17/cost37.py">focused driver</a> instruments Hazel’s compiled JavaScript. After checking the outermost let frame, empty left side and shared right siblings, it runs this code.</p>
 <div class="listing"><div class="sourceCode" id="cb3"><pre class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> focus<span class="op">=</span>[<span class="dv">0</span><span class="op">,</span>z[<span class="dv">1</span>]<span class="op">,</span>[<span class="dv">0</span><span class="op">,</span>z[<span class="dv">2</span>][<span class="dv">1</span>]<span class="op">,</span><span class="dv">0</span>]<span class="op">,</span>z[<span class="dv">3</span>]<span class="op">,</span>z[<span class="dv">4</span>]]<span class="op">;</span></span>
