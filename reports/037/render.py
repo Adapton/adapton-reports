@@ -3,6 +3,7 @@ from itertools import cycle
 from scheduling import summarize
 from sparse import recorded as sparse_recorded
 from two_inputs import recorded as two_input_recorded
+from discovery import audit as audit_discovery
 from rename import audit as audit_rename
 from shadow import audit as audit_shadow
 from last_use import check_later, load as load_last_use
@@ -181,6 +182,7 @@ audit_shadow()
 two_input_table, two_input_actions = repair_table(two_input_recorded())
 
 fields = {
+    'DISCOVERY': table(['Schedule', 'Reader', 'Scan (ms)', 'Inside answer (ms)', 'Frame (ms)'], audit_discovery()),
     'RENAME': table(['Schedule', 'Checked per pass', 'Inside answer (ms)', 'Frame (ms)'], audit_rename()),
     **{prefix + suffix: format(sparse_runs['1000-reverse'][key]['change'][metric], fmt)
        for prefix, key in [('WALK', 'Standing'), ('JUMP', 'StandingDirect'), ('NEST', 'NestedDS')]

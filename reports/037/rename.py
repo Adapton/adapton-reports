@@ -5,11 +5,11 @@ from pathlib import Path
 from statistics import mean
 
 
-def sources():
+def sources(reader=199):
     from hashlib import sha256
     lines = ['let a = 1.5 in', 'let a0 = 1 in']
     for i in range(1, 200):
-        rhs = 'a + 1' if i == 199 else '1'
+        rhs = 'a + 1' if i == reader else '1'
         prev = f' + b{i-1}' if i > 1 else ''
         lines.extend([f'let a{i} = {rhs} in', f'let b{i} = a{i}{prev} in'])
     text = '\n'.join(lines + ['b199 + 5'])
@@ -21,9 +21,13 @@ def audit():
     with gzip.open(Path(__file__).with_name('rename.jsonl.gz'), 'rt') as data:
         sessions = list(map(json.loads, data))
     modes = ['NestedDS', 'Prefix', 'PrefixDirect', 'Standing', 'StandingDirect']
+    return verify(sessions, modes)
+
+
+def verify(sessions, modes, reader=199):
     keys = ['Backspace', 'Control+z', 'Control+Shift+z', 'x', 'Control+z', 'Control+Shift+z']
     names = ['a', 'a0', 'a', 'ax', 'a', 'ax']
-    hashes = sources()
+    hashes = sources(reader)
     summary = []
     for mode, session in zip(modes, sessions, strict=True):
         direct = mode.endswith('Direct')
@@ -53,7 +57,7 @@ def audit():
             if ds:
                 assert all(c['warm'] and c['visited'] == 401 and c['analyzed'] == 2 for c in calls)
             else:
-                steps = [1, 398] if direct else list(range(1, 400))
+                steps = [1, 2 * reader] if direct else list(range(1, 400))
                 assert r['visitedSteps'] == steps * 2
                 assert r['evaluated'] == 2 * len(steps) and r['cuts'] == 2 * direct
         label = 'Nested DefStatics*' if ds else method + (' jump' if direct else ' walk')

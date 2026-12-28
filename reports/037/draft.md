@@ -221,9 +221,27 @@ Standing’s jump reduced the mean time inside `answer` from 129.3 to 15.1 ms. T
 
 The table gives arithmetic means over six actions in one 400-definition session per row, run in order. Work counts are per pass. Times in milliseconds sum both passes inside `answer` or measure the wait for the frame. Each method used the full parser. The walks checked definitions 2 through 400. The jumps checked 2 and 399. Both Prefix and Standing matched full diagnostics and elaboration on every action with either schedule.
 
-\* **Nested DefStatics missed an unused-variable warning on all six actions.** It visited 401 entries per pass and analyzed two. Its elapsed times describe an incomplete result. When both definitions were named `a`, the outer one was unused. Otherwise the unused name was `a0` or `ax`. The type error appeared and cleared correctly, and the elaborated trees agreed. This discrepancy is in the nested experiment. We have not isolated its cause in the adapter or the underlying checker.
+\* **Nested DefStatics missed an unused-variable warning on all six actions.** It visited 401 entries per pass and analyzed two. Its elapsed times describe an incomplete result. When both definitions were named `a`, the outer one was unused. Otherwise the unused name was `a0` or `ax`. The type error appeared and cleared correctly, and the elaborated trees agreed.
 
 Run [`python3 rename.py`](rename.py) on the [recorded replays](rename.jsonl.gz) to reconstruct the source hashes, verify the missing warnings and reproduce the table. The local driver used the same browser build as the sparse replay. We kept the number and order of definitions fixed throughout.
+
+### Why did the unused-variable warning disappear?
+
+DefStatics checks each definition with a hole in place of its body. [Hazel records the hole](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/src/language/statics/Statics.re#L910-L919) because the missing expression might use a surrounding binding. The [unused-variable rule](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/src/language/statics/Warning.re#L44-L48) then suppresses the warning.
+
+We inspected the first two bindings after each rename, undo and redo. In both passes the warning was already absent from the individual definition's map and stayed absent in the combined map. Rechecking the same binding with a fresh hole reproduced the omission. Substituting a closed literal produced a warning for **both** bindings, including the one used later. This control isolates the effect of the hole. A correct repair needs information about uses in the actual body. We excluded the instrumented replay from the timing tables.
+
+### Can the checker find the reader after a rename?
+
+We ran the same six actions twice per schedule, placing `a + 1` at definition 199 in one program and 399 in the other. Only the program generator knew the target position. After each edit a browser routine walked the old and new parsed programs. It resolved each use to the nearest preceding definition and compared the two lists. The single changed entry identified the reader and which binding now supplied its input.
+
+@@DISCOVERY@@
+
+Each row averages six actions in a single session, in run order. The scan ran once per action, outside the two timed passes inside `answer`. The wait for a frame includes the scan. All times are milliseconds. We kept the first action, which took over a second in both sessions at position 199. With one session per row and a fixed run order, we cannot attribute differences in frame time to reader distance.
+
+The scan found the correct reader on **all 24 actions**. Each pass checked only the renamed binding and the reader. Diagnostics and elaboration matched the full check in both contexts. The cost of finding the reader still grows with the program. We scanned all 400 definitions and 399 uses in each tree. This test assumes a flat chain, unchanged right-hand sides and exactly one use whose binding changes.
+
+Run [`python3 discovery.py`](discovery.py) on the [warning and discovery records](discovery.jsonl.gz) to verify all four warning observations per binding, the resolved positions, the edits and the timings.
 
 ### Does the cell comparison repeat on a laptop?
 
@@ -249,7 +267,7 @@ This replay measures whole-editor checking on the original chain. The nested exp
 
 ### Where could this fail?
 
-The experiments keep binding order fixed. The jump schedules know the reader position in advance. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
+The experiments keep binding order fixed. Only the final rename experiment discovers the reader during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
 
 ## Related work
 
@@ -257,7 +275,7 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 
 ## Conclusion
 
-Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. The next question is how to find affected readers automatically and account for the cost of maintaining that information.
+Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. Can we maintain that information across edits without scanning the entire program each time?
 
 ## Reproduction and implementation notes
 

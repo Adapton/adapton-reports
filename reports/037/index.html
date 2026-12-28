@@ -677,8 +677,57 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 </table></div>
 <p>Standing’s jump reduced the mean time inside <code>answer</code> from 129.3 to 15.1 ms. The mean wait for a frame fell from 521 to 389 ms. Prefix showed a similar reduction. With one session per schedule, the small differences between Prefix and Standing are inconclusive.</p>
 <p>The table gives arithmetic means over six actions in one 400-definition session per row, run in order. Work counts are per pass. Times in milliseconds sum both passes inside <code>answer</code> or measure the wait for the frame. Each method used the full parser. The walks checked definitions 2 through 400. The jumps checked 2 and 399. Both Prefix and Standing matched full diagnostics and elaboration on every action with either schedule.</p>
-<p>* <strong>Nested DefStatics missed an unused-variable warning on all six actions.</strong> It visited 401 entries per pass and analyzed two. Its elapsed times describe an incomplete result. When both definitions were named <code>a</code>, the outer one was unused. Otherwise the unused name was <code>a0</code> or <code>ax</code>. The type error appeared and cleared correctly, and the elaborated trees agreed. This discrepancy is in the nested experiment. We have not isolated its cause in the adapter or the underlying checker.</p>
+<p>* <strong>Nested DefStatics missed an unused-variable warning on all six actions.</strong> It visited 401 entries per pass and analyzed two. Its elapsed times describe an incomplete result. When both definitions were named <code>a</code>, the outer one was unused. Otherwise the unused name was <code>a0</code> or <code>ax</code>. The type error appeared and cleared correctly, and the elaborated trees agreed.</p>
 <p>Run <a href="rename.py"><code>python3 rename.py</code></a> on the <a href="rename.jsonl.gz">recorded replays</a> to reconstruct the source hashes, verify the missing warnings and reproduce the table. The local driver used the same browser build as the sparse replay. We kept the number and order of definitions fixed throughout.</p>
+<h3 id="why-did-the-unused-variable-warning-disappear">Why did the unused-variable warning disappear?</h3>
+<p>DefStatics checks each definition with a hole in place of its body. <a href="https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/src/language/statics/Statics.re#L910-L919">Hazel records the hole</a> because the missing expression might use a surrounding binding. The <a href="https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/src/language/statics/Warning.re#L44-L48">unused-variable rule</a> then suppresses the warning.</p>
+<p>We inspected the first two bindings after each rename, undo and redo. In both passes the warning was already absent from the individual definition’s map and stayed absent in the combined map. Rechecking the same binding with a fresh hole reproduced the omission. Substituting a closed literal produced a warning for <strong>both</strong> bindings, including the one used later. This control isolates the effect of the hole. A correct repair needs information about uses in the actual body. We excluded the instrumented replay from the timing tables.</p>
+<h3 id="can-the-checker-find-the-reader-after-a-rename">Can the checker find the reader after a rename?</h3>
+<p>We ran the same six actions twice per schedule, placing <code>a + 1</code> at definition 199 in one program and 399 in the other. Only the program generator knew the target position. After each edit a browser routine walked the old and new parsed programs. It resolved each use to the nearest preceding definition and compared the two lists. The single changed entry identified the reader and which binding now supplied its input.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Schedule</th>
+<th style="text-align: right;">Reader</th>
+<th style="text-align: right;">Scan (ms)</th>
+<th style="text-align: right;">Inside answer (ms)</th>
+<th style="text-align: right;">Frame (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Schedule" style="text-align: right;">Prefix jump</td>
+<td data-label="Reader" style="text-align: right;">199</td>
+<td data-label="Scan (ms)" style="text-align: right;">1.5</td>
+<td data-label="Inside answer (ms)" style="text-align: right;">13.5</td>
+<td data-label="Frame (ms)" style="text-align: right;">659</td>
+</tr>
+<tr class="even">
+<td data-label="Schedule" style="text-align: right;">Standing jump</td>
+<td data-label="Reader" style="text-align: right;">199</td>
+<td data-label="Scan (ms)" style="text-align: right;">1.4</td>
+<td data-label="Inside answer (ms)" style="text-align: right;">13.8</td>
+<td data-label="Frame (ms)" style="text-align: right;">665</td>
+</tr>
+<tr class="odd">
+<td data-label="Schedule" style="text-align: right;">Prefix jump</td>
+<td data-label="Reader" style="text-align: right;">399</td>
+<td data-label="Scan (ms)" style="text-align: right;">1.2</td>
+<td data-label="Inside answer (ms)" style="text-align: right;">15.6</td>
+<td data-label="Frame (ms)" style="text-align: right;">424</td>
+</tr>
+<tr class="even">
+<td data-label="Schedule" style="text-align: right;">Standing jump</td>
+<td data-label="Reader" style="text-align: right;">399</td>
+<td data-label="Scan (ms)" style="text-align: right;">1.0</td>
+<td data-label="Inside answer (ms)" style="text-align: right;">15.5</td>
+<td data-label="Frame (ms)" style="text-align: right;">398</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row averages six actions in a single session, in run order. The scan ran once per action, outside the two timed passes inside <code>answer</code>. The wait for a frame includes the scan. All times are milliseconds. We kept the first action, which took over a second in both sessions at position 199. With one session per row and a fixed run order, we cannot attribute differences in frame time to reader distance.</p>
+<p>The scan found the correct reader on <strong>all 24 actions</strong>. Each pass checked only the renamed binding and the reader. Diagnostics and elaboration matched the full check in both contexts. The cost of finding the reader still grows with the program. We scanned all 400 definitions and 399 uses in each tree. This test assumes a flat chain, unchanged right-hand sides and exactly one use whose binding changes.</p>
+<p>Run <a href="discovery.py"><code>python3 discovery.py</code></a> on the <a href="discovery.jsonl.gz">warning and discovery records</a> to verify all four warning observations per binding, the resolved positions, the edits and the timings.</p>
 <h3 id="does-the-cell-comparison-repeat-on-a-laptop">Does the cell comparison repeat on a laptop?</h3>
 <p>For the cell comparison we replayed the original 400-definition chain once on a laptop. The table again shows mean <strong>checking / frame</strong> in ms for the three forward edits to the first literal, with the visible checker first. Compare the four assignments within this run. The browser and hardware differ from the hosted runs.</p>
 <div class="scroll" tabindex="0"><table>
@@ -744,11 +793,11 @@ pre{padding:1em;font-size:.94rem}span.kw,span.st,span.dt,span.op,span.fu{color:v
 <p>Each early edit recorded two evaluations in either mode. Both detected that the first binding still exported the same scope and reused the saved result for the remaining definitions once per edit. Appending <code>x</code> to make the literal invalid and undoing that edit each recorded 401 evaluations and no cutoff. These observations support keeping the nested reuse even if the scheduler changes.</p>
 <p>This replay measures whole-editor checking on the original chain. The nested experiment above times work inside <code>answer</code> separately and tests changes to exported types. <a href="#scheduling-replay">Scheduling data and checks</a></p>
 <h3 id="where-could-this-fail">Where could this fail?</h3>
-<p>The experiments keep binding order fixed. The jump schedules know the reader position in advance. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.</p>
+<p>The experiments keep binding order fixed. Only the final rename experiment discovers the reader during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.</p>
 <h2 id="related-work">Related work</h2>
 <p>Hazel’s <a href="https://github.com/hazelgrove/hazel/pull/2469">Modular Editors</a> supply the DefStatics baseline. The <a href="https://github.com/hazelgrove/hazel/pull/3580">cell interface</a> illustrates how the same program can appear in different contexts. <a href="https://adapton.org/">Adapton</a> supplies demand-driven reuse. <a href="https://adapton.github.io/adapton-reports/036/">Report 036</a> studies keeping a demand active across edits. Here the editor also has to prepare syntax, maintain hidden tests and display diagnostics. Those costs can change which implementation reaches the frame first.</p>
 <a id="recommendations" class="anchor"></a><h2 id="conclusion">Conclusion</h2>
-<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. The next question is how to find affected readers automatically and account for the cost of maintaining that information.</p>
+<p>Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. A reader can also keep an unchanged input from the gap if its saved context receives the right updates. A rename can change which binding supplies an input even when both types stay fixed. Comparing the two parsed programs finds the affected reader here. Can we maintain that information across edits without scanning the entire program each time?</p>
 <a id="reproduction" class="anchor"></a><h2 id="reproduction-and-implementation-notes">Reproduction and implementation notes</h2>
 <h3 id="how-the-parser-keeps-the-body">How the parser keeps the body</h3>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/8c6cd82f91a147a3745b8bff45bb2c813a0c83e3/.browser17/cost37.py">focused driver</a> instruments Hazel’s compiled JavaScript. After checking the outermost let frame, empty left side and shared right siblings, it runs this code.</p>
