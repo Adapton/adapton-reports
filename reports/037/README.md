@@ -107,9 +107,11 @@ The sparse type change reaches positions 0, 1 and 1,598, counting from zero. Mov
 
 ## What the checks caught
 
-### A current item can contain an old context
+### Ordinary DefStatics and Adapton both retain stale expression contexts
 
 The audit asks about `a`, `a0`, `ax`, `b0`, `a1` and `absent`. All sampled incoming item lookups matched Fresh. Ordered diagnostic records and elaboration matched too. After the sparse type change, however, **4,793 of 4,801 expression records** in each incremental result gave a different answer for at least one sampled name. Undo restored agreement.
+
+The [6,400-let nested trace](cost-item-6400-bodies.svg) shows the same discrepancy in **13,648 of 13,665** records in each incremental arm. This finding applies to the pinned modular-editors checker. The audit does not test a shipping editor or show that a user received a stale completion.
 
 A clean item can receive a current `d_ctx_in` while keeping its previous `d_map`. A lookup through a stored expression context can therefore find an old type or binder. This measures a real difference in answers. It does not establish how often an editor user sees it. A completion query at an otherwise unchanged expression is a useful next test. We report timings for the diagnostic and elaboration comparison only. No full-context parity claim follows from these plots.
 
@@ -121,7 +123,7 @@ In a separate [400-binding negative control](https://github.com/hazelgrove/hazel
 
 Each plot models cumulative milliseconds as **B + A × edits**. B is median initial cost. A is median repair cost for the selected edit class across all orders, including history actions in that class. The digit and type lines share B. Each model starts at edit zero and repeats its own class. The legend shows the first whole edit with a strict, sustained lead over Fresh. The table compares Adapton directly with DefStatics. “Never” means there is no sustained lead under the fitted lines.
 
-| Edit | Fresh B / A | DefStatics B / A | Adapton B / A | Graph beats DS |
+| Edit | Fresh B / A | DefStatics B / A | Adapton B / A | Projected edits until Adapton beats DefStatics |
 | --- | --- | --- | --- | --- |
 | [Digit](cost-item-1600-digit.svg) | 178.95 / 180.80 | 180.20 / 5.95 | 192.75 / 3.70 | 6 |
 | [Type change](cost-item-1600-type.svg) | 178.95 / 178.40 | 180.20 / 17.45 | 192.75 / 13.10 | 3 |
@@ -194,7 +196,7 @@ At 400 lets, the [50-reader graph](cost-item-400-fan.svg) saves about a millisec
 | [Shadowing](cost-item-400-rename.svg) | 401 | 2 | 399 | 4 | 1,193 / 1,201 |
 | [Missing name](cost-item-400-missing.svg) | 401 | 2 | 199 | 4 | 1,193 / 1,201 |
 
-| Edit | Fresh B / A | DefStatics B / A | Adapton B / A | Graph beats DS |
+| Edit | Fresh B / A | DefStatics B / A | Adapton B / A | Projected edits until Adapton beats DefStatics |
 | --- | --- | --- | --- | --- |
 | [Digit](cost-item-400-digit.svg) | 22.45 / 23.15 | 22.15 / 1.35 | 25.70 / 0.80 | 7 |
 | [Type change](cost-item-400-type.svg) | 22.45 / 23.25 | 22.15 / 4.15 | 25.70 / 3.55 | 6 |
@@ -220,9 +222,9 @@ At 400 lets, the [50-reader graph](cost-item-400-fan.svg) saves about a millisec
 
 ### Stress test
 
-The flat program [timed out](stress.txt) after 300 seconds waiting for the initial browser refresh. No prepared trace was available, so we cannot draw a flat 6,400-let comparison. The nested program completed. Its 861 outer bindings plus the final expression give 862 items. The digit rechecked one body. The type change rechecked two and rebuilt 861 summaries.
+Hazel’s editor [timed out](stress.txt) loading the flat 6,400-let program. Its first refresh had yet to finish after 300 seconds. No prepared trace was available, so we cannot draw a flat 6,400-let comparison. The nested program completed. Its 861 outer bindings plus the final expression give 862 items. The digit rechecked one body. The type change rechecked two and rebuilt 861 summaries.
 
-| Edit | Fresh B / A | DefStatics B / A | Adapton B / A | Graph beats DS |
+| Edit | Fresh B / A | DefStatics B / A | Adapton B / A | Projected edits until Adapton beats DefStatics |
 | --- | --- | --- | --- | --- |
 | [Nested bodies](cost-item-6400-bodies.svg) | 596.40 / 594.85 | 596.80 / 17.60 | 655.60 / 15.85 | 34 |
 
@@ -252,6 +254,21 @@ Start with the signature case. Its fix touched DefStatics by 50 additions and tw
 
 The same question arises across stages. A digit may preserve the type but change a value displayed by a livelit. An evaluator needs the changed expression. A type-only consumer may reuse its answer. Sharing a graph could let each consumer observe the part it needs. That proposal needs a separate evaluation experiment with an oracle for values, probes and displayed results.
 
+### What grows when the edit stays small?
+
+Changing one digit checks **one body and one summary** at both sizes. Four times as many bindings still costs about four times as much to repair. In the [audit records](shared-items.json.gz), the graph receives one changed input but visits the entire input and builds a full output list.
+
+| Sparse edit | Graph input visits / output items | Bodies / summaries in either arm | DefStatics repair (ms) | Adapton repair (ms) |
+| --- | --- | --- | --- | --- |
+| [400 digit](cost-item-400-digit.svg) | 401 / 401 | 1 / 1 | 1.35 | 0.80 |
+| [1,600 digit](cost-item-1600-digit.svg) | 1,601 / 1,601 | 1 / 1 | 5.95 | 3.70 |
+| [400 type](cost-item-400-type.svg) | 401 / 401 | 3 / 399 | 4.15 | 3.55 |
+| [1,600 type](cost-item-1600-type.svg) | 1,601 / 1,601 | 3 / 1,599 | 17.45 | 13.10 |
+
+Digit repair grows 4.41× and 4.63× respectively. Type repair grows 4.20× and 3.69×. Two sizes suggest a linear component. They cannot tell us how much time goes into traversal, summaries or map overlays. The digit edit isolates a cost that persists even when summary work stays constant.
+
+Fresh startup grows **7.97×** from [22.45 ms](cost-item-400-digit.svg) to [178.95 ms](cost-item-1600-digit.svg) over the same 4× increase in bindings. This faster-than-proportional increase can make a crossover against Fresh look better even when incremental repair grows. The source of the increase remains open.
+
 ### What explains the cost differences?
 
 On the [flat sparse trace](cost-item-1600-type.svg), Adapton spends more at startup to allocate symbols, cells and memoized computations. During repair it skips the ordinary dirty-name selection logic. The [body and summary counts](#which-items-ran) match, so fewer analyzed items cannot explain the measured advantage. The experiment changes several bookkeeping operations together. It does not isolate the cost of any one of them.
@@ -260,49 +277,19 @@ The [nested trace](cost-item-1600-bodies.svg) has fewer item boundaries at which
 
 ### What should change next?
 
-First give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. The [canopy analogy](#artwork) suggests measuring how much independent reuse each extra fork buys. Vary summary branching separately from name-index branching and count bytes copied at each join. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.
+First count the ordinary chain walk, graph input scan, output list construction, overlay operations and summary visits separately on both sparse edits at 400 and 1,600. Use a separate instrumentation run so the extra counters stay outside the timing comparison.
+
+Then compare the chain with a balanced summary tree. Count the path to the root separately from materializing any list an editor consumer requests. A logarithmic summary path would still leave the input scan, context updates and output costs to address.
+
+In parallel, give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. The [canopy analogy](#artwork) suggests measuring how much independent reuse each extra fork buys. Vary summary branching separately from name-index branching and count bytes copied at each join. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.
 
 Keep the [Hazel experiment](https://github.com/hazelgrove/hazel/pull/3633) opt-in. A smaller integration change could first expose the shared item checker and parity fixtures on the modular-editors branch. That would let reviewers assess the dependency mechanism separately from changes to the editor’s data structures.
 
 ## Conclusion
 
+Replacing reader selection leaves two kinds of size-dependent work. [A digit](#what-grows-when-the-edit-stays-small) still pays for whole-list work. Both incremental engines also rebuild **1,599 summaries** on a [sparse type edit](cost-item-1600-type.svg) and **1,601** on a [final-expression edit](cost-item-1600-end.svg). That makes the summary chain the next structure to replace and measure.
+
 Adapton can discover the same readers as a hand-written policy on these traces. [Flat edits](#what-reuse-costs) often recover the cost of building the graph. [Nested bodies](#nested-bodies) show how quickly that advantage can disappear. The harder test of generality is whether the next feature needs fewer special rules. The [scope discrepancy](#what-the-checks-caught) gives that test a concrete starting point. Ask what a programmer can see at an unchanged expression after a nearby binding changes.
-
-## Artwork
-
-### A hazel tree at four scales
-
-Matthew noticed a resemblance between a loop’s dependency graph and the structure of a leaf. A branch spends wood to put leaves in the light. Another fork is worthwhile if it reaches a patch of sky that the other leaves miss. In the checker, we can ask a similar question. How much work can we reuse independently for the cost of one more branch?
-
-The four AI-generated prints below follow that idea from the crown to the roots. The third is based on a view from this report’s original interactive graph. Select a print to see it at full resolution.
-
-[![A ladybird on a sunlit hazel leaf beneath a canopy of branching twigs and a golden sun.](art-canopy.webp)](art-canopy.webp)
-
-**I · A place in the sun**<br>
-Follow the dark bough at the lower left. By the time it reaches the sun, a single heavy line has become a lace of twigs.
-
-[![A mosaic of green leaf cells with blue centers, a gold vein and one red path to a cell.](art-leaf.webp)](art-leaf.webp)
-
-**II · One cell changes**<br>
-The same fork appears again, this time inside the leaf. The blue dots and green compartments borrow their colors from the loop in [Report 26](../026/). Imagine the moving edge of an edit in red.
-
-[![Two floating slices of turquoise tissue with an intricate branching lattice above each row of cells. A golden filament lights up the lower band.](art-sections.webp)](art-sections.webp)
-
-**III · A loop under the microscope**<br>
-The two bands came from a [recorded 3D view](graphs.html#nametrie-0-0) of Hazel’s demanded computation graph. Seen edge-on, the repeated steps resemble a thin sheet of tissue. The demand trees above them look like a second canopy. Find the gold line in the lower band, then compare it with the path to the distant reader in the replay.
-
-### Inside the demanded computation graph
-
-This **archival replay** follows an earlier 400-definition experiment. The points and edges come from that run. The timing plots above use the new DefStatics implementation. Choose **Trie**, drag to turn the graph, and step through the edit with the arrow keys.
-
-[Open the original 3D replay](graphs.html#nametrie-0-0)
-
-<!-- REPLAY37 -->
-
-[![Moonlit roots fork through dark soil beside a sleeping mouse. A single red thread runs from a drop of water to the trunk.](art-roots.webp)](art-roots.webp)
-
-**IV · Let the mouse sleep**<br>
-One drop reaches the trunk. How much of the tree has to wake up?
 
 ## Reproduction
 
@@ -344,3 +331,39 @@ Milliseconds per call. These maxima include all six orders and the actions in th
 | 400 | [Shadowing](cost-item-400-rename.svg) | 25.90 | 15.80 | 5.10 |
 | 400 | [Missing name](cost-item-400-missing.svg) | 25.40 | 5.60 | 4.80 |
 | 6,400 | [Nested bodies](cost-item-6400-bodies.svg) | 718.10 | 89.60 | 21.30 |
+
+## Artwork
+
+### A hazel tree at four scales
+
+Matthew noticed a resemblance between a loop’s dependency graph and the structure of a leaf. A branch spends wood to put leaves in the light. Another fork is worthwhile if it reaches a patch of sky that the other leaves miss. In the checker, we can ask a similar question. How much work can we reuse independently for the cost of one more branch?
+
+The four AI-generated prints below follow that idea from the crown to the roots. The third is based on a view from this report’s original interactive graph. Select a print to see it at full resolution.
+
+[![A ladybird on a sunlit hazel leaf beneath a canopy of branching twigs and a golden sun.](art-canopy.webp)](art-canopy.webp)
+
+**I · A place in the sun**<br>
+Follow the dark bough at the lower left. By the time it reaches the sun, a single heavy line has become a lace of twigs.
+
+[![A mosaic of green leaf cells with blue centers, a gold vein and one red path to a cell.](art-leaf.webp)](art-leaf.webp)
+
+**II · One cell changes**<br>
+The same fork appears again, this time inside the leaf. The blue dots and green compartments borrow their colors from the loop in [Report 26](../026/). Imagine the moving edge of an edit in red.
+
+[![Two floating slices of turquoise tissue with an intricate branching lattice above each row of cells. A golden filament lights up the lower band.](art-sections.webp)](art-sections.webp)
+
+**III · A loop under the microscope**<br>
+The two bands came from a [recorded 3D view](graphs.html#nametrie-0-0) of Hazel’s demanded computation graph. Seen edge-on, the repeated steps resemble a thin sheet of tissue. The demand trees above them look like a second canopy. Find the gold line in the lower band, then compare it with the path to the distant reader in the replay.
+
+### Inside the demanded computation graph
+
+This **archival replay** follows an earlier 400-definition experiment. The points and edges come from that run. The timing plots above use the new DefStatics implementation. Choose **Trie**, drag to turn the graph, and step through the edit with the arrow keys.
+
+[Open the original 3D replay](graphs.html#nametrie-0-0)
+
+<!-- REPLAY37 -->
+
+[![Moonlit roots fork through dark soil beside a sleeping mouse. A single red thread runs from a drop of water to the trunk.](art-roots.webp)](art-roots.webp)
+
+**IV · Let the mouse sleep**<br>
+One drop reaches the trunk. How much of the tree has to wake up?
