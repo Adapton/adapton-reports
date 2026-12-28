@@ -2,11 +2,11 @@
 
 **Adapton implementation notes · Report 037 · Work in progress · Updated 27 December 2026**
 
-[Setup](#techniques-and-experimental-setup) · [Results](#results) · [Nested comparison](#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests) · [Last use](#can-we-stop-at-the-last-use) · [Why the gap?](#why-does-focused-standing-check-an-early-edit-faster-wip) · [Conclusion](#conclusion) · [Reproduction](#reproduction-and-implementation-notes)
+[Setup](#techniques-and-experimental-setup) · [Results](#results) · [Nested comparison](#what-if-every-checker-can-reuse-definitions-inside-the-hidden-tests) · [Last use](#can-we-stop-at-the-last-use) · [Sparse repair](#can-repair-skip-unrelated-definitions) · [Why the gap?](#why-does-focused-standing-check-an-early-edit-faster-wip) · [Conclusion](#conclusion) · [Reproduction](#reproduction-and-implementation-notes)
 
 ## Abstract
 
-Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, telling Adapton where each name is last used let it stop early even after a type change.
+Hazel checks a student’s program on its own and inside hidden tests. Keeping unchanged syntax saves preparation work. Inside the tests, the best way to reuse type-checking work depends on the edit. When a literal keeps its type, ordinary Adapton repair and Standing can both reuse the rest of the program. When its type changes, DefStatics can follow the affected names. In a local experiment, tracking the last use of each name let Adapton stop early. When the only reader was far away, calling its checker directly also let Adapton skip the definitions in between.
 
 ## Introduction
 
@@ -172,11 +172,42 @@ We repeated the seven edits on the original chain on the [same laptop](#local-re
 | Reverse | Standing | 2.3 / 18.7 / 343.1 | 1.3 / 16.1 / 753.3 |
 | Reverse | Prefix | 2.5 / 16.6 / 345.0 | 1.5 / 16.4 / 728.6 |
 
-**Checking inside the binding was faster in both orders.** On type changes, the two Adapton schedules averaged 1.0–1.7 ms inside `answer`, compared with 8.2–9.5 ms for nested DefStatics. These are separate session means on the laptop. The hosted timings above use different machines.
+**Checking inside the binding was faster in both orders.** On the original chain, the two Adapton schedules averaged 1.0–1.7 ms inside `answer`, compared with 8.2–9.5 ms for nested DefStatics. These are separate session means on the laptop. The hosted timings above use different machines.
 
 **The screen still stalled on redo.** In all six sessions the first paste reached the frame in 373–384 ms, but redoing the same change took 1,811–3,245 ms. The two slowest redos each refreshed twice. We kept all the frames. The measurements do not establish what caused that delay.
 
 [Local protocol and audits](#last-use-replay) · [Recorded actions](last-use.jsonl.gz)
+
+### Can repair skip unrelated definitions?
+
+**Yes, in a case where the distant reader needs only one earlier binding.** We moved the use of `b0` almost to the end of the program. In the larger example, the first two bindings still say `a0 = 1` and `b0 = a0`. We start an independent chain with `b1 = a1`. Binding 999 is now `a499 = b0 + 1`. Binding 1,000 combines the two chains.
+
+![Linear repair checks 999 bindings. Direct repair checks only bindings 1, 2 and 999, reusing 996 independent bindings and the final binding.](sparse.svg)
+
+Pasting `.5` changes the types of `a0` and `b0`. The distant addition now reports an error but keeps its integer result type. The last-use rule tells the checker **where it can stop**. The reader index also tells it **where to go next**.
+
+- **Walk** checks every binding through the addition, then reuses the remaining body.
+- **Jump** checks the first two bindings and calls the same binding checker directly on the addition. Both schedules followed the exact sequence 1, 2, 399 at 400 definitions and 1, 2, 999 at 1,000. Undo removed the error and redo restored it.
+- **Nested DefStatics** also reanalyzed just three definitions per pass. It visited every definition and the final expression to assemble the result.
+
+These are local arithmetic means in ms over four type transitions per row. The first column of timings sums the two passes inside the hidden binding. Checking and frame times cover the editor as a whole. Each size ran once per method. Compare methods within each size. The [replay](#sparse-replay) used the same source, key sequence and output checks for all five methods.
+
+| Definitions | Repair | Inside answer | Checking | Frame |
+| --- | --- | --- | --- | --- |
+| 400 | Prefix · walk | 127.5 | 141.0 | 443.5 |
+| 400 | Prefix · jump | 1.4 | 18.9 | 321.6 |
+| 400 | Standing · walk | 127.8 | 141.1 | 438.4 |
+| 400 | Standing · jump | 1.6 | 19.6 | 328.8 |
+| 400 | Nested DefStatics | 20.0 | 33.1 | 333.6 |
+| 1,000 | Prefix · walk | 704.2 | 734.4 | 1,077.9 |
+| 1,000 | Prefix · jump | 1.6 | 39.1 | 384.3 |
+| 1,000 | Standing · walk | 710.1 | 741.8 | 1,092.2 |
+| 1,000 | Standing · jump | 1.7 | 40.7 | 388.4 |
+| 1,000 | Nested DefStatics | 33.2 | 62.4 | 427.3 |
+
+**The gap narrowed considerably by the time the frame arrived.** At 1,000 definitions, Standing took 710.1 ms inside `answer` with the walk and 1.7 ms with the jump. Nested DefStatics took 33.2 ms there. The corresponding waits for a frame were 1,092, 388 and 427 ms. These sessions show that skipping the gap is possible. They give little evidence for choosing one scheduler over the other.
+
+The jump is a shortcut inside the second binding’s repair. The scheduler still runs the first two steps. Directly calling the checker for the third affected definition avoids scheduling all the intervening steps. This tests the value of knowing the reader on this program. It does not establish that either scheduler automatically discovers sparse dependencies.
 
 ### Does the cell comparison repeat on a laptop?
 
@@ -217,7 +248,7 @@ Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) suppl
 
 ## Conclusion
 
-Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last-use experiment combined early stopping with a short repair on this chain. Test binding identity and the editor’s intermediate maps before generalizing it.
+Keep unchanged syntax and expose the definitions inside the student’s program to the hidden checker. For a student typing more digits, ordinary repair and Standing can both reuse the finished body. When a type changes, track where that change can still matter. The last use tells us when repair can stop. A direct link to a reader can also avoid work on the way there. The next challenge is to preserve the reader’s context when it uses several bindings, especially when one shadows another.
 
 ## Reproduction and implementation notes
 
@@ -354,6 +385,28 @@ The local patch requires consecutive steps starting at zero, both operation logs
 Run `python3 last_use.py` to [check the saved samples](last_use.py), or supply the two `rows.jsonl` files in run order. All 84 cell comparisons and 216 focused parse checks passed. We retained 2 additional refreshes. For the [later-read check](later-read.jsonl.gz), change just the indicated right-hand side in the generator before computing the last uses. Run Prefix then Standing. The audit checks the 14 additional actions separately, including all 28 cell comparisons and 72 focused parse checks. We exclude those actions from the timing table.
 
 The modified driver is staged locally in a Hazel checkout. Its SHA-256 digest for the original chain is `e53a6e9318b702d39cc9b3a457151ed4f7e50547c768d2e7575d262c551befff`. The linked upstream driver implements the whole-environment control.
+
+### Sparse replay
+
+The [nested driver](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/cost37.py) supplies the browser workload and reference checks. This local experiment extends the last-use patch. In the [chain generator](https://github.com/hazelgrove/hazel/blob/d953a1abeb2a383742869804e91ff1b54dd2fd39/.browser17/measure.py), replace `b1 = a1 + b0` with `b1 = a1` and replace the last constant `a199 = 1` or `a499 = 1` with `a199 = b0 + 1` or `a499 = b0 + 1`. Use the same seven edits, browser, gap and session build as in the last-use replay.
+
+Before loading the editor, record each binding’s readers and each expression’s inputs. Allow a jump only when the binding has one later reader beyond the next position and the reader’s only variable input is this binding. Here the reader can run in the context just after `b0` because it needs no names from the gap. The following sketch shows the extra work before the ordinary stopping test.
+
+```javascript
+if (reader === through && reader > current + 1 && sameSeed) {
+  const result = checkBinding(savedReaderSyntax, currentScope, currentMap)
+  requireSameExportedType(result, savedReader)
+  collectMapEdits(savedReader, result)
+  rememberWrites(reader, result)
+  through = current
+}
+```
+
+> The prototype stops the experiment on missing reader state, incomplete map edits or a changed reader export. A general implementation would need a fallback. It would also need to maintain the index across changes to references and binding identity. Index construction and initial loading are outside the edit timings.
+
+At 400 definitions the order was Prefix walk, Prefix jump, Nested DefStatics, Standing jump and Standing walk. At 1,000 the order was reversed. This leaves order and size confounded. The experimental driver is staged locally in Hazel with SHA-256 `c7115040a68162ccb3ebc32fde73c2b4e2fce9652a1dadf91cd3f2d1ec059940`. Both Adapton paths recorded the zero-based positions on every pass, including the direct call. The cost of recording those positions is included in the times.
+
+Run `python3 sparse.py` to [audit](sparse.py) the [recorded rows](sparse.jsonl.gz). Check both passes, including positions and evaluation counts for Adapton and visits and reanalysis counts for DefStatics. All 140 cell comparisons and 340 focused parse checks passed. Each action refreshed once.
 
 ### Scheduling replay
 

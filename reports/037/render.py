@@ -1,6 +1,7 @@
 """Regenerate the GitHub and Pages editions from the audited measurements."""
 from itertools import cycle
 from scheduling import summarize
+from sparse import recorded as sparse_recorded
 from last_use import check_later, load as load_last_use
 import json
 import math
@@ -155,7 +156,29 @@ for direction, replay in readers.items():
         label = {'NestedDS': 'Nested DefStatics', 'Prefix': 'Prefix', 'Standing': 'Standing'}[mode]
         read_rows.append([direction.split('-')[1].title(), label, *timings])
 
+sparse_runs = sparse_recorded()
+sparse_rows = []
+sparse_actions = []
+for sample in ('400-forward', '1000-reverse'):
+    size, _ = sample.split('-')
+    replay = sparse_runs[sample]
+    for key, label in [('Prefix', 'Prefix · walk'), ('PrefixDirect', 'Prefix · jump'),
+                       ('Standing', 'Standing · walk'), ('StandingDirect', 'Standing · jump'),
+                       ('NestedDS', 'Nested DefStatics')]:
+        run = replay[key]
+        sparse_actions.extend(run['actions'])
+        times = [f"{run['change'][k]:,.1f}" for k in ('nested', 'checking', 'frame')]
+        sparse_rows.append([f"{int(size):,}", label, *times])
+
 fields = {
+    **{prefix + suffix: format(sparse_runs['1000-reverse'][key]['change'][metric], fmt)
+       for prefix, key in [('WALK', 'Standing'), ('JUMP', 'StandingDirect'), ('NEST', 'NestedDS')]
+       for suffix, metric, fmt in [('MS', 'nested', ',.1f'), ('FRAME', 'frame', ',.0f')]},
+    'SPARSE': table(['Definitions', 'Repair', 'Inside answer', 'Checking', 'Frame'], sparse_rows, False),
+    'GAPCHECKS': 2 * len(sparse_actions),
+    'GAPPARSES': sum(a['syntax'] for a in sparse_actions),
+    'GAPREFRESH': ('Each action refreshed once.' if all(a['refreshes'] == 1 for a in sparse_actions)
+                   else 'We retained all refreshes in the timings.'),
     'READERS': table(['Order', 'Inside answer', 'Digit edits', 'Type changes'], read_rows, False),
     'READCHECKS': 2 * len(read_actions),
     'READPARSES': sum(a['syntax'] for a in read_actions),
@@ -200,7 +223,7 @@ def label_cells(match):
 html = re.sub(r'<table[^>]*>', '<table>', html)
 html = re.sub('<table>.*?</table>', label_cells, html, flags=re.S)
 html = html.replace('<table>', '<div class="scroll" tabindex="0"><table>').replace('</table>', '</table></div>')
-for name, chart in [('nested', nested_svg), ('swap', svg)]:
+for name, chart in [('nested', nested_svg), ('swap', svg), ('sparse', Path('sparse.svg').read_text())]:
     html = re.sub(r'<figure>(?:(?!</figure>).)*?' + name + r'\.svg.*?</figure>', chart, html, flags=re.S)
 html = re.sub(r'(<div class="sourceCode"[^>]*><pre class="sourceCode javascript".*?</div>)\s*(<blockquote>.*?</blockquote>)',
               r'<div class="listing">\1\2</div>', html, flags=re.S)

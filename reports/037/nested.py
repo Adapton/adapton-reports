@@ -10,13 +10,15 @@ def check(folder):
     return audit(sessions)
 
 
-def audit(sessions, *, last_use=False, later=False):
+def audit(sessions, *, last_use=False, later=False, sparse=False):
     n = int(sessions[0]['name'].removeprefix('chain'))
     results = {}
     signature = None
     for session in sessions:
         assert session['name'] == f'chain{n}'
         mode = session['policy'].split('-')[0]
+        direct = sparse and session['policy'].endswith('Direct')
+        label = mode + ('Direct' if direct else '')
         rows = session['rows']
         trace = session['original'], [(r['kind'], r['keys'], r['sha'], r['diag']) for r in rows]
         if signature is None:
@@ -38,14 +40,29 @@ def audit(sessions, *, last_use=False, later=False):
                 assert r['diag'] == ([3, 1, 2, 1] if r['kind'] == 'float' else [1, 1, 0, 1])
             else:
                 assert r['diag'] == ([2, 0, 1, 0] if r['kind'] == 'float' else [1, 0, 0, 0])
+            if sparse:
+                if mode == 'NestedDS':
+                    steps_taken = []
+                elif preserve:
+                    steps_taken = [0]
+                elif direct:
+                    steps_taken = [0, 1, n - 2]
+                else:
+                    steps_taken = list(range(n - 1))
+                assert r['visitedSteps'] == steps_taken * 2
             if mode == 'NestedDS':
                 assert all(c['warm'] and c['visited'] == n + 1 for c in calls)
                 assert all(c['analyzed'] == (1 if preserve else 3) for c in calls)
             elif mode in ('Prefix', 'Standing'):
-                steps = (12 if later else 4) if last_use else n
+                if sparse:
+                    # Direct invokes the reader inside step 1, outside the context comparison.
+                    steps = 2 if direct else n - 1
+                else:
+                    steps = (12 if later else 4) if last_use else n
                 assert r['reasons'].get('4', 0) == (0 if preserve else 2 * (steps - 1))
                 assert r['tails'] == r['cuts'] == (2 if preserve or last_use else 0)
-                assert r['evaluated'] == (2 if preserve else 2 * steps)
+                expected = 2 * len(steps_taken) if sparse else (2 if preserve else 2 * steps)
+                assert r['evaluated'] == expected
             assert [c['hidden'] for c in r['cells']] == [1, 0] * len(refreshes)
             assert all(c['ds'] for c in r['cells'])
             # The audit list is read after the counter. Keep late requests too.
@@ -61,15 +78,18 @@ def audit(sessions, *, last_use=False, later=False):
                                 nested=sum(c['ms'] for c in calls), checking=sum(r['checks']),
                                 frame=r['settled'], cells=r['audit'], syntax=len(r['parseChecks']),
                                 misses=r['reasons'], evaluated=r['evaluated'], cuts=r['cuts'], hits=r['tails']))
-        assert mode not in results
-        results[mode] = {'actions': actions}
+        assert label not in results
+        results[label] = {'actions': actions}
         for key, group in [('preserve', actions[:3]), ('change', actions[3:])]:
-            results[mode][key] = {k: round(mean(a[k] for a in group), 3)
+            results[label][key] = {k: round(mean(a[k] for a in group), 3)
                                   for k in ['nested', 'checking', 'frame', 'evaluated', 'cuts', 'hits']}
     order = list(results)
     modes = ['Original', 'Prefix', 'Standing', 'NestedDS']
     if last_use:
         modes = modes[1:]
+    if sparse:
+        assert last_use and not later
+        modes = ['Prefix', 'PrefixDirect', 'NestedDS', 'StandingDirect', 'Standing']
     if later:
         assert last_use and order == ['Prefix', 'Standing']
         return f'{n}-later', results
