@@ -1,40 +1,49 @@
-"""Regenerate the GitHub and Pages editions from the audited measurements."""
-import crossover, face_cost, phase_cost, startup_cost
-from itertools import cycle
-import os
-import re
-import subprocess
+"""Regenerate the main article and the separate reference measurements."""
 from pathlib import Path
-
+import os, re, json, subprocess, sys
+from statistics import median
+from itertools import cycle
+import crossover as c
 os.chdir(Path(__file__).resolve().parent)
-
-
-def table(headers, rows, numeric=True):
-    def line(row):
-        return '| ' + ' | '.join(row) + ' |'
-    rule = ['---:' if numeric else '---'] * len(headers)
-    return '\n'.join(map(line, [headers, rule, *rows]))
-
-
-fields, cross_charts = face_cost.render(table)
-cross_charts.extend(phase_cost.charts())
-cross_charts.extend(startup_cost.charts())
-import family_cost
-cross_charts.extend(family_cost.charts())
-long_charts = [(n,Path(n+'.svg').read_text().strip()) for n in ['timers','requests']]
-long_charts.extend(cross_charts)
-for filename, markup in cross_charts:
-    Path(filename + '.svg').write_text(markup + '\n')
-doc = Path('draft.md').read_text()
-for key, value in fields.items():
-    assert doc.count('@@' + key + '@@') == 1
-    doc = doc.replace('@@' + key + '@@', str(value))
-assert '@@' not in doc
-# The static edition links into the corresponding standalone plot.
-static_doc=re.sub(r'\]\(#pt-([a-z0-9-]+)-[0-9]+\)',r'](cost-\1.svg)',doc)
-Path('README.md').write_text(static_doc)
-html = subprocess.check_output(['pandoc', '-f', 'markdown+raw_html-simple_tables',
-                                '-t', 'html5', '--wrap=none'], input=doc, text=True)
+subprocess.run([sys.executable,'technical.py'],check=True)
+data=json.loads(Path('followup.json').read_text())
+models=json.loads(Path('models.json').read_text())
+c.NAMES.update(Ordinary='DefStatics',Split='Standing pieces',Fold='Standing fold')
+c.STYLE.update(Ordinary=('#22599a',''),Split=('#923366','3 3'),Fold=('#923366','3 3'))
+names=dict(Ordinary='Ordinary',Cold='Fresh',PrefixWasm='Prefix',StandingWasm='Standing',StandingWasmSplit='Split',StandingWasmFold='Fold')
+plots={}
+def chart(key,title,lines):
+    base='Fresh' if 'Fresh' in lines else 'Ordinary'
+    slug='cost-'+key
+    svg=c.plot(slug,title,lines,baseline=base)
+    Path(slug+'.svg').write_text(svg+'\n')
+    plots[key]=svg
+for kind,title in [('mixed','All seven edits'),('digits','Same type'),('type','Type changes')]:
+    chart('pair-'+kind,title,{names[k]:(v['B'],v['A']) for k,v in models['two400-'+kind].items()})
+for tag,sh,key,title in [
+ ('400-split-pair','two','pieces','Visible cell · evaluator requests'),
+ ('400-scoped-pair','rename99','middle','Rename · reader in let 199'),
+ ('400-scoped-pair','rename199','last','Rename · reader in let 399'),
+ ('400-fold-pair','end','finish','Final expression · cached finishing'),
+ ('400-fan','fan','many','50 readers · 400 definitions'),
+ ('1600-scaled','two','sparse','One distant reader · 1,600 definitions'),
+ ('1600-scaled','fan','large','50 readers · 1,600 definitions')]:
+    if tag not in data:continue
+    field='cell' if key=='pieces' else 'check'
+    lines={}
+    for engine,runs in data[tag][sh].items():
+        if sh=='fan' and engine=='StandingWasm':continue
+        actions=[runs[i]['actions'] for i in ['1','2']]
+        lines[names[engine]]=median(a[0][field] for a in actions),median(x[field] for a in actions for x in a[1:])
+    chart(key,title,lines)
+doc=Path('draft.md').read_text()
+def group(m):
+    keys=m[1].split()
+    assert all(k in plots for k in keys)
+    return '\n\n'.join('!['+k+'](cost-'+k+'.svg)' for k in keys)
+pattern=r'@@([a-z0-9 -]+)@@'
+Path('README.md').write_text(re.sub(r'\]\(#pt-([a-z0-9-]+)-[0-9]+\)',r'](cost-\1.svg)',re.sub(pattern,group,doc)))
+html=subprocess.check_output(['pandoc','-f','markdown+raw_html-simple_tables-citations','-t','html5','--wrap=none'],input=doc,text=True)
 html = re.sub('<colgroup>.*?</colgroup>', '', html, flags=re.S)
 
 # Stack wide tables on phones, keeping each value beside its header.
@@ -48,30 +57,14 @@ def label_cells(match):
 html = re.sub(r'<table[^>]*>', '<table>', html)
 html = re.sub('<table>.*?</table>', label_cells, html, flags=re.S)
 html = html.replace('<table>', '<div class="scroll" tabindex="0"><table>').replace('</table>', '</table></div>')
-for name, chart in long_charts:
-    html = re.sub(r'<figure>(?:(?!</figure>).)*?' + re.escape(name) + r'\.svg.*?</figure>', chart, html, flags=re.S)
-for key in ['face'+shape for shape in crossover.SHAPES]+['batchprefix','batchstanding','shortprefix','shortstanding','initprefix','initstanding','inittags','controlmatched','controlcell','primer']:
-    group = [svg for name,svg in cross_charts if name.startswith('cost-'+key+'-')]
-    if group:
-        assert all(html.count(svg)==1 for svg in group)
-        anchors = ''.join(f'<span class="anchor" id="pt-{name[5:]}-{n}"></span>'
-                          for name,svg in cross_charts if name.startswith('cost-'+key+'-')
-                          for n in range(17 if key=='controlmatched' else 11))
-        html = html.replace(group[0], '<div class="models37">'+anchors+group[0])
-        html = html.replace(group[-1],group[-1]+'</div>')
-assert html.count('<!-- EDIT-TOUR -->')==1
-html = html.replace('<!-- EDIT-TOUR -->',Path('edit-tour.html').read_text())
-html += Path('controls.html').read_text()
-# Preserve the published shortcuts to parts of the study that still have a counterpart.
-aliases = {
-    'techniques-and-experimental-setup': ['modular', 'modular-editors-and-defstatics'],
-    'discussion': ['decision', 'discussion-and-recommendation', 'standing', 'does-standing-demand-help'],
-    'introduction': ['what-should-hazel-reuse-when-you-edit-a-program','when-does-reusing-hazels-type-checks-pay-off'],
-    'conclusion': ['recommendations'],
-    'reproduction-and-implementation-notes': ['reproduction'],
-}
-for heading, ids in aliases.items():
-    links = ''.join(f'<a id="{old}" class="anchor"></a>' for old in ids)
-    assert f'id="{heading}"' in html
-    html = re.sub(f'(?=<h[23] id="{heading}")', links, html)
-Path('index.html').write_text(Path('header.html').read_text() + html + '</main></body></html>\n')
+def embed(m):
+    keys=m[1].split()
+    anchors=''.join(f'<span class="anchor" id="pt-{k}-{i}"></span>' for k in keys for i in range(11))
+    return '<div class="models37">'+anchors+''.join(plots[k] for k in keys)+'</div>'
+html=re.sub('<p>'+pattern+'</p>',embed,html)
+assert '@@' not in html
+tour=Path('edit-tour.html').read_text().replace("href='#pt-'","href='technical.html#pt-'")
+html=html.replace('<!-- EDIT-TOUR -->',tour)
+html+=Path('controls.html').read_text()
+html+='<script>if(location.hash.startsWith("#pt-")&&!document.getElementById(location.hash.slice(1)))location.replace("technical.html"+location.hash)</script>'
+Path('index.html').write_text(Path('header.html').read_text()+html+'</main></body></html>\n')

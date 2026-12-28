@@ -1,5 +1,37 @@
 # Report 037 reproduction guide
 
+## Current browser experiments
+
+Download [browser-037.tar.gz](browser-037.tar.gz) into a fresh directory. It includes the original kit, the breadth study, and the follow-up. The original embedded guide covers the reference series. Verify before regenerating.
+
+```sh
+tar xzf browser-037.tar.gz
+cd experiments-037
+python3 reproduce.py verify
+sha256sum -c breadth/SHA256SUMS
+sha256sum -c next/SHA256SUMS
+python3 breadth/render.py --repeat
+python3 breadth/check_models.py
+python3 next/analyze.py
+bash next/native.sh
+```
+
+Compare breadth/models.json, breadth/index.html and next/summary.json with models.json, comparisons.html and followup.json here. The native check uses OCaml 5.4.1 and Dune 3.25.0 with default native flags and the bundled adapton-ml source at ba8203c49494a1d951591e90600656729bf23876. It asserts every result and diffs next/root.csv. The work counts carry no timing claims.
+
+For live runs use Linux, Python 3.12, Playwright 1.55.0 and Chromium 140.0.7339.16. See breadth/README.md for the original stripped-timer runs. Run the following from the extracted root for the follow-up, using a fresh destination. Record CPU, power, browser, compiler and any differences. The scripts serve the bundle locally. Keep ports 8386 through 8391 and 8394 free. The largest paste can time out and is diagnostic only.
+
+```sh
+python3 reproduce.py setup
+python3 next/clean.py ../new-run
+export REPORT_PYTHON="$PWD/.pw/bin/python" PLAYWRIGHT_BROWSERS_PATH="$PWD/browsers"
+cd ../new-run
+REPORT_PORTABLE=1 bash next/replay.sh
+```
+
+The checker expects the recorded high-fanout failure and excludes it. A change to this failure requires inspection. The short scaling traces use a paste and undo. The timing ranks exclude trial zero. From this report directory use Python 3 and Pandoc 2.19.2 to run `python3 test_phase_cost.py` and `python3 render.py`.
+
+## Reference experiments
+
 Before interpreting or extending timings, read [the measurement protocol](MEASUREMENT.md). After the phase replay run `python3 cross/test_phase_cost.py` in the kit.
 
 Run from the extracted experiments-037 directory. Read this before starting

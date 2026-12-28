@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 518" role="img" aria-labelledby="cost-pair-digits-title" data-model="cost-pair-digits">
+<title id="cost-pair-digits-title">Same type. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="518" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Same type</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >80</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >160</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >240</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >320</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="31.3000000000" data-a="25.6500000000">
+<path d="M68,263.851L529,98.729" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="263.851" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >31.30</text>
+<text x="389" y="393" text-anchor="end" >25.65</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="30.8500000000" data-a="2.0000000000">
+<path d="M68,264.140L529,251.265" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.140" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >30.85</text>
+<text x="389" y="424" text-anchor="end" >2.00</text>
+<text x="536" y="424" text-anchor="end" >0</text>
+</g>
+<g data-engine="Prefix" data-b="35.8500000000" data-a="1.5000000000">
+<path d="M68,260.922L529,251.265" stroke="#b4471e" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="260.922" r="4" fill="#b4471e"/>
+<path d="M20,450h29" stroke="#b4471e" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="455" text-anchor="start" font-size="16" fill="#b4471e" font-weight="600">Prefix</text>
+<text x="264" y="455" text-anchor="end" >35.85</text>
+<text x="389" y="455" text-anchor="end" >1.50</text>
+<text x="536" y="455" text-anchor="end" >1</text>
+</g>
+<g data-engine="Standing" data-b="33.7000000000" data-a="1.5000000000">
+<path d="M68,262.306L529,252.649" stroke="#007263" stroke-width="3.2" stroke-dasharray="9 3"/>
+<circle cx="68" cy="262.306" r="4" fill="#007263"/>
+<path d="M20,481h29" stroke="#007263" stroke-width="3.2" stroke-dasharray="9 3"/>
+<text x="58" y="486" text-anchor="start" font-size="16" fill="#007263" font-weight="600">Standing</text>
+<text x="264" y="486" text-anchor="end" >33.70</text>
+<text x="389" y="486" text-anchor="end" >1.50</text>
+<text x="536" y="486" text-anchor="end" >1</text>
+</g>
+</g></svg>

@@ -2,6 +2,15 @@
 
 Use this protocol for the Report 037 two-input comparison. Keep its version with the data. A change of question, timer, generator or answer contract requires a separately labeled series. Keep the earlier evidence available. Never select a timing boundary based on which engine wins.
 
+## Eligibility before timing
+
+The current browser experiments are components. Never infer a benchmark rating from B and A. Apply [Report 22](../022/index.html#classification) and [one edit, one demand](../../PERFORMANCE-REPORTS.md) first.
+
+1. Charge graph and index construction and the initial answer at zero. Retain an indexed handle for each editable site. Submit one O(1) logical edit and request one stable cached root in O(1). Undo and redo each require their own demand.
+2. Reject a required linear input walk, suffix propagation through unchanged facts, full comparison, output collection, or stage hidden in a single thunk. Count direct edges, dirty readers, clean forces, bodies, frames and bytes. Bound internal fan-out and chunk all stages. Report unavoidable affected readers separately. Keep any required materialization charged in the appropriate client measurement.
+3. Validate ordered diagnostics, identities, elaboration and requested evaluator results independently. No timing rank for a mismatch. Use clean, sparse, shadowed, unbound, high-fanout and restoration controls. Record median, tail and maximum work as size grows.
+4. Only eligible whole clients proceed to startup below 10× Fresh (ideally at most 5×), increasing cumulative advantage and first and sustained strict leads. The repository's Well polished target is before edit 10, ideally edit 1. The earlier Report 37 shorthand of at most six edits and sixfold startup is a local screen only. No speed threshold overrides the interface.
+
 ## Three different questions
 
 | Question | Start and stop | What to plot |
