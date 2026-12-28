@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside a Hazel edit · Report 037</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f6ee;color:#14363a;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{width:min(1380px,96%);margin:22px auto 64px}
+a{color:#006653}h1{font:normal clamp(30px,4vw,50px)/1.1 Georgia,serif;margin:12px 0}
+p{margin:8px 0 15px}header,.tools,.bar,footer,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+header,footer{justify-content:space-between}
+.tools{margin:18px 0 10px}label{display:grid;gap:3px;flex:auto}
+label,header,.label{font:600 12px system-ui;letter-spacing:.08em;text-transform:uppercase}
+select,button{font:500 14px system-ui;color:inherit;border:1px solid #a5bbb2;background:#fffef9;padding:8px 11px;border-radius:7px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#d1f1de;color:#16323a}
+#stage{background:#0b222b;color:#f1f6ef;border-radius:14px;overflow:hidden}
+#stage button{border-color:#426269;background:#15353e}#stage button:hover,#stage button[aria-pressed=true]{color:#0b222b;background:#b9f6dc}
+.bar,footer,.legend{padding:10px 15px;font-size:13px}.legend{color:#c0d7da;gap:14px}
+.legend b:before{content:'';display:inline-block;width:9px;height:9px;background:var(--c);border-radius:50%;margin-right:5px}
+#summary{margin-right:auto;font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:clamp(365px,54vh,660px);touch-action:none;cursor:grab;outline-offset:-3px}
+input{accent-color:#62dabe;flex:1;min-width:65px}
+#event{font:14px ui-monospace,monospace;color:#ffdf9e}
+#inspect{color:#a9d9e0;font:13px ui-monospace,monospace}
+footer{border-top:1px solid #294951}
+#note{border-left:3px solid #148272;padding-left:14px;max-width:92ch;margin:20px 0}
+article{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+h2{font:normal 25px Georgia;margin:10px 0}
+@media(max-width:680px){article{display:block}label{width:45%;min-width:0}select{width:100%;min-width:0}#summary{width:100%}.bar,.legend,footer{padding:8px;gap:6px}.legend{font-size:12px}button{padding:7px}#event{font-size:12px}}
+</style>
+<main>
+<header><a target="_top" href="./#inside-the-demanded-computation-graph">← Report 037</a><span>Hazel · 400 definitions</span></header>
+<h1>Inside a Hazel edit</h1>
+<p>Follow one edit through the demanded computation graph (DCG). Switch schedules to see how the same program can demand work differently.</p>
+<div class="tools">
+<label>Experiment<select id="study"></select></label><label>Schedule<select id="method"></select></label>
+<label>Edit<select id="edit"></select></label>
+</div>
+<section id="stage">
+<div class="bar"><span id="summary"></span><button id="orbit" aria-pressed="true">Orbit</button><button id="pan" aria-pressed="false">Pan</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="focus">Find event</button><button id="reset">Fit all</button></div>
+<canvas id="view" tabindex="0" aria-label="3D runtime graph. Drag to orbit, shift-drag to pan, scroll to zoom. Arrow keys step through events."></canvas>
+<div class="legend"><b style="--c:#a598dc">Demand tree</b><b style="--c:#7eaebb">Input</b><b style="--c:#6cdbc0">Step</b><b style="--c:#8c9cae">Output</b><b style="--c:#ffb56c">Write</b><b style="--c:#fc8094">Dirty</b><b style="--c:#f5ed88">Reevaluate</b></div>
+<footer><button id="play">Play</button><button id="back" aria-label="Previous event">‹</button><input type="range" id="seek" min="0" value="0" aria-label="Recorded event"><button id="next" aria-label="Next event">›</button><span id="count"></span></footer>
+<footer><span id="event"></span><span id="inspect">Hover or tap a node to inspect it</span></footer>
+</section>
+<p id="note"></p>
+<article><section><h2>How to read the graph</h2>
+<p>Every point represents one stored runtime node. Read each band from left to right in definition order. Each step reads an input and writes an output. The next step reads that output. The two dots at the left of each band are the outer context and the loop seed. Some nodes have no incident edges.</p>
+<p>Prefix adds a tree of demand nodes over the steps. A parent demands its children and one step. Standing keeps the steps active through a queue, with no demand tree. Both schedules use one definition per chunk here.</p></section>
+<section><h2>Replay an edit</h2>
+<p>Drag to rotate, shift-drag to pan or scroll to zoom. Select <b>Find event</b> for a close view. Use the arrow keys to step through activity. Highlight a node to see its immediate neighbors. Zoom in if points overlap.</p>
+<p>The layout is computed from the recorded edges. Playback follows event order, with time rescaled. A dirty mark signals possible work. A yellow step actually ran. The final colors retain each node’s latest event. Parsing, direct checker calls and ordinary DefStatics work outside the DCG have no graph nodes here.</p></section></article>
+<p><a href="graphs-data.js">Recorded nodes, edges and events</a> · <a href="graphs.py">Trace checks</a></p>
+</main><script src="graphs-data.js"></script><script src="graphs.js"></script></html>

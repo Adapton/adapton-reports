@@ -263,4 +263,11 @@ for heading, ids in aliases.items():
     links = ''.join(f'<a id="{old}" class="anchor"></a>' for old in ids)
     assert f'id="{heading}"' in html
     html = re.sub(f'(?=<h[23] id="{heading}")', links, html)
+# Load the interactive trace only on demand.
+graph_intro = '<p><a href="graphs.html">Open the interactive 3D replays</a>'
+assert html.count(graph_intro) == 1
+html = html.replace(graph_intro, """<details style="margin:1em auto">
+<summary style="cursor:pointer;color:var(--link);font-weight:600">Explore the 3D graphs here</summary>
+<iframe title="Hazel graph replays" loading="lazy" src="graphs.html" style="border:0;width:100%;height:860px"></iframe>
+</details>""" + graph_intro)
 Path('index.html').write_text(Path('header.html').read_text() + html + '</main></body></html>\n')
