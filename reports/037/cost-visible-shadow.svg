@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 456" role="img" aria-labelledby="cost-visible-shadow-title" data-model="cost-visible-shadow">
-<title id="cost-visible-shadow-title">Shadowing. Modeled cumulative hidden checking time in milliseconds.</title>
+<title id="cost-visible-shadow-title">Shadowing. Modeled cumulative checking time in milliseconds.</title>
 <rect width="560" height="456" fill="#fbfaf5" rx="10"/>
 <g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
 <text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Shadowing</text>

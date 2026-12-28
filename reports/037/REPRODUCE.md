@@ -1,5 +1,7 @@
 # Report 037 reproduction guide
 
+Before interpreting or extending timings, read [the measurement protocol](MEASUREMENT.md). After the phase replay run `python3 cross/test_phase_cost.py` in the kit.
+
 Run from the extracted experiments-037 directory. Read this before starting
 a replay. No Git checkout, GitHub account, secrets, Actions artifact or Hazel
 installation is needed for the browser experiments. The compressed session
@@ -56,6 +58,22 @@ separate from the loaner timings.
 - `python3 reproduce.py sweep --tag sweep` uses the two-input graph and
   recorded K0, K1, K3 and K5 partitions. See cross/bounds.json. Both
   schedules receive the same partition for a given pass and K.
+- `python3 reproduce.py startup --tag cold` runs 42 more sessions on the same two-input program. Run phases first for the K0 reference. This replays level 3, two K0 instrumentation passes and a fixed partition with four singleton definitions at either end and groups of eight inside. It then times Symbol.make separately and compares the original schedules against versions sharing the three constant tag texts per visible update. The fixed partition overrides the level for this 400-item visible loop. Its entry in the log carries LEVEL=3. Use `python3 cross/startup_cost.py` for the summaries. Timers inside each step perturb the profile, so use the unprofiled K0 measurements from phases in startup comparisons.
+- `python3 reproduce.py phases --tag scope` replays the two-input phase study. The first nine sessions trace the normal evaluator request. The next twelve force whole-program requests in the visible cell and time the static answer separately. The analysis checks all input hashes, static audits and request paths. It writes `cross/phase-cost.json.gz`. Run `python3 cross/phase_cost.py` to print the medians again. The columns matched, cell, c9$, answer, djn and b4r mean the common answer timer (second study only), total visible cell, term preparation, inner checker entry, result update and encoding. Nested timers overlap.
+- `python3 reproduce.py four-way --tag compare` runs the visible-cell
+  comparison across the eight programs. Allow time for 144 main editor sessions and six warning probes.
+  It runs six fixed-name cases in one browser and two rename cases in a
+  second. For each case the two timing orders precede a separate answer
+  audit. The original four methods are followed by the two shared
+  variants in separate browsers. All keep the hidden answer in Fresh mode. The name
+  Cold in the log denotes visible Fresh, and Ordinary denotes visible
+  DefStatics. The summary is in cross/face.json.gz. The warning probes write cross/warning-detail.json.gz. Run
+  `python3 cross/face_cost.py` and `python3 cross/warning_detail.py` to check and print the results again.
+  The capture includes input hashes, power and browser markers, times,
+  action counts and validation results. To inspect a partial run, see
+  browser.log and rows.jsonl in the chain400-* directory for that job.
+  The completion timer covers the visible graph path, so never subtract
+  it from just one method to rank the engines.
 - `python3 reproduce.py visible --tag visible` compares ordinary visible
   DefStatics to the same cell with its history cleared. Run crossover first
   so visible_cost.py can verify all actions against the independent audit.

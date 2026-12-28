@@ -1,0 +1,35 @@
+# Measuring incremental type-checking in Hazel
+
+Use this protocol for the Report 037 two-input comparison. Keep its version with the data. A change of question, timer, generator or answer contract requires a separately labeled series. Keep the earlier evidence available. Never select a timing boundary based on which engine wins.
+
+## Three different questions
+
+| Question | Start and stop | What to plot |
+| --- | --- | --- |
+| Which checker returns the requested static answer faster? | After the shared completion and term preparation and stitching. Stop after the checker returns diagnostics, elaboration and probe IDs, before editor result processing. | Use the matched interval, including graph setup on the initial demand. This is the primary checker comparison. |
+| What does Hazel spend on a visible update? | Enter the visible cell. Stop on return, charging all visible refreshes, including request encoding. | Use the normal policy. Exclude worker execution, hidden checking and paint. Measure frame latency separately. |
+| Does request preparation explain a difference? | Same cell timer, deliberately force the visible whole-program fallback for everyone. | Diagnostic control only. This removes a real DefStatics optimization. |
+
+The earlier hidden timer sums two nested calls on an already prepared term. Nested DefStatics* can omit warnings. Neither belongs in an ordinary visible checker comparison. Never sum a nested interval and its parent. Never subtract independent medians to infer a missing phase.
+
+## Protocol v1
+
+Use the pinned bundle in the [reproduction guide](REPRODUCE.md). The two-input test has 400 definitions. The first binding feeds a copy and definition 399 reads that copy and a distant second input. Append 2, 3 and 4 to the first literal, paste .5, undo, redo and undo. Keep the first paste distinct from history actions. The latter skip new evaluator requests on this trace.
+
+- Use the same prepared input, completion data and answer demand for ordinary DefStatics, Fresh (clear item history), Prefix shared and Standing shared. Check the initial answer and each subsequent answer against Fresh, including diagnostics and elaboration. Exclude discrepancies from rankings. A warning count alone is insufficient.
+- Keep loop level K0 (one definition per chunk) and the name index D9 with one bit per hop fixed for the reference. A chunk sweep varies only K. Report each setting, both orders, machine and power conditions, compiler and browser details and the pinned sources.
+- The matched driver times from t337 through t437. The interval must contain b0e for DefStatics and Fresh or the lane 1 bZ$ call for the graph. Exclude the later result-display check. The timer ends before djn (EvalResult.Update.calculate). These compiled names are specific to the pinned bundle.
+- The normal replay checks Standing, Ordinary, Prefix, then reverses. The controlled replay checks Cold, Ordinary, Prefix, Standing, then reverses. Each has a separate validation run. Only the controlled replay records the matched interval. Verify the normal inner-call timings as a cross-check. The intervention occurs downstream but earlier actions can affect later cache state.
+- Check evaluator routing. On the normal replay DefStatics sends pieces and both graph schedules fall back to whole-program encoding. All methods use whole requests in the control. A new implementation that legitimately changes these paths needs a new version and an explanation. Do not discard an improvement just to match this historical behavior.
+- Record B at edit zero and A as the median across the selected actions in both timing orders. Plot B + A × edits. Report actual per-order totals and the first sustained strict crossover, naming the baseline. Mark extrapolation beyond the measured sequence. Do not make wall-clock numbers pass criteria.
+
+## Before refreshing a report
+
+Run the phase replay in the extracted kit as described in REPRODUCE.md. Run the following from the report directory on the archived evidence, or from the extracted kit's cross directory on the new evidence.
+
+```sh
+python3 phase_cost.py
+python3 test_phase_cost.py
+```
+
+The renderer runs the protocol guard before drawing the comparison. It checks exact source hashes, order, timer nesting and request paths. The raw replay additionally checks the answers before reducing the traces. If the guard fails, inspect the trace and code first. Do not update expected values to silence it. For further workloads, add their own source sequence and observed request behavior. The other seven visible programs only have cell measurements in the original comparison.
