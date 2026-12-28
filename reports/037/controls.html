@@ -17,8 +17,32 @@ main .models37 svg[hidden]{display:none}
 .models37 .cursor37{pointer-events:none}
 .models37 svg [data-engine] circle.pin37{stroke:white;stroke-width:1.4}
 .models37:focus-within{outline:1px solid var(--rule)}
+.section-links{display:inline-block;white-space:nowrap;vertical-align:middle;font:normal 1rem/1.4 system-ui,sans-serif;letter-spacing:normal}
+.section-links a{display:inline-block;padding:.15rem .3rem;text-decoration:none}
+.copyanchor{margin-left:.2rem;padding:.14rem .45rem;font:normal .85rem/1.45 system-ui,sans-serif;color:var(--link);background:var(--card);border:1px solid var(--rule);border-radius:6px;cursor:pointer}
+.copyanchor:hover,.copyanchor:focus-visible{border-color:currentColor}
+.section-links a:hover{text-decoration:underline}
+@media print{.section-links{display:none}}
 </style>
 <script>
+for (const button of document.querySelectorAll('.section-links .copyanchor')) {
+  const link = button.previousElementSibling
+  let reset
+  button.hidden = false
+  button.onclick = async () => {
+    const url = link.href
+    try {
+      await navigator.clipboard.writeText(url)
+    } catch {
+      window.prompt('Copy this section link', url)
+      return
+    }
+    button.textContent = 'copied!'
+    clearTimeout(reset)
+    reset = setTimeout(() => { button.textContent = 'copy link' }, 1600)
+  }
+}
+
 const points37=new Map()
 const freshViews37=[]
 

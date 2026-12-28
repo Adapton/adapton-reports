@@ -40,6 +40,28 @@ with sync_playwright() as pw:
     assert boxes.nth(-2).locator('input[type=range]').input_value()=='8'
     assert first.locator('input[type=range]').input_value()=='3'
     assert p.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
+    # Copying a heading URL must leave the selected chart point alone.
+    p.evaluate("""() => {
+        Object.defineProperty(navigator, 'clipboard', {configurable:true,
+            value:{writeText:async text=>{window.copiedLink=text}}})
+        for (const h of document.querySelectorAll('h2,h3')) {
+            const link=h.querySelector('.section-links a')
+            if (!h.id || document.querySelectorAll('#'+CSS.escape(h.id)).length!==1 ||
+                link?.hash!=='#'+h.id || !h.querySelector('.copyanchor:not([hidden])'))
+                throw Error('Missing section link: '+h.id)
+        }
+    }""")
+    original=p.url
+    artwork=p.locator('#artwork')
+    link=artwork.locator('a[href="#artwork"]')
+    link.focus()
+    p.keyboard.press('Tab')
+    assert artwork.locator('.copyanchor').evaluate('b=>b===document.activeElement')
+    p.keyboard.press('Enter')
+    p.wait_for_function("window.copiedLink===location.href.split('#')[0]+'#artwork'")
+    assert p.url==original
+    link.click()
+    p.wait_for_url('**/#artwork')
     assert not errors,errors
     print(w,'synchronized',boxes.count(),'controls across 15 plots')
     p.close()

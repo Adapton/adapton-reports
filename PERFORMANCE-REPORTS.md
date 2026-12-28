@@ -65,4 +65,6 @@ Give each benchmark an appendix subsection. Show syntax-highlighted code and mar
 
 ## Before publication
 
+Check every section and subsection in the rendered page, including appendices and Artwork. Each heading needs a unique, stable ID, a visible `#` link and a `copy link` chip. On phone and desktop widths, test the controls by keyboard as well as pointer. From a different fragment, copy a section link and open it in a fresh tab. Verify it lands at that heading and that copying left the original page in place.
+
 Regenerate from the checked-in sources. Recompute headline values from raw samples. Check the first, crossing and final points, controls and deep links at phone and desktop widths. Verify the report index, build and deployment. Follow the [publication instructions](README.md), [benchmark guide](BENCHMARKS.md) and [experiment guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md).

@@ -1,6 +1,7 @@
 """Render the shared-item study from the checked per-call samples."""
 from pathlib import Path
 from itertools import cycle
+from html import escape, unescape
 from statistics import median
 import re,os,subprocess
 import crossover as c
@@ -129,5 +130,17 @@ assert '@@' not in html
 html=html.replace('<!-- REPLAY37 -->','''<details class="replay37"><summary>Explore the 3D graph here</summary><iframe title="Archival Hazel dependency graph, 400 definitions" loading="lazy" src="graphs.html#nametrie-0-0"></iframe></details>''')
 for name in ('canopy','leaf','sections','roots'):
     html=html.replace(f'<p><a href="art-{name}.webp"><img', f'<p class="art37"><a href="art-{name}.webp"><img width="1536" height="1024"')
+# Keep Pandoc's fragment IDs, including those in appendices and Artwork.
+def section_link(match):
+    start, fragment, title, end = match.groups()
+    label = escape(unescape(re.sub(r'<[^>]*>', '', title)))
+    return (f'{start}{title} <span class="section-links">'
+            f'<a href="#{fragment}" aria-label="Link to {label}">#</a>'
+            f'<button type="button" class="copyanchor" hidden '
+            f'aria-label="Copy link to {label}">copy link</button></span>{end}')
+
+
+html, linked = re.subn(r'(<h[23] id="([^"]+)"[^>]*>)(.*?)(</h[23]>)', section_link, html, flags=re.S)
+assert linked == len(re.findall(r'<h[23]\b', html)), 'Check report heading links'
 html+=Path('controls.html').read_text()
 Path('index.html').write_text(Path('header.html').read_text()+html+'</main></body></html>\n')

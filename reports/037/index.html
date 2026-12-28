@@ -47,9 +47,9 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <h1 id="incremental-type-checking-in-hazel">Incremental Type-Checking in Hazel</h1>
 <p><strong>Report 037 · Work in progress · 28 December 2026 · Prepared checker experiment</strong></p>
 <p><a href="#the-edit">The edit</a> · <a href="#what-the-graph-replaces">Design</a> · <a href="#experimental-setup">Setup</a> · <a href="#which-items-ran">Counts</a> · <a href="#what-the-checks-caught">Correctness</a> · <a href="#what-reuse-costs">Crossover plots</a> · <a href="#discussion">Discussion</a> · <a href="#artwork">Artwork</a> · <a href="#reproduction">Reproduction</a></p>
-<h2 id="abstract">Abstract</h2>
+<h2 id="abstract">Abstract <span class="section-links"><a href="#abstract" aria-label="Link to Abstract">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Abstract">copy link</button></span></h2>
 <p>When a binding changes, which parts of Hazel’s type checker need to run again? We keep DefStatics’s checker and replace one decision with an Adapton dependency graph. The graph discovers readers while the checker runs. On the tested edits it selected <a href="#which-items-ran">the same bodies</a> as ordinary DefStatics. It cost more to start and often less to repair on <a href="#what-reuse-costs">flat chains</a>. The difference nearly disappeared with <a href="#nested-bodies">nested definitions</a>. Both incremental policies also kept <a href="#what-the-checks-caught">outdated scope information</a>. The practical question is whether recording reads can simplify the next language extension while preserving all the answers Hazel needs.</p>
-<h2 id="the-edit">The edit</h2>
+<h2 id="the-edit">The edit <span class="section-links"><a href="#the-edit" aria-label="Link to The edit">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to The edit">copy link</button></span></h2>
 <p>A programmer changes an integer to a float. The definition immediately below copies it. Far down the file, a sum uses the copy.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode ocaml"><code class="sourceCode ocaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> a0 = <span class="dv">12</span> <span class="kw">in</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> b0 = a0 <span class="kw">in</span></span>
@@ -65,8 +65,8 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <figcaption aria-hidden="true">A type change travels forward to a distant use. The summary of that use travels back through the intervening definitions.</figcaption>
 </figure>
 <p>Two kinds of work move in opposite directions. Binding information flows forward to readers. Each let also encloses the rest of the program. Its answer includes information about that body, so changing a late expression can force earlier summaries to be rebuilt. This study changes how the checker finds readers. The summary algorithm stays fixed.</p>
-<h2 id="what-the-graph-replaces">What the graph replaces</h2>
-<h3 id="the-shared-item">The shared item</h3>
+<h2 id="what-the-graph-replaces">What the graph replaces <span class="section-links"><a href="#what-the-graph-replaces" aria-label="Link to What the graph replaces">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to What the graph replaces">copy link</button></span></h2>
+<h3 id="the-shared-item">The shared item <span class="section-links"><a href="#the-shared-item" aria-label="Link to The shared item">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to The shared item">copy link</button></span></h3>
 <p><a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L15-L57">DefStatics</a> splits a top-level let chain into items. For each binding, <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L1517-L1555">the checker</a> temporarily replaces the remaining body with a hole. It can then analyze that definition independently given the incoming context. The final expression is an item too.</p>
 <div class="scroll" tabindex="0"><table>
 
@@ -99,29 +99,29 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </tr>
 </tbody>
 </table></div>
-<h3 id="finding-readers">Finding readers</h3>
+<h3 id="finding-readers">Finding readers <span class="section-links"><a href="#finding-readers" aria-label="Link to Finding readers">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Finding readers">copy link</button></span></h3>
 <p>Ordinary DefStatics compares old and new exports. It carries the names that may have changed along the chain and checks them against each item’s free names. Shadowing can remove a name from that set. An unchanged item can still need a new incoming context.</p>
 <p>The <a href="https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37/chain.js">Adapton variant</a> gives each item an input cell and a memoized computation. A lookup reads a version counter for the spelling, even when the lookup fails. The ordinary context still determines which binding is visible. If DefStatics’s <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L394-L418">export comparison</a> reports a change, the graph advances the affected counters. A reader can then run again without consulting its free-name list.</p>
 <p>For example, delete the zero in <code>let a0 = 1</code> so it becomes <code>let a = 1</code>. If an outer <code>a</code> was a float, a later <code>a + 1</code> changes which binder it sees. If there was no outer <code>a</code>, the edit resolves an error. In the second case there was no successful binding to record. The failed lookup itself supplies the dependency.</p>
-<h3 id="deciding-which-summaries-survive">Deciding which summaries survive</h3>
+<h3 id="deciding-which-summaries-survive">Deciding which summaries survive <span class="section-links"><a href="#deciding-which-summaries-survive" aria-label="Link to Deciding which summaries survive">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Deciding which summaries survive">copy link</button></span></h3>
 <p><a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L767-L850">DefStatics’s summary pass</a> walks back from the end. It uses <code>sums_still</code> to keep the unaffected suffix, then rebuilds summaries toward the start. Both incremental arms use this pass. Adapton’s binary tree schedules item checks. It does <strong>not</strong> combine the summaries. A tree of composable summaries would be a separate experiment.</p>
-<h3 id="returning-hazels-answer">Returning Hazel’s answer</h3>
+<h3 id="returning-hazels-answer">Returning Hazel’s answer <span class="section-links"><a href="#returning-hazels-answer" aria-label="Link to Returning Hazel’s answer">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Returning Hazel’s answer">copy link</button></span></h3>
 <p>Both arms use DefStatics’s map updates and overlays to reconstruct enclosing expressions, combine diagnostics and account for binders whose uses appear later. A future graph might retain separate outputs per subtree. That would still need to preserve diagnostic order, warning payloads, scope and elaboration. DefStatics’s nested module memo remains outside this experiment. Nested right-hand sides here are checked inside their enclosing item.</p>
-<h2 id="experimental-setup">Experimental setup</h2>
-<h3 id="three-lines-on-identical-inputs">Three lines on identical inputs</h3>
+<h2 id="experimental-setup">Experimental setup <span class="section-links"><a href="#experimental-setup" aria-label="Link to Experimental setup">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Experimental setup">copy link</button></span></h2>
+<h3 id="three-lines-on-identical-inputs">Three lines on identical inputs <span class="section-links"><a href="#three-lines-on-identical-inputs" aria-label="Link to Three lines on identical inputs">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Three lines on identical inputs">copy link</button></span></h3>
 <ul>
 <li><strong><a href="https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37/replay.js">Fresh</a></strong> clears DefStatics history before every call. This is a from-scratch calculation with the same item decomposition.</li>
 <li><strong><a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L2212-L2416">DefStatics</a></strong> retains the previous item list, maps and summaries. It runs the ordinary chain repair.</li>
 <li><strong><a href="https://github.com/hazelgrove/hazel/tree/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37">Adapton</a></strong> retains the graph, item slots and ordinary aggregate state. It replaces the flat item-selection loop. Each repair scans incoming nodes, submits the changed input, demands one root, rethreads contexts and materializes the list DefStatics consumes.</li>
 </ul>
-<h3 id="from-a-key-to-a-sample">From a key to a sample</h3>
+<h3 id="from-a-key-to-a-sample">From a key to a sample <span class="section-links"><a href="#from-a-key-to-a-sample" aria-label="Link to From a key to a sample">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to From a key to a sample">copy link</button></span></h3>
 <ol type="1">
 <li>In Chromium, paste a generated program and apply each edit. Check the complete source after every key. Save the visible cell’s settings, probes and prepared term for each state.</li>
 <li>Replay that same sequence through all three policies. In a separate audit, record the exact body and summary positions. Compare ordered diagnostic records, elaboration and sampled context lookups with another history-cleared calculation.</li>
 <li>Replay all six orders of the three policies. Start each trace with empty checker history and charge graph construction to its first call. Time only the common DefStatics entry point through return of its answer. Parsing, worker requests, rendering and validation sit outside the clock. This measures checker startup on a warm page. The Wasm symbol helper is already loaded.</li>
 <li>Report medians across these orders. The repetitions share one captured trace and browser session per fixture. Small differences may reflect run order, allocation or garbage collection. <a href="shared-items.json.gz">Individual samples and site lists</a> are available for inspection.</li>
 </ol>
-<h3 id="the-programs">The programs</h3>
+<h3 id="the-programs">The programs <span class="section-links"><a href="#the-programs" aria-label="Link to The programs">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to The programs">copy link</button></span></h3>
 <p>Our primary size is <strong>1,600 let bindings</strong>. We use 400 as a small control and attempt 6,400 as a stress test. Each flat chain adds a final expression. A <a href="https://github.com/Adapton/adapton-reports/issues/88#issuecomment-8165518792">source survey of Gnome World</a> found roughly 74 top-level let lines out of 550 across 16 rule modules and a preamble. We use this ratio to generate a second shape with unevenly sized nested right-hand sides. At 1,600 lets it has 215 top-level bindings. This is a synthetic test of granularity. It does not recreate the modules, signatures or behavior of Gnome World.</p>
 <div class="scroll" tabindex="0"><table>
 
@@ -165,7 +165,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </tr>
 </tbody>
 </table></div>
-<h2 id="which-items-ran">Which items ran?</h2>
+<h2 id="which-items-ran">Which items ran? <span class="section-links"><a href="#which-items-ran" aria-label="Link to Which items ran?">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Which items ran?">copy link</button></span></h2>
 <p>These are counts for the first edit of each indicated class. The digit and type rows use the same sparse program. The 50-reader and nested rows show the first type change. Fresh runs every body and every summary. The two incremental policies matched on the exact positions for every audited step. “Graph reads” counts lookup calls, including repeated queries. The last column counts expression records with at least one differing lookup.</p>
 <figure>
 <img src="item-sites.svg" alt="The flat chain in source order. Each pair shows the sites both incremental policies visited for analysis and for summary rebuilding. Nearby marks can overlap. The counts at right are exact." />
@@ -243,14 +243,14 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </tbody>
 </table></div>
 <p>The sparse type change reaches positions 0, 1 and 1,598, counting from zero. Moving from one distant sum to 50 changes the body count from 3 to 52. Both traces still rebuild 1,599 summaries. Changing the final literal checks just the last body and rebuilds all 1,601 summaries. A count of executed bodies alone conceals the main difference between the digit edit and the final edit.</p>
-<h2 id="what-the-checks-caught">What the checks caught</h2>
-<h3 id="ordinary-defstatics-and-adapton-both-retain-stale-expression-contexts">Ordinary DefStatics and Adapton both retain stale expression contexts</h3>
+<h2 id="what-the-checks-caught">What the checks caught <span class="section-links"><a href="#what-the-checks-caught" aria-label="Link to What the checks caught">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to What the checks caught">copy link</button></span></h2>
+<h3 id="ordinary-defstatics-and-adapton-both-retain-stale-expression-contexts">Ordinary DefStatics and Adapton both retain stale expression contexts <span class="section-links"><a href="#ordinary-defstatics-and-adapton-both-retain-stale-expression-contexts" aria-label="Link to Ordinary DefStatics and Adapton both retain stale expression contexts">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Ordinary DefStatics and Adapton both retain stale expression contexts">copy link</button></span></h3>
 <p>The audit asks about <code>a</code>, <code>a0</code>, <code>ax</code>, <code>b0</code>, <code>a1</code> and <code>absent</code>. All sampled incoming item lookups matched Fresh. Ordered diagnostic records and elaboration matched too. After the sparse type change, however, <strong>4,793 of 4,801 expression records</strong> in each incremental result gave a different answer for at least one sampled name. Undo restored agreement.</p>
 <p>The <a href="cost-item-6400-bodies.svg">6,400-let nested trace</a> shows the same discrepancy in <strong>13,648 of 13,665</strong> records in each incremental arm. This finding applies to the pinned modular-editors checker. The audit does not test a shipping editor or show that a user received a stale completion.</p>
 <p>A clean item can receive a current <code>d_ctx_in</code> while keeping its previous <code>d_map</code>. A lookup through a stored expression context can therefore find an old type or binder. This measures a real difference in answers. It does not establish how often an editor user sees it. A completion query at an otherwise unchanged expression is a useful next test. We report timings for the diagnostic and elaboration comparison only. No full-context parity claim follows from these plots.</p>
-<h3 id="deliberately-remove-one-dependency">Deliberately remove one dependency</h3>
+<h3 id="deliberately-remove-one-dependency">Deliberately remove one dependency <span class="section-links"><a href="#deliberately-remove-one-dependency" aria-label="Link to Deliberately remove one dependency">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Deliberately remove one dependency">copy link</button></span></h3>
 <p>In a separate <a href="https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37/mutate.py">400-binding negative control</a>, we removed <code>b0</code> from the ordinary free-name test. In a second run we suppressed the graph read for <code>b0</code> while allowing the lookup to return its value. Each modified checker ran two bodies instead of three and missed the error on paste and redo. All three original arms reported it. This control tests a single missing edge. It does not replay historical module bugs.</p>
-<h2 id="what-reuse-costs">What reuse costs</h2>
+<h2 id="what-reuse-costs">What reuse costs <span class="section-links"><a href="#what-reuse-costs" aria-label="Link to What reuse costs">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to What reuse costs">copy link</button></span></h2>
 <p>Each plot models cumulative milliseconds as <strong>B + A × edits</strong>. B is median initial cost. A is median repair cost for the selected edit class across all orders, including history actions in that class. The digit and type lines share B. Each model starts at edit zero and repeats its own class. The legend shows the first whole edit with a strict, sustained lead over Fresh. The table compares Adapton directly with DefStatics. “Never” means there is no sustained lead under the fitted lines.</p>
 <div class="scroll" tabindex="0"><table>
 
@@ -316,7 +316,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </tbody>
 </table></div>
 <p>Clear <strong>Show Fresh on all plots</strong> beneath any interactive chart to zoom in on the incremental engines throughout the page. The vertical scale tightens and the legend switches to the first edit that beats DefStatics. Select the checkbox again to restore Fresh. Your edit positions stay in place.</p>
-<h3 id="a-digit-and-a-type-change">A digit and a type change</h3>
+<h3 id="a-digit-and-a-type-change">A digit and a type change <span class="section-links"><a href="#a-digit-and-a-type-change" aria-label="Link to A digit and a type change">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to A digit and a type change">copy link</button></span></h3>
 <div class="models37"><span class="anchor" id="pt-item-1600-digit-0"></span><span class="anchor" id="pt-item-1600-digit-1"></span><span class="anchor" id="pt-item-1600-digit-2"></span><span class="anchor" id="pt-item-1600-digit-3"></span><span class="anchor" id="pt-item-1600-digit-4"></span><span class="anchor" id="pt-item-1600-digit-5"></span><span class="anchor" id="pt-item-1600-digit-6"></span><span class="anchor" id="pt-item-1600-digit-7"></span><span class="anchor" id="pt-item-1600-digit-8"></span><span class="anchor" id="pt-item-1600-digit-9"></span><span class="anchor" id="pt-item-1600-digit-10"></span><span class="anchor" id="pt-item-1600-type-0"></span><span class="anchor" id="pt-item-1600-type-1"></span><span class="anchor" id="pt-item-1600-type-2"></span><span class="anchor" id="pt-item-1600-type-3"></span><span class="anchor" id="pt-item-1600-type-4"></span><span class="anchor" id="pt-item-1600-type-5"></span><span class="anchor" id="pt-item-1600-type-6"></span><span class="anchor" id="pt-item-1600-type-7"></span><span class="anchor" id="pt-item-1600-type-8"></span><span class="anchor" id="pt-item-1600-type-9"></span><span class="anchor" id="pt-item-1600-type-10"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 487" role="img" aria-labelledby="cost-item-1600-digit-title" data-model="cost-item-1600-digit">
 <title id="cost-item-1600-digit-title">Digit · 1,600 lets. Modeled cumulative checking time in milliseconds.</title>
 <rect width="560" height="487" fill="#fbfaf5" rx="10"/>
@@ -537,7 +537,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </g>
 </g></svg></template></div>
 <p>At <a href="#pt-item-1600-type-0">edit zero</a>, Adapton starts 12.55 ms behind DefStatics. After each modeled type change it recovers 4.35 ms. At <a href="#pt-item-1600-type-2">edit two</a> the cumulative estimates are 218.95 and 215.10 ms. At <a href="#pt-item-1600-type-3">edit three</a> they are 232.05 and 232.55 ms. A digit saves less each time, so its <a href="#pt-item-1600-digit-6">modeled crossing is at six edits</a>. We typed a single digit per trace. The six-digit projection extrapolates beyond that observation.</p>
-<h3 id="one-reader-or-many">One reader or many</h3>
+<h3 id="one-reader-or-many">One reader or many <span class="section-links"><a href="#one-reader-or-many" aria-label="Link to One reader or many">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to One reader or many">copy link</button></span></h3>
 <div class="models37"><span class="anchor" id="pt-item-1600-fan-0"></span><span class="anchor" id="pt-item-1600-fan-1"></span><span class="anchor" id="pt-item-1600-fan-2"></span><span class="anchor" id="pt-item-1600-fan-3"></span><span class="anchor" id="pt-item-1600-fan-4"></span><span class="anchor" id="pt-item-1600-fan-5"></span><span class="anchor" id="pt-item-1600-fan-6"></span><span class="anchor" id="pt-item-1600-fan-7"></span><span class="anchor" id="pt-item-1600-fan-8"></span><span class="anchor" id="pt-item-1600-fan-9"></span><span class="anchor" id="pt-item-1600-fan-10"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 487" role="img" aria-labelledby="cost-item-1600-fan-title" data-model="cost-item-1600-fan">
 <title id="cost-item-1600-fan-title">50 readers · 1,600 lets. Modeled cumulative checking time in milliseconds.</title>
 <rect width="560" height="487" fill="#fbfaf5" rx="10"/>
@@ -649,7 +649,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </g>
 </g></svg></template></div>
 <p>With 50 readers the median repair costs rise to 25.45 ms for DefStatics and 21.85 ms for Adapton. At <a href="#pt-item-1600-fan-4">four edits</a> Adapton’s modeled lead is 1.50 ms. Both policies recheck the same readers. The observed <a href="#whole-traces">whole traces</a> differ by less than a millisecond at the median.</p>
-<h3 id="two-ways-to-change-a-name">Two ways to change a name</h3>
+<h3 id="two-ways-to-change-a-name">Two ways to change a name <span class="section-links"><a href="#two-ways-to-change-a-name" aria-label="Link to Two ways to change a name">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Two ways to change a name">copy link</button></span></h3>
 <div class="models37"><span class="anchor" id="pt-item-1600-rename-0"></span><span class="anchor" id="pt-item-1600-rename-1"></span><span class="anchor" id="pt-item-1600-rename-2"></span><span class="anchor" id="pt-item-1600-rename-3"></span><span class="anchor" id="pt-item-1600-rename-4"></span><span class="anchor" id="pt-item-1600-rename-5"></span><span class="anchor" id="pt-item-1600-rename-6"></span><span class="anchor" id="pt-item-1600-rename-7"></span><span class="anchor" id="pt-item-1600-rename-8"></span><span class="anchor" id="pt-item-1600-rename-9"></span><span class="anchor" id="pt-item-1600-rename-10"></span><span class="anchor" id="pt-item-1600-missing-0"></span><span class="anchor" id="pt-item-1600-missing-1"></span><span class="anchor" id="pt-item-1600-missing-2"></span><span class="anchor" id="pt-item-1600-missing-3"></span><span class="anchor" id="pt-item-1600-missing-4"></span><span class="anchor" id="pt-item-1600-missing-5"></span><span class="anchor" id="pt-item-1600-missing-6"></span><span class="anchor" id="pt-item-1600-missing-7"></span><span class="anchor" id="pt-item-1600-missing-8"></span><span class="anchor" id="pt-item-1600-missing-9"></span><span class="anchor" id="pt-item-1600-missing-10"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 487" role="img" aria-labelledby="cost-item-1600-rename-title" data-model="cost-item-1600-rename">
 <title id="cost-item-1600-rename-title">Shadowing · 1,600 lets. Modeled cumulative checking time in milliseconds.</title>
 <rect width="560" height="487" fill="#fbfaf5" rx="10"/>
@@ -870,7 +870,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </g>
 </g></svg></template></div>
 <p>In <a href="#pt-item-1600-rename-6">shadowing at edit six</a>, the fitted lines put Adapton slightly ahead. In the actual six-edit trace DefStatics still has the lower median total. In the <a href="#pt-item-1600-missing-4">missing-name case</a> Adapton crosses earlier. Both cases recheck two bodies, but the readers are at different positions. The earlier use needs only 199 summaries. This experiment cannot isolate a successful lookup from a failed one at the same distance.</p>
-<h3 id="the-final-expression">The final expression</h3>
+<h3 id="the-final-expression">The final expression <span class="section-links"><a href="#the-final-expression" aria-label="Link to The final expression">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to The final expression">copy link</button></span></h3>
 <div class="models37"><span class="anchor" id="pt-item-1600-end-0"></span><span class="anchor" id="pt-item-1600-end-1"></span><span class="anchor" id="pt-item-1600-end-2"></span><span class="anchor" id="pt-item-1600-end-3"></span><span class="anchor" id="pt-item-1600-end-4"></span><span class="anchor" id="pt-item-1600-end-5"></span><span class="anchor" id="pt-item-1600-end-6"></span><span class="anchor" id="pt-item-1600-end-7"></span><span class="anchor" id="pt-item-1600-end-8"></span><span class="anchor" id="pt-item-1600-end-9"></span><span class="anchor" id="pt-item-1600-end-10"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 487" role="img" aria-labelledby="cost-item-1600-end-title" data-model="cost-item-1600-end">
 <title id="cost-item-1600-end-title">Final expression · 1,600 lets. Modeled cumulative checking time in milliseconds.</title>
 <rect width="560" height="487" fill="#fbfaf5" rx="10"/>
@@ -982,7 +982,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </g>
 </g></svg></template></div>
 <p><a href="#pt-item-1600-end-5">After five edits</a> the modeled totals are 246.70 ms for DefStatics and 252.25 ms for Adapton. Both the model and the trace favor DefStatics at that point. Adapton’s lower repair median produces a <a href="#pt-item-1600-end-8">projected lead at eight</a>. The actual trace ends before that crossing.</p>
-<h3 id="nested-bodies">Nested bodies</h3>
+<h3 id="nested-bodies">Nested bodies <span class="section-links"><a href="#nested-bodies" aria-label="Link to Nested bodies">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Nested bodies">copy link</button></span></h3>
 <div class="models37"><span class="anchor" id="pt-item-1600-bodies-0"></span><span class="anchor" id="pt-item-1600-bodies-1"></span><span class="anchor" id="pt-item-1600-bodies-2"></span><span class="anchor" id="pt-item-1600-bodies-3"></span><span class="anchor" id="pt-item-1600-bodies-4"></span><span class="anchor" id="pt-item-1600-bodies-5"></span><span class="anchor" id="pt-item-1600-bodies-6"></span><span class="anchor" id="pt-item-1600-bodies-7"></span><span class="anchor" id="pt-item-1600-bodies-8"></span><span class="anchor" id="pt-item-1600-bodies-9"></span><span class="anchor" id="pt-item-1600-bodies-10"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 487" role="img" aria-labelledby="cost-item-1600-bodies-title" data-model="cost-item-1600-bodies">
 <title id="cost-item-1600-bodies-title">Nested bodies · 1,600 lets. Modeled cumulative checking time in milliseconds.</title>
 <rect width="560" height="487" fill="#fbfaf5" rx="10"/>
@@ -1094,7 +1094,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </g>
 </g></svg></template></div>
 <p><a href="#pt-item-1600-bodies-0">At startup</a>, the gap is 8.00 ms. The repair medians are 3.80 ms for DefStatics and 3.90 ms for Adapton. There is <a href="#pt-item-1600-bodies-10">no modeled recovery</a>. A tenth of a millisecond is too little to conclude that one policy consistently repairs faster. Both recheck the enclosing item that reads the changed name. Neither maintains a separate dependency graph for every inner let.</p>
-<h3 id="whole-traces">Whole traces</h3>
+<h3 id="whole-traces">Whole traces <span class="section-links"><a href="#whole-traces" aria-label="Link to Whole traces">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Whole traces">copy link</button></span></h3>
 <p>These are observed sums of checker calls, including startup, in milliseconds. Each entry gives the median and range over the six orders. The type, 50-reader and nested traces each include a digit followed by four type-changing actions. Taking the median of a sum can give a different ordering than adding the medians.</p>
 <div class="scroll" tabindex="0"><table>
 
@@ -1145,7 +1145,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </tr>
 </tbody>
 </table></div>
-<h3 id="small-control">Small control</h3>
+<h3 id="small-control">Small control <span class="section-links"><a href="#small-control" aria-label="Link to Small control">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Small control">copy link</button></span></h3>
 <p>At 400 lets, the <a href="#pt-item-400-fan-10">50-reader graph</a> saves about a millisecond per repair, but the modeled lead begins at edit 12, beyond the slider. The <a href="#pt-item-400-bodies-1">nested repair medians</a> coincide. The small and large flat programs differ in how far the final reader sits from the edit. Two sizes cannot establish a growth law.</p>
 <div class="scroll" tabindex="0"><table>
 
@@ -2045,7 +2045,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <text x="536" y="424" text-anchor="end" >4</text>
 </g>
 </g></svg></template></div>
-<h3 id="stress-test">Stress test</h3>
+<h3 id="stress-test">Stress test <span class="section-links"><a href="#stress-test" aria-label="Link to Stress test">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Stress test">copy link</button></span></h3>
 <p>Hazel’s editor <a href="stress.txt">timed out</a> loading the flat 6,400-let program. Its first refresh had yet to finish after 300 seconds. No prepared trace was available, so we cannot draw a flat 6,400-let comparison. The nested program completed. Its 861 outer bindings plus the final expression give 862 items. The digit rechecked one body. The type change rechecked two and rebuilt 861 summaries.</p>
 <div class="scroll" tabindex="0"><table>
 
@@ -2179,18 +2179,18 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </g>
 </g></svg></template></div>
 <p>At <a href="#pt-item-6400-bodies-0">edit zero</a>, the graph pays 58.80 ms more than DefStatics. Its repair median is 1.75 ms lower. Even <a href="#pt-item-6400-bodies-10">ten modeled changes</a> leave a gap of 41.30 ms. The projected crossing at edit 34 goes far beyond the four type-changing actions we measured. Median observed totals including the digit were 680.45 ms for DefStatics and 727.30 ms for Adapton. Both incremental results had stale lookups at 13,648 of 13,665 expression records after the type change.</p>
-<h2 id="discussion">Discussion</h2>
-<h3 id="what-did-the-graph-actually-simplify">What did the graph actually simplify?</h3>
+<h2 id="discussion">Discussion <span class="section-links"><a href="#discussion" aria-label="Link to Discussion">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Discussion">copy link</button></span></h2>
+<h3 id="what-did-the-graph-actually-simplify">What did the graph actually simplify? <span class="section-links"><a href="#what-did-the-graph-actually-simplify" aria-label="Link to What did the graph actually simplify?">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to What did the graph actually simplify?">copy link</button></span></h3>
 <p>Ordinary DefStatics asks whether names an item might use intersect names whose exports changed. The graph asks the lookup operation to record what the checker actually requests. That shifts a maintenance obligation. A new expression form that uses the instrumented lookup inherits tracking for that read. A feature that consults a different environment still needs work. The <a href="#deliberately-remove-one-dependency">missing-edge experiment</a> shows exactly how a bypass can fail.</p>
 <p>We kept the split into items, scratch analysis, export equality, scope construction, summary reuse, map overlays and the public result. Our prototype removed the ordinary dirty-name decision for these value lookups. It added a name-indexed set of signals, graph allocation, input comparison and the scheduling tree. It still scans every incoming item and emits a complete list after one demand. Under <a href="https://github.com/Adapton/adapton-reports/blob/main/reports/022/study/README.md">Report 22’s reuse test</a> this is a component experiment. A low crossover by itself cannot qualify the client as polished.</p>
-<h3 id="how-much-special-code-remains">How much special code remains?</h3>
+<h3 id="how-much-special-code-remains">How much special code remains? <span class="section-links"><a href="#how-much-special-code-remains" aria-label="Link to How much special code remains?">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to How much special code remains?">copy link</button></span></h3>
 <p>The pinned <a href="https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L2212-L2416">ordinary chain repair</a> occupies 205 physical lines including comments and blanks. The experimental <a href="https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37/chain.js">chain implementation</a> occupies 77, plus <a href="https://github.com/hazelgrove/hazel/blob/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/shared37/patch">five patch lines</a> that also include instrumentation. These source boundaries differ in scope. The ordinary version supports structural edits, type names, probes and module cases. The JavaScript prototype depends on a graph runtime and assumes stable positions, settings and probes. The rest of DefStatics remains in both builds.</p>
 <p>A fair simplicity test would give both policies the same feature and acceptance tests. Count production changes for dependency discovery, invalidation, identity, summary composition and consumer access separately. Keep the common checker, reusable library and test harness in their own columns.</p>
-<h3 id="where-generality-might-pay">Where generality might pay</h3>
+<h3 id="where-generality-might-pay">Where generality might pay <span class="section-links"><a href="#where-generality-might-pay" aria-label="Link to Where generality might pay">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Where generality might pay">copy link</button></span></h3>
 <p>DefStatics’s <a href="https://github.com/hazelgrove/hazel/commit/04c55b2db8">parity gate</a> makes the maintenance problem concrete. A <a href="https://github.com/hazelgrove/hazel/commit/14b2a908b3">lowercase module alias</a> can carry type dependencies through a value name. A <a href="https://github.com/hazelgrove/hazel/commit/394a5912a0">constructor and a type</a> can share a spelling without shadowing each other. A <a href="https://github.com/hazelgrove/hazel/commit/3283b2e4744f4de33704e106e11c618c29d05366">signature change</a> can affect a module whose body did not change. These are documented fixes. Their history cannot tell us how many defects remain or whether the graph would have prevented them.</p>
 <p>Start with the signature case. Its fix touched DefStatics by 50 additions and two deletions, with 26 test lines. Replay the original example against an implementation that records signature reads. Count the code needed to support the feature and require agreement on both errors and elaboration. The current graph tracks value lookups only, so its cost for this extension is unknown. A missing summary pass, such as <a href="https://github.com/hazelgrove/hazel/commit/f005a065e9">unused bindings inside a module</a>, needs a correct decomposition in either design.</p>
 <p>The same question arises across stages. A digit may preserve the type but change a value displayed by a livelit. An evaluator needs the changed expression. A type-only consumer may reuse its answer. Sharing a graph could let each consumer observe the part it needs. That proposal needs a separate evaluation experiment with an oracle for values, probes and displayed results.</p>
-<h3 id="what-grows-when-the-edit-stays-small">What grows when the edit stays small?</h3>
+<h3 id="what-grows-when-the-edit-stays-small">What grows when the edit stays small? <span class="section-links"><a href="#what-grows-when-the-edit-stays-small" aria-label="Link to What grows when the edit stays small?">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to What grows when the edit stays small?">copy link</button></span></h3>
 <p>Changing one digit checks <strong>one body and one summary</strong> at both sizes. Four times as many bindings still costs about four times as much to repair. In the <a href="shared-items.json.gz">audit records</a>, the graph receives one changed input but visits the entire input and builds a full output list.</p>
 <div class="scroll" tabindex="0"><table>
 
@@ -2236,20 +2236,20 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </table></div>
 <p>Digit repair grows 4.41× and 4.63× respectively. Type repair grows 4.20× and 3.69×. Two sizes suggest a linear component. They cannot tell us how much time goes into traversal, summaries or map overlays. The digit edit isolates a cost that persists even when summary work stays constant.</p>
 <p>Fresh startup grows <strong>7.97×</strong> from <a href="cost-item-400-digit.svg">22.45 ms</a> to <a href="cost-item-1600-digit.svg">178.95 ms</a> over the same 4× increase in bindings. This faster-than-proportional increase can make a crossover against Fresh look better even when incremental repair grows. The source of the increase remains open.</p>
-<h3 id="what-explains-the-cost-differences">What explains the cost differences?</h3>
+<h3 id="what-explains-the-cost-differences">What explains the cost differences? <span class="section-links"><a href="#what-explains-the-cost-differences" aria-label="Link to What explains the cost differences?">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to What explains the cost differences?">copy link</button></span></h3>
 <p>On the <a href="#pt-item-1600-type-3">flat sparse trace</a>, Adapton spends more at startup to allocate symbols, cells and memoized computations. During repair it skips the ordinary dirty-name selection logic. The <a href="#which-items-ran">body and summary counts</a> match, so fewer analyzed items cannot explain the measured advantage. The experiment changes several bookkeeping operations together. It does not isolate the cost of any one of them.</p>
 <p>The <a href="#pt-item-1600-bodies-1">nested trace</a> has fewer item boundaries at which a different selection strategy can help. It also has a different use pattern. Varying the number of top-level items while holding the dependency positions fixed would test this explanation. A second experiment should move the edit inside a large helper and measure whether finer-grained checking earns its extra startup cost.</p>
-<h3 id="what-should-change-next">What should change next?</h3>
+<h3 id="what-should-change-next">What should change next? <span class="section-links"><a href="#what-should-change-next" aria-label="Link to What should change next?">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to What should change next?">copy link</button></span></h3>
 <p>First count the ordinary chain walk, graph input scan, output list construction, overlay operations and summary visits separately on both sparse edits at 400 and 1,600. Use a separate instrumentation run so the extra counters stay outside the timing comparison.</p>
 <p>Then compare the chain with a balanced summary tree. Count the path to the root separately from materializing any list an editor consumer requests. A logarithmic summary path would still leave the input scan, context updates and output costs to address.</p>
 <p>In parallel, give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. The <a href="#artwork">canopy analogy</a> suggests measuring how much independent reuse each extra fork buys. Vary summary branching separately from name-index branching and count bytes copied at each join. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.</p>
 <p>Keep the <a href="https://github.com/hazelgrove/hazel/pull/3633">Hazel experiment</a> opt-in. A smaller integration change could first expose the shared item checker and parity fixtures on the modular-editors branch. That would let reviewers assess the dependency mechanism separately from changes to the editor’s data structures.</p>
-<h2 id="conclusion">Conclusion</h2>
+<h2 id="conclusion">Conclusion <span class="section-links"><a href="#conclusion" aria-label="Link to Conclusion">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Conclusion">copy link</button></span></h2>
 <p>Replacing reader selection leaves two kinds of size-dependent work. <a href="#what-grows-when-the-edit-stays-small">A digit</a> still pays for whole-list work. Both incremental engines also rebuild <strong>1,599 summaries</strong> on a <a href="cost-item-1600-type.svg">sparse type edit</a> and <strong>1,601</strong> on a <a href="cost-item-1600-end.svg">final-expression edit</a>. That makes the summary chain the next structure to replace and measure.</p>
 <p>Adapton can discover the same readers as a hand-written policy on these traces. <a href="#what-reuse-costs">Flat edits</a> often recover the cost of building the graph. <a href="#nested-bodies">Nested bodies</a> show how quickly that advantage can disappear. The harder test of generality is whether the next feature needs fewer special rules. The <a href="#what-the-checks-caught">scope discrepancy</a> gives that test a concrete starting point. Ask what a programmer can see at an unchanged expression after a nearby binding changes.</p>
-<h2 id="reproduction">Reproduction</h2>
+<h2 id="reproduction">Reproduction <span class="section-links"><a href="#reproduction" aria-label="Link to Reproduction">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Reproduction">copy link</button></span></h2>
 <p><a href="shared-037.tar.gz">Study kit</a> · <a href="SHARED.md">Commands and environment</a> · <a href="shared-items.json.gz">Raw measured calls</a> · <a href="item_models.py">Validation script</a> · <a href="https://github.com/hazelgrove/hazel/tree/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37">Implementation</a> · <a href="https://github.com/Adapton/adapton-reports/issues/88">Discussion thread</a></p>
-<h2 id="appendix-what-runs-in-the-item-loop">Appendix · What runs in the item loop?</h2>
+<h2 id="appendix-what-runs-in-the-item-loop">Appendix · What runs in the item loop? <span class="section-links"><a href="#appendix-what-runs-in-the-item-loop" aria-label="Link to Appendix · What runs in the item loop?">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Appendix · What runs in the item loop?">copy link</button></span></h2>
 <div class="scroll" tabindex="0"><table>
 
 <thead>
@@ -2303,7 +2303,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </tbody>
 </table></div>
 <p>The short names come from the compiled build. The scheduling tree returns unit. Its leaves update item slots. A clean join can validate a dirty child without executing the join body again. The site lists in the raw file count actual checker and summary executions.</p>
-<h3 id="slowest-measured-repairs">Slowest measured repairs</h3>
+<h3 id="slowest-measured-repairs">Slowest measured repairs <span class="section-links"><a href="#slowest-measured-repairs" aria-label="Link to Slowest measured repairs">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Slowest measured repairs">copy link</button></span></h3>
 <p>Milliseconds per call. These maxima include all six orders and the actions in the selected class. They describe this sample only.</p>
 <div class="scroll" tabindex="0"><table>
 
@@ -2424,8 +2424,8 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 </tr>
 </tbody>
 </table></div>
-<h2 id="artwork">Artwork</h2>
-<h3 id="a-hazel-tree-at-four-scales">A hazel tree at four scales</h3>
+<h2 id="artwork">Artwork <span class="section-links"><a href="#artwork" aria-label="Link to Artwork">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Artwork">copy link</button></span></h2>
+<h3 id="a-hazel-tree-at-four-scales">A hazel tree at four scales <span class="section-links"><a href="#a-hazel-tree-at-four-scales" aria-label="Link to A hazel tree at four scales">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to A hazel tree at four scales">copy link</button></span></h3>
 <p>Matthew noticed a resemblance between a loop’s dependency graph and the structure of a leaf. A branch spends wood to put leaves in the light. Another fork is worthwhile if it reaches a patch of sky that the other leaves miss. In the checker, we can ask a similar question. How much work can we reuse independently for the cost of one more branch?</p>
 <p>The four AI-generated prints below follow that idea from the crown to the roots. The third is based on a view from this report’s original interactive graph. Select a print to see it at full resolution.</p>
 <p class="art37"><a href="art-canopy.webp"><img width="1536" height="1024" src="art-canopy.webp" alt="A ladybird on a sunlit hazel leaf beneath a canopy of branching twigs and a golden sun." /></a></p>
@@ -2434,7 +2434,7 @@ p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
 <p><strong>II · One cell changes</strong><br> The same fork appears again, this time inside the leaf. The blue dots and green compartments borrow their colors from the loop in <a href="../026/">Report 26</a>. Imagine the moving edge of an edit in red.</p>
 <p class="art37"><a href="art-sections.webp"><img width="1536" height="1024" src="art-sections.webp" alt="Two floating slices of turquoise tissue with an intricate branching lattice above each row of cells. A golden filament lights up the lower band." /></a></p>
 <p><strong>III · A loop under the microscope</strong><br> The two bands came from a <a href="graphs.html#nametrie-0-0">recorded 3D view</a> of Hazel’s demanded computation graph. Seen edge-on, the repeated steps resemble a thin sheet of tissue. The demand trees above them look like a second canopy. Find the gold line in the lower band, then compare it with the path to the distant reader in the replay.</p>
-<h3 id="inside-the-demanded-computation-graph">Inside the demanded computation graph</h3>
+<h3 id="inside-the-demanded-computation-graph">Inside the demanded computation graph <span class="section-links"><a href="#inside-the-demanded-computation-graph" aria-label="Link to Inside the demanded computation graph">#</a><button type="button" class="copyanchor" hidden aria-label="Copy link to Inside the demanded computation graph">copy link</button></span></h3>
 <p>This <strong>archival replay</strong> follows an earlier 400-definition experiment. The points and edges come from that run. The timing plots above use the new DefStatics implementation. Choose <strong>Trie</strong>, drag to turn the graph, and step through the edit with the arrow keys.</p>
 <p><a href="graphs.html#nametrie-0-0">Open the original 3D replay</a></p>
 <details class="replay37"><summary>Explore the 3D graph here</summary><iframe title="Archival Hazel dependency graph, 400 definitions" loading="lazy" src="graphs.html#nametrie-0-0"></iframe></details>
@@ -2459,8 +2459,32 @@ main .models37 svg[hidden]{display:none}
 .models37 .cursor37{pointer-events:none}
 .models37 svg [data-engine] circle.pin37{stroke:white;stroke-width:1.4}
 .models37:focus-within{outline:1px solid var(--rule)}
+.section-links{display:inline-block;white-space:nowrap;vertical-align:middle;font:normal 1rem/1.4 system-ui,sans-serif;letter-spacing:normal}
+.section-links a{display:inline-block;padding:.15rem .3rem;text-decoration:none}
+.copyanchor{margin-left:.2rem;padding:.14rem .45rem;font:normal .85rem/1.45 system-ui,sans-serif;color:var(--link);background:var(--card);border:1px solid var(--rule);border-radius:6px;cursor:pointer}
+.copyanchor:hover,.copyanchor:focus-visible{border-color:currentColor}
+.section-links a:hover{text-decoration:underline}
+@media print{.section-links{display:none}}
 </style>
 <script>
+for (const button of document.querySelectorAll('.section-links .copyanchor')) {
+  const link = button.previousElementSibling
+  let reset
+  button.hidden = false
+  button.onclick = async () => {
+    const url = link.href
+    try {
+      await navigator.clipboard.writeText(url)
+    } catch {
+      window.prompt('Copy this section link', url)
+      return
+    }
+    button.textContent = 'copied!'
+    clearTimeout(reset)
+    reset = setTimeout(() => { button.textContent = 'copy link' }, 1600)
+  }
+}
+
 const points37=new Map()
 const freshViews37=[]
 
