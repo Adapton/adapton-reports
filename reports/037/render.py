@@ -212,6 +212,9 @@ cross_charts.extend(visible_charts)
 face_fields, face_charts = face_cost.render(table)
 cross_fields.update(face_fields)
 cross_charts.extend(face_charts)
+import phase_cost
+cross_charts.extend(phase_cost.charts())
+long_charts.extend((n,Path(n+'.svg').read_text().strip()) for n in ['timers','requests'])
 cross_fields['VISIBLE'] = table(['Program','Fresh B','Fresh A','DefStatics B','DefStatics A','Sustained','Audited edits'],visible_rows)
 cross_fields['LAYOUT'] = table(['Schedule at K0','Trie','Initial B','Median A','A by order','Sustained','Measured 7','Model 100'],layout_rows)
 cross_fields['SWEEP'] = table(['Schedule at D9 w1','Loop K','Initial B','Median A','First','Sustained','Measured 7','Model 31','Model 100'],chunk_rows)
@@ -302,13 +305,13 @@ for name, chart in long_charts + [('nested', nested_svg), ('swap', svg), ('spars
 html = re.sub(r'(<div class="sourceCode"[^>]*><pre class="sourceCode javascript".*?</div>)\s*(<blockquote>.*?</blockquote>)',
               r'<div class="listing">\1\2</div>', html, flags=re.S)
 
-for key in crossover.SHAPES+['face'+shape for shape in crossover.SHAPES]+['primer','chunkprefix','chunkstanding','layoutprefix','layoutstanding','visible']:
+for key in crossover.SHAPES+['face'+shape for shape in crossover.SHAPES]+['controlmatched','controlcell','primer','chunkprefix','chunkstanding','layoutprefix','layoutstanding','visible']:
     group = [svg for name,svg in cross_charts if name.startswith('cost-'+key+'-')]
     if group:
         assert all(html.count(svg)==1 for svg in group)
         anchors = ''.join(f'<span class="anchor" id="pt-{name[5:]}-{n}"></span>'
                           for name,svg in cross_charts if name.startswith('cost-'+key+'-')
-                          for n in range(11))
+                          for n in range(17 if key=='controlmatched' else 11))
         html = html.replace(group[0], '<div class="models37">'+anchors+group[0])
         html = html.replace(group[-1],group[-1]+'</div>')
 assert html.count('<!-- EDIT-TOUR -->')==1

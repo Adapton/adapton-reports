@@ -15,6 +15,7 @@ The [visible-cell comparison in Report 037](https://adapton.github.io/adapton-re
 ## Proposed checks
 
 - [ ] Match diagnostics, unused names, ranges, elaboration and completion on first demand, edit, undo and redo.
+- [ ] Time the checker separately, then record which requests reuse evaluator pieces and how many bytes each path encodes.
 - [ ] Include a distant sum with two inputs, an unused binder, a shadow and a renamed binder.
 - [ ] Preserve the ordinary path for unsupported inputs.
 - [ ] Record setup, per-class repair, cumulative visible-cell time and frame latency with interleaved orders.

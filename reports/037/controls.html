@@ -23,7 +23,7 @@ for (const box of document.querySelectorAll('.models37')) {
   const charts=Array.from(box.querySelectorAll('svg[data-model]'))
   const nav=document.createElement('nav'), controls=document.createElement('footer')
   const slider=document.createElement('input'), label=document.createElement('label'), result=document.createElement('output')
-  slider.type='range';slider.min=0;slider.max=10;slider.value=0
+  slider.type='range';slider.min=0;slider.max=charts[0].dataset.model.startsWith('cost-controlmatched-')?16:10;slider.value=0
   slider.id='edits-'+charts[0].dataset.model;label.htmlFor=slider.id
   result.setAttribute('aria-live','polite')
   const link=document.createElement('a')
@@ -47,17 +47,17 @@ for (const box of document.querySelectorAll('.models37')) {
         pin.setAttribute('r','4.8')
         g.append(pin)
       }
-      const pos=path.getPointAtLength(path.getTotalLength()*n/10)
+      const pos=path.getPointAtLength(path.getTotalLength()*n/slider.max)
       pin.setAttribute('cx',pos.x);pin.setAttribute('cy',pos.y)
       return [g.querySelector('text').textContent,v]
     })
     result.textContent=vals.sort((a,b)=>a[1]-b[1]).map(([name,v])=>name+' '+v.toFixed(2)+' ms').join('   ·   ')
-    current.querySelector('.cursor37').setAttribute('x1',68+46.1*n)
-    current.querySelector('.cursor37').setAttribute('x2',68+46.1*n)
+    current.querySelector('.cursor37').setAttribute('x1',68+461*n/slider.max)
+    current.querySelector('.cursor37').setAttribute('x2',68+461*n/slider.max)
   }
   slider.oninput=show
   charts.forEach((chart,i)=>{
-    for(let n=0;n<=10;n++){
+    for(let n=0;n<=slider.max;n++){
       points37.set('pt-'+chart.dataset.model.slice(5)+'-'+n,()=>{
         current=chart
         slider.value=n
@@ -72,7 +72,7 @@ for (const box of document.querySelectorAll('.models37')) {
     chart.append(cursor)
     chart.onclick=evt=>{
       const pt=new DOMPoint(evt.clientX,evt.clientY).matrixTransform(chart.getScreenCTM().inverse())
-      if(pt.y<=307){slider.value=Math.round((pt.x-68)/46.1);show()}
+      if(pt.y<=307){slider.value=Math.round((pt.x-68)*slider.max/461);show()}
     }
     if(charts.length>1){
       const button=document.createElement('button')

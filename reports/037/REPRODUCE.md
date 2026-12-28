@@ -56,6 +56,7 @@ separate from the loaner timings.
 - `python3 reproduce.py sweep --tag sweep` uses the two-input graph and
   recorded K0, K1, K3 and K5 partitions. See cross/bounds.json. Both
   schedules receive the same partition for a given pass and K.
+- `python3 reproduce.py phases --tag scope` replays the two-input phase study. The first nine sessions trace the normal evaluator request. The next twelve force whole-program requests in the visible cell and time the static answer separately. The analysis checks all input hashes, static audits and request paths. It writes `cross/phase-cost.json.gz`. Run `python3 cross/phase_cost.py` to print the medians again. The columns matched, cell, c9$, answer, djn and b4r mean the common answer timer (second study only), total visible cell, term preparation, inner checker entry, result update and encoding. Nested timers overlap.
 - `python3 reproduce.py four-way --tag compare` runs the visible-cell
   comparison across the eight programs. Allow time for 144 main editor sessions and six warning probes.
   It runs six fixed-name cases in one browser and two rename cases in a

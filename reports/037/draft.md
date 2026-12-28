@@ -2,13 +2,13 @@
 
 **Adapton implementation notes · Report 037 · Work in progress · Updated 28 December 2026**
 
-[Edit examples](#introduction) · [Setup](#techniques-and-experimental-setup) · [Results](#results) · [Repair by class](#which-edits-favor-adapton) · [Discussion](#discussion) · [Draft PR](#a-draft-pr-for-hazel) · [Reproduce](#reproduction-and-implementation-notes)
+[Edit examples](#introduction) · [Setup](#techniques-and-experimental-setup) · [Checker comparison](#results) · [Evaluator costs](#why-did-adapton-look-slower) · [Repair by class](#which-edits-favor-adapton) · [Discussion](#discussion) · [Draft PR](#a-draft-pr-for-hazel) · [Reproduce](#reproduction-and-implementation-notes)
 
 ## Abstract
 
 A Hazel programmer changes one character. How much of the type checker’s previous answer can the editor keep? We compare ordinary DefStatics, which remembers an answer for each definition, with two ways to run Adapton, which records dependencies as the checker works. We vary what the edit changes, how far away its readers are, and how much work the editor does before asking for a new answer.
 
-Ordinary DefStatics has the lowest total cost on the [seven-edit two-input example](#pt-facetwo-mixed-7). Adapton can repair some edits faster when it shares the editor’s preparation work. Both schedules beat the ordinary checker on median repair for [type changes at a distant sum](#pt-faceone-type-1) in both timing orders. Neither repeats that result for [a nearby sum](#pt-facenear-type-1). The [repair comparison](#which-edits-favor-adapton) separates the cost of one edit from the cost of the session.
+On the [two-input program](#pt-controlmatched-mixed-1), both Adapton schedules return a new static answer faster after an edit. Ordinary DefStatics costs less [at startup](#pt-controlmatched-mixed-0) and through all seven measured edits. When we include the surrounding editor, [preparing the evaluator request](#why-did-adapton-look-slower) reverses the repair ranking on [digit edits](#pt-facetwo-digits-1). We trace that reversal on one program and compare [whole-cell costs](#how-does-ordinary-defstatics-do) across eight.
 
 A checker can also be fast because it leaves something out. We [check the warnings as well as the types](#which-answers-agree) and identify the runs that cannot support a speed claim.
 
@@ -35,9 +35,25 @@ There are two questions to keep separate. If the editor is already open, **which
 
 ## Techniques and experimental setup
 
+### Which clock answers which question?
+
+**To compare the checkers**, start with the same prepared term. **To compare what Hazel does today**, include how the editor consumes the answer. We use the same seven edits on the two-input program to connect the measurements.
+
+![The earlier hidden timer and today's two visible timers](timers.svg)
+
+1. **Static answer.** Start after Hazel has prepared completion information and stitched the term. Call ordinary DefStatics, Fresh or a shared Adapton schedule. Stop when the answer and probe IDs are available. Include the checker entry, dependency maintenance, diagnostic collection and elaboration. This is the [direct comparison](#pt-controlmatched-mixed-1). A graph propagation alone would leave out work needed to produce the answer.
+2. **Visible cell.** Time the surrounding [cell update](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/app/editors/cell/CellEditor.re#L235-L265), including preparation, the static answer, syntax updates and synchronous work to request evaluation. The [eight-program comparison](#how-does-ordinary-defstatics-do) uses Hazel’s normal request policy. The [whole-program control](#what-if-both-send-the-whole-program) deliberately changes it.
+3. **Earlier hidden checks.** The [earlier plot](#pt-two-mixed-1) times two checks inside a binding. It starts from a prepared term and stops inside the enclosing checker. The hidden adapter and the visible checker have different callers and return different results. Even identical source edits do not make these timers interchangeable.
+
+![How Hazel chooses the evaluator request](requests.svg)
+
+[EvalSplit](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/util/EvalSplit.re#L797-L810) looks for a cached DefStatics analysis whose merged type information and elaboration are the same objects as the returned answer. A matching analysis lets Hazel reuse encoded pieces. If the match fails, Hazel [falls back to a whole program](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/util/EvalSplit.re#L879-L889). Equal types alone do not satisfy this identity check.
+
+The phase study adds two replays. First we trace the usual request path for Standing shared, ordinary DefStatics and Prefix shared. Then we force the existing whole-program fallback for the visible cell, running Fresh, ordinary DefStatics, Prefix shared and Standing shared. This second replay records the direct answer timer **before** the request, as well as the surrounding cell timer. We reverse each order and validate each method separately against Fresh. These 21 sessions use one 400-definition input. The other seven inputs have whole-cell measurements only. Timing calls can perturb small differences.
+
 ### What is the same in each run?
 
-We open a fresh Chromium editor on a generated program with 400 definitions. Each method gets the same text, cursor movement and edits. We time the **whole visible cell** from entry to return, including preparation of the editor’s completion data, checking, diagnostic collection and the elaborated program. Elaboration adds the information needed to interpret the code. The timer excludes the hidden cell, typing delay and paint. The [browser replay](#when-does-the-hybrid-checker-pull-ahead-with-faster-paste) measures a different interval through the next frame.
+We open a fresh Chromium editor on a generated program with 400 definitions. Each method gets the same text, cursor movement and edits. In the eight-program study we time the **whole visible cell** from entry to return, including preparation of the editor’s completion data, checking, diagnostic collection and the elaborated program. Elaboration adds the information needed to interpret the code. The timer excludes the hidden cell, typing delay and paint. The [browser replay](#when-does-the-hybrid-checker-pull-ahead-with-faster-paste) measures a different interval through the next frame.
 
 The visible experiment keeps hidden checking fixed. Each method must produce a result for the visible program on its own. This differs from checking the same definitions inside `let answer = (student program) in …`. A [separate experiment](#what-does-each-edit-invalidate) times two checks inside that binding. Its times cannot be read as visible-cell costs.
 
@@ -57,7 +73,7 @@ A variable lookup on the fixed-name inputs reads a cell for the visible binding.
 
 For each of five first-literal cases we append 2, 3 and 4, paste `.5`, undo, redo and undo. The three digit edits preserve the type. The last four actions switch it. For the last expression we append 2 and 3, undo, redo and append 4. For each of two rename distances we erase the zero in `a0`, undo, redo, append `x`, undo and redo. That makes **eight cases and 52 edits** in one pass through the inputs.
 
-We run Fresh, DefStatics, Prefix and Standing, then reverse that order. We run the two shared variants as a separate pair in both orders, using the original baselines. We collected the shared cases in batches and reran one interrupted nearby validation in a fresh browser. Read small differences between campaigns cautiously. Each method also gets a separate validation session per case. In total that is 96 timing sessions and 48 validation sessions. The [reproduction guide](REPRODUCE.md) describes the pinned Hazel build, drivers and machine checks.
+We run Fresh, DefStatics, Prefix and Standing, then reverse that order. We run the two shared variants as a separate pair in both orders, using the original baselines. We collected the shared cases in batches and reran one interrupted nearby validation in a fresh browser. Read small differences between campaigns cautiously. Each method also gets a separate validation session per case. That makes 96 timing sessions and 48 validation sessions. The [reproduction guide](REPRODUCE.md) describes the pinned Hazel build, drivers and machine checks.
 
 ### How to read a crossover
 
@@ -73,7 +89,65 @@ The tables under the plots sum the actions in the order they actually occurred, 
 
 ## Results
 
+### Which checker returns the static answer sooner?
+
+**Ordinary DefStatics starts faster. Both shared Adapton schedules repair faster on this program.** We change the first literal in a chain of 400 definitions. Its copy feeds a two-input sum at definition 399. The timer runs from the same prepared term to the returned static answer, before Hazel asks the evaluator for a result.
+
+| Checker | [Initial](#pt-controlmatched-mixed-0) | [Digit](#pt-controlmatched-digits-1) | [Type change](#pt-controlmatched-type-1) | [Mixed repair](#pt-controlmatched-mixed-1) | Actual total through seven edits, by order |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DefStatics | 29.55 | 2.10 | 4.80 | 4.15 | 53.5 / 56.3 |
+| Prefix shared | 66.80 | 1.50 | 1.75 | 1.65 | 79.6 / 78.1 |
+| Standing shared | 57.05 | 1.45 | 1.85 | 1.75 | 69.8 / 69.1 |
+
+All costs are in ms. Each repair column gives a median. Each graph schedule was faster than ordinary DefStatics on **all eight individual type changes** across both orders, including both first pastes. The smaller digit advantage merits more repetitions. The plots include Fresh as a reference.
+
+![Direct answer for digits](cost-controlmatched-digits.svg)
+
+![Direct answer for type changes](cost-controlmatched-type.svg)
+
+![Direct answer for the mixed sequence](cost-controlmatched-mixed.svg)
+
+**When would the initial investment pay off against DefStatics?** On the mixed model, Standing first leads at [edit 12](#pt-controlmatched-mixed-12) with 78.05 versus 79.35 ms. Prefix first leads at [edit 15](#pt-controlmatched-mixed-15) with 91.55 versus 91.80 ms. We measured seven edits per order. These are projections, and the small slope difference between the two graph schedules is uncertain. The legend’s “Beat Fresh” column always uses Fresh as its reference.
+
+### Why did Adapton look slower?
+
+The [earlier hidden test](#pt-two-mixed-1) gave Standing a 1.65 ms repair. The [visible cell](#pt-facetwo-mixed-1) gave Standing shared 9.70 ms. We traced the usual visible path again to locate the work. These are new samples. Every column is a median in ms. Compute each phase per action before taking its median. The column medians need not sum to the total.
+
+| Normal request policy | Term preparation | Checker call | Result update | Of which encoding | Cell |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DefStatics | 1.50 | 4.05 | 1.90 | 0.00 | 8.15 |
+| Prefix shared | 1.50 | 1.60 | 7.10 | 6.40 | 9.95 |
+| Standing shared | 1.50 | 1.55 | 7.25 | 6.65 | 9.90 |
+
+The checker-call column times the inner entry point in the normal replay. The direct plot above includes the common wrapper around that call. Encoding includes [creating the bytes and their hash](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/web/util/EvalSplit.re#L158-L165). A zero can mean work below timer resolution. The result update includes encoding and excludes the worker’s later execution.
+
+Each order produced four new requests per method, one per digit and one for the paste. **All eight DefStatics requests used pieces. All sixteen Adapton requests used the whole program.** Each graph request reported that the splitter found no analysis of these statics. The difference is large enough to reverse the ranking.
+
+| Action on the two-input program | DefStatics cell | Standing shared cell | DefStatics encoding | Standing shared encoding |
+| --- | ---: | ---: | ---: | ---: |
+| Three digits | 4.75 | 10.85 | 0.00 | 6.70 |
+| First paste of `.5` | 9.80 | 12.55 | 0.15 | 8.25 |
+| Undo, redo, undo | 8.40 | 5.75 | 0.00 | 0.00 |
+
+The [type-change slope](#pt-facetwo-type-1) pools one paste with three history actions. No new request was queued on those history actions. A lower pooled median does not predict a faster first paste. The [phase records](phase-cost.json.gz) and [analysis](phase_cost.py) separate the two.
+
+### What if both send the whole program?
+
+This control asks how much the evaluator interface matters. We make the visible cell take Hazel’s existing whole-program fallback whenever a request is needed. We leave the hidden cell alone. The plots time the entire visible cell in the same runs that supplied the direct checker plots.
+
+![Whole requests for digits](cost-controlcell-digits.svg)
+
+![Whole requests for type changes](cost-controlcell-type.svg)
+
+![Whole requests for the mixed sequence](cost-controlcell-mixed.svg)
+
+Compare [one digit under the normal policy](#pt-facetwo-digits-1) with [one digit under the control](#pt-controlcell-digits-1). Ordinary DefStatics goes from 4.80 to 11.35 ms per digit. Standing shared stays at 10.35 ms. The separate normal-path trace above measured a similar 4.75 and 10.85 ms. Forcing the fallback removes a real advantage of today’s DefStatics integration. This control helps explain the gap. It is neither an estimate of current editor performance nor a proposal to turn off piece reuse.
+
+
+
 ### How does ordinary DefStatics do?
+
+From here on we restore normal evaluator requests and compare the **whole visible cell**. These measurements include the downstream costs just illustrated. They cannot establish how the checker alone ranks on the other seven programs.
 
 **Start with the two-input case.** The first answer costs [43.70 ms for ordinary DefStatics, 111.20 ms for Prefix and 98.15 ms for Standing](#pt-facetwo-mixed-0). After seven edits, the [measured totals](#visible-two-inputs) are 97.6 / 93.8 ms for DefStatics, 268.7 / 266.1 ms for Prefix and 266.9 / 263.1 ms for Standing. A lead over Fresh can still leave a method far behind the ordinary incremental checker.
 
@@ -83,9 +157,9 @@ The table gives the measured total in milliseconds, including setup. A dagger ma
 
 ### Which edits favor Adapton?
 
-For this question we drop startup and compare **repair only**. For each input and edit class, a method wins twice if its median is strictly lower than ordinary DefStatics in each order. The next column counts individual order medians. The last column pairs individual actions by input, position and order. Ties do not count as wins. A class-wide lead requires winning twice on every eligible input. A flagged input cannot support that conclusion.
+For the eight-program comparison we keep the full cell timer, drop startup and compare **repair only**. For each input and edit class, a method wins twice if its median is strictly lower than ordinary DefStatics in each order. The next column counts individual order medians. The last column pairs individual actions by input, position and order. Ties do not count as wins. A class-wide lead requires winning twice on every eligible input. A flagged input cannot support that conclusion.
 
-**Yes for type changes with distant readers, within this sample.** On the [distant sum](#pt-faceone-type-1), [two inputs](#pt-facetwo-type-1) and [shadowing](#pt-faceshadow-type-1), both shared schedules beat ordinary DefStatics on the median in both orders. Each won 18 of those 24 individual actions. Neither won both orders on the [nearby sum](#pt-facenear-type-1). Across all four eligible programs, Standing shared won 22 of 32 type changes and Prefix shared won 20. Neither original schedule won any. No graph variant won even one of the 24 [digit edits](#pt-facetwo-digits-1) or 10 [final-expression edits](#pt-faceend-end-1).
+**The shared schedules lead on the pooled type-change sequence with distant readers.** On the [distant sum](#pt-faceone-type-1), [two inputs](#pt-facetwo-type-1) and [shadowing](#pt-faceshadow-type-1), both shared schedules beat ordinary DefStatics on the median in both orders. Each won 18 of those 24 individual actions. Neither won both orders on the [nearby sum](#pt-facenear-type-1). Across all four eligible programs, Standing shared won 22 of 32 type changes and Prefix shared won 20. Neither original schedule won any. No graph variant won even one of the 24 [digit edits](#pt-facetwo-digits-1) or 10 [final-expression edits](#pt-faceend-end-1).
 
 @@FACECLASSES@@
 
@@ -195,7 +269,9 @@ The [loop comparison at X = 2](#pt-chunkstanding-mixed-2) suggests trying one de
 
 We know which definition the driver edits. We have only two timing orders per method, one laptop, a regular program shape and short sequences. Even the [nearby redo at X = 6](#pt-facenear-mixed-6) shows why an edit sequence can depart from its straight-line estimate. The shared variants ran later in a separate pair. A difference of a few tenths of a millisecond deserves more independent, interleaved runs. The individual edits within a session are correlated.
 
-The next experiment should interleave all policies, rotate the edited definition and repeat on real tutorial exercises. Record the time to produce completion data, look up names, repair graph nodes, collect diagnostics and return the elaborated program. Keep the [initial demand](#pt-facetwo-mixed-0), [type-changing edit](#pt-facetwo-type-1) and [end of the sequence](#pt-facetwo-mixed-7) as separate checkpoints. Then repeat through the browser frame to see which saving reaches the student.
+First, give both engines a way to supply reusable evaluator pieces. Verify that applying the pieces reconstructs the same program and evaluation information as the whole request. Then count encoded bytes and time the normal result path. Keep the existing DefStatics optimization enabled.
+
+Extend the [direct checker timer](#pt-controlmatched-mixed-1) to the other seven inputs. Interleave all policies, rotate the edited definition and repeat on real tutorial exercises. Record the time to produce completion data, look up names, repair graph nodes, collect diagnostics and return the elaborated program. Keep the [initial demand](#pt-facetwo-mixed-0), [type-changing edit](#pt-facetwo-type-1) and [end of the sequence](#pt-facetwo-mixed-7) as separate checkpoints. Then repeat through the browser frame to see which saving reaches the student.
 
 ### A draft PR for Hazel
 
@@ -219,7 +295,7 @@ The [draft description](visible-statics-parity.md) lists the proposed scope, con
 
 ## Conclusion
 
-For short mixed sessions, keep ordinary DefStatics. It has the lowest [measured totals](#how-does-ordinary-defstatics-do) in both orders on all eight inputs among the methods with matching answers. For a workload dominated by type changes with distant readers, test Standing with shared preparation next. Its modeled lead starts at [seven changes for shadowing](#pt-faceshadow-type-7) and [eight for the distant sum](#pt-faceone-type-8). Both predictions need longer traces. Resolve the [warning discrepancies](#which-answers-agree) before drawing conclusions about renames.
+The [checker comparison](#pt-controlmatched-type-1) makes type-changing edits a promising target for Adapton. To carry that saving into Hazel, test reuse of [evaluator pieces](#why-did-adapton-look-slower) next. For the short mixed sessions in the current editor, keep ordinary DefStatics. It has the lowest [measured totals](#how-does-ordinary-defstatics-do) in both orders on all eight inputs among the methods with matching answers. For a workload dominated by type changes with distant readers, test Standing with shared preparation next. Its modeled lead starts at [seven changes for shadowing](#pt-faceshadow-type-7) and [eight for the distant sum](#pt-faceone-type-8). Both predictions need longer traces. Resolve the [warning discrepancies](#which-answers-agree) before drawing conclusions about renames.
 
 ## Supporting experiments
 
