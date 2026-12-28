@@ -300,7 +300,25 @@ We replayed each recorded partition with one change. For a later binding with ma
 
 Counts cover both passes per digit edit. Each column repeated exactly for all three edits. Both versions checked two bindings. Every other visit was a cache hit. K sets a threshold on symbol levels. Each schedule drew its own boundaries, so compare the two versions within a row. Only the two initial chunks ran after the change. The viewer below shows the original single-binding configuration.
 
-Pasting `.5`, undoing, redoing and undoing again still checked all 800 positions each time. Both passes matched fresh diagnostics and elaboration throughout. The [counted replays](chunks.json.gz) and [audit](chunks.py) measure work, with no timing claim. A separate [scope experiment](https://github.com/Adapton/adapton-consensus/blob/main/standard/general-chunking.md) suggests a next test. Give each lookup a dependency on the visible binder and type for that name, including an absent result. Vary trie granularity independently of K and check shadowing and restoration.
+Pasting `.5`, undoing, redoing and undoing again still checked all 800 positions each time. Both passes matched fresh diagnostics and elaboration throughout. The [counted replays](chunks.json.gz) and [audit](chunks.py) measure work, with no timing claim.
+
+### Can the context tell us which expression to recheck?
+
+We tested this question separately in native OCaml using the [Adapton library pinned by the browser build](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/src/hash_trie.ml). The small checker records the binder and type of each operand, its result type and an error count. Integer addition reports a float operand and still returns integer type. This rule comes from the [arithmetic example](https://github.com/Adapton/adapton-ml/blob/f9d9d5429b8ce5a980d08f63e5b73b3a933924d0/experiments/typecheck.ml#L55-L66). The pilot omits Hazel's parser, elaborator and editor.
+
+Each definition extends either a list or a persistent hash trie. A trie node has a name derived from the definition site and its path. A lookup reads the selected child at each branch and the selected spelling at the leaf. The expression checker has its own memoized call inside the loop. A writer can therefore rerun while the expression it publishes stays cached.
+
+**Changing the type of a distant operand.** In the two-input example, definition 1 changes from integer to float. Definition 2 copies it. Definition 399 adds that copy to an independent integer. The table counts loop positions visited during one repair, including the final expression as position 401. K controls cuts between definitions. D is the number of hash bits used to select a leaf.
+
+@@SCOPE@@
+
+The list rechecked all 401 expressions. Every trie configuration rechecked exactly definitions 1, 2 and 399. At K0 and D9, the other two visits were definitions 33 and 226. Their writers ran with cached expression results. At D0 all spellings share a leaf. Projecting the lookup by spelling still saved expression checks, while the writers read the entire leaf. Greater depth also costs space. The empty D9 trie allocates 1,023 cells before the first definition.
+
+**Why renaming can still visit the suffix.** At K0 and D9, renaming the second definition to shadow the first visited 399 positions. A branch stores a count of distinct keys. Shadowing changed that count at the root, which every subsequent writer read. Keeping counts only at the root and leaves still visited 399 positions. A lookup-only version that omitted all branch counts visited 23. It cannot answer a map-size query from the root. In a separate edit that made a missing name visible, the same three layouts visited 399, 32 and 32 positions. These two edits each rechecked only the distant reader in the trie.
+
+**Checks and limits.** The [records](scope.tsv.gz) and [audit](scope.py) cover 1,440 demands including repeated list controls. Each of four programs ran at four K settings, five context choices and three count policies. Each run built once, demanded again without edits and applied four edits. We compared every operand resolution, result type, error count and final visible binding with a fresh backward scan. The tests include replacing a binder with a new identity at the same type, restoring a shadowed name and restoring absence. No clean demand visited a position. We repeated the sweep with identical records.
+
+The client writes one trie version per definition and one result cell per expression. Input edits replace a fixed slot. Counts exclude edit submission and validation. This component test establishes which work the graph avoided. Startup, memory, batched publication, arbitrary insertions and end-to-end Hazel crossover remain open.
 
 ### Inside the demanded computation graph
 

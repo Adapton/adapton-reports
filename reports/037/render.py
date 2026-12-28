@@ -1,4 +1,5 @@
 """Regenerate the GitHub and Pages editions from the audited measurements."""
+from scope import audit as audit_scope
 from chunks import audit as audit_chunks
 from itertools import cycle
 from scheduling import summarize
@@ -218,6 +219,7 @@ fields = {
     'SWAPS': table(['Definitions', *pairs], swaps),
     'CHECKS': sum(s['comparisons'] for s in sessions),
     'PARSES': sum(len(a['syntax_checks']) for s in sessions for a in s['audit']),
+    'SCOPE': table(['K', 'List', 'D0', 'D3', 'D6', 'D9'], audit_scope()),
     'CHUNKS': table(['K', 'Schedule', 'First chunk widths', 'Visits before', 'Visits with saved step'],
                     [[str(x) for x in row] for row in audit_chunks()]),
     'REFRESH': refresh,
