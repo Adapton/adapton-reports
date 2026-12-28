@@ -1,0 +1,68 @@
+<style>
+.edit37{max-width:44rem;margin:1.5rem auto;padding:1rem;background:var(--card);border:1px solid var(--rule);border-radius:14px}
+.edit37 nav,.edit37 footer{display:flex;gap:.5em;flex-wrap:wrap;align-items:center}
+.edit37 button,.edit37 a{font:inherit;font-size:.88rem}
+.edit37 button{border:1px solid var(--rule);color:var(--link);background:var(--bg);border-radius:8px;padding:.35rem .65rem;cursor:pointer}
+.edit37 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.edit37 p{margin:.8em 0;font-size:.95rem}
+.edit37 .program37{padding:.4rem 0;margin:.8rem 0;border-block:1px solid var(--rule);min-height:11em}
+.edit37 .line37{display:grid;grid-template-columns:3.4em 1fr 9em;align-items:center;padding:.25rem .2rem;gap:.3rem;border-radius:5px}
+.line37 small{font-size:.76rem;font-variant-numeric:tabular-nums;color:var(--link);text-align:right}
+.line37 small:first-child{text-align:center;opacity:.8}
+.line37 code{font-size:.9rem;white-space:pre-wrap}
+.line37.changed{background:color-mix(in srgb,var(--link) 11%,transparent);box-shadow:inset 3px 0 var(--link)}
+.line37.read{background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 var(--accent)}
+.line37.read small:last-child{color:var(--accent)}
+.edit37 .relation37{font-size:.97rem;font-weight:650;color:var(--link)}
+.edit37 footer a{margin-left:auto}
+@media(max-width:560px){.edit37{padding:.6em}.edit37 .line37{grid-template-columns:2.1rem 1fr;gap:.1em}.line37 small:last-child{grid-column:2;text-align:left}.line37 code{font-size:.82rem}}
+@media(prefers-reduced-motion:no-preference){.edit37 .changed,.edit37 .read{animation:reveal37 .45s ease-out}.edit37 .read{animation-delay:.18s}@keyframes reveal37{from{opacity:.38}to{opacity:1}}}
+</style>
+<figure class="edit37" aria-label="Explore four Hazel edits">
+<nav aria-label="Choose an edit"></nav>
+<div aria-live="polite"><p class="relation37"></p><div class="program37"></div><p class="meaning37"></p></div>
+<footer><button type="button">Before</button><button type="button">After</button><a>See the plot</a></footer>
+<figcaption>Illustrated excerpts from the benchmark. Numbers identify definitions, and … marks a gap. Select Before and After to follow the edit.</figcaption>
+</figure>
+<script>
+(()=>{
+const root=document.querySelector('.edit37')
+const scenes=[
+ ['Digit','a0 → b0 → b1','facenear-digits-1',
+  ['The copy reads an integer. The sum also expects an integer.','Typing 2 changes the value. The type available to both readers stays Int.'],
+  [[1,'let a0 = 1 in','let a0 = 12 in','Int','Int · new value'],[2,'let b0 = a0 in',null,'Int','Int · unchanged'],[3,'let a1 = 1 in',null,'Int'],[4,'let b1 = a1 + b0 in',null,'Int','Int · unchanged']]],
+ ['Type','a0 → b0 → a199 ← b198','facetwo-type-1',
+  ['The distant sum reads the copy and an independent integer.','Pasting .5 changes the first two types. Integer addition flags the left input. The right input still comes from the gap.'],
+  [[1,'let a0 = 1234 in','let a0 = 1234.5 in','Int','Float'],[2,'let b0 = a0 in',null,'Int','Float'],['…','',null,''],[398,'let b198 = a198 + b197 in',null,'Int'],[399,'let a199 = b0 + b198 in',null,'Int','Int · error at b0']]],
+ ['Rename','Two possible binders → one use','facerename199-rename-1',
+  ['The use of a refers to definition 1, a float. The nearer name a0 is different.','Delete the zero. Now definition 2 shadows definition 1. The reader gets an integer and the error clears.'],
+  [[1,'let a = 1.5 in',null,'Float · read','Float · shadowed'],[2,'let a0 = 1 in','let a = 1 in','Int','Int · read'],['…','',null,''],[399,'let a199 = a + 1 in',null,'Int · error at a','Int · valid']]],
+ ['Last expression','b199 → result','faceend-end-1',
+  ['All the definitions come before this literal.','Typing 2 changes the final sum. No later binding can depend on that change.'],
+  [['…','',null,''],[399,'let a199 = 1 in',null,'Int'],[400,'let b199 = a199 + b198 in',null,'Int'],['end','b199 + 5','b199 + 52','Int','Int · new value']]]
+]
+let active=1
+const nav=root.querySelector('nav'),when=root.querySelectorAll('footer button')
+function show(after){
+ const [label,path,target,prose,rows]=scenes[active]
+ Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(active===i)))
+ when.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===after)))
+ root.querySelector('.meaning37').textContent=prose[after]
+ root.querySelector('.relation37').textContent=path
+ root.querySelector('a').href='#pt-'+target
+ const code=root.querySelector('.program37')
+ code.replaceChildren()
+ for(const [id,old,updated,base,now] of rows){
+   const line=document.createElement('div')
+   line.className='line37 '+(after?(updated?'changed':now?'read':''):'')
+   for(const [tag,value] of [['small',id],['code',after&&updated||old],['small',after&&now||base]]){
+     const el=document.createElement(tag);el.textContent=value;line.append(el)
+   }
+   code.append(line)
+ }
+}
+scenes.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{active=i;show(1)};nav.append(b)})
+when.forEach((b,i)=>b.onclick=()=>show(i))
+show(1)
+})()
+</script>

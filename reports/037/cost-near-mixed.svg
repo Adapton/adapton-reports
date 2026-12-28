@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 552" role="img" aria-labelledby="cost-near-mixed-title" data-model="cost-near-mixed">
-<title id="cost-near-mixed-title">All seven edits. Modeled cumulative hidden checking time in milliseconds.</title>
+<title id="cost-near-mixed-title">All seven edits. Modeled cumulative checking time in milliseconds.</title>
 <rect width="560" height="552" fill="#fbfaf5" rx="10"/>
 <g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
 <text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">All seven edits</text>

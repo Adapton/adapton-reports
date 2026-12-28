@@ -118,7 +118,7 @@ def plot(slug,title,lines,horizon=10,failed=False):
     note='NestedDS' in lines
     height=394+31*len(lines)+(34 if note else 0)
     out=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 {height}" role="img" aria-labelledby="{slug}-title" data-model="{slug}">',
-         f'<title id="{slug}-title">{escape(title)}. Modeled cumulative hidden checking time in milliseconds.</title>',
+         f'<title id="{slug}-title">{escape(title)}. Modeled cumulative checking time in milliseconds.</title>',
          f'<rect width="560" height="{height}" fill="#fbfaf5" rx="10"/>',
          '<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">']
     def text(x,y,label,anchor='start',extra=''):
@@ -147,7 +147,7 @@ def plot(slug,title,lines,horizon=10,failed=False):
         out.append(f'<path d="M68,{y(b):.3f}L529,{y(b+horizon*a):.3f}" {stroke}/>')
         out.append(f'<circle cx="68" cy="{y(b):.3f}" r="4" fill="{col}"/>')
         out.append(f'<path d="M20,{row-5}h29" {stroke}/>')
-        label_size=13 if name=='NestedDS' else 16
+        label_size=13 if name=='NestedDS' or name.endswith('Shared') else 16
         text(58,row,NAMES[name],extra=f'font-size="{label_size}" fill="{col}" font-weight="600"')
         text(264,row,f'{b:.2f}','end')
         text(389,row,f'{a:.2f}','end')

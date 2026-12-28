@@ -1,26 +1,395 @@
-# When does reusing Hazel’s type checks pay off?
+# Incremental Type-Checking in Hazel
 
 **Adapton implementation notes · Report 037 · Work in progress · Updated 28 December 2026**
 
-[Read the plots](#reading-the-crossover-plots) · [Edit cases](#what-does-each-edit-invalidate) · [Chunk sizes](#which-chunk-size-wins) · [Editor session](#when-does-the-hybrid-checker-pull-ahead-with-faster-paste) · [3D graph replays](graphs.html) · [Reproduce](#reproduction-and-implementation-notes)
+[Edit examples](#introduction) · [Setup](#techniques-and-experimental-setup) · [Results](#results) · [Repair by class](#which-edits-favor-adapton) · [Discussion](#discussion) · [Draft PR](#a-draft-pr-for-hazel) · [Reproduce](#reproduction-and-implementation-notes)
 
 ## Abstract
 
-**The first checker to beat Fresh can still lose the session.** In a program with 400 definitions, we edited a number that supplied one input to a distant sum. Nested DefStatics\* recovered its setup cost after one edit. Prefix and Standing took two. By edit seven, both had spent less time checking than DefStatics in both run orders.
+A Hazel programmer changes one character. How much of the type checker’s previous answer can the editor keep? We compare ordinary DefStatics, which remembers an answer for each definition, with two ways to run Adapton, which records dependencies as the checker works. We vary what the edit changes, how far away its readers are, and how much work the editor does before asking for a new answer.
 
-Move the cursor to the final expression and the answer changes. Nested DefStatics starts cheaper than either graph schedule and also repairs faster. Waiting longer gives the graphs no advantage in this model.
+Ordinary DefStatics has the lowest total cost on the [seven-edit two-input example](cost-facetwo-mixed.svg). Adapton can repair some edits faster when it shares the editor’s preparation work. Both schedules beat the ordinary checker on median repair for [type changes at a distant sum](cost-faceone-type.svg) in both timing orders. Neither repeats that result for [a nearby sum](cost-facenear-type.svg). The [repair comparison](#which-edits-favor-adapton) separates the cost of one edit from the cost of the session.
 
-**\* The nested adapter can miss warnings.** It passes both examples above. It fails the second-use case and both rename cases. Ordinary DefStatics preserved the warnings in the visible program.
-
-Two practical results follow. In the [visible program](#how-does-ordinary-defstatics-do), ordinary DefStatics leads by the first edit in all eight cases. Inside the hidden binding, [one definition per loop chunk](#which-chunk-size-wins) wins both the early crossover and the long-run comparison on the two-input example. [Wider trie branches](#how-wide-should-a-trie-branch-be) barely change the slope here.
+A checker can also be fast because it leaves something out. We [check the warnings as well as the types](#which-answers-agree) and identify the runs that cannot support a speed claim.
 
 ## Introduction
 
-Imagine typing another digit in `let a0 = 1`. Every later sum might change value, but the type checker can still tell readers that `a0` is an integer. Now add a decimal point and a digit. Which sums need a new diagnostic? Which can keep their old answers?
+Consider a chain of definitions. The student changes `1` to `12`. The values of all the sums below it may change. Their types can stay the same. Now the student writes `1234.5`. A copy becomes a float. An integer addition that reads the copy needs a new diagnostic. The next addition can still expect an integer.
 
-Hazel checks the student’s code on its own and again inside hidden tests. The tests see one large binding, `let answer = (student program) in …`. This lets us ask a precise question. How much does it cost to remember the definitions **inside** that binding, and how much checking does that save on the next edit?
+**Follow the type, then follow the name.** In the examples below an arrow points from a definition to the expression that reads it. Changing the spelling of a binder can redirect that arrow without changing either definition’s type.
 
-Read each plot from left to right. Start at zero for the price of the first answer. Find where each line drops below Fresh. Then keep going and see which line is lowest when the student stops typing. We change the dependency between the edit and its readers first, then change how many definitions the checker groups together.
+<!-- EDIT-TOUR -->
+
+| Edit | Small example | What should change? |
+| --- | --- | --- |
+| Same type | `a0 = 1` → `a0 = 12` | The edited literal. Its readers still see an integer. [Digit, X = 1](cost-facenear-digits.svg) |
+| Different type | `a0 = 1234` → `a0 = 1234.5` | The copy `b0 = a0` and the error at `a1 + b0`. [Nearby sum, X = 1](cost-facenear-type.svg) |
+| Extra use | `b5 = a5 + a0` | A second reader can report an error. The displaced `b4` is unused. [Second use, X = 1](cost-facelater-type.svg) |
+| Distant use | `a199 = b0 + 1` | A single read crosses hundreds of unrelated definitions. [One input, X = 1](cost-faceone-type.svg) |
+| Two inputs | `a199 = b0 + b198` | Keep the right operand’s binding while refreshing the left. [Two inputs, X = 1](cost-facetwo-type.svg) |
+| Shadowing | `a199 = b0 + a0` | The copy reads the first `a0`. The sum’s right operand reads the second. [Shadowing, X = 1](cost-faceshadow-type.svg) |
+| Rename | `let a0 = 1` → `let a = 1` | The name `a` in `a + 1` switches from a float to an integer. [Reader 199](cost-facerename99-rename.svg) · [Reader 399](cost-facerename199-rename.svg) |
+| Last expression | `b199 + 5` → `b199 + 52` | The result changes after the final definition. [Result, X = 1](cost-faceend-end.svg) |
+
+There are two questions to keep separate. If the editor is already open, **which method repairs the next edit fastest?** If a student opens an exercise, types a few characters and moves on, **which method spends the least time from the first answer through the last?** A fast repair can take many edits to pay for its initial work.
+
+## Techniques and experimental setup
+
+### What is the same in each run?
+
+We open a fresh Chromium editor on a generated program with 400 definitions. Each method gets the same text, cursor movement and edits. We time the **whole visible cell** from entry to return, including preparation of the editor’s completion data, checking, diagnostic collection and the elaborated program. Elaboration adds the information needed to interpret the code. The timer excludes the hidden cell, typing delay and paint. The [browser replay](#when-does-the-hybrid-checker-pull-ahead-with-faster-paste) measures a different interval through the next frame.
+
+The visible experiment keeps hidden checking fixed. Each method must produce a result for the visible program on its own. This differs from checking the same definitions inside `let answer = (student program) in …`. A [separate experiment](#what-does-each-edit-invalidate) times two checks inside that binding. Its times cannot be read as visible-cell costs.
+
+### What does each line do?
+
+| Line | Work it keeps |
+| --- | --- |
+| **Fresh** | Run the ordinary visible checker with its item history cleared before each call. This gives the cost of starting over. |
+| **DefStatics** | Keep each definition’s previous analysis. Walk the items and reanalyze those whose inputs changed. This is the ordinary checker on the Modular Editors branch. |
+| **Prefix** | Record the graph of reads and writes. Repair the graph when the editor requests the answer. |
+| **Standing** | Keep the demand active across edits. Process affected steps in dependency order. |
+| **Prefix shared** and **Standing shared** | Keep the graph schedule but take the same prepared term and completion snapshot as DefStatics. Return the answer through the same visible-cell wrapper. |
+
+A variable lookup on the fixed-name inputs reads a cell for the visible binding. Each definition has its own loop chunk (K0). The name index uses nine hash bits (D9), one per branch (w1). The [loop comparison](cost-chunkstanding-mixed.svg) and [trie comparison](cost-layoutstanding-mixed.svg) vary these independently inside the hidden checker. Renames can change which binder a use denotes, so the visible graph versions walk the bindings on those inputs. They do not use the fixed-name shortcut.
+
+### What do we change?
+
+For each of five first-literal cases we append 2, 3 and 4, paste `.5`, undo, redo and undo. The three digit edits preserve the type. The last four actions switch it. For the last expression we append 2 and 3, undo, redo and append 4. For each of two rename distances we erase the zero in `a0`, undo, redo, append `x`, undo and redo. That makes **eight cases and 52 edits** in one pass through the inputs.
+
+We run Fresh, DefStatics, Prefix and Standing, then reverse that order. We run the two shared variants as a separate pair in both orders, using the original baselines. We collected the shared cases in batches and reran one interrupted nearby validation in a fresh browser. Read small differences between campaigns cautiously. Each method also gets a separate validation session per case. In total that is 96 timing sessions and 48 validation sessions. The [reproduction guide](REPRODUCE.md) describes the pinned Hazel build, drivers and machine checks.
+
+### How to read a crossover
+
+At **X = 0**, each line begins at the cost of a real first answer, **B**, the median over the two timing orders. The slope **A** is the median repair cost across the selected edits and both orders. At edit X the line predicts **Y = B + A × X** cumulative milliseconds. The digit and type tabs ask what happens if the student keeps making just that kind of edit. The mixed tab uses all seven. Every line shows its own B and A.
+
+**Beat Fresh** is the first whole edit with a strictly lower modeled cost that stays lower. A tie waits for the next edit. If the repair is as expensive as Fresh and starts higher, there is no crossover. Use the slider to compare the lines at one edit. “Link to this edit” saves that tab and coordinate.
+
+The tables under the plots sum the actions in the order they actually occurred, including every refresh. A pair means forward / reverse order. **Held vs Fresh** is the first measured lead that lasts through the final action. **Model vs DefStatics** compares the two straight lines. A “never” in that column is a statement about those slopes and initial costs. It does not extrapolate to other programs.
+
+**Try it on the two-input example.** Here are the first four lines before we add the shared variants. Move from [X = 0](cost-primer-two.svg) to [X = 1](cost-primer-two.svg) to see the cost of one typical repair, then to [X = 7](cost-primer-two.svg) to compare the modeled totals. The [full results](#visible-two-inputs) show the actual seven-edit totals and both shared lines.
+
+![Reading a crossover on the two-input program](cost-primer-two.svg)
+
+## Results
+
+### How does ordinary DefStatics do?
+
+**Start with the two-input case.** The first answer costs [43.70 ms for ordinary DefStatics, 111.20 ms for Prefix and 98.15 ms for Standing](cost-facetwo-mixed.svg). After seven edits, the [measured totals](#visible-two-inputs) are 97.6 / 93.8 ms for DefStatics, 268.7 / 266.1 ms for Prefix and 266.9 / 263.1 ms for Standing. A lead over Fresh can still leave a method far behind the ordinary incremental checker.
+
+The table gives the measured total in milliseconds, including setup. A dagger marks a warning discrepancy. That line remains in the plot but does not enter the ranking.
+
+| Visible case | Fresh | DefStatics | Prefix | Standing | Prefix shared | Standing shared | Lowest total |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nearby sum | 294.2 / 286.9 | 84.9 / 80.4 | 316.8 / 301.9 | 304.3 / 259.8 | 162.3 / 151.9 | 157.5 / 143.3 | DefStatics / DefStatics |
+| Second use | 302.7 / 295.9 | 84.8 / 90.1 | † | † | † | † | DefStatics / DefStatics |
+| Distant sum | 281.7 / 286.9 | 93.4 / 97.2 | 289.6 / 260.2 | 270.1 / 260.4 | 147.7 / 152.6 | 135.0 / 130.1 | DefStatics / DefStatics |
+| Two inputs | 288.2 / 280.2 | 97.6 / 93.8 | 268.7 / 266.1 | 266.9 / 263.1 | 140.8 / 141.6 | 135.1 / 131.5 | DefStatics / DefStatics |
+| Shadowing | 284.6 / 296.7 | 91.0 / 100.2 | 266.9 / 272.4 | 263.9 / 253.4 | 141.1 / 139.0 | 127.8 / 124.7 | DefStatics / DefStatics |
+| Final expression | 237.6 / 239.2 | 94.1 / 92.7 | 347.4 / 348.5 | 350.3 / 337.7 | 171.3 / 163.6 | 153.9 / 152.6 | DefStatics / DefStatics |
+| Rename at 199 | 250.8 / 271.2 | 102.1 / 102.9 | † | † | † | † | DefStatics / DefStatics |
+| Rename at 399 | 264.5 / 249.8 | 115.0 / 104.1 | † | † | † | † | DefStatics / DefStatics |
+
+### Which edits favor Adapton?
+
+For this question we drop startup and compare **repair only**. For each input and edit class, a method wins twice if its median is strictly lower than ordinary DefStatics in each order. The next column counts individual order medians. The last column pairs individual actions by input, position and order. Ties do not count as wins. A class-wide lead requires winning twice on every eligible input. A flagged input cannot support that conclusion.
+
+**Yes for type changes with distant readers, within this sample.** On the [distant sum](cost-faceone-type.svg), [two inputs](cost-facetwo-type.svg) and [shadowing](cost-faceshadow-type.svg), both shared schedules beat ordinary DefStatics on the median in both orders. Each won 18 of those 24 individual actions. Neither won both orders on the [nearby sum](cost-facenear-type.svg). Across all four eligible programs, Standing shared won 22 of 32 type changes and Prefix shared won 20. Neither original schedule won any. No graph variant won even one of the 24 [digit edits](cost-facetwo-digits.svg) or 10 [final-expression edits](cost-faceend-end.svg).
+
+| Edit | Adapton | Cases flagged | Cases won twice | Medians won | Edits won |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| Digit | Prefix | 1 | 0 / 4 | 0 / 8 | 0 / 24 |
+| Digit | Standing | 1 | 0 / 4 | 0 / 8 | 0 / 24 |
+| Digit | Prefix shared | 1 | 0 / 4 | 0 / 8 | 0 / 24 |
+| Digit | Standing shared | 1 | 0 / 4 | 0 / 8 | 0 / 24 |
+| Type change | Prefix | 1 | 0 / 4 | 0 / 8 | 0 / 32 |
+| Type change | Standing | 1 | 0 / 4 | 0 / 8 | 0 / 32 |
+| Type change | Prefix shared | 1 | 3 / 4 | 6 / 8 | 20 / 32 |
+| Type change | Standing shared | 1 | 3 / 4 | 7 / 8 | 22 / 32 |
+| Final expression | Prefix | 0 | 0 / 1 | 0 / 2 | 0 / 10 |
+| Final expression | Standing | 0 | 0 / 1 | 0 / 2 | 0 / 10 |
+| Final expression | Prefix shared | 0 | 0 / 1 | 0 / 2 | 0 / 10 |
+| Final expression | Standing shared | 0 | 0 / 1 | 0 / 2 | 0 / 10 |
+| Rename | Prefix | 2 | — | — | — |
+| Rename | Standing | 2 | — | — | — |
+| Rename | Prefix shared | 2 | — | — | — |
+| Rename | Standing shared | 2 | — | — | — |
+
+### Which answers agree?
+
+**The same count can hide different answers.** At [the second use, X = 0](cost-facelater-mixed.svg), the graph records an unused warning on the binding for `b4`. Ordinary DefStatics and Fresh list that binding among the warning IDs, with an empty warning field on the item. [DefStatics computes unused bindings separately](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re#L2595-L2600). The same storage difference appears when [renaming at 199](cost-facerename99-rename.svg) and [at 399](cost-facerename199-rename.svg). The same three cases fail exact agreement for both shared variants. A separate probe matched locations, markers and elaboration in all 44 original graph answers on these three cases, including initial demands. It did not establish that downstream consumers display identical messages. The dagger flags a failure of exact stored-answer agreement. The [nested adapter’s missing warning](cost-later-mixed.svg) is a different failure. There the warning ID itself is absent.
+
+[Visible-cell evidence](face.json.gz) · [Comparison and checks](face_cost.py) · [Warning checks](warning-detail.json.gz)
+
+### Visible crossover plots
+
+[Nearby](#visible-nearby-sum) · [Second use](#visible-second-use) · [Distant](#visible-distant-sum) · [Two inputs](#visible-two-inputs) · [Shadowing](#visible-shadowing) · [Final expression](#visible-final-expression) · [Rename at 199](#visible-rename-at-199) · [Rename at 399](#visible-rename-at-399)
+
+### Visible nearby sum
+
+Append three digits, then switch between integer and float four times. Ordinary DefStatics rechecks one definition for each digit and three for each type change. Fresh analyzes all 401 positions on every action, including the final expression.
+
+Watch the redo at edit 6. It triggered two visible refreshes for Prefix in both orders and for Standing in the first. The first Prefix run spent 22.7 and 31.9 ms on those calls. Its median-cost line crosses Fresh, but the actual cumulative cost stayed higher through edit 7.
+
+The [model at seven edits](cost-facenear-mixed.svg) puts Prefix at 282.90 ms and Fresh at 292.95 ms. The measured totals below reverse that order in both runs.
+
+![Visible cell, Nearby sum, Same type.](cost-facenear-digits.svg)
+
+![Visible cell, Nearby sum, Type changes.](cost-facenear-type.svg)
+
+![Visible cell, Nearby sum, All seven edits.](cost-facenear-mixed.svg)
+
+| Visible engine | Initial B | Median A | Held vs Fresh | Measured total | Model vs DefStatics |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 41.30 | 35.95 | — | 294.2 / 286.9 | never |
+| DefStatics | 42.70 | 5.65 | 1 / 1 | 84.9 / 80.4 | — |
+| Prefix | 109.30 | 24.80 | none / none | 316.8 / 301.9 | never |
+| Standing | 101.90 | 23.85 | none / 5 | 304.3 / 259.8 | never |
+| Prefix shared | 73.55 | 10.40 | 2 / 1 | 162.3 / 151.9 | never |
+| Standing shared | 74.05 | 10.95 | 1 / 2 | 157.5 / 143.3 | never |
+
+| Repair medians (ms) | Fresh | DefStatics | Prefix | Standing | Prefix shared | Standing shared |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Same type | 39.40 / 39.30 | 5.10 / 4.20 | 24.00 / 25.70 | 25.10 / 23.90 | 10.80 / 10.00 | 11.90 / 10.00 |
+| Type changes | 34.05 / 30.80 | 6.70 / 6.35 | 25.90 / 24.30 | 25.35 / 20.65 | 9.75 / 10.10 | 12.25 / 6.20 |
+
+### Visible second use
+
+Let a later sum read the first number directly. A type change now makes ordinary DefStatics recheck four definitions. Removing the last use of `b4` also tests whether the checker keeps the unused-binding warning.
+
+At [seven edits](cost-facelater-mixed.svg) ordinary DefStatics reaches 86.70 ms in the model. Its measured totals bracket that estimate at 84.8 and 90.1 ms. Check the warning before interpreting the graph lines here.
+
+![Visible cell, Second use, Same type.](cost-facelater-digits.svg)
+
+![Visible cell, Second use, Type changes.](cost-facelater-type.svg)
+
+![Visible cell, Second use, All seven edits.](cost-facelater-mixed.svg)
+
+**† Timing only.** The [warning detail](#which-answers-agree) differs from Fresh. We exclude these lines from rankings.
+
+| Visible engine | Initial B | Median A | Held vs Fresh | Measured total | Model vs DefStatics |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 41.95 | 36.15 | — | 302.7 / 295.9 | never |
+| DefStatics | 43.65 | 6.15 | 0 / 1 | 84.8 / 90.1 | — |
+| Prefix† | 111.30 | 23.90 | 5 / 7 | 274.8 / 285.9 | never |
+| Standing† | 103.55 | 23.60 | 5 / 5 | 262.8 / 278.1 | never |
+| Prefix shared† | 77.85 | 10.05 | 2 / 2 | 143.0 / 140.7 | never |
+| Standing shared† | 66.50 | 9.35 | 1 / 1 | 127.4 / 132.2 | never |
+
+| Repair medians (ms) | Fresh | DefStatics | Prefix | Standing | Prefix shared | Standing shared |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Same type | 40.50 / 40.20 | 4.60 / 4.90 | 27.50 / 25.00† | 23.50 / 25.40† | 10.10 / 10.70† | 10.00 / 10.80† |
+| Type changes | 36.15 / 32.20 | 7.35 / 7.00 | 21.35 / 23.85† | 20.70 / 23.40† | 6.40 / 8.35† | 7.35 / 7.30† |
+
+### Visible distant sum
+
+Move the reader to binding 399. DefStatics still rechecks three definitions on a type change. The number of rechecked definitions alone does not predict the time for the full cell.
+
+Compare the [nearby](cost-facenear-mixed.svg) and [distant](cost-faceone-mixed.svg) slopes. Ordinary DefStatics goes from 5.65 to 8.60 ms per edit. Standing moves from 23.85 to 24.40 ms. Distance changes the gap without reversing the order.
+
+For [type changes alone](cost-faceone-type.svg), both shared variants cost 5.40 ms per edit against 9.30 for ordinary DefStatics. Standing shared starts at 70.00 ms. Its first modeled lead over DefStatics comes at [edit 8](cost-faceone-type.svg), 113.20 versus 115.95 ms. We observed four type changes per order, so that lead is a projection.
+
+![Visible cell, Distant sum, Same type.](cost-faceone-digits.svg)
+
+![Visible cell, Distant sum, Type changes.](cost-faceone-type.svg)
+
+![Visible cell, Distant sum, All seven edits.](cost-faceone-mixed.svg)
+
+| Visible engine | Initial B | Median A | Held vs Fresh | Measured total | Model vs DefStatics |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 42.85 | 34.00 | — | 281.7 / 286.9 | never |
+| DefStatics | 41.55 | 8.60 | 1 / 0 | 93.4 / 97.2 | — |
+| Prefix | 113.60 | 24.55 | none / 4 | 289.6 / 260.2 | never |
+| Standing | 106.05 | 24.40 | 6 / 4 | 270.1 / 260.4 | never |
+| Prefix shared | 85.05 | 10.10 | 2 / 2 | 147.7 / 152.6 | never |
+| Standing shared | 70.00 | 10.40 | 1 / 1 | 135.0 / 130.1 | never |
+
+| Repair medians (ms) | Fresh | DefStatics | Prefix | Standing | Prefix shared | Standing shared |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Same type | 38.60 / 43.20 | 4.80 / 5.10 | 24.50 / 24.70 | 25.60 / 25.60 | 10.60 / 10.30 | 10.50 / 11.00 |
+| Type changes | 28.45 / 27.35 | 8.85 / 10.30 | 23.25 / 18.85 | 19.35 / 19.15 | 5.40 / 7.60 | 5.45 / 5.40 |
+
+### Visible two inputs
+
+The sum at binding 399 reads the changed copy and a second input from the gap. Compare the lead over Fresh with the lead over ordinary DefStatics.
+
+Switch between [one digit](cost-facetwo-digits.svg) and [one type change](cost-facetwo-type.svg). Prefix shared costs 10.40 ms per digit against 4.80 for ordinary DefStatics. For a type change it costs 5.70 against 9.00. Even [ten consecutive type changes](cost-facetwo-type.svg) would leave Prefix shared 2.05 ms behind. Its first modeled lead is at edit 11, beyond the four observed changes.
+
+![Visible cell, Two inputs, Same type.](cost-facetwo-digits.svg)
+
+![Visible cell, Two inputs, Type changes.](cost-facetwo-type.svg)
+
+![Visible cell, Two inputs, All seven edits.](cost-facetwo-mixed.svg)
+
+| Visible engine | Initial B | Median A | Held vs Fresh | Measured total | Model vs DefStatics |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 45.55 | 35.60 | — | 288.2 / 280.2 | never |
+| DefStatics | 43.70 | 8.05 | 1 / 0 | 97.6 / 93.8 | — |
+| Prefix | 111.20 | 23.85 | 5 / 6 | 268.7 / 266.1 | never |
+| Standing | 98.15 | 23.95 | 5 / 4 | 266.9 / 263.1 | never |
+| Prefix shared | 78.75 | 9.95 | 2 / 1 | 140.8 / 141.6 | never |
+| Standing shared | 70.85 | 9.70 | 1 / 1 | 135.1 / 131.5 | never |
+
+| Repair medians (ms) | Fresh | DefStatics | Prefix | Standing | Prefix shared | Standing shared |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Same type | 39.30 / 38.40 | 5.10 / 4.50 | 24.50 / 24.30 | 25.20 / 23.60 | 10.60 / 10.20 | 10.40 / 10.30 |
+| Type changes | 30.60 / 28.20 | 9.00 / 9.35 | 19.95 / 18.55 | 21.15 / 23.80 | 5.70 / 6.65 | 6.70 / 6.30 |
+
+### Visible shadowing
+
+Two definitions share the name `a0`. Only the copy still reads the original binder. The graph follows the binding identity when refreshing a reader.
+
+At [seven edits](cost-faceshadow-mixed.svg), the Standing model has passed Fresh (265.25 versus 291.85 ms). Ordinary DefStatics is already at 104.40 ms. Beating Fresh gives little guidance about replacing an existing incremental checker.
+
+On [type changes alone at X = 7](cost-faceshadow-type.svg), Standing shared reaches 104.75 ms, just below ordinary DefStatics at 107.55 ms. This projected crossover comes three changes beyond the measured sequence.
+
+![Visible cell, Shadowing, Same type.](cost-faceshadow-digits.svg)
+
+![Visible cell, Shadowing, Type changes.](cost-faceshadow-type.svg)
+
+![Visible cell, Shadowing, All seven edits.](cost-faceshadow-mixed.svg)
+
+| Visible engine | Initial B | Median A | Held vs Fresh | Measured total | Model vs DefStatics |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 43.35 | 35.50 | — | 284.6 / 296.7 | never |
+| DefStatics | 45.95 | 8.35 | 0 / 1 | 91.0 / 100.2 | — |
+| Prefix | 107.75 | 24.70 | 5 / 6 | 266.9 / 272.4 | never |
+| Standing | 96.55 | 24.10 | 5 / 4 | 263.9 / 253.4 | never |
+| Prefix shared | 76.25 | 10.30 | 2 / 1 | 141.1 / 139.0 | never |
+| Standing shared | 65.90 | 9.65 | 1 / 1 | 127.8 / 124.7 | never |
+
+| Repair medians (ms) | Fresh | DefStatics | Prefix | Standing | Prefix shared | Standing shared |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Same type | 40.80 / 40.70 | 5.20 / 5.20 | 24.70 / 25.60 | 24.50 / 24.80 | 11.30 / 11.60 | 10.50 / 10.40 |
+| Type changes | 29.15 / 33.20 | 8.60 / 9.10 | 20.35 / 20.20 | 19.90 / 19.25 | 6.60 / 5.60 | 5.40 / 5.70 |
+
+### Visible final expression
+
+Edit the literal after the last definition. None of the definitions needs a new inferred type.
+
+The [five-edit model](cost-faceend-end.svg) puts ordinary DefStatics at 94.15 ms and Fresh at 229.60 ms. Both original graph lines start above Fresh and rise faster. They never cross it.
+
+![Visible cell, Final expression, Final expression.](cost-faceend-end.svg)
+
+| Visible engine | Initial B | Median A | Held vs Fresh | Measured total | Model vs DefStatics |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 45.60 | 36.80 | — | 237.6 / 239.2 | never |
+| DefStatics | 42.15 | 10.40 | 0 / 0 | 94.1 / 92.7 | — |
+| Prefix | 109.00 | 47.55 | none / none | 347.4 / 348.5 | never |
+| Standing | 101.75 | 49.00 | none / none | 350.3 / 337.7 | never |
+| Prefix shared | 78.90 | 19.15 | 2 / 2 | 171.3 / 163.6 | never |
+| Standing shared | 68.00 | 18.30 | 1 / 1 | 153.9 / 152.6 | never |
+
+| Repair medians (ms) | Fresh | DefStatics | Prefix | Standing | Prefix shared | Standing shared |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Final expression | 37.40 / 36.20 | 10.20 / 10.60 | 45.40 / 49.70 | 50.70 / 47.30 | 19.10 / 19.20 | 18.00 / 18.60 |
+
+### Visible rename at 199
+
+Switch the reader between two binders. The visible graph checks use the ordinary walk for renames. The fixed-spelling trie cannot handle these edits. The separate scan-and-jump lines in the hidden comparison are a different experiment.
+
+At [six edits](cost-facerename99-rename.svg) the ordinary model reaches 99.45 ms. The marked Prefix line rises by 100.95 ms for a single edit. That cost warrants investigating how the graph handles a change of binder.
+
+![Visible cell, Rename at 199, Changing the nearest binder.](cost-facerename99-rename.svg)
+
+**† Timing only.** The [warning detail](#which-answers-agree) differs from Fresh. We exclude these lines from rankings.
+
+| Visible engine | Initial B | Median A | Held vs Fresh | Measured total | Model vs DefStatics |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 47.00 | 32.35 | — | 250.8 / 271.2 | never |
+| DefStatics | 47.25 | 8.70 | 1 / 0 | 102.1 / 102.9 | — |
+| Prefix† | 106.55 | 100.95 | none / none | 712.0 / 747.4 | never |
+| Standing† | 101.35 | 104.05 | none / none | 730.3 / 740.5 | never |
+| Prefix shared† | 70.85 | 73.70 | none / none | 496.4 / 519.8 | never |
+| Standing shared† | 68.65 | 72.25 | none / none | 516.0 / 509.4 | never |
+
+| Repair medians (ms) | Fresh | DefStatics | Prefix | Standing | Prefix shared | Standing shared |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Changing the nearest binder | 31.25 / 35.85 | 8.25 / 9.00 | 99.70 / 107.35† | 103.75 / 104.90† | 71.55 / 74.60† | 73.70 / 72.00† |
+
+### Visible rename at 399
+
+Repeat the same six edits with the reader 200 definitions farther away.
+
+The [six-edit estimate](cost-facerename199-rename.svg) for ordinary DefStatics rises to 104.80 ms. Prefix still takes about 100 ms per rename. Moving this use farther away changes little about that cost.
+
+![Visible cell, Rename at 399, Changing the nearest binder.](cost-facerename199-rename.svg)
+
+**† Timing only.** The [warning detail](#which-answers-agree) differs from Fresh. We exclude these lines from rankings.
+
+| Visible engine | Initial B | Median A | Held vs Fresh | Measured total | Model vs DefStatics |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| Fresh | 46.35 | 32.70 | — | 264.5 / 249.8 | never |
+| DefStatics | 46.60 | 9.70 | 0 / 1 | 115.0 / 104.1 | — |
+| Prefix† | 113.15 | 100.25 | none / none | 739.7 / 699.3 | never |
+| Standing† | 96.95 | 102.55 | none / none | 711.7 / 713.2 | never |
+| Prefix shared† | 76.80 | 72.20 | none / none | 522.9 / 506.6 | never |
+| Standing shared† | 62.20 | 71.80 | none / none | 515.5 / 484.7 | never |
+
+| Repair medians (ms) | Fresh | DefStatics | Prefix | Standing | Prefix shared | Standing shared |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Changing the nearest binder | 34.55 / 30.55 | 12.00 / 9.50 | 101.95 / 99.15† | 102.85 / 102.10† | 73.45 / 70.90† | 75.50 / 69.10† |
+
+## Discussion
+
+### Where did the time go?
+
+Start with [the two-input plot at X = 0](cost-facetwo-mixed.svg). Both graph schedules have to construct reusable records. On this input the regular Prefix setup costs 111.20 ms, compared with 43.70 ms for ordinary DefStatics. Recovering that 67.50 ms difference requires saving time on subsequent edits.
+
+Now move to [X = 7](cost-facetwo-mixed.svg). The gap between these two lines has grown. The graph rechecks very few definitions, but in the original visible path it prepares a snapshot for completion as well. In this case the median snapshot time alone is 15.00 ms for Prefix and 15.35 ms for Standing. Each exceeds the 8.05 ms median for an entire ordinary DefStatics update. The [measured seven-edit totals](#visible-two-inputs) include the full cost on every path.
+
+Sharing preparation reduces the median Prefix repair on the [two-input type changes](cost-facetwo-type.svg) from 19.20 to 5.70 ms. Ordinary DefStatics takes 9.00 ms. Move to the [nearby sum](cost-facenear-type.svg) and the order reverses. Ordinary DefStatics takes 6.45 ms and Prefix shared takes 9.80 ms. The ordinary checker visits items as it walks toward the changed reader. The graph can reach a distant reader directly. To test how much that matters, move one reader through the program while holding its operands fixed. These two examples vary both distance and operands.
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:1rem">
+<a href="#pt-facenear-type-1">Nearby sum · type changes<img width="100%" src="cost-facenear-type.svg" alt="DefStatics repairs a nearby type change fastest."></a>
+
+<a href="#pt-facetwo-type-1">Two inputs · type changes<img width="100%" src="cost-facetwo-type.svg" alt="Both shared schedules have lower repair slopes on the distant two-input case."></a>
+</div>
+
+A result about hidden tests can point the other way. In the [hidden two-input plot at X = 7](cost-two-mixed.svg), the graph starts from a prepared term. Its median repair costs under 2 ms for the two calls together. The visible comparison includes more work, and the hidden DefStatics line is a different, experimental adapter. Subtracting one plot from the other would conflate a new unit of work with a new baseline.
+
+### Can chunking or a wider trie close the gap?
+
+The [loop comparison at X = 2](cost-chunkstanding-mixed.svg) suggests trying one definition per chunk first. On this trace it gives both the earliest lasting lead against Fresh and the cheapest long-run slope. The [branch-width comparison at X = 7](cost-layoutstanding-mixed.svg) shows how close the trie layouts are at that setting. These are experiments inside the hidden binding. We would need corresponding visible-cell measurements to make either tuning a recommendation for the editor.
+
+### What would change the conclusion?
+
+We know which definition the driver edits. We have only two timing orders per method, one laptop, a regular program shape and short sequences. Even the [nearby redo at X = 6](cost-facenear-mixed.svg) shows why an edit sequence can depart from its straight-line estimate. The shared variants ran later in a separate pair. A difference of a few tenths of a millisecond deserves more independent, interleaved runs. The individual edits within a session are correlated.
+
+The next experiment should interleave all policies, rotate the edited definition and repeat on real tutorial exercises. Record the time to produce completion data, look up names, repair graph nodes, collect diagnostics and return the elaborated program. Keep the [initial demand](cost-facetwo-mixed.svg), [type-changing edit](cost-facetwo-type.svg) and [end of the sequence](cost-facetwo-mixed.svg) as separate checkpoints. Then repeat through the browser frame to see which saving reaches the student.
+
+### A draft PR for Hazel
+
+**Start with a parity test against [Modular editors, PR 2469](https://github.com/hazelgrove/hazel/pull/2469).** At the time of this run, its head was `modular-editors` at [6103a927](https://github.com/hazelgrove/hazel/commit/6103a927accab1f916c0cec6c743e875be6dda06). That is the Hazel revision used by the browser bundle. The [dev revision we checked](https://github.com/hazelgrove/hazel/tree/1fcbd53475c9335e6699491277c8146d5352f7f6) did not contain that DefStatics implementation. Base the first draft on the branch that supplies the comparison. Retarget to dev when it contains the same interface.
+
+1. Extend [Test_DefStaticsParity.re](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/test/Test_DefStaticsParity.re) with the [second use at edit zero](cost-facelater-mixed.svg), [binder switch](cost-facerename199-rename.svg), [shadowed reader](cost-faceshadow-type.svg) and their undo sequences. Assert the reported binding, warning kind, range, displayed text, elaboration and completion snapshot. Keep the [known warning discrepancy](#which-answers-agree) as a regression case.
+2. In a follow-up commit, put an opt-in graph policy at the [cached statics boundary](https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/CachedStatics.re#L343-L380). Pass the prepared term through the same completion path. Implement the experiment in the source language. The replay’s compiled JavaScript instrumentation is a measuring tool. Keep ordinary DefStatics as the default and fall back to it outside the tested subset.
+3. Attach the [per-class wins](#which-edits-favor-adapton), [whole-session totals](#how-does-ordinary-defstatics-do) and replay instructions. Ask for review of the answer contract first. Require agreement on the supporting tests and repeated visible-cell savings before discussing a default change.
+
+After the branch and its tests exist, the author can publish the draft from that branch with the following commands. Refresh the base first if PR 2469 has moved.
+
+```sh
+git push -u origin research/visible-statics-parity
+gh pr create --draft --repo hazelgrove/hazel --base modular-editors \
+  --head research/visible-statics-parity \
+  --title "Compare visible statics policies on identical edits" \
+  --body-file "$REPORT037/visible-statics-parity.md"
+```
+
+The [draft description](visible-statics-parity.md) lists the proposed scope, controls and open questions. Set `REPORT037` to the local report directory. The commands assume a branch in the Hazel repository. No pull request is required to reproduce the report.
+
+## Conclusion
+
+For short mixed sessions, keep ordinary DefStatics. It has the lowest [measured totals](#how-does-ordinary-defstatics-do) in both orders on all eight inputs among the methods with matching answers. For a workload dominated by type changes with distant readers, test Standing with shared preparation next. Its modeled lead starts at [seven changes for shadowing](cost-faceshadow-type.svg) and [eight for the distant sum](cost-faceone-type.svg). Both predictions need longer traces. Resolve the [warning discrepancies](#which-answers-agree) before drawing conclusions about renames.
+
+## Supporting experiments
+
+The following studies preserve the earlier measurements and explain how the prototype evolved. They cover hidden tests, chunk and trie tuning, a two-engine control, parsing, graph internals, paste and the wait through an editor frame. Each uses its own baseline.
+
+
+
+<details class="archive37">
+<summary>Hidden tests · nested checker, dependencies and renames</summary>
 
 ## What does each edit invalidate?
 
@@ -193,46 +562,12 @@ Moving the reader another 200 definitions changes little about the choice. The t
 
 [Per-action evidence](crossover.json.gz) · [Model and checks](crossover.py)
 
-## How does ordinary DefStatics do?
+</details>
 
-Lift the student’s definitions out of `answer`. This is the program the student sees. Ordinary DefStatics can check each definition directly. In a separate comparison we run the visible cell with its history intact and with that history cleared before each check (**Fresh**). Both lines include the whole visible cell. The hidden charts above cover two calls inside another binding, so compare lines within each plot.
 
-**Ordinary DefStatics preserved the warnings.** Its diagnostics and elaborated program matched fresh checking on all 52 edits, including the 19 edits across the three cases where the nested adapter missed a warning. The distinction matters. A fast check of the visible definitions does not establish that the same code can be used safely inside `answer`.
 
-On the nearby sum, a new digit rechecks one definition. Changing the type rechecks three. Moving that sum to binding 399 still rechecks three. Adding a second use raises the count to four. Fresh analyzes all 401 positions every time, including the final expression. This explains why the visible checker’s line is so much flatter even though both lines start together.
-
-**By edit 1, ordinary DefStatics is ahead in every case and both orders.** On the two-input program, the first answers cost 41.65 ms for DefStatics and 41.95 ms for Fresh. Repairs cost 7.95 and 34.60 ms at the median. Some runs show a lead at edit zero. Neither method has useful history then, so read those small initial differences as run variation.
-
-![Visible DefStatics and Fresh, near](cost-visible-near.svg)
-
-![Visible DefStatics and Fresh, later](cost-visible-later.svg)
-
-![Visible DefStatics and Fresh, one](cost-visible-one.svg)
-
-![Visible DefStatics and Fresh, two](cost-visible-two.svg)
-
-![Visible DefStatics and Fresh, shadow](cost-visible-shadow.svg)
-
-![Visible DefStatics and Fresh, end](cost-visible-end.svg)
-
-![Visible DefStatics and Fresh, rename99](cost-visible-rename99.svg)
-
-![Visible DefStatics and Fresh, rename199](cost-visible-rename199.svg)
-
-The table uses the full edit mix, with B and A in milliseconds. Sustained gives the first lasting lead in each order. We checked source hashes and diagnostic counts against the original replay at every step. In the separate validation run we compared the ordinary visible cell’s diagnostics and elaboration against checking with history cleared after every edit. Initial checks compare counts only.
-
-| Program | Fresh B | Fresh A | DefStatics B | DefStatics A | Sustained | Audited edits |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Nearby sum | 43.70 | 32.90 | 42.60 | 5.55 | 0 / 1 | 7 |
-| Second use | 41.85 | 35.40 | 42.50 | 6.45 | 1 / 1 | 7 |
-| Distant sum | 42.10 | 33.85 | 42.15 | 8.20 | 1 / 0 | 7 |
-| Two inputs | 41.95 | 34.60 | 41.65 | 7.95 | 1 / 0 | 7 |
-| Shadowing | 41.90 | 33.80 | 42.15 | 8.20 | 1 / 0 | 7 |
-| Final expression | 41.45 | 38.60 | 42.55 | 10.20 | 0 / 1 | 5 |
-| Rename at 199 | 47.45 | 31.15 | 44.95 | 8.90 | 0 / 0 | 6 |
-| Rename at 399 | 45.80 | 32.45 | 45.10 | 10.60 | 0 / 1 | 6 |
-
-[Visible-cell measurements](visible.json.gz) · [Cross-check with the audit](visible_cost.py)
+<details class="archive37">
+<summary>Granularity · loop chunks, trie depth and branch width</summary>
 
 ## Which chunk size wins?
 
@@ -338,7 +673,62 @@ The rest of the report traces those costs. We start with [parsing](#does-keeping
 
 **Measurement limits.** The browser ran on AC power with the balanced profile in Chromium 140.0.7339.16. We used two timing orders and a separate validation replay. The laptop also ran a low-priority, single-job compiler build during part of the rename campaign. Each plot uses a contemporaneous Fresh baseline. Compare methods within a plot and treat small differences between orders cautiously.
 
-## Techniques and experimental setup
+</details>
+
+
+
+<details class="archive37">
+<summary>Visible control · ordinary DefStatics and Fresh</summary>
+
+## Earlier two-engine control
+
+Lift the student’s definitions out of `answer`. This is the program the student sees. Ordinary DefStatics can check each definition directly. In a separate comparison we run the visible cell with its history intact and with that history cleared before each check (**Fresh**). Both lines include the whole visible cell. The hidden charts above cover two calls inside another binding, so compare lines within each plot.
+
+**Ordinary DefStatics preserved the warnings.** Its diagnostics and elaborated program matched fresh checking on all 52 edits, including the 19 edits across the three cases where the nested adapter missed a warning. The distinction matters. A fast check of the visible definitions does not establish that the same code can be used safely inside `answer`.
+
+On the nearby sum, a new digit rechecks one definition. Changing the type rechecks three. Moving that sum to binding 399 still rechecks three. Adding a second use raises the count to four. Fresh analyzes all 401 positions every time, including the final expression. This explains why the visible checker’s line is so much flatter even though both lines start together.
+
+**By edit 1, ordinary DefStatics is ahead in every case and both orders.** On the two-input program, the first answers cost 41.65 ms for DefStatics and 41.95 ms for Fresh. Repairs cost 7.95 and 34.60 ms at the median. Some runs show a lead at edit zero. Neither method has useful history then, so read those small initial differences as run variation.
+
+![Visible DefStatics and Fresh, near](cost-visible-near.svg)
+
+![Visible DefStatics and Fresh, later](cost-visible-later.svg)
+
+![Visible DefStatics and Fresh, one](cost-visible-one.svg)
+
+![Visible DefStatics and Fresh, two](cost-visible-two.svg)
+
+![Visible DefStatics and Fresh, shadow](cost-visible-shadow.svg)
+
+![Visible DefStatics and Fresh, end](cost-visible-end.svg)
+
+![Visible DefStatics and Fresh, rename99](cost-visible-rename99.svg)
+
+![Visible DefStatics and Fresh, rename199](cost-visible-rename199.svg)
+
+The table uses the full edit mix, with B and A in milliseconds. Sustained gives the first lasting lead in each order. We checked source hashes and diagnostic counts against the original replay at every step. In the separate validation run we compared the ordinary visible cell’s diagnostics and elaboration against checking with history cleared after every edit. Initial checks compare counts only.
+
+| Program | Fresh B | Fresh A | DefStatics B | DefStatics A | Sustained | Audited edits |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Nearby sum | 43.70 | 32.90 | 42.60 | 5.55 | 0 / 1 | 7 |
+| Second use | 41.85 | 35.40 | 42.50 | 6.45 | 1 / 1 | 7 |
+| Distant sum | 42.10 | 33.85 | 42.15 | 8.20 | 1 / 0 | 7 |
+| Two inputs | 41.95 | 34.60 | 41.65 | 7.95 | 1 / 0 | 7 |
+| Shadowing | 41.90 | 33.80 | 42.15 | 8.20 | 1 / 0 | 7 |
+| Final expression | 41.45 | 38.60 | 42.55 | 10.20 | 0 / 1 | 5 |
+| Rename at 199 | 47.45 | 31.15 | 44.95 | 8.90 | 0 / 0 | 6 |
+| Rename at 399 | 45.80 | 32.45 | 45.10 | 10.60 | 0 / 1 | 6 |
+
+[Visible-cell measurements](visible.json.gz) · [Cross-check with the audit](visible_cost.py)
+
+</details>
+
+
+
+<details class="archive37">
+<summary>Earlier studies · parsing, graph replays, paste and frame latency</summary>
+
+## Earlier parser experiments
 
 The [Chrome replay](#reproduction-and-implementation-notes) opens Hazel’s tutorial editor. Each action requests updated diagnostics for the visible program and hidden tests. Each checker also produces an elaborated expression, the program annotated by type checking. Hidden tests refresh first. We measure how long the editor takes to refresh diagnostics.
 
@@ -364,7 +754,7 @@ We vary how Hazel prepares the syntax and how it checks each cell.
 
 The hosted parser experiments below exclude opening, pasting and moving the cursor. Their tables cover repairs only. The [matched crossover replays](#what-does-each-edit-invalidate) separately measure the first answer and compare with Fresh.
 
-## Results
+## Parser and nested results
 
 ### Does keeping the syntax help?
 
@@ -451,7 +841,7 @@ Digit edits were less decisive at the screen. In the forward run, Standing reach
 
 The new replay passed **224 cell comparisons and 559 syntax checks**. We cleared the reference checker’s item cache for each comparison and restored the measured cache afterward. Each cell agreed on all diagnostics and the full elaboration. The float introduced an error in each cell and undo removed it. The runs recorded 4 extra refreshes with matching counts. All occurred on redo at 400 definitions. We kept their time.
 
-## Discussion
+## Implementation studies
 
 ### Why does focused Standing check an early edit faster? (WIP)
 
@@ -897,19 +1287,15 @@ To test the value of demand, vary how many hidden tests are open, close some and
 
 The experiments keep binding order fixed. The context trie records readers during checking, while the rename experiments update name resolution during the edit. The nested adapter targets this chain. We checked diagnostics and elaboration, and did not compare every intermediate editor map. Reusing the finished result can leave intermediate maps out of date. Insertion, removal of a definition and edits that revisit those maps need independent checks. The first edit after a cursor jump can still compare bodies structurally. These measurements establish no constant-time bound.
 
+</details>
+
 ## Related work
 
 Hazel’s [Modular Editors](https://github.com/hazelgrove/hazel/pull/2469) supply the DefStatics baseline. The [cell interface](https://github.com/hazelgrove/hazel/pull/3580) illustrates how the same program can appear in different contexts. [Adapton](https://adapton.org/) supplies demand-driven reuse. [Report 036](https://adapton.github.io/adapton-reports/036/) studies keeping a demand active across edits. Here the editor also has to prepare syntax, maintain hidden tests and display diagnostics. Those costs can change which implementation reaches the frame first.
 
-## Conclusion
-
-For a short session, compare initial costs first. For repeated changes, look at the slope and check that the reader really gets the right inputs. On the distant sum, either graph schedule can skip hundreds of unrelated definitions. On the final expression, Nested DefStatics beats both graph schedules on setup and repair. On the second-use example, a missing warning rules out the nested DefStatics result before speed enters the comparison.
-
-The plots isolate hidden checking. A student also waits for paste, parsing, the editor timer and painting. In the [31-edit browser replay](#when-does-the-hybrid-checker-pull-ahead-with-faster-paste), both selective schedules earned back their setup cost with faster paste, but the order of edits mattered. A useful next test would move the cursor between these locations in one session and give each checker the same name-resolution information.
-
 ## Reproduction and implementation notes
 
-Start with the [agent reproduction guide](REPRODUCE.md) and [experiment kit](experiments-037.tar.gz). The kit contains the pinned session bundle, browser drivers, recorded partition inputs, native client and checksums. Run `python3 reproduce.py verify` after extracting it, then follow the setup and smoke-test instructions. The historical workflows below describe how the original artifacts were produced.
+Start with the [agent reproduction guide](REPRODUCE.md) and [experiment kit](experiments-037.tar.gz). The kit contains the pinned session bundle, browser drivers, recorded partition inputs, native client and checksums. Run `python3 reproduce.py verify` after extracting it, then follow the setup and smoke-test instructions. Run `python3 reproduce.py four-way --tag compare` for the main comparison, including both shared variants and the warning probes. The historical workflows below describe how the original artifacts were produced.
 
 ### How the parser keeps the body
 

@@ -316,10 +316,10 @@
   {
     "n": 37,
     "wip": true,
-    "title": "When does reusing Hazel’s type checks pay off?",
-    "subtitle": "How many edits does it take to beat Fresh?",
+    "title": "Incremental Type-Checking in Hazel",
+    "subtitle": "Ordinary DefStatics and Adapton across eight editing cases",
     "date": "2026-12-28",
     "kind": "Implementation report",
-    "blurb": "Follow eight editing cases from the first answer through repeated repairs. Compare ordinary and nested DefStatics, Prefix and Standing, see where the nested checker misses warnings, and explore how loop chunks and trie layouts affect the crossover."
+    "blurb": "Which edits make reuse pay? Change a digit, a type or a binding and follow the work through the visible editor and hidden tests. Compare startup, repair and cumulative time for DefStatics, Prefix and Standing."
   }
 ]

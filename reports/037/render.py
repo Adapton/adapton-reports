@@ -4,6 +4,7 @@ import crossover
 import chunk_cost
 import layout_cost
 import visible_cost
+import face_cost
 import replacement
 import hybrid
 import extended as long_replay
@@ -208,6 +209,9 @@ layout_rows, layout_charts = layout_cost.render()
 cross_charts.extend(layout_charts)
 visible_rows, visible_charts = visible_cost.render()
 cross_charts.extend(visible_charts)
+face_fields, face_charts = face_cost.render(table)
+cross_fields.update(face_fields)
+cross_charts.extend(face_charts)
 cross_fields['VISIBLE'] = table(['Program','Fresh B','Fresh A','DefStatics B','DefStatics A','Sustained','Audited edits'],visible_rows)
 cross_fields['LAYOUT'] = table(['Schedule at K0','Trie','Initial B','Median A','A by order','Sustained','Measured 7','Model 100'],layout_rows)
 cross_fields['SWEEP'] = table(['Schedule at D9 w1','Loop K','Initial B','Median A','First','Sustained','Measured 7','Model 31','Model 100'],chunk_rows)
@@ -275,7 +279,9 @@ for key, value in fields.items():
     assert doc.count('@@' + key + '@@') == 1
     doc = doc.replace('@@' + key + '@@', str(value))
 assert '@@' not in doc
-Path('README.md').write_text(doc)
+# The static edition links into the corresponding standalone plot.
+static_doc=re.sub(r'\]\(#pt-([a-z0-9-]+)-[0-9]+\)',r'](cost-\1.svg)',doc)
+Path('README.md').write_text(static_doc)
 html = subprocess.check_output(['pandoc', '-f', 'markdown+raw_html-simple_tables',
                                 '-t', 'html5', '--wrap=none'], input=doc, text=True)
 html = re.sub('<colgroup>.*?</colgroup>', '', html, flags=re.S)
@@ -296,12 +302,17 @@ for name, chart in long_charts + [('nested', nested_svg), ('swap', svg), ('spars
 html = re.sub(r'(<div class="sourceCode"[^>]*><pre class="sourceCode javascript".*?</div>)\s*(<blockquote>.*?</blockquote>)',
               r'<div class="listing">\1\2</div>', html, flags=re.S)
 
-for key in crossover.SHAPES+['chunkprefix','chunkstanding','layoutprefix','layoutstanding','visible']:
+for key in crossover.SHAPES+['face'+shape for shape in crossover.SHAPES]+['primer','chunkprefix','chunkstanding','layoutprefix','layoutstanding','visible']:
     group = [svg for name,svg in cross_charts if name.startswith('cost-'+key+'-')]
     if group:
         assert all(html.count(svg)==1 for svg in group)
-        html = html.replace(group[0], '<div class="models37">'+group[0])
+        anchors = ''.join(f'<span class="anchor" id="pt-{name[5:]}-{n}"></span>'
+                          for name,svg in cross_charts if name.startswith('cost-'+key+'-')
+                          for n in range(11))
+        html = html.replace(group[0], '<div class="models37">'+anchors+group[0])
         html = html.replace(group[-1],group[-1]+'</div>')
+assert html.count('<!-- EDIT-TOUR -->')==1
+html = html.replace('<!-- EDIT-TOUR -->',Path('edit-tour.html').read_text())
 html += Path('controls.html').read_text()
 # Preserve the published shortcuts to parts of the study that still have a counterpart.
 aliases = {
@@ -315,7 +326,7 @@ aliases = {
     'discussion': ['decision', 'discussion-and-recommendation', 'standing', 'does-standing-demand-help'],
     'why-does-focused-standing-check-an-early-edit-faster-wip': ['where-defstatics-spends-its-time',
                                                                 'swap-one-cell-at-a-time'],
-    'introduction': ['what-should-hazel-reuse-when-you-edit-a-program'],
+    'introduction': ['what-should-hazel-reuse-when-you-edit-a-program','when-does-reusing-hazels-type-checks-pay-off'],
     'conclusion': ['recommendations'],
     'reproduction-and-implementation-notes': ['reproduction'],
 }

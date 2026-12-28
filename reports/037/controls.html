@@ -10,7 +10,15 @@ main .models37 svg[hidden]{display:none}
 .models37 label{font-size:.9rem;min-width:6em}
 @media print{main .models37 svg[hidden]{display:block}.models37 nav,.models37 footer,.models37 output{display:none}}
 </style>
+<style>
+.models37 a.at37{color:var(--link);font-size:.85rem}
+.models37 .cursor37{pointer-events:none}
+.models37 svg [data-engine] circle.pin37{stroke:white;stroke-width:1.4}
+.models37:focus-within{outline:1px solid var(--rule)}
+</style>
 <script>
+const points37=new Map()
+
 for (const box of document.querySelectorAll('.models37')) {
   const charts=Array.from(box.querySelectorAll('svg[data-model]'))
   const nav=document.createElement('nav'), controls=document.createElement('footer')
@@ -18,14 +26,29 @@ for (const box of document.querySelectorAll('.models37')) {
   slider.type='range';slider.min=0;slider.max=10;slider.value=0
   slider.id='edits-'+charts[0].dataset.model;label.htmlFor=slider.id
   result.setAttribute('aria-live','polite')
-  controls.append(label,slider);box.prepend(nav);box.append(controls,result)
+  const link=document.createElement('a')
+  link.className='at37'
+  link.textContent='Link to this edit'
+  controls.append(label,slider,link);box.prepend(nav);box.append(controls,result)
   const initial=charts.find(chart=>chart.dataset.model.endsWith('-mixed')) || charts[0]
   let current=initial
   const show=()=>{
     const n=Number(slider.value)
     label.textContent='Edits · '+n
+    link.href='#pt-'+current.dataset.model.slice(5)+'-'+n
     const vals=Array.from(current.querySelectorAll('[data-engine]'),g=>{
       const v=Number(g.dataset.b)+n*Number(g.dataset.a)
+      const path=g.querySelector('path')
+      let pin=g.querySelector('.pin37')
+      if(!pin){
+        pin=document.createElementNS('http://www.w3.org/2000/svg','circle')
+        pin.classList.add('pin37')
+        pin.setAttribute('fill',path.getAttribute('stroke'))
+        pin.setAttribute('r','4.8')
+        g.append(pin)
+      }
+      const pos=path.getPointAtLength(path.getTotalLength()*n/10)
+      pin.setAttribute('cx',pos.x);pin.setAttribute('cy',pos.y)
       return [g.querySelector('text').textContent,v]
     })
     result.textContent=vals.sort((a,b)=>a[1]-b[1]).map(([name,v])=>name+' '+v.toFixed(2)+' ms').join('   ·   ')
@@ -34,6 +57,16 @@ for (const box of document.querySelectorAll('.models37')) {
   }
   slider.oninput=show
   charts.forEach((chart,i)=>{
+    for(let n=0;n<=10;n++){
+      points37.set('pt-'+chart.dataset.model.slice(5)+'-'+n,()=>{
+        current=chart
+        slider.value=n
+        charts.forEach(c=>c.toggleAttribute('hidden',c!==chart))
+        Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+        show()
+        box.scrollIntoView({block:'center'})
+      })
+    }
     const cursor=document.createElementNS('http://www.w3.org/2000/svg','line')
     for(const [key,v] of Object.entries({y1:78,y2:284,stroke:'#153642','stroke-dasharray':'2 3',class:'cursor37'}))cursor.setAttribute(key,v)
     chart.append(cursor)
@@ -57,4 +90,18 @@ for (const box of document.querySelectorAll('.models37')) {
   })
   show()
 }
+function follow37(){
+  const name=decodeURIComponent(location.hash.slice(1))
+  const anchor=document.getElementById(name)
+  if(anchor)for(let p=anchor.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
+  const select=points37.get(name)
+  if(select)requestAnimationFrame(select)
+  else if(anchor)requestAnimationFrame(()=>anchor.scrollIntoView())
+}
+window.addEventListener('hashchange',follow37)
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]')
+  if(a && a.hash===location.hash)follow37()
+})
+if(location.hash)follow37()
 </script>
