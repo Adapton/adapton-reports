@@ -113,7 +113,7 @@ if __name__ == '__main__':
             print(key,[(k,round(b,1),round(a,2),cross((b,a),lines['Fresh'])) for k,(b,a) in lines.items()])
 
 
-def plot(slug,title,lines,horizon=10,failed=False,baseline='Fresh'):
+def plot(slug,title,lines,horizon=10,failed=False,baseline='Fresh',zoom=False):
     """Static chart plus a compact legend showing the inputs to every line."""
     note='NestedDS' in lines
     height=394+31*len(lines)+(34 if note else 0)
@@ -124,16 +124,23 @@ def plot(slug,title,lines,horizon=10,failed=False,baseline='Fresh'):
     def text(x,y,label,anchor='start',extra=''):
         out.append(f'<text x="{x}" y="{y}" text-anchor="{anchor}" {extra}>{escape(str(label))}</text>')
     text(22,32,title,extra='font-weight="700" font-size="19"')
-    text(22,58,'Cumulative ms')
+    text(22,58,'Cumulative ms · expanded scale' if zoom else 'Cumulative ms')
     top=max(b+a*horizon for b,a in lines.values())
-    unit=10**math.floor(math.log10(top/4))
-    step=next(n*unit for n in (1,1.5,2,2.5,3,4,5,6,8,10) if n*unit*4>=top)
-    y=lambda cost:284-206*cost/(4*step)
+    bottom=0
+    if zoom:
+        low=min(b for b,a in lines.values())
+        margin=max((top-low)*.05,.01)
+        unit=10**math.floor(math.log10(margin))
+        bottom=max(0,math.floor((low-margin)/unit)*unit)
+        top+=margin
+    unit=10**math.floor(math.log10((top-bottom)/4))
+    step=next(n*unit for n in (1,1.5,2,2.5,3,4,5,6,8,10) if n*unit*4>=top-bottom)
+    y=lambda cost:284-206*(cost-bottom)/(4*step)
     x=lambda n:68+461*n/horizon
     for i in range(5):
-        v=y(step*i)
+        v=y(bottom+step*i)
         out.append(f'<path d="M68,{v}H529" stroke="#c7d5d2"/>')
-        text(56,v+5,f'{i*step:g}','end')
+        text(56,v+5,f'{bottom+i*step:g}','end')
     for i in range(0,horizon+1,max(1,horizon//8)):
         text(x(i),307,i,'middle')
     text(298,331,'Edits','middle')

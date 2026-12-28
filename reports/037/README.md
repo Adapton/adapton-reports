@@ -131,6 +131,8 @@ Each plot models cumulative milliseconds as **B + A × edits**. B is median init
 | [Shadowing](cost-item-1600-rename.svg) | 174.80 / 178.05 | 174.70 / 16.45 | 193.35 / 13.10 | 6 |
 | [Missing name](cost-item-1600-missing.svg) | 177.90 / 176.30 | 173.80 / 7.75 | 185.05 / 4.25 | 4 |
 
+Clear **Show Fresh on all plots** beneath any interactive chart to zoom in on the incremental engines throughout the page. The vertical scale tightens and the legend switches to the first edit that beats DefStatics. Select the checkbox again to restore Fresh. Your edit positions stay in place.
+
 ### A digit and a type change
 
 ![item-1600-digit](cost-item-1600-digit.svg)

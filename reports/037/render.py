@@ -50,7 +50,9 @@ for (n,t),rows in cases.items():
     tag=key(n,t)
     svg=c.plot('cost-'+tag,f'{titles[t]} · {n:,} lets',lines(rows))
     Path('cost-'+tag+'.svg').write_text(svg+'\n')
-    plots[tag]=svg
+    pair={m:line for m,line in lines(rows).items() if m!='Fresh'}
+    close=c.plot('zoom-'+tag,f'{titles[t]} · {n:,} lets',pair,baseline='Ordinary',zoom=True)
+    plots[tag]=svg+'<template>'+close+'</template>'
 def table(head,rows):
     return '\n'.join('| '+' | '.join(map(str,line))+' |' for line in [head,['---']*len(head),*rows])
 def label(n,t):
