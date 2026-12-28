@@ -1,3 +1,5 @@
 # Report 037
 
 Read [the measurement protocol](MEASUREMENT.md) and [reproduction instructions](REPRODUCE.md) before changing experiments or interpreting timings. Keep direct static answers, normal visible cells, forced evaluator controls and hidden checks separate. Run the protocol tests and render the report before making claims.
+
+Keep simplicity and generality central to Discussion and Conclusion in every revision. Distinguish measured speed from evidence about repair-specific code, cross-stage reuse and the cost of supporting new features. Keep 1,600 as the primary scale, 400 as the small control and 6,400 as a stress target. Separate proposed nested workloads from completed tests. See [Matthew’s direction on #88](https://github.com/Adapton/adapton-reports/issues/88#issuecomment-8165455208).
