@@ -39,10 +39,14 @@ figure{max-width:48rem;margin:1.8em auto}figure img{display:block;width:100%;hei
 pre.sourceCode{padding:1em;line-height:1.5}code .kw{color:var(--accent);font-weight:bold}code .co{color:var(--link);font-style:italic}
 main .models37 nav{gap:8px}main .models37 button{min-height:44px}
 @media(max-width:600px){table .num{white-space:normal}.models37 input{min-width:40px}td{overflow-wrap:anywhere}}
+p.art37,.replay37{max-width:55rem;margin:2.5rem auto 1rem}
+.art37 img{display:block;width:100%;height:auto;border-radius:12px}
+.replay37 summary{color:var(--link);cursor:pointer;text-align:center;padding:.85em;background:var(--card);border:1px solid var(--rule);border-radius:8px}
+.replay37 iframe{border:none;width:100%;height:855px}
 </style></head><body><main><p><a href="../">← Adapton reports</a></p>
 <h1 id="incremental-type-checking-in-hazel">Incremental Type-Checking in Hazel</h1>
 <p><strong>Report 037 · Work in progress · 28 December 2026 · Prepared checker experiment</strong></p>
-<p><a href="#the-edit">The edit</a> · <a href="#what-the-graph-replaces">Design</a> · <a href="#experimental-setup">Setup</a> · <a href="#which-items-ran">Counts</a> · <a href="#what-the-checks-caught">Correctness</a> · <a href="#what-reuse-costs">Crossover plots</a> · <a href="#discussion">Discussion</a> · <a href="#reproduction">Reproduction</a></p>
+<p><a href="#the-edit">The edit</a> · <a href="#what-the-graph-replaces">Design</a> · <a href="#experimental-setup">Setup</a> · <a href="#which-items-ran">Counts</a> · <a href="#what-the-checks-caught">Correctness</a> · <a href="#what-reuse-costs">Crossover plots</a> · <a href="#discussion">Discussion</a> · <a href="#artwork">Artwork</a> · <a href="#reproduction">Reproduction</a></p>
 <h2 id="abstract">Abstract</h2>
 <p>When a binding changes, which parts of Hazel’s type checker need to run again? We keep DefStatics’s checker and replace one decision with an Adapton dependency graph. The graph discovers readers while the checker runs. On the tested edits it selected <a href="#which-items-ran">the same bodies</a> as ordinary DefStatics. It cost more to start and often less to repair on <a href="#what-reuse-costs">flat chains</a>. The difference nearly disappeared with <a href="#nested-bodies">nested definitions</a>. Both incremental policies also kept <a href="#what-the-checks-caught">outdated scope information</a>. The practical question is whether recording reads can simplify the next language extension while preserving all the answers Hazel needs.</p>
 <h2 id="the-edit">The edit</h2>
@@ -1340,7 +1344,89 @@ main .models37 nav{gap:8px}main .models37 button{min-height:44px}
 </g>
 </g></svg></div>
 <h3 id="stress-test">Stress test</h3>
-<p>The 6,400-let captures are in progress. We draw no timing line without a complete checked trace.</p>
+<p>The flat program <a href="stress.txt">timed out</a> after 300 seconds waiting for the initial browser refresh. No prepared trace was available, so we cannot draw a flat 6,400-let comparison. The nested program completed. Its 861 outer bindings plus the final expression give 862 items. The digit rechecked one body. The type change rechecked two and rebuilt 861 summaries.</p>
+<div class="scroll" tabindex="0"><table>
+
+<thead>
+<tr class="header">
+<th>Edit</th>
+<th>Fresh B / A</th>
+<th>DefStatics B / A</th>
+<th>Adapton B / A</th>
+<th>Graph beats DS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Edit"><a href="#pt-item-6400-bodies-1">Nested bodies</a></td>
+<td data-label="Fresh B / A">596.40 / 594.85</td>
+<td data-label="DefStatics B / A">596.80 / 17.60</td>
+<td data-label="Adapton B / A">655.60 / 15.85</td>
+<td data-label="Graph beats DS">34</td>
+</tr>
+</tbody>
+</table></div>
+<div class="models37"><span class="anchor" id="pt-item-6400-bodies-0"></span><span class="anchor" id="pt-item-6400-bodies-1"></span><span class="anchor" id="pt-item-6400-bodies-2"></span><span class="anchor" id="pt-item-6400-bodies-3"></span><span class="anchor" id="pt-item-6400-bodies-4"></span><span class="anchor" id="pt-item-6400-bodies-5"></span><span class="anchor" id="pt-item-6400-bodies-6"></span><span class="anchor" id="pt-item-6400-bodies-7"></span><span class="anchor" id="pt-item-6400-bodies-8"></span><span class="anchor" id="pt-item-6400-bodies-9"></span><span class="anchor" id="pt-item-6400-bodies-10"></span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 487" role="img" aria-labelledby="cost-item-6400-bodies-title" data-model="cost-item-6400-bodies">
+<title id="cost-item-6400-bodies-title">Nested bodies · 6,400 lets. Modeled cumulative checking time in milliseconds.</title>
+<rect width="560" height="487" fill="#fbfaf5" rx="10"/>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
+<text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Nested bodies · 6,400 lets</text>
+<text x="22" y="58" text-anchor="start" >Cumulative ms</text>
+<path d="M68,284.0H529" stroke="#c7d5d2"/>
+<text x="56" y="289.0" text-anchor="end" >0</text>
+<path d="M68,232.5H529" stroke="#c7d5d2"/>
+<text x="56" y="237.5" text-anchor="end" >2000</text>
+<path d="M68,181.0H529" stroke="#c7d5d2"/>
+<text x="56" y="186.0" text-anchor="end" >4000</text>
+<path d="M68,129.5H529" stroke="#c7d5d2"/>
+<text x="56" y="134.5" text-anchor="end" >6000</text>
+<path d="M68,78.0H529" stroke="#c7d5d2"/>
+<text x="56" y="83.0" text-anchor="end" >8000</text>
+<text x="68.0" y="307" text-anchor="middle" >0</text>
+<text x="114.1" y="307" text-anchor="middle" >1</text>
+<text x="160.2" y="307" text-anchor="middle" >2</text>
+<text x="206.3" y="307" text-anchor="middle" >3</text>
+<text x="252.4" y="307" text-anchor="middle" >4</text>
+<text x="298.5" y="307" text-anchor="middle" >5</text>
+<text x="344.6" y="307" text-anchor="middle" >6</text>
+<text x="390.7" y="307" text-anchor="middle" >7</text>
+<text x="436.8" y="307" text-anchor="middle" >8</text>
+<text x="482.9" y="307" text-anchor="middle" >9</text>
+<text x="529.0" y="307" text-anchor="middle" >10</text>
+<text x="298" y="331" text-anchor="middle" >Edits</text>
+<text x="20" y="366" text-anchor="start" font-weight="650">Engine</text>
+<text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
+<text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
+<text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
+<g data-engine="Fresh" data-b="596.3999999985" data-a="594.8500000015">
+<path d="M68,268.643L529,115.469" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="268.643" r="4" fill="#5a5269"/>
+<path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
+<text x="264" y="393" text-anchor="end" >596.40</text>
+<text x="389" y="393" text-anchor="end" >594.85</text>
+<text x="536" y="393" text-anchor="end" >—</text>
+</g>
+<g data-engine="Ordinary" data-b="596.8000000007" data-a="17.6000000015">
+<path d="M68,268.632L529,264.100" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="268.632" r="4" fill="#22599a"/>
+<path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
+<text x="264" y="424" text-anchor="end" >596.80</text>
+<text x="389" y="424" text-anchor="end" >17.60</text>
+<text x="536" y="424" text-anchor="end" >1</text>
+</g>
+<g data-engine="Adapton" data-b="655.5999999978" data-a="15.8500000052">
+<path d="M68,267.118L529,263.037" stroke="#ae410f" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="267.118" r="4" fill="#ae410f"/>
+<path d="M20,450h29" stroke="#ae410f" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="455" text-anchor="start" font-size="16" fill="#ae410f" font-weight="600">Adapton</text>
+<text x="264" y="455" text-anchor="end" >655.60</text>
+<text x="389" y="455" text-anchor="end" >15.85</text>
+<text x="536" y="455" text-anchor="end" >1</text>
+</g>
+</g></svg></div>
+<p>At <a href="#pt-item-6400-bodies-0">edit zero</a>, the graph pays 58.80 ms more than DefStatics. Its repair median is 1.75 ms lower. Even <a href="#pt-item-6400-bodies-10">ten modeled changes</a> leave a gap of 41.30 ms. The projected crossing at edit 34 goes far beyond the four type-changing actions we measured. Median observed totals including the digit were 680.45 ms for DefStatics and 727.30 ms for Adapton. Both incremental results had stale lookups at 13,648 of 13,665 expression records after the type change.</p>
 <h2 id="discussion">Discussion</h2>
 <h3 id="what-did-the-graph-actually-simplify">What did the graph actually simplify?</h3>
 <p>Ordinary DefStatics asks whether names an item might use intersect names whose exports changed. The graph asks the lookup operation to record what the checker actually requests. That shifts a maintenance obligation. A new expression form that uses the instrumented lookup inherits tracking for that read. A feature that consults a different environment still needs work. The <a href="#deliberately-remove-one-dependency">missing-edge experiment</a> shows exactly how a bypass can fail.</p>
@@ -1356,10 +1442,26 @@ main .models37 nav{gap:8px}main .models37 button{min-height:44px}
 <p>On the <a href="#pt-item-1600-type-3">flat sparse trace</a>, Adapton spends more at startup to allocate symbols, cells and memoized computations. During repair it skips the ordinary dirty-name selection logic. The <a href="#which-items-ran">body and summary counts</a> match, so fewer analyzed items cannot explain the measured advantage. The experiment changes several bookkeeping operations together. It does not isolate the cost of any one of them.</p>
 <p>The <a href="#pt-item-1600-bodies-1">nested trace</a> has fewer item boundaries at which a different selection strategy can help. It also has a different use pattern. Varying the number of top-level items while holding the dependency positions fixed would test this explanation. A second experiment should move the edit inside a large helper and measure whether finer-grained checking earns its extra startup cost.</p>
 <h3 id="what-should-change-next">What should change next?</h3>
-<p>First give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.</p>
+<p>First give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. The <a href="#artwork">canopy analogy</a> suggests measuring how much independent reuse each extra fork buys. Vary summary branching separately from name-index branching and count bytes copied at each join. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.</p>
 <p>Keep the <a href="https://github.com/hazelgrove/hazel/pull/3633">Hazel experiment</a> opt-in. A smaller integration change could first expose the shared item checker and parity fixtures on the modular-editors branch. That would let reviewers assess the dependency mechanism separately from changes to the editor’s data structures.</p>
 <h2 id="conclusion">Conclusion</h2>
 <p>Adapton can discover the same readers as a hand-written policy on these traces. <a href="#what-reuse-costs">Flat edits</a> often recover the cost of building the graph. <a href="#nested-bodies">Nested bodies</a> show how quickly that advantage can disappear. The harder test of generality is whether the next feature needs fewer special rules. The <a href="#what-the-checks-caught">scope discrepancy</a> gives that test a concrete starting point. Ask what a programmer can see at an unchanged expression after a nearby binding changes.</p>
+<h2 id="artwork">Artwork</h2>
+<h3 id="a-hazel-tree-at-four-scales">A hazel tree at four scales</h3>
+<p>Matthew noticed a resemblance between a loop’s dependency graph and the structure of a leaf. A branch spends wood to put leaves in the light. Another fork is worthwhile if it reaches a patch of sky that the other leaves miss. In the checker, we can ask a similar question. How much work can we reuse independently for the cost of one more branch?</p>
+<p>The four AI-generated prints below follow that idea from the crown to the roots. The third is based on a view from this report’s original interactive graph. Select a print to see it at full resolution.</p>
+<p class="art37"><a href="art-canopy.webp"><img width="1536" height="1024" src="art-canopy.webp" alt="A ladybird on a sunlit hazel leaf beneath a canopy of branching twigs and a golden sun." /></a></p>
+<p><strong>I · A place in the sun</strong><br> Follow the dark bough at the lower left. By the time it reaches the sun, a single heavy line has become a lace of twigs.</p>
+<p class="art37"><a href="art-leaf.webp"><img width="1536" height="1024" src="art-leaf.webp" alt="A mosaic of green leaf cells with blue centers, a gold vein and one red path to a cell." /></a></p>
+<p><strong>II · One cell changes</strong><br> The same fork appears again, this time inside the leaf. The blue dots and green compartments borrow their colors from the loop in <a href="../026/">Report 26</a>. Imagine the moving edge of an edit in red.</p>
+<p class="art37"><a href="art-sections.webp"><img width="1536" height="1024" src="art-sections.webp" alt="Two floating slices of turquoise tissue with an intricate branching lattice above each row of cells. A golden filament lights up the lower band." /></a></p>
+<p><strong>III · A loop under the microscope</strong><br> The two bands came from a <a href="graphs.html#nametrie-0-0">recorded 3D view</a> of Hazel’s demanded computation graph. Seen edge-on, the repeated steps resemble a thin sheet of tissue. The demand trees above them look like a second canopy. Find the gold line in the lower band, then compare it with the path to the distant reader in the replay.</p>
+<h3 id="inside-the-demanded-computation-graph">Inside the demanded computation graph</h3>
+<p>This <strong>archival replay</strong> follows an earlier 400-definition experiment. The points and edges come from that run. The timing plots above use the new DefStatics implementation. Choose <strong>Trie</strong>, drag to turn the graph, and step through the edit with the arrow keys.</p>
+<p><a href="graphs.html#nametrie-0-0">Open the original 3D replay</a></p>
+<details class="replay37"><summary>Explore the 3D graph here</summary><iframe title="Archival Hazel dependency graph, 400 definitions" loading="lazy" src="graphs.html#nametrie-0-0"></iframe></details>
+<p class="art37"><a href="art-roots.webp"><img width="1536" height="1024" src="art-roots.webp" alt="Moonlit roots fork through dark soil beside a sleeping mouse. A single red thread runs from a drop of water to the trunk." /></a></p>
+<p><strong>IV · Let the mouse sleep</strong><br> One drop reaches the trunk. How much of the tree has to wake up?</p>
 <h2 id="reproduction">Reproduction</h2>
 <p><a href="shared-037.tar.gz">Study kit</a> · <a href="SHARED.md">Commands and environment</a> · <a href="shared-items.json.gz">Raw measured calls</a> · <a href="item_models.py">Validation script</a> · <a href="https://github.com/hazelgrove/hazel/tree/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37">Implementation</a> · <a href="https://github.com/Adapton/adapton-reports/issues/88">Discussion thread</a></p>
 <h2 id="appendix-what-runs-in-the-item-loop">Appendix · What runs in the item loop?</h2>
@@ -1527,6 +1629,13 @@ main .models37 nav{gap:8px}main .models37 button{min-height:44px}
 <td data-label="Fresh">25.40</td>
 <td data-label="DefStatics">5.60</td>
 <td data-label="Adapton">4.80</td>
+</tr>
+<tr class="odd">
+<td data-label="Lets">6,400</td>
+<td data-label="Edit"><a href="#pt-item-6400-bodies-1">Nested bodies</a></td>
+<td data-label="Fresh">718.10</td>
+<td data-label="DefStatics">89.60</td>
+<td data-label="Adapton">21.30</td>
 </tr>
 </tbody>
 </table></div>

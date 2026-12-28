@@ -23,6 +23,13 @@ class Checks(unittest.TestCase):
             self.assertAlmostEqual(rows[name]['B'],b,places=4)
             self.assertAlmostEqual(rows[name]['A'],a,places=4)
             self.assertEqual(self.cases[1600,'digit'][name]['B'],rows[name]['B'])
+    def test_stress(self):
+        self.assertEqual([t for n,t in self.cases if n==6400],['bodies'])
+        row=self.cases[6400,'bodies']
+        for m in ('Ordinary','Adapton'):
+            a=row[m]['audit']
+            self.assertEqual((a['bodies'],a['summed'],a['contexts']['stale']),(2,861,13648))
+        self.assertEqual(cross(*[(row[m]['B'],row[m]['A']) for m in ('Adapton','Ordinary')]),34)
     def test_stored_contexts(self):
         for name in ['Ordinary','Adapton']:
             c=self.cases[1600,'type'][name]['audit']['contexts']

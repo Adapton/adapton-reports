@@ -2,7 +2,7 @@
 
 **Report 037 · Work in progress · 28 December 2026 · Prepared checker experiment**
 
-[The edit](#the-edit) · [Design](#what-the-graph-replaces) · [Setup](#experimental-setup) · [Counts](#which-items-ran) · [Correctness](#what-the-checks-caught) · [Crossover plots](#what-reuse-costs) · [Discussion](#discussion) · [Reproduction](#reproduction)
+[The edit](#the-edit) · [Design](#what-the-graph-replaces) · [Setup](#experimental-setup) · [Counts](#which-items-ran) · [Correctness](#what-the-checks-caught) · [Crossover plots](#what-reuse-costs) · [Discussion](#discussion) · [Artwork](#artwork) · [Reproduction](#reproduction)
 
 ## Abstract
 
@@ -163,7 +163,13 @@ At 400 lets, the [50-reader graph](#pt-item-400-fan-10) saves about a millisecon
 
 ### Stress test
 
-The 6,400-let captures are in progress. We draw no timing line without a complete checked trace.
+The flat program [timed out](stress.txt) after 300 seconds waiting for the initial browser refresh. No prepared trace was available, so we cannot draw a flat 6,400-let comparison. The nested program completed. Its 861 outer bindings plus the final expression give 862 items. The digit rechecked one body. The type change rechecked two and rebuilt 861 summaries.
+
+{{costs6400}}
+
+{{plots6400}}
+
+At [edit zero](#pt-item-6400-bodies-0), the graph pays 58.80 ms more than DefStatics. Its repair median is 1.75 ms lower. Even [ten modeled changes](#pt-item-6400-bodies-10) leave a gap of 41.30 ms. The projected crossing at edit 34 goes far beyond the four type-changing actions we measured. Median observed totals including the digit were 680.45 ms for DefStatics and 727.30 ms for Adapton. Both incremental results had stale lookups at 13,648 of 13,665 expression records after the type change.
 
 ## Discussion
 
@@ -195,13 +201,49 @@ The [nested trace](#pt-item-1600-bodies-1) has fewer item boundaries at which a 
 
 ### What should change next?
 
-First give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.
+First give editor consumers a way to resolve a context for the current program version and position. Check completions on an unchanged expression after a rename, including undo and queries against the retained old version. The [canopy analogy](#artwork) suggests measuring how much independent reuse each extra fork buys. Vary summary branching separately from name-index branching and count bytes copied at each join. Then separate the summary and map questions. Try a balanced tree of ordered output fragments, charge any materialization a consumer requests, and retain the ordinary overlay path as a control. A tree whose join copies an entire list can still cost linear time.
 
 Keep the [Hazel experiment](https://github.com/hazelgrove/hazel/pull/3633) opt-in. A smaller integration change could first expose the shared item checker and parity fixtures on the modular-editors branch. That would let reviewers assess the dependency mechanism separately from changes to the editor’s data structures.
 
 ## Conclusion
 
 Adapton can discover the same readers as a hand-written policy on these traces. [Flat edits](#what-reuse-costs) often recover the cost of building the graph. [Nested bodies](#nested-bodies) show how quickly that advantage can disappear. The harder test of generality is whether the next feature needs fewer special rules. The [scope discrepancy](#what-the-checks-caught) gives that test a concrete starting point. Ask what a programmer can see at an unchanged expression after a nearby binding changes.
+
+## Artwork
+
+### A hazel tree at four scales
+
+Matthew noticed a resemblance between a loop’s dependency graph and the structure of a leaf. A branch spends wood to put leaves in the light. Another fork is worthwhile if it reaches a patch of sky that the other leaves miss. In the checker, we can ask a similar question. How much work can we reuse independently for the cost of one more branch?
+
+The four AI-generated prints below follow that idea from the crown to the roots. The third is based on a view from this report’s original interactive graph. Select a print to see it at full resolution.
+
+[![A ladybird on a sunlit hazel leaf beneath a canopy of branching twigs and a golden sun.](art-canopy.webp)](art-canopy.webp)
+
+**I · A place in the sun**<br>
+Follow the dark bough at the lower left. By the time it reaches the sun, a single heavy line has become a lace of twigs.
+
+[![A mosaic of green leaf cells with blue centers, a gold vein and one red path to a cell.](art-leaf.webp)](art-leaf.webp)
+
+**II · One cell changes**<br>
+The same fork appears again, this time inside the leaf. The blue dots and green compartments borrow their colors from the loop in [Report 26](../026/). Imagine the moving edge of an edit in red.
+
+[![Two floating slices of turquoise tissue with an intricate branching lattice above each row of cells. A golden filament lights up the lower band.](art-sections.webp)](art-sections.webp)
+
+**III · A loop under the microscope**<br>
+The two bands came from a [recorded 3D view](graphs.html#nametrie-0-0) of Hazel’s demanded computation graph. Seen edge-on, the repeated steps resemble a thin sheet of tissue. The demand trees above them look like a second canopy. Find the gold line in the lower band, then compare it with the path to the distant reader in the replay.
+
+### Inside the demanded computation graph
+
+This **archival replay** follows an earlier 400-definition experiment. The points and edges come from that run. The timing plots above use the new DefStatics implementation. Choose **Trie**, drag to turn the graph, and step through the edit with the arrow keys.
+
+[Open the original 3D replay](graphs.html#nametrie-0-0)
+
+<!-- REPLAY37 -->
+
+[![Moonlit roots fork through dark soil beside a sleeping mouse. A single red thread runs from a drop of water to the trunk.](art-roots.webp)](art-roots.webp)
+
+**IV · Let the mouse sleep**<br>
+One drop reaches the trunk. How much of the tree has to wake up?
 
 ## Reproduction
 
