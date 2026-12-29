@@ -13,10 +13,15 @@ sha256sum -c SHARED.sha256
 python3 reproduce.py verify
 python3 study/item_models.py
 python3 study/test_items.py
+(cd study/pilot/recorded97 && python3 ../fine97/results.py)
 python3 study/render.py
 ```
 
 The expected primary sparse repair medians are 17.45 ms and 13.10 ms for ordinary and graph reuse on the recorded type changes. The negative control must detect missing diagnostics on steps 2 and 4 only in the mutated runs. The report prose describes the recorded samples. Keep new runs separate until their numerical claims have been revised.
+
+## Inner binding pilot
+
+The [separate pilot](index.html#inside-one-helper) uses the same compiled bundle and a separate set of measured rows. Follow [the pilot instructions](pilot/fine97/README.md) from a fresh extraction. The runs in `study/pilot/recorded97` are never pooled with the original item traces.
 
 ## Capture new samples
 

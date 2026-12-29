@@ -49,4 +49,24 @@ class Checks(unittest.TestCase):
                 if field=='mutation':obj['mutation']['replay'][4]['actions'][2]['check']['diag']['ok']=True
                 file.write_bytes(gzip.compress(json.dumps(obj).encode(),compresslevel=1))
                 with self.assertRaises(AssertionError,msg=field):load(file)
+
+class BindingPilot(unittest.TestCase):
+    def test_projected_leads(self):
+        from pilot.fine97.results import summarize
+        root = p.parent / 'pilot/recorded97'
+        for size, expected in [(5, [8, 18]), (50, [3, 8]), (200, [1, 3])]:
+            _, ordinary, _, _, binding = summarize(size, root)
+            self.assertEqual([cross((binding[0], binding[i]), (ordinary[0], ordinary[i]))
+                              for i in [1, 2]], expected)
+
+    def test_binding_audit(self):
+        from pilot.fine97.results import read
+        rows = read(200, 1, p.parent / 'pilot/recorded97')
+        previous, binding = [r['actions'] for r in rows[-2:]]
+        self.assertTrue(all(a['innerExpressions'] == 404 for a in binding))
+        self.assertEqual(previous[2]['work']['inner']['checked'], 200)
+        digit, change = [a['work']['inner'] for a in binding[1:3]]
+        self.assertEqual((digit['copied'], digit['entries']), (622, 104))
+        self.assertEqual((change['finished'], change['rebased']), (400, 196))
+
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,37 @@
+CPU sources ['GPU', 'browser', 'network.mojom.NetworkService']
+CASE deep 1 Ordinary-Stable
+POWER start 1 Ordinary-Stable ['1', 'balanced'] 140.0.7339.16
+OPEN chain1480 25465 25465 '1 = u0 in let focus = 1 in let u3 = focus + u1 in let u4 = u3 in u4) in\na214 + 5' [{'name': 'stat', 't': 6664.199999988079, 'args': [0], 'frame': 6794}, {'name': 'stat', 't': 6771.29999999702, 'args': [0], 'frame': 6794}]
+INITIAL Ordinary-Stable [{'hidden': 1, 'ds': True, 'items': {'analyzed': 3, 'summed': 3}, 'verified': 0, 'gap': [], 'detail': None, 'start': 5560.5999999940395, 'end': 5839.5999999940395, 'ms': 279}, {'hidden': 0, 'ds': True, 'items': {'analyzed': 216, 'summed': 216}, 'verified': 0, 'gap': [['matched', 5842, 131.59999999403954, 0], ['whole', 5973.699999988079, 29.5, 'no analysis of these statics'], ['queue', 6003.199999988079, 0, 0], ['request', 5973.699999988079, 29.5, 0], ['pending', 6003.199999988079, 0, 0], ['stream', 6003.199999988079, 0, 0], ['dynamics', 6003.199999988079, 0, 0]], 'detail': None, 'start': 5839.5999999940395, 'end': 6003.399999991059, 'ms': 163.79999999701977}] []
+'let a0 = 1 in\nlet a1 = (let u0 = 1 in let u1 = u0 in let u2 = u1 in let u3 = u2 in let u4 = u3 in let u5 = u4 in let u6 = u5 in let u7 = u6 in let u8 '
+COST {'hidden': 0, 'ds': True, 'items': {'analyzed': 1, 'summed': 2}, 'verified': 0, 'gap': [['matched', 12155.29999999702, 24.200000002980232, 0], ['whole', 12179.89999999106, 27.400000005960464, 'no analysis of these statics'], ['queue', 12207.29999999702, 0.09999999403953552, 0], ['request', 12179.89999999106, 27.5, 0], ['pending', 12207.39999999106, 0, 0], ['stream', 12207.39999999106, 0, 0], ['dynamics', 12207.39999999106, 0, 0]], 'detail': None, 'start': 12153.59999999404, 'end': 12207.5, 'ms': 53.900000005960464} {'source': 0, 'semantic': 1.7000000029802322, 'stitch': 0, 'result': 24.200000002980232, 'skipped': False, 'same': False, 'analyzed': 1, 'summed': 2} 0 0
+OK Ordinary-Stable preserve [1, 213, 0, 213] 1305
+COST {'hidden': 0, 'ds': True, 'items': {'analyzed': 1, 'summed': 2}, 'verified': 0, 'gap': [['matched', 14507.39999999106, 15.799999997019768, 0], ['whole', 14523.29999999702, 28.200000002980232, 'no analysis of these statics'], ['queue', 14551.5, 0.09999999403953552, 0], ['request', 14523.29999999702, 28.299999997019768, 0], ['pending', 14551.59999999404, 0, 0], ['stream', 14551.59999999404, 0, 0], ['dynamics', 14551.59999999404, 0, 0]], 'detail': None, 'start': 14505.89999999106, 'end': 14551.79999999702, 'ms': 45.900000005960464} {'source': 0, 'semantic': 1.3999999910593033, 'stitch': 0, 'result': 15.799999997019768, 'skipped': False, 'same': False, 'analyzed': 1, 'summed': 2} 0 0
+OK Ordinary-Stable float [2, 213, 1, 213] 1280
+COST {'hidden': 0, 'ds': True, 'items': {'analyzed': 1, 'summed': 2}, 'verified': 0, 'gap': [['matched', 16671.19999998808, 16.900000005960464, 0], ['request', 16697, 0, 0], ['pending', 16697, 0, 0], ['stream', 16697, 0, 0], ['dynamics', 16697, 0, 0]], 'detail': None, 'start': 16669.59999999404, 'end': 16697.09999999404, 'ms': 27.5} {'source': 0, 'semantic': 1.5999999940395355, 'stitch': 0, 'result': 16.900000005960464, 'skipped': False, 'same': False, 'analyzed': 1, 'summed': 2} 0 0
+OK Ordinary-Stable int [1, 213, 0, 213] 1102
+COST {'hidden': 0, 'ds': True, 'items': {'analyzed': 1, 'summed': 2}, 'verified': 0, 'gap': [['matched', 18169, 14.399999991059303, 0], ['request', 18191.5, 0, 0], ['pending', 18191.5, 0, 0], ['stream', 18191.5, 0, 0], ['dynamics', 18191.5, 0, 0]], 'detail': None, 'start': 18167.59999999404, 'end': 18191.5, 'ms': 23.900000005960464} {'source': 0, 'semantic': 1.4000000059604645, 'stitch': 0, 'result': 14.399999991059303, 'skipped': False, 'same': False, 'analyzed': 1, 'summed': 2} 0 0
+OK Ordinary-Stable float [2, 213, 1, 213] 1097
+COST {'hidden': 0, 'ds': True, 'items': {'analyzed': 1, 'summed': 2}, 'verified': 0, 'gap': [['matched', 19627.29999999702, 15.599999994039536, 0], ['request', 19649.89999999106, 0, 0], ['pending', 19649.89999999106, 0, 0], ['stream', 19649.89999999106, 0, 0], ['dynamics', 19649.89999999106, 0, 0]], 'detail': None, 'start': 19625.69999998808, 'end': 19649.89999999106, 'ms': 24.200000002980232} {'source': 0, 'semantic': 1.6000000089406967, 'stitch': 0, 'result': 15.599999994039536, 'skipped': False, 'same': False, 'analyzed': 1, 'summed': 2} 0 0
+OK Ordinary-Stable int [1, 213, 0, 213] 1112
+RESULT Ordinary-Stable preserve 269.3 0 0 0 1305
+RESULT Ordinary-Stable float 227.8 0 0 0 1280
+RESULT Ordinary-Stable int 224.4 0 0 0 1102
+RESULT Ordinary-Stable float 207.4 0 0 0 1097
+RESULT Ordinary-Stable int 198.4 0 0 0 1112
+CAPTURED deep 6
+INNER97 {"checked":400,"changed":0,"joins":398,"finished":400}
+INNER97 {"checked":2,"changed":0,"joins":0,"finished":400}
+INNER97 {"checked":200,"changed":200,"joins":0,"finished":400}
+INNER97 {"checked":200,"changed":200,"joins":0,"finished":400}
+INNER97 {"checked":200,"changed":200,"joins":0,"finished":400}
+INNER97 {"checked":200,"changed":200,"joins":0,"finished":400}
+INNER97 {"reads":796,"rebased":0,"checked":400,"changed":0,"joins":398,"finished":400}
+INNER97 digit {"reads":0,"rebased":0,"checked":2,"changed":0,"joins":0,"finished":0,"copied":622,"entries":104}
+INNER97 {"reads":8,"rebased":196,"checked":4,"changed":2,"joins":0,"finished":400}
+INNER97 {"reads":8,"rebased":196,"checked":4,"changed":2,"joins":0,"finished":400}
+INNER97 {"reads":8,"rebased":196,"checked":4,"changed":2,"joins":0,"finished":400}
+INNER97 {"reads":8,"rebased":196,"checked":4,"changed":2,"joins":0,"finished":400}
+REPLAY deep [('Fresh', [216, 216, 216, 216, 216, 216]), ('Ordinary', [216, 1, 1, 1, 1, 1]), ('Adapton', [216, 1, 1, 1, 1, 1]), ('Inner', [216, 1, 1, 1, 1, 1]), ('Fine', [216, 0, 1, 1, 1, 1])]
+POWER end 1 Ordinary-Stable ['1', 'balanced'] 140.0.7339.16
+SUMMARY chain1480 1 Ordinary-Stable 5896

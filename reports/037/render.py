@@ -47,13 +47,27 @@ site_picture()
 plots={}
 def key(n,t):return f'item-{n}-{t}'
 def lines(rows):return {m:(x['B'],x['A']) for m,x in rows.items()}
-for (n,t),rows in cases.items():
-    tag=key(n,t)
-    svg=c.plot('cost-'+tag,f'{titles[t]} · {n:,} lets',lines(rows))
+def chart(tag,title,values):
+    svg=c.plot('cost-'+tag,title,values)
     Path('cost-'+tag+'.svg').write_text(svg+'\n')
-    pair={m:line for m,line in lines(rows).items() if m!='Fresh'}
-    close=c.plot('zoom-'+tag,f'{titles[t]} · {n:,} lets',pair,baseline='Ordinary',zoom=True)
+    pair={m:line for m,line in values.items() if m!='Fresh'}
+    close=c.plot('zoom-'+tag,title,pair,baseline='Ordinary',zoom=True)
     plots[tag]=svg+'<template>'+close+'</template>'
+
+for (n,t),rows in cases.items():
+    chart(key(n,t),f'{titles[t]} · {n:,} lets',lines(rows))
+
+from pilot.fine97 import results as pilot
+evidence=Path('pilot/recorded97')
+pilot.read(200,1,evidence)
+c.NAMES.update(Inner='Context',Fine='Binding')
+c.STYLE.update(Inner=('#7b4395','7 3'),Fine=('#007263',''))
+for n in (5,50,200):
+    samples=dict(zip(pilot.methods,pilot.summarize(n,evidence),strict=True))
+    for col,kind in enumerate(('digit','type'),1):
+        chart(f'local-{n}-{kind}',f'{kind.title()} edit · {n} inner lets',
+              {m:(v[0],v[col]) for m,v in samples.items()})
+
 def table(head,rows):
     return '\n'.join('| '+' | '.join(map(str,line))+' |' for line in [head,['---']*len(head),*rows])
 def label(n,t):

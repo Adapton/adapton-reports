@@ -1,0 +1,7 @@
+bash fine97/run.sh 6400 deep 1 scale
+CASE deep 1 Ordinary-Stable
+POWER start 1 Ordinary-Stable ['1', 'balanced'] 140.0.7339.16
+    s=load_case(p,name)
+  File "cross/fine97.py", line 84, in load_case
+    p.wait_for_function("()=>__trace.some(x=>x.name==='refresh'&&x.frame)",timeout=300000)
+playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 300000ms exceeded.

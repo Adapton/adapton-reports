@@ -13,6 +13,7 @@ with sync_playwright() as pw:
     p.wait_for_timeout(250)
     boxes=p.locator('.models37')
     first=boxes.first
+    fan=p.locator(".models37:has(svg[data-model=cost-item-400-fan])")
     assert '714.15' in first.locator('output').text_content()
     toggle=p.get_by_role('checkbox',name='Show Fresh on all plots')
     assert toggle.count()==boxes.count()
@@ -24,22 +25,33 @@ with sync_playwright() as pw:
     assert first.locator('input[type=range]').input_value()=='3'
     p.evaluate("location.hash='pt-item-400-fan-8'")
     p.wait_for_timeout(300)
-    assert 'Fresh' not in boxes.nth(-2).locator('output').text_content()
-    assert boxes.nth(-2).locator('input[type=range]').input_value()=='8'
+    assert 'Fresh' not in fan.locator('output').text_content()
+    assert fan.locator('input[type=range]').input_value()=='8'
     for el in p.locator('svg[data-model]').all():
-        assert el.locator('[data-engine]').count()==2
+        expected=4 if el.get_attribute('data-model').startswith('cost-local-') else 2
+        assert el.locator('[data-engine]').count()==expected
         assert 'Beat DS' in el.text_content()
         assert el.evaluate("""el=>Array.from(el.querySelectorAll('[data-engine] path:first-child')).every(path=>{
           const d=path.getAttribute('d').split(/[ML,]/).slice(1).map(Number);
           return d[1]<=284&&d[3]>=78&&d[3]<d[1]
         })""")
     toggle.last.check()
-    assert p.locator('svg[data-model] [data-engine=Fresh]').count()==15
+    assert p.locator('svg[data-model] [data-engine=Fresh]').count()==21
     assert p.locator('.models37 input:checked').count()==boxes.count()
     assert all('Fresh' in t for t in p.locator('.models37 output').all_text_contents())
-    assert boxes.nth(-2).locator('input[type=range]').input_value()=='8'
+    assert fan.locator('input[type=range]').input_value()=='8'
     assert first.locator('input[type=range]').input_value()=='3'
     assert p.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
+    p.evaluate("location.hash='pt-local-200-type-3'")
+    p.wait_for_timeout(300)
+    pilot=p.locator(".models37:has(svg[data-model=cost-local-200-type])")
+    assert 'Binding 144.70 ms' in pilot.locator('output').text_content()
+    pilot.get_by_role('checkbox').uncheck()
+    assert 'DefStatics 148.65 ms' in pilot.locator('output').text_content()
+    assert p.locator('svg[data-model] [data-engine=Fresh]').count()==0
+    assert p.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
+    p.evaluate("location.hash='pt-item-400-fan-8'")
+    p.wait_for_timeout(300)
     # Copying a heading URL must leave the selected chart point alone.
     p.evaluate("""() => {
         Object.defineProperty(navigator, 'clipboard', {configurable:true,
@@ -61,8 +73,8 @@ with sync_playwright() as pw:
     p.wait_for_function("window.copiedLink===location.href.split('#')[0]+'#artwork'")
     assert p.url==original
     link.click()
-    p.wait_for_url('**/#artwork')
+    p.wait_for_function("location.hash === '#artwork'")
     assert not errors,errors
-    print(w,'synchronized',boxes.count(),'controls across 15 plots')
+    print(w,'synchronized',boxes.count(),'controls across 21 plots')
     p.close()
  b.close()
