@@ -321,5 +321,14 @@
     "date": "2026-12-28",
     "kind": "Implementation report",
     "blurb": "Can a dependency graph simplify incremental type checking? Compare the items each policy rechecks, the summaries both rebuild, and the scope information both miss. Explore startup and repair costs on flat and nested programs."
+  },
+  {
+    "n": 38,
+    "wip": true,
+    "title": "The water table",
+    "subtitle": "A live view of water flow and dependency repair",
+    "date": "2026-12-29",
+    "kind": "Interactive experiment",
+    "blurb": "Dig into a riverbed or close a valve. Watch water redistribute and see which parts of an Adapton dependency graph run again. The OCaml solver checks every forecast against a fresh calculation."
   }
 ]

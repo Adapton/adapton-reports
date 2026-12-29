@@ -30,6 +30,8 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
+    if number==38:
+        return '<img src="038/landscape.png" alt="" width="1148" height="340" style="display:block;width:100%;height:auto">'
     if number==37:
         return ('<img src="037/art-sections.webp" alt="" width="1536" height="1024" '
                 'style="display:block;width:100%;height:auto;border-radius:6px">')

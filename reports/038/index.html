@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>038 · The water table — Adapton</title>
+<meta name="description" content="Dig a channel, close a gate and watch an Adapton dependency graph repair a water simulation in OCaml compiled to JavaScript.">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><a href="../" class="brand">↖ Adapton <span>/</span> Implementation notes</a><nav><a href="#experiment">Play</a><a href="#graph">DCG</a><a href="#model">Model</a><a href="#source">Source</a></nav></header>
+<main>
+<div class="kicker">REPORT 038 &nbsp; / &nbsp; INTERACTIVE EXPERIMENT &nbsp; <span>WORK IN PROGRESS</span></div>
+<h1>The water table<span>.</span></h1>
+<p class="intro">Dig into a riverbed and watch the water find a new level. Which parts of the computation have to run again?</p>
+<section id="experiment" aria-label="Interactive water experiment">
+<div class="toolbar">
+<button id="play" class="primary">▶ &nbsp;Play</button><button id="step">Step</button><button id="reset">↺ Reset</button>
+<select id="preset" aria-label="Landscape"><option>Hillside reservoir</option><option>Flash flood</option><option>Terraced pools</option></select>
+<select id="speed" aria-label="Steps per second"><option value="2">2 steps/s</option><option value="8" selected>8 steps/s</option><option value="24">24 steps/s</option></select>
+<div class="tick"><b id="status">Paused</b> &nbsp; Step <span id="tick">0</span></div>
+</div>
+<div class="viewport">
+<div class="scene"><svg id="world" viewBox="0 0 1088 322" role="img" aria-label="Side view of sixteen chambers with water above a tiled riverbed"></svg>
+<div id="tiles"></div><div id="valves"></div></div>
+</div>
+<div class="tools" role="group" aria-label="Edit mode">
+<button data-tool="dig" aria-pressed="true">− Dig</button><button data-tool="build">+ Build</button><button data-tool="add">+ Water</button><button data-tool="drain">− Water</button>
+<span class="volume">Volume <b id="volume"></b> tiles</span></div>
+<div class="hint"><span id="tip" role="status">Click a column to dig one tile. Click a round valve below it to block or release flow.</span><span id="match">Starting…</span></div>
+</section>
+<section id="graph">
+<div class="head"><h2 id="dcg">Live dependency graph</h2><button id="probe">Demand again</button></div>
+<p class="graphintro">The root asks for the next frame. Select a node to trace its inputs. The graph shows the most recent demand.</p>
+<div class="graphbox">
+<div class="stats"><div><b id="runs"></b><span id="runlabel">Recomputed</span></div><div><b id="align"></b><span>Aligned</span></div><div><b id="signals"></b><span>Signals</span></div><div><b id="hits"></b><span>Cache hits</span></div><div><b id="edges"></b><span>Live edges</span></div></div>
+<div class="viewport"><svg id="network" viewBox="0 0 1088 332" role="group" aria-label="Demanded computation graph"></svg></div>
+<div class="legend"><span><i></i>Unchanged</span><span><i class="write"></i>Input edit</span><span><i class="run"></i>Evaluated</span><span><i class="aligned"></i>Aligned</span><button id="clear">Clear selection</button></div>
+<div id="inspect"></div></div>
+<details><summary>Last operations</summary><ol id="log"></ol></details>
+</section>
+<article>
+<h2 id="try">Three things to try</h2>
+<ol><li><b>Follow a wave.</b> Reset the hillside reservoir, then step once. Two water cells change. Watch the highlighted paths spread as the wave reaches neighboring columns.</li>
+<li><b>Cut a dependency.</b> Close a valve under a pair of columns. The flow node keeps its valve input, but stops reading both water levels and both bed heights. Opening it restores four edges.</li>
+<li><b>Ask again.</b> Pause and select <em>Demand again</em>. With no intervening edit, the root returns its cached answer. A cache hit here can stand for an entire subtree.</li></ol>
+<h2 id="model">What is the water model?</h2>
+<p><a href="https://github.com/matthewhammer/hazeljs-examples/blob/dc4751e10b580e98f58d5226b8d3071190a434c1/world/app.js#L196-L207">Gnome World</a> inspired this experiment. Its water moves down and sideways in ordered passes. Quiet blocks can sleep, which saves work but also slows seepage. Here we ask a different question. Can a cache reuse the exact next step of a simple conservative model?</p>
+<p>Each equal-width column has a solid bed and a depth of water. An open valve allows water to move from the higher surface toward the lower one. The bed of the receiving column can act as a sill. Every connection reads the same starting frame, so sweeping from left or right gives the same answer.</p>
+<pre>surface = bed + depth
+drop = higher surface − lower surface
+transfer = floor(min(source depth, drop) / 4)
+next depth = depth + incoming − outgoing</pre>
+<p>One tile holds 1,000 integer units. The quarter step limits what a column can give either neighbor. Differences below four units can persist at rest. Digging and building change the bed by one tile without changing the amount of water. Building stops at the top of the tank. Adding or draining water deliberately changes the total.</p>
+<p>This is a model of connected open vessels. It omits caves, overhangs, momentum, seepage and pressure in enclosed pipes. It does not reproduce the game’s physics. The view shows the current depths. Arrows and the graph describe the next step. Edits pause the clock and recompute that forecast.</p>
+<h2 id="repair">What does Adapton repair?</h2>
+<p>The OCaml engine represents water, bed and valve values as named cells. A shared thunk computes each transfer. Each next-depth thunk reads its own depth and the neighboring transfers. A balanced tree combines those answers into one demand. A step commits changed depths and then forces that same root once. Time advances outside the graph, so no thunk needs to depend on its future value.</p>
+<p>Edges come from the actual engine trace. Each line runs from a computation to a dependency above it. An aligned node passed a repair check without rerunning its body. A signal marks an invalidated edge. Multiple forces may reuse the same cached answer. Counts refer to this demand, including any preceding writes.</p>
+<p>After every demand, a separate OCaml loop recomputes all transfers from scratch and checks every depth, the total volume and capacity bounds. The viewer also traverses the answer for drawing and reads the trace. These extra passes make this a correctness demonstration. No timing comparison or polish rating is claimed.</p>
+<h2 id="source">Run it yourself</h2>
+<p><a href="water-lab.html" download>Standalone HTML</a> · <a href="water-source.zip" download>OCaml sources and tests</a> · <a href="https://github.com/Adapton/adapton-ml/tree/890bdee9f8189df3f8e7c8af823abf0bcbe93f20">adapton-ml 0.4.1</a></p>
+<p>OCaml 5.4.1 and js_of_ocaml 6.5.0 produce the browser engine. JavaScript draws the scene and sends editor commands. The prototype runs locally without a server. A Hazel Livelit is planned. This draft uses a browser host.</p>
+</article>
+<footer>Adapton · Report 038 · 29 December 2026</footer>
+</main>
+<script src="water.js"></script><script src="view.js"></script>
+</body></html>
