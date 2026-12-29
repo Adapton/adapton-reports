@@ -10,20 +10,30 @@ page = (here/'article.html').read_text()
 fmt = HtmlFormatter(nowrap=True)
 page = page.replace('STYLE',fmt.get_style_defs('.listing'))
 for repo, lang, rev, path, start, end in [
-    ('rs','rust','809ba7d83c3e25036e39c90ead0a293b8f4919ac','examples/anderson_trees.rs',71,78),
-    ('ml','ocaml','22b1b9f15b5eef840b8cdbba7bbc9c9d6b96dbf5','bench/anderson/trees/main.ml',19,25)]:
+    ('rs','rust','2435908cb9c69ecacc0e9d48de26c25a4c8f8ebb','examples/anderson_trees.rs',71,78),
+    ('ml','ocaml','bd0608633b9b4bbab9d9705b62213a6561aeb84c','bench/anderson/trees/main.ml',19,25)]:
     root = 'https://github.com/Adapton/adapton-'+repo+'/blob/'+rev+'/'
     checkout = sys.argv[1 if repo=='rs' else 2]
     for study in ['trees','blocks']:
         for plot in ['speedup','crossover']:
             image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/'+study+'/'+plot+'.png'])
             (here/f'{repo}-{study}-{plot}.png').write_bytes(image)
+    for plot in ['speedup','crossover','batches']:
+        name = 'standing-'+plot+'.png'
+        image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/blocks/'+name])
+        (here/f'{repo}-{name}').write_bytes(image)
     code = subprocess.check_output(['git','-C',sys.argv[1 if repo=='rs' else 2],'show',rev+':'+path],text=True)
     lines = '\n'.join(code.splitlines()[start-1:end])
     link = f'<a href="{root}{path}#L{start}-L{end}">adapton-{repo} · {rev[:7]}</a>'
     page = page.replace('CODE_'+repo,link+'<pre class="listing">'+highlight(lines,get_lexer_by_name(lang),fmt)+'</pre>')
     page = page.replace('SRC_'+repo,root)
     page = page.replace('ROOT_'+repo,root+'docs/anderson/')
+    source = path.replace('trees','blocks')
+    first,last = (213,220) if repo=='rs' else (121,130)
+    code = subprocess.check_output(['git','-C',checkout,'show',rev+':'+source],text=True)
+    lines = '\n'.join(code.splitlines()[first-1:last])
+    link = f'<a href="{root}{source}#L{first}-L{last}">adapton-{repo} · {rev[:7]}</a>'
+    page = page.replace('BATCH_'+repo,link+'<pre class="listing">'+highlight(lines,get_lexer_by_name(lang),fmt)+'</pre>')
 import re
 def heading(m):
     key, title = m.groups()
