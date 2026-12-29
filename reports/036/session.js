@@ -85,7 +85,7 @@
     inspect();
     const pairs=d.repair.map(vals=>vals.map(med));
     const delta=d.final[0].map((x,i)=>sign(pct(x,d.final[1][i])));
-    $('outcome').innerHTML='<h4>Through edit 3,200 · full session</h4><p>First / sustained lead &nbsp; <b>Standing</b> '+
+    $('outcome').innerHTML='<p>First / sustained lead &nbsp; <b>Standing</b> '+
       d.lead.map(fmt).join(' / ')+' &nbsp; <b>'+rival()+'</b> '+peer.map(fmt).join(' / ')+
       '</p><p>First / sustained inside ±5% &nbsp; <b>'+d.band.map(fmt).join(' / ')+
       '</b> &nbsp; Within the +5% ceiling from edit &nbsp; <b>'+fmt(d.ceiling)+'</b></p>'+

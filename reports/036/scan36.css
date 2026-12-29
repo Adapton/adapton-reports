@@ -1,0 +1,22 @@
+.links36{display:inline-flex;vertical-align:middle;gap:.4rem;align-items:center;margin-left:.5rem;font:normal .84rem/1.4 system-ui;letter-spacing:normal;white-space:nowrap}
+.links36 button{padding:.16rem .48rem;border:1px solid var(--line);color:var(--green);cursor:pointer}
+.links36 a{padding:.18rem .2rem;text-decoration:none}
+#chunk-study{background:var(--paper);padding:1em;max-width:100%;border:1px solid var(--line);border-radius:12px;margin:1em 0}
+#chunk-study label{flex-wrap:wrap}
+#chunk-study select{max-width:100%;min-width:0}
+#chunk-study table{width:100%;font-variant-numeric:tabular-nums}
+#chunk-study tr[hidden]{display:none}
+#chunk-study td,#chunk-study th{min-width:0;text-align:right;white-space:nowrap;padding:.46rem}
+#chunk-study td:last-child{width:42%;min-width:140px}
+#chunk-study td i{display:block;height:11px;background:var(--green);margin:4px 0}
+#chunk-study td i+i{background:var(--violet)}
+#chunk-study .lowest36{background:var(--soft);font-weight:bold}
+#chunk-study output{display:block;font-weight:600;margin:.8em 0}
+#chunk-study .scroll{overflow:auto}
+#chunk-study .controls{margin:0 0 12px;display:flex;gap:12px;flex-wrap:wrap}
+.listing36{display:grid;grid-template-columns:minmax(0,2fr) minmax(12rem,1fr);gap:1rem;align-items:start}
+.listing36 aside{font-size:.95rem;border-left:3px solid var(--green);padding-left:1rem}
+.listing36 pre{margin:0;background:var(--soft);color:var(--ink);overflow:auto;padding:1em}
+.listing36 b{color:var(--violet)}.listing36 em{color:var(--green)}
+@media(max-width:750px){.listing36{grid-template-columns:minmax(0,1fr)}}
+@media print{.links36{display:none}}

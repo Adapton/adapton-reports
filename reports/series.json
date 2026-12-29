@@ -309,9 +309,9 @@
     "wip": true,
     "title": "v9 — Hybrid Adapton",
     "subtitle": "Standing meets the 5% full-session target in OCaml and Rust",
-    "date": "2026-12-26",
+    "date": "2026-12-29",
     "kind": "Implementation report",
-    "blurb": "An editor and a Problems panel share a type checker. Compare Standing with Jane Street Incremental in OCaml and Rust Incremental in Rust. Explore all 3,200 edits and check the last 2,048 repairs separately."
+    "blurb": "An editor and a Problems panel share a type checker. Compare Standing with Jane Street Incremental in OCaml and Rust Incremental in Rust. Explore the crossovers and see how chunk size changes the cost of opening and editing."
   },
   {
     "n": 37,
