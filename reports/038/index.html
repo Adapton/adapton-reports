@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>038 · The water table — Adapton</title>
 <meta name="description" content="Dig a channel, close a gate and watch an Adapton dependency graph repair a water simulation in OCaml compiled to JavaScript.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=legend">
 </head><body>
 <header><a href="../" class="brand">↖ Adapton <span>/</span> Implementation notes</a><nav><a href="#experiment">Play</a><a href="#graph">DCG</a><a href="#grid">2D grid</a><a href="#model">Model</a><a href="#source">Source</a></nav></header>
 <main>
@@ -64,11 +64,28 @@ next depth = depth + incoming − outgoing</pre>
 <div class="toolbar"><b id="ginfo"></b><button id="gprobe">Demand again</button></div>
 <p id="gnote" role="status"></p></div>
 <div class="space"><canvas id="orbit" aria-label="Orbit the grid dependency graph. Drag to rotate and click a tile on the plane to inspect it."></canvas>
-<div class="toolbar"><button id="turn">Orbit</button><button id="home">Recenter</button><label><input id="all" type="checkbox"> All edges</label></div></div></div>
+<div class="toolbar"><button id="turn">Orbit</button><button id="home">Recenter</button><label><input id="all" type="checkbox"> All edges</label></div>
+<details id="orbit-key">
+<summary>3D legend</summary>
+<dl>
+<dt>Above the plane</dt>
+<dd>A binary tree joins neighboring regions. The root holds the forecast for the entire grid.</dd>
+<dt>At the plane</dt>
+<dd>Each square matches a game tile. Brown is rock, blue is water and slate is air. Each leaf just above a square holds its forecast.</dd>
+<dt>Below the plane</dt>
+<dd>Inputs at the bottom feed four layers of water transfers, first vertical, then horizontal.</dd>
+</dl>
+<ul>
+<li style="--dot:#ffd165">Gold marks the selected tile, its dependencies and its path to the root. It takes priority over other colors.</li>
+<li style="--dot:#ff8763">Coral marks computations that ran on the last demand.</li>
+<li style="--dot:#79d8bf">Mint marks cached tree nodes.</li>
+<li style="--dot:#68b1d0">Blue dots mark inputs and cached transfer computations.</li>
+</ul>
+<p>Drag to rotate. Click a square on the plane to inspect it. Turn on <b>All edges</b> to see the other transfer dependencies.</p>
+</details></div></div>
 <p id="focus"></p>
 </section>
 <article>
-<p><b>Read the 3D graph from the bottom up.</b> The inputs sit below four transfer layers. The top transfer layer meets the forecast leaves on the tile plane, which shows the current world for orientation. Above it, a binary tree repeatedly joins neighboring regions into one forecast. Drag to rotate. Inspect a tile in either view to follow its dependencies and its path to the root in gold. Coral marks computations that ran. All edges reveals the surrounding graph.</p>
 <p>Each square is rock, air or water. Build on dry squares to stack blocks or suspend a roof. Dig removes rock. Add water fills a square and Drain empties it. Edits pause the clock. Gold dots mark squares where at least one transfer calculation ran on the last demand. Demand again without editing and the dots disappear.</p>
 <h2 id="pressure">How can water climb?</h2>
 <p>A full square holds 1,000 units, plus up to 100 under pressure. Try adding water above a full square. Gravity fills the lower square first. Of the excess, the lower square keeps one sixteenth up to its pressure allowance, leaving the rest above. When compressed water moves sideways under an empty shaft, the next vertical exchange can push some of it up. A white stripe marks compression. This is a local approximation of pressure.</p>
@@ -80,5 +97,5 @@ next depth = depth + incoming − outgoing</pre>
 </article>
 <footer>Adapton · Report 038 · 29 December 2026</footer>
 </main>
-<script src="water.js"></script><script src="grid.js"></script><script src="view.js"></script>
+<script src="water.js?v=legend"></script><script src="grid.js?v=legend"></script><script src="view.js?v=legend"></script>
 </body></html>
