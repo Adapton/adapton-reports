@@ -10,7 +10,39 @@ Follow [Writing a performance report](PERFORMANCE-REPORTS.md) for the report str
 
 Edit a report under `reports/NNN/` and its generator if present. Add new reports to [the series index](reports/series.json). A report uses its first SVG as the index thumbnail. Keep the blurb under 51 words.
 
-Run `python3 tools/make_report_site.py _site` and serve the result with `python3 -m http.server --directory _site`. Pull requests build the static pages. Merging into main publishes them with GitHub Actions. Retrying the deploy job reuses the build artifact.
+### Building the site and List of Figures
+
+The first command builds the report pages, adds missing figure anchors to the
+published copies, and writes a static [List of Figures](https://adapton.github.io/adapton-reports/figures/)
+and its rendering manifest. Run the remaining steps to populate and check
+the images. Use a Python environment with Playwright and Google Chrome on PATH
+(or set `CHROME` to the browser executable). Without Chrome, install Chromium
+with `python3 -m playwright install chromium` after installing Playwright.
+
+```sh
+python3 tools/make_report_site.py _site
+python3 -m pip install playwright==1.55.0
+python3 tools/render_figures.py _site
+python3 tools/check_figures.py _site
+python3 -m http.server --directory _site
+```
+
+To review a pull request without building locally, open the **Reports** run
+in GitHub Actions, download the **report-preview** artifact and extract the ZIP.
+Open `figures/index.html` to compare images, or browse the PNGs in the same
+folder. The preview expires after 14 days.
+
+Open `/figures/` for the index and `/sitemap.xml` for the image sitemap.
+Pull requests render and check the images. Only main can deploy to Pages.
+
+The generator reads SVG figures from each numbered report's index and its
+top-level HTML companions, including inline diagrams and SVG image references.
+It omits thumbnails, unused assets, legend swatches and study subdirectories.
+When a script creates a chart from an empty container, register that container
+in `HOSTS` in `tools/figures.py`. The renderer captures the default light-theme
+view. See `variant` for grouping related charts. Each group quotes the text
+around its first view, with a short rule marking the figure's position.
+Keep generated images and the manifest in `_site`.
 
 ## Reproducing the experiments
 

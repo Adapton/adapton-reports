@@ -16,6 +16,7 @@ To add a report: put its page at reports/NNN/index.html, add its entry to report
 """
 import html, json, os, shutil, sys
 from report_thumbnails import thumbnail
+from figures import build as build_figures
 
 out = sys.argv[1] if len(sys.argv) > 1 else "_site"
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -70,11 +71,12 @@ article h2{font-size:1.35em;line-height:1.25;margin:0 0 4px}article p{margin:6px
 </style></head><body><main>
 <p class="meta"><a href="https://github.com/Adapton/adapton-consensus">Adapton consensus</a> · Implementation notes</p>
 <h1>Adapton implementation notes</h1>
-<p><a href="faq/">FAQ</a> · <a href="design-patterns/">Design patterns</a> · <a href="https://github.com/Adapton/adapton-reports/blob/main/related-work/README.md">Related work by year, including pre-2014 foundations</a></p>
+<p><a href="figures/">List of Figures</a> · <a href="faq/">FAQ</a> · <a href="design-patterns/">Design patterns</a> · <a href="https://github.com/Adapton/adapton-reports/blob/main/related-work/README.md">Related work by year, including pre-2014 foundations</a></p>
 <p class="meta">Reports on implementing Adapton: what the members measure, where their time goes, and what the next implementation should check. Newest first.</p>
 CARDS
 </main></body></html>
 """
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(PAGE.replace("CARDS", "\n".join(cards)))
 open(os.path.join(out, ".nojekyll"), "w").close()
+build_figures(Path(out), series)
 print(f"{out}: {len(cards)} report(s)")
