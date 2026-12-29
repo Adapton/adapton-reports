@@ -97,7 +97,10 @@ for(let i=0;i<16;i++){
    const target=m.depth[i]+(mode==='add'?1000:-1000);
    const what=mode==='add'||mode==='drain'?'level':mode;
    apply(what,i,target,tools[mode]+' · '+(i+1));
-   if(before.depth[i]===m.depth[i]&&before.bed[i]===m.bed[i])el('tip').textContent='No room for that edit. Try another column or drain some water.';
+   if(before.depth[i]===m.depth[i]&&before.bed[i]===m.bed[i])el('tip').textContent=mode==='build'
+     ? (m.bed[i]===10000?'This wall is at the 10-tile ceiling.':'Too little space for displaced water. Open a valve or drain this basin.')
+     : mode==='dig'?'This column is at the bottom.':mode==='add'?'Water is at the ceiling.':'This column is dry.';
+   else if(mode==='build'&&before.depth[i]>m.depth[i])el('tip').textContent='Column '+(i+1)+' · bed '+m.bed[i]/1000+' · moved '+fmt(before.depth[i]-m.depth[i])+' tiles of water into connected columns.';
    else el('tip').textContent='Column '+(i+1)+' · bed '+m.bed[i]/1000+' · water '+fmt(m.depth[i])+'. Step or play to move the water.';
  };
  b.onfocus=()=>{preview=i;if(m)renderWorld()}; b.onblur=()=>{preview=-1;if(m)renderWorld()};
@@ -214,3 +217,124 @@ for(const h of document.querySelectorAll('h2')){
 }
 reset()
 })();
+
+;(()=>{
+ const el=id=>document.getElementById(id);
+ let mode='dig',timer=null,m,focus=117;
+ const space=makeOrbit(i=>{focus=i;draw()});
+ const buttons=Array.from({length:128},(_,i)=>{
+   const b=document.createElement('button');
+   b.onclick=()=>{focus=i;if(mode==='inspect'){draw();return}stop();run(mode,i)};
+   el('board').append(b);return b
+ });
+ function stop(){clearInterval(timer);timer=null;el('gplay').textContent='▶ Play'}
+ function draw(){
+   buttons.forEach((b,i)=>{
+     const v=m.board[i];
+     b.style.setProperty('--fill',Math.max(0,Math.min(100,v/10))+'%');
+     b.className=(i===focus?'focus ':'')+(v<0?'rock':v>1000?'compressed':'')+(m.hits[i]&&el('heat').checked?' changed':'');
+     b.title=b.ariaLabel='Row '+(1+(i>>4))+', column '+(1+i%16)+' · '+(v<0?'rock':v+' units')+' · '+m.hits[i]+' passes ran';
+   });
+   space(m,focus);
+   el('focus').textContent='Row '+(1+(focus>>4))+' · column '+(1+focus%16)+' · '+(m.board[focus]<0?'rock':m.board[focus]+' → '+m.next[focus]+' units next tick')+' · '+m.hits[focus]+' of 4 passes ran';
+   el('gtick').textContent='Step '+m.tick+' · '+m.volume/1000+' tiles of water';
+   el('ginfo').textContent=m.hits.reduce((a,b)=>a+b,0)+' / 512 calculations ran · ✓ Fresh agrees'
+ }
+ function run(op,i=0){
+   try{m=JSON.parse(gridCommand(op,i))}catch(e){stop();el('ginfo').textContent='Check failed';throw e}
+   draw();
+   const rest=m.board.every((v,k)=>v===m.next[k]);
+   if(rest)stop();
+   el('gnote').textContent=m.note||(rest?'At rest. Dig a hole in the dam or add water.':'Ready to flow. Step or play to advance.')
+ }
+ for(const b of document.querySelectorAll('[data-grid]'))b.onclick=()=>{
+   stop();mode=b.dataset.grid;
+   for(const t of document.querySelectorAll('[data-grid]'))t.setAttribute('aria-pressed',String(b===t));
+   el('gnote').textContent=b.textContent+' · choose a square.'
+ };
+ for(const op of ['reset','step','probe'])el('g'+op).onclick=()=>{stop();run(op)};
+ el('heat').onchange=draw;
+ el('gplay').onclick=()=>{if(timer)return stop();el('gplay').textContent='Pause';timer=setInterval(()=>run('step'),200)};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ run('reset');
+})();
+
+function makeOrbit(select){
+ const $=id=>document.getElementById(id),canvas=$('orbit'),c=canvas.getContext('2d');
+ let angle=-.38,tilt=.46,data,focus,drag,spin,tiles=[];
+ canvas.width=1200;canvas.height=1112;c.scale(2,2);
+ const gold='#ffd165',red='#ff8763',mint='#79d8bf';
+ function paint(){
+  if(!data)return;
+  const {order,ran,peer,joins,board}=data,all=$('all').checked;
+  const ca=Math.cos(angle),sa=Math.sin(angle);
+  const project=([x,y,z])=>[300+29*(x*ca-y*sa),288+29*((x*sa+y*ca)*Math.sin(tilt)-z*Math.cos(tilt))];
+  const point=(i,z)=>[i%16-7.5,Math.floor(i/16)-3.5,z];
+  function line(a,b,color,width){
+   c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(...project(a));c.lineTo(...project(b));c.stroke()
+  }
+  function dot(p,color,r){
+   c.fillStyle=color;c.beginPath();c.arc(...project(p),r,0,7);c.fill()
+  }
+  c.clearRect(0,0,600,556);
+  const cone=[new Set([focus])];
+  for(let layer=3;layer>=0;layer--){
+   const prev=cone[0],s=new Set(prev);
+   for(const i of prev){const j=peer[128*layer+i];if(j>=0)s.add(j)}
+   cone.unshift(s)
+  }
+  const z=k=>-6.6+k*1.55;
+  for(let k=0;k<=4;k++)for(let i=0;i<128;i++){
+   const p=point(i,z(k)),hot=cone[k].has(i),a=(k-1)*128+i;
+   if(k&&(hot||all)){
+    for(const j of [i,peer[a]])if(j>=0)line(p,point(j,z(k-1)),hot?gold:'#6696aa42',hot?1.8:.7)
+   }
+   dot(p,hot?gold:ran[a]?red:'#68b1d082',hot?3.4:ran[a]?2.1:1.3)
+  }
+  tiles=[];
+  for(let i=0;i<128;i++){
+   const [x,y]=point(i,0),v=board[i],t=new Path2D();
+   for(const [u,w] of [[-1,-1],[1,-1],[1,1],[-1,1]])t.lineTo(...project([x+.47*u,y+.47*w,0]));
+   t.closePath();tiles.push(t);
+   c.fillStyle=i===focus?gold:v<0?'#c18861':v===0?'#345565bb':'rgba(53,205,216,'+(.32+.65*Math.min(1,v/1000))+')';
+   c.fill(t)
+  }
+  const nodes=[],path=new Set();
+  for(let k=128+order.indexOf(focus);k;k>>=1)path.add(k);
+  for(let i=0;i<128;i++)nodes[i+128]=point(order[i],.16);
+  for(let k=127;k;k--){
+   const a=nodes[k*2],b=nodes[k*2+1];
+   nodes[k]=[(a[0]+b[0])/2,(a[1]+b[1])/2,a[2]+1.09]
+  }
+  for(const hot of [false,true])for(let k=255;k;k--)if(path.has(k)===hot){
+   if(k>1)line(nodes[k],nodes[k>>1],hot?gold:joins[k]?red:'#68bca875',hot?2.7:1);
+   dot(nodes[k],hot?gold:joins[k]?red:mint,k===1?6:hot?4:k<128?2.6:1.4)
+  }
+  c.font='600 15px system-ui';c.fillStyle=gold;c.textAlign='center';
+  c.fillText('Forecast root',300,project(nodes[1])[1]-14);
+  c.textAlign='left';c.fillStyle='#b6d9df';c.fillText('Inputs · '+cone[0].size+' in focus',18,536);
+  c.textAlign='right';c.fillStyle=red;c.fillText(joins.slice(1,128).reduce((a,b)=>a+b,0)+' / 127 joins ran',582,536)
+ }
+ const coords=e=>{const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*556/r.height]};
+ function stop(){clearInterval(spin);spin=null;$('turn').textContent='Orbit'}
+ canvas.onpointerdown=e=>{stop();drag=[...coords(e),angle,tilt];canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{
+   if(!drag)return;
+   const [x,y]=coords(e);angle=drag[2]+(x-drag[0])*.009;tilt=Math.max(.18,Math.min(1.2,drag[3]+(y-drag[1])*.005));paint()
+ };
+ canvas.onpointerup=e=>{
+   if(!drag)return;
+   const [x,y]=coords(e);
+   if(Math.hypot(x-drag[0],y-drag[1])<6){
+    const i=tiles.findIndex(t=>c.isPointInPath(t,x*2,y*2));
+    if(i>=0)select(i)
+   }
+   drag=null
+ };
+ canvas.onpointercancel=()=>drag=null;
+ $('home').onclick=()=>{stop();angle=-.38;tilt=.46;paint()};
+ $('all').onchange=paint;
+ $('turn').onclick=()=>{if(spin)return stop();$('turn').textContent='Stop orbit';spin=setInterval(()=>{angle+=.012;paint()},40)};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ return (m,i)=>{data=m;focus=i;paint()}
+}
