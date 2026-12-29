@@ -46,8 +46,9 @@ let answer = output.value();'''))
     return page.replace('BATCH_SECTION',section)
 
 page = insert_batch(page)
-psac = (here/'psac.html').read_text().replace('PSAC/', 'https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/')
-page = page.replace('PSAC_SECTION', psac)
+page = page.replace('ONE_WORKER_SECTION', (here/'one-worker.html').read_text())
+page = page.replace('PSAC_SECTION', (here/'psac.html').read_text()).replace('PSAC/', 'https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/')
+
 figures = []
 for repo in ('rs','ml'):
     if repo == 'ml':
@@ -63,10 +64,14 @@ page = page.replace('PUBLISHER_SECTION',(here/'publisher.html').read_text().repl
 
 page = page.replace('STYLE',fmt.get_style_defs('.listing'))
 for repo, lang, rev, path, start, end in [
-    ('rs','rust','cb81025cf30b7c5ff806477ae22fad4b7fa5b38e','examples/anderson_trees.rs',71,78),
-    ('ml','ocaml','9a979c8dea10305db32f60471cf2f0f84cf087b5','bench/anderson/trees/main.ml',19,25)]:
+    ('rs','rust','feb3025c62ab6226cfe5642c5c316f7c2de9be72','examples/anderson_trees.rs',71,78),
+    ('ml','ocaml','efc28027dba03f499540f15f0050660e4deeecc8','bench/anderson/trees/main.ml',19,25)]:
     root = 'https://github.com/Adapton/adapton-'+repo+'/blob/'+rev+'/'
     checkout = sys.argv[1 if repo=='rs' else 2]
+    if repo == 'rs':
+        for plot in ['speedup','crossover','batches']:
+            image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/psac/'+plot+'.png'])
+            (here/f'worker-{plot}.png').write_bytes(image)
     for study in ['trees','blocks']:
         for plot in ['speedup','crossover']:
             image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/'+study+'/'+plot+'.png'])
@@ -85,7 +90,7 @@ for repo, lang, rev, path, start, end in [
     page = page.replace('SRC_'+repo,root)
     page = page.replace('ROOT_'+repo,root+'docs/anderson/')
     source = path.replace('trees','blocks')
-    first,last = (221,228) if repo=='rs' else (155,164)
+    first,last = (232,239) if repo=='rs' else (155,164)
     code = subprocess.check_output(['git','-C',checkout,'show',rev+':'+source],text=True)
     lines = '\n'.join(code.splitlines()[first-1:last])
     link = f'<a href="{root}{source}#L{first}-L{last}">adapton-{repo} · {rev[:7]}</a>'
