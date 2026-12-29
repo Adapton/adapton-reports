@@ -1,0 +1,70 @@
+[
+  {
+    "section": "graph",
+    "title": "What does a run remember?",
+    "idea": "A demanded computation graph records which inputs a calculation actually used.",
+    "body": "Imagine sorting a list in blocks. A cell holds an input block. A thunk holds a calculation, such as sorting one block or merging two sorted blocks. Asking for the final list forces the root thunk, which asks its children for their results. Adapton records these reads and requests as edges. Names let the next run recognize the same cells and thunks.",
+    "quote": "The remaining subtrees can supply cached values.",
+    "report": "001",
+    "pictures": [
+      {"id":"merge-sort-reuse", "alt":"One changed leaf triggers two merges. Its sibling and the opposite subtree are reused.", "caption":"In this four-leaf sort, one changed block feeds two merges. The other branch supplies its cached result."}
+    ]
+  },
+  {
+    "section": "repair",
+    "title": "What changes when you edit one cell?",
+    "idea": "An edit marks the dependent path dirty. The next request checks what needs repair.",
+    "body": "Follow x0 up the tree. T4 read that cell, T2 asked for T4, and T1 asked for T2. All three results may now be out of date. The edit leaves x1, T5 and T3 alone. When you ask for T1 again, the system can use those clean siblings. If a result on the dirty path is unchanged, its caller may be able to reuse its own answer too.",
+    "quote": "A reader list lets a target find the computations that depend on it.",
+    "report": "015",
+    "pictures": [
+      {"id":"dirty-path", "alt":"Immediately after editing x0, the path T1 to T2 to T4 to x0 is signaled. T3, T5 and x1 are its unchanged siblings.", "caption":"The arrows show what each thunk requested. News of the edit travels in the opposite direction, from x0 to T1."}
+    ]
+  },
+  {
+    "section": "crossover",
+    "title": "How many edits pay for the graph?",
+    "idea": "A crossover plot shows when cheaper repairs recover the initial cost of recording dependencies.",
+    "body": "Start at zero edits. The height of each line is the cost of producing the first answer. Follow it to the right to add the cost of each edit. Fresh computes from scratch each time. If a repair line starts higher but rises more slowly, its intersection with Fresh marks the break-even point. For a short session, the cheaper first answer may still win.",
+    "quote": "“First saving” gives the first whole edit at which the second method costs less.",
+    "report": "011",
+    "pictures": [
+      {"id":"cumulative-cost", "anchor":"cost-chart", "alt":"Cumulative time over 50 edits for Fresh and four K6 settings with different trie depths.", "caption":"At a given edit count, the lowest line has spent the least time overall. Open Report 011 to change the workload."}
+    ]
+  },
+  {
+    "section": "granularity",
+    "title": "How much work belongs in one chunk?",
+    "idea": "The loop and the name table have separate controls for how much work to share.",
+    "body": "K controls where a loop over definitions starts a new chunk. Bigger chunks can reduce bookkeeping, but changing one definition can make a larger chunk run again. D controls how many hash bits split the name table into smaller groups. At D0 every name shares one leaf. A deeper trie separates more names at the cost of more structure.",
+    "quote": "Build and repair minima are selected separately.",
+    "report": "010",
+    "pictures": [
+      {"id":"loop-chunks", "alt":"Seven AST items with two loop chunks and two possible flush schedules", "caption":"The first item starts a chunk. E starts another. Lowering the threshold adds a boundary at C."},
+      {"id":"chunk-depth-sweep", "alt":"OCaml · Distinct names, large expressions", "caption":"The OCaml sweep varies both K and D. Compare the first answer with later repairs before choosing a setting."}
+    ]
+  },
+  {
+    "section": "dependencies",
+    "title": "Which binding does a name depend on?",
+    "idea": "Two programs can return the same answer while recording different dependencies.",
+    "body": "A local declaration hides an earlier binding. In this Adapton example, the check reads the source and stops as soon as it finds the local declaration. Delete it and the next run reads the outer binding too. In the Jane Street Incremental example, the programmer connects both inputs with map2. Both connections remain when the answer changes. This illustrates two ways to build this particular check.",
+    "quote": "Imagine editing the outer binding while the local one still hides it.",
+    "report": "030",
+    "pictures": [
+      {"id":"adapton-binding", "alt":"Adapton, before deletion. The check depends on the source alone and returns the local binding.", "caption":"Adapton before deletion. The check has one input. Editing the unused outer binding cannot signal it through a direct edge."},
+      {"id":"incremental-binding", "alt":"Incremental, before deletion. The check depends on the source and the earlier binding and returns the local binding.", "caption":"Incremental before deletion. Both inputs are connected. An unchanged result can still spare downstream work."}
+    ]
+  },
+  {
+    "section": "hazel",
+    "title": "Why can a small edit still be expensive?",
+    "idea": "Hazel’s type checker follows changed types forward and rebuilds summaries back through enclosing scopes.",
+    "body": "Change 12 to 12.5. A copy now has a floating-point type, and a distant integer addition needs a diagnostic. Only three bodies need checking in this example. But each enclosing definition stores a summary of the program inside it. Updating the distant answer changes 1,599 summaries. Finding the right readers solves only one part of the problem.",
+    "quote": "Binding information flows forward to readers.",
+    "report": "037",
+    "pictures": [
+      {"id":"hazel-type-change", "src":"item-path.svg", "alt":"A type change reaches a copy and a distant sum. The new summary travels back through 1,599 definitions.", "caption":"Three bodies are rechecked. The return path crosses the intervening definitions even though their bodies are unchanged."}
+    ]
+  }
+]

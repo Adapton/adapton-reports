@@ -79,7 +79,9 @@ def check(root):
         n, k = entry["report"], entry["number"]
         key = f"fig-{n}-{k}"
         require(index.ids[key] == 1, key)
-        item = index.articles[key]
+        anchor = entry.get("key", key)
+        require(index.ids[anchor] == 1 and "#" + anchor in index.links, anchor)
+        item = index.articles[anchor]
         caption = entry["caption"]
         require(caption.strip() and caption in item["h3"], f"Missing caption at {key}")
         require(item["blockquote"].strip(" …\n\t"), f"No quoted context at {key}")
