@@ -46,11 +46,25 @@ let answer = output.value();'''))
     return page.replace('BATCH_SECTION',section)
 
 page = insert_batch(page)
+psac = (here/'psac.html').read_text().replace('PSAC/', 'https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/')
+page = page.replace('PSAC_SECTION', psac)
+figures = []
+for repo in ('rs','ml'):
+    if repo == 'ml':
+        figures.append('<details><summary>See the corresponding adapton-ml plots</summary>')
+    for plot,caption in [
+        ('batches','Fresh / repair for 256 writes. Compare clustered and spread edits. The API in magenta overlaps the dashed blue hand-buffered curve.'),
+        ('speedup','Fresh / repair for single edits at fixed widths. A single write leaves no copies to coalesce.'),
+        ('crossover','Cumulative time for single edits at the largest size. The first point includes editor setup and initial demand.')]:
+        key = f'{repo}-publisher-{plot}'
+        figures.append(f'<figure id="{key}"><a href="{key}.png"><img loading="lazy" alt="Block API {plot} in adapton-{repo}" src="{key}.png"></a><figcaption><b>adapton-{repo}</b> · {caption}</figcaption></figure>')
+figures.append('</details>')
+page = page.replace('PUBLISHER_SECTION',(here/'publisher.html').read_text().replace('PUBLISHER_FIGURES','\n'.join(figures)))
 
 page = page.replace('STYLE',fmt.get_style_defs('.listing'))
 for repo, lang, rev, path, start, end in [
-    ('rs','rust','2435908cb9c69ecacc0e9d48de26c25a4c8f8ebb','examples/anderson_trees.rs',71,78),
-    ('ml','ocaml','bd0608633b9b4bbab9d9705b62213a6561aeb84c','bench/anderson/trees/main.ml',19,25)]:
+    ('rs','rust','cb81025cf30b7c5ff806477ae22fad4b7fa5b38e','examples/anderson_trees.rs',71,78),
+    ('ml','ocaml','9a979c8dea10305db32f60471cf2f0f84cf087b5','bench/anderson/trees/main.ml',19,25)]:
     root = 'https://github.com/Adapton/adapton-'+repo+'/blob/'+rev+'/'
     checkout = sys.argv[1 if repo=='rs' else 2]
     for study in ['trees','blocks']:
@@ -58,6 +72,9 @@ for repo, lang, rev, path, start, end in [
             image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/'+study+'/'+plot+'.png'])
             (here/f'{repo}-{study}-{plot}.png').write_bytes(image)
     for plot in ['speedup','crossover','batches']:
+        name = 'publisher-'+plot+'.png'
+        image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/blocks/'+name])
+        (here/f'{repo}-{name}').write_bytes(image)
         name = 'standing-'+plot+'.png'
         image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/blocks/'+name])
         (here/f'{repo}-{name}').write_bytes(image)
@@ -68,7 +85,7 @@ for repo, lang, rev, path, start, end in [
     page = page.replace('SRC_'+repo,root)
     page = page.replace('ROOT_'+repo,root+'docs/anderson/')
     source = path.replace('trees','blocks')
-    first,last = (213,220) if repo=='rs' else (121,130)
+    first,last = (221,228) if repo=='rs' else (155,164)
     code = subprocess.check_output(['git','-C',checkout,'show',rev+':'+source],text=True)
     lines = '\n'.join(code.splitlines()[first-1:last])
     link = f'<a href="{root}{source}#L{first}-L{last}">adapton-{repo} · {rev[:7]}</a>'
