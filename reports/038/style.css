@@ -19,11 +19,11 @@ button,select{font:600 14px/1.4 system-ui;color:inherit;cursor:pointer;backgroun
 #gridlab{max-width:none}.duo{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center}.duo>*{min-width:0}.space{background:#102732;color:#d5eee8;border-radius:16px;overflow:hidden}.space .toolbar{padding:0 15px 12px!important}#orbit{width:100%;aspect-ratio:1.08;display:block;touch-action:none;cursor:grab}#board .focus{outline:3px solid #ffbe3d;outline-offset:-3px;z-index:1}#focus{text-align:center;color:#245a5c;font-weight:600}
 @media(max-width:960px){.duo{grid-template-columns:1fr}.space{width:min(100%,570px);margin:auto}}
 .space button{color:#123d48}.space button:hover{color:#123d48;background:#abded4}
-#orbit-key{border-top:1px solid #39545f;padding:0 18px;font-size:15px}
+#orbit-key{color:#effbf9;border-top:1px solid #68868d;padding:0 18px;font-size:15px}
 #orbit-key summary{cursor:pointer;padding:12px 0;font-weight:650;color:#fff}
 #orbit-key summary::marker{color:#ffd165}
 #orbit-key dl{margin:0}
-#orbit-key dt{font-weight:650;color:white}
+#orbit-key dt{font-weight:650;color:#ffd165}
 #orbit-key dd{margin:0 0 10px}
 #orbit-key ul{list-style:none;padding:12px 0 0;border-top:1px solid #39545f}
 #orbit-key li{position:relative;padding-left:20px;margin-bottom:7px}
