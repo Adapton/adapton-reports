@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What survives a subtree move? · Adapton 039</title>
+<style>
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.listing .hll { background-color: #ffffcc }
+.listing { background: #f8f8f8; }
+.listing .c { color: #3D7B7B; font-style: italic } /* Comment */
+.listing .err { border: 1px solid #FF0000 } /* Error */
+.listing .k { color: #008000; font-weight: bold } /* Keyword */
+.listing .o { color: #666666 } /* Operator */
+.listing .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.listing .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.listing .cp { color: #9C6500 } /* Comment.Preproc */
+.listing .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.listing .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.listing .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.listing .gd { color: #A00000 } /* Generic.Deleted */
+.listing .ge { font-style: italic } /* Generic.Emph */
+.listing .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.listing .gr { color: #E40000 } /* Generic.Error */
+.listing .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.listing .gi { color: #008400 } /* Generic.Inserted */
+.listing .go { color: #717171 } /* Generic.Output */
+.listing .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.listing .gs { font-weight: bold } /* Generic.Strong */
+.listing .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.listing .gt { color: #0044DD } /* Generic.Traceback */
+.listing .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.listing .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.listing .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.listing .kp { color: #008000 } /* Keyword.Pseudo */
+.listing .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.listing .kt { color: #B00040 } /* Keyword.Type */
+.listing .m { color: #666666 } /* Literal.Number */
+.listing .s { color: #BA2121 } /* Literal.String */
+.listing .na { color: #687822 } /* Name.Attribute */
+.listing .nb { color: #008000 } /* Name.Builtin */
+.listing .nc { color: #0000FF; font-weight: bold } /* Name.Class */
+.listing .no { color: #880000 } /* Name.Constant */
+.listing .nd { color: #AA22FF } /* Name.Decorator */
+.listing .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.listing .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.listing .nf { color: #0000FF } /* Name.Function */
+.listing .nl { color: #767600 } /* Name.Label */
+.listing .nn { color: #0000FF; font-weight: bold } /* Name.Namespace */
+.listing .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.listing .nv { color: #19177C } /* Name.Variable */
+.listing .ow { color: #AA22FF; font-weight: bold } /* Operator.Word */
+.listing .w { color: #bbbbbb } /* Text.Whitespace */
+.listing .mb { color: #666666 } /* Literal.Number.Bin */
+.listing .mf { color: #666666 } /* Literal.Number.Float */
+.listing .mh { color: #666666 } /* Literal.Number.Hex */
+.listing .mi { color: #666666 } /* Literal.Number.Integer */
+.listing .mo { color: #666666 } /* Literal.Number.Oct */
+.listing .sa { color: #BA2121 } /* Literal.String.Affix */
+.listing .sb { color: #BA2121 } /* Literal.String.Backtick */
+.listing .sc { color: #BA2121 } /* Literal.String.Char */
+.listing .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.listing .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.listing .s2 { color: #BA2121 } /* Literal.String.Double */
+.listing .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.listing .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.listing .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.listing .sx { color: #008000 } /* Literal.String.Other */
+.listing .sr { color: #A45A77 } /* Literal.String.Regex */
+.listing .s1 { color: #BA2121 } /* Literal.String.Single */
+.listing .ss { color: #19177C } /* Literal.String.Symbol */
+.listing .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.listing .fm { color: #0000FF } /* Name.Function.Magic */
+.listing .vc { color: #19177C } /* Name.Variable.Class */
+.listing .vg { color: #19177C } /* Name.Variable.Global */
+.listing .vi { color: #19177C } /* Name.Variable.Instance */
+.listing .vm { color: #19177C } /* Name.Variable.Magic */
+.listing .il { color: #666666 } /* Literal.Number.Integer.Long */
+body{margin:auto;padding:4vw;max-width:960px;background:#fcfaf5;color:#193745;font:19px/1.55 Georgia,serif}
+header,nav,small,aside,table,button,summary,figcaption{font:16px/1.5 system-ui,sans-serif}
+header,nav{display:flex;gap:1em;flex-wrap:wrap}strong,a,header{color:#00685c}header{font-weight:700;letter-spacing:.07em}
+h1,h2{font:700 clamp(26px,4vw,35px)/1.15 system-ui;letter-spacing:-.03em}
+h1{font-size:clamp(38px,7vw,74px);max-width:15em;margin:.55em 0}h2{margin-top:1.8em;border-top:1px solid #afbbb7;padding-top:.65em}
+p{max-width:72ch}button{cursor:pointer;background:white;border:1px solid #78948d;border-radius:6px;color:#00685c;padding:2px 9px;vertical-align:middle}
+aside{padding:1em;border-left:4px solid #c75a27;background:#f5ede0}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:.6em;border-bottom:1px solid #c7d1cd}th{color:#00685c}pre{font-size:14px;overflow:auto;background:#fff;padding:1em}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:1em;align-items:center}img{width:100%}figure{margin:1em 0}summary{cursor:pointer;color:#00685c}
+@media(max-width:680px){.grid{display:block}tr,td,th{display:block}td{border:none}th{background:#edf2ee}table{font-size:15px}}
+</style>
+<header><a href="../">ADAPTON IMPLEMENTATION NOTES</a> 039 · WORK IN PROGRESS · 29 DEC 2026</header>
+<h1>What survives a subtree move?</h1>
+<p>Move a branch from one tree to another. Almost every vertex stays put. Does that mean the next query is cheap? The answer depends on what the program remembers. We use Daniel Anderson’s batch-dynamic algorithms to design sequential Adapton benchmarks and ask where their independent subcomputations survive an edit.</p>
+<nav><a href="#distinction">Invariant vs. trace</a><a href="#coverage">Coverage</a><a href="#experiment">Experiment</a><a href="#status">Research log</a></nav>
+<h2 id="distinction">Invariant maintenance and trace repair <a href="#distinction" aria-label="Link to Invariant maintenance and trace repair">#</a> <button data-id="distinction">copy link</button></h2>
+<p>Delete a record and ask for the first few records in sorted order. <a href="https://matthewhammer.org/hazel/reports/092/#q-incremental-structure">Hazel Report 092</a> identifies two ways to answer. Both can offer the same update and query calls.</p>
+<table><tr><th>Invariant maintenance</th><td>A balanced search tree retains the keys in order. Deletion restores the order and balance conditions. The search tree needs no history of the comparisons made by merge sort.</td></tr>
+<tr><th>Trace repair</th><td>Lazy merge sort retains demanded merges and their dependencies. When the client asks for a prefix again, Adapton checks the work that produced it. Unchanged intermediate results can stop further recomputation.</td></tr></table>
+<p>We use <strong>invariant vs. trace</strong> as shorthand for what guides the repair. A demanded computation graph (DCG) records dependencies between cells and cached computations. It need not record every instruction. Its implementation also maintains invariants. The distinction concerns the client’s strategy.</p>
+<h2 id="dissertation">Where the dissertation fits <a href="#dissertation" aria-label="Link to Where the dissertation fits">#</a> <button data-id="dissertation">copy link</button></h2>
+<p>Daniel Anderson, <a href="https://csd-web-01.andrew.cmu.edu/sites/default/files/phd-thesis/CMU-CS-23-120.pdf"><cite>Parallel Batch-Dynamic Algorithms: Dynamic Trees, Graphs, and Self-Adjusting Computation</cite></a>, Carnegie Mellon University, June 2023, CMU-CS-23-120, studies how to process batches of changes while limiting total work and parallel depth. Tree contraction summarizes disjoint regions in rounds. A change may disturb only a few summaries at each round. Chapters 4 and 5 study how those disturbances propagate. Chapter 10 makes dependencies themselves a runtime concern.</p>
+<p>We read parallel independence as a clue. Siblings may run independently and still both read a changed light source. Conversely, a branch can move without changing its internal summary. Stable names, the inputs each computation reads and the results the client demands determine whether the DCG can reuse it. All our runs are sequential.</p>
+<h2 id="coverage">What counts as coverage? <a href="#coverage" aria-label="Link to What counts as coverage?">#</a> <button data-id="coverage">copy link</button></h2>
+<p>Our benchmark target is the six families of §10.6, Tables 10.1–10.6. For each we want an executable in both ports, a checked observation after each edit, a matched Fresh control, speedup across sizes, sustained cross-over and separate tuning for total cost and earliest lead. We allow explicit adaptations. Reproducing the algorithms, asymptotic bounds and parallel speedups would be a different project.</p>
+<table>
+<tr><th>Spellcheck and string hash</th><td>Minimum edit distance and polynomial fingerprint. Fixed-length words and byte edits. <a href="https://github.com/Adapton/adapton-rs/blob/809ba7d83c3e25036e39c90ead0a293b8f4919ac/docs/anderson/CHUNKS.md">Rust tuning</a> · <a href="https://github.com/Adapton/adapton-ml/blob/22b1b9f15b5eef840b8cdbba7bbc9c9d6b96dbf5/docs/anderson/CHUNKS.md">OCaml tuning</a>.</td></tr>
+<tr><th>Raytracer</th><td>Local material or global light. A fixed scene supplies precomputed hits for primary and reflected rays. The observation sums shading. Geometry changes and image output remain outside the experiment.</td></tr>
+<tr><th>Dynamic sequence</th><td>Randomized pair contraction. Dropping and restoring elements at fixed positions changes an ordered fingerprint. The separate splice case follows changing successors.</td></tr>
+<tr><th>Dynamic trees</th><td>Greedy and randomized contraction on fixed topologies, chunk tuning on combs and structural edits on ordered forests. The branching study uses Euler tours. It does not dynamically reconstruct rake-compress rounds.</td></tr>
+<tr><th>Filter</th><td>Threshold a balanced tree’s ordered values and fingerprint the surviving sequence. Returning a reusable filtered search tree would require a stronger observation.</td></tr></table>
+<p>Across chapters 3–9 we also test selected query patterns. Connectivity, minimum spanning forest insertion and cuts use restricted graph families. Window and path queries use scripted histories. General replacement-edge search and arbitrary graph cuts remain outside this coverage. See the <a href="https://github.com/Adapton/adapton-rs/blob/809ba7d83c3e25036e39c90ead0a293b8f4919ac/docs/anderson/suite/README.md">case definitions</a> and <a href="https://github.com/Adapton/adapton-ml/blob/22b1b9f15b5eef840b8cdbba7bbc9c9d6b96dbf5/docs/anderson/suite/results.md">companion measurements</a>.</p>
+<h2 id="experiment">Follow a branch <a href="#experiment" aria-label="Link to Follow a branch">#</a> <button data-id="experiment">copy link</button></h2>
+<p>Start with eight equally sized rooted trees. Detach the largest child subtree of the first root. Then attach it a third of the way into the fifth tree by vertex index. A subsequent move changes a parent within that component. Each move gets its own observation. We repeat the pattern across four pairs and undo the edits in reverse order.</p>
+<aside><b>Two layers coexist here.</b> The client explicitly maintains an Euler tour. Each subtree occupies a continuous interval of entry and exit events. Splicing changes at most three successor links. Adapton repairs the summaries computed over the resulting sequence. A moved interval keeps its event identities even as its position changes.</aside>
+<p>For one or all eight original roots, demand size, weight, height, maximum root-to-leaf weight and the subtree weight at a landmark that follows its vertex. The driver supplies legal splice handles. Timing includes rewiring and queries, excludes initial tour generation and locating valid moves. Startup includes creating the incremental cells and first demand. Fresh contracts the current tour from scratch. A direct walk skips the contraction hierarchy.</p>
+<h2 id="results">What the measurements say <a href="#results" aria-label="Link to What the measurements say">#</a> <button data-id="results">copy link</button></h2>
+<p>The generator uses seed 937. At 1,048,576 total vertices, demand all eight query sets with regular boundaries and target width 1,024 tour events. Compare shared rounds against caching only vertex leaves. Speedup divides Fresh time by repair time across 32 edits, excluding startup. Cross-over includes startup and requires a strict cumulative lead through the last edit.</p>
+<table><tr><th>Port</th><th>Shared repair speedup</th><th>Shared cross-over</th><th>Startup + 16 edits, shared / leaves</th></tr>
+<tr><td><a href="https://github.com/Adapton/adapton-rs/blob/809ba7d83c3e25036e39c90ead0a293b8f4919ac/docs/anderson/trees/results.md">adapton-rs</a></td><td>61.23×</td><td>Edit 5</td><td>165.982 / 45.633 ms</td></tr>
+<tr><td><a href="https://github.com/Adapton/adapton-ml/blob/22b1b9f15b5eef840b8cdbba7bbc9c9d6b96dbf5/docs/anderson/trees/results.md">adapton-ml</a></td><td>95.67×</td><td>Edit 2</td><td>113.608 / 171.816 ms</td></tr></table>
+<p>In the first run family, caching more intermediate results accelerated repairs but cost more over a short session. In the second, shared rounds also won the short session. Choose a width for the intended horizon. The fastest repair need not recover its setup cost first.</p>
+<p>These medians come from three paired timing trials on one trace per size, with a separate counter replay. Timing varied. The studies develop clients and do not rank languages. A useful failure case appears in the <a href="https://github.com/Adapton/adapton-rs/blob/809ba7d83c3e25036e39c90ead0a293b8f4919ac/docs/anderson/suite/results.md">fine-grained circuit study</a>. At 262,144 pixels, changing the shared light gave only 0.012× Fresh speed in both ports. Every shaded pixel depends on that input.</p>
+<figure id="rs-trees-speedup"><a href="rs-trees-speedup.png"><img loading="lazy" alt="adapton-rs trees speedup" src="rs-trees-speedup.png"></a><figcaption><b>adapton-rs</b> · Repair speedup by total vertices. Position names shift when a branch moves. Vertex leaves preserve identities. Private rounds retain summaries within a query, shared rounds across queries.</figcaption></figure>
+<figure id="rs-trees-crossover"><a href="rs-trees-crossover.png"><img loading="lazy" alt="adapton-rs trees crossover" src="rs-trees-crossover.png"></a><figcaption><b>adapton-rs</b> · Cumulative time at maximum size. Compare shared rounds with a new contraction (Fresh) and a direct traversal. Each panel fixes demand and boundary selection.</figcaption></figure>
+<details><summary>See both plots for adapton-ml</summary><figure id="ml-trees-speedup"><a href="ml-trees-speedup.png"><img loading="lazy" alt="adapton-ml trees speedup" src="ml-trees-speedup.png"></a><figcaption><b>adapton-ml</b> · Repair speedup by total vertices. Position names shift when a branch moves. Vertex leaves preserve identities. Private rounds retain summaries within a query, shared rounds across queries.</figcaption></figure>
+<figure id="ml-trees-crossover"><a href="ml-trees-crossover.png"><img loading="lazy" alt="adapton-ml trees crossover" src="ml-trees-crossover.png"></a><figcaption><b>adapton-ml</b> · Cumulative time at maximum size. Compare shared rounds with a new contraction (Fresh) and a direct traversal. Each panel fixes demand and boundary selection.</figcaption></figure>
+</details>
+<h2 id="shading">One sphere or the whole scene? <a href="#shading" aria-label="Link to One sphere or the whole scene?">#</a> <button data-id="shading">copy link</button></h2>
+<p>Keep the geometry and viewing rays fixed. Change the third sphere’s material from 111 to 4 and then to 5. A block reads that material only if a primary or reflected ray hits the sphere. Now change global illumination from 2 to 4 and then to 5. Every block reads it. Either edit changes one scalar. Only one leaves much of the trace undisturbed.</p>
+<p>The new clients group consecutive pixels or elements in blocks under a balanced reduction. Fresh scans a flat array. We time 16 edits and their inverses at five sizes, shuffling the four widths and Fresh within each of three trials. We include copying a changed sequence block or writing a shading control. We exclude ray intersection, parsing and input generation. These clients have a different baseline from the earlier circuit interpreter.</p>
+<table><tr><th>1,048,576 pixels · width 4,096</th><th>Material speedup</th><th>Light speedup</th><th>Cross-over, material / light</th></tr>
+<tr><td><a href="https://github.com/Adapton/adapton-rs/blob/809ba7d83c3e25036e39c90ead0a293b8f4919ac/docs/anderson/blocks/results.md">adapton-rs</a></td><td>2.829×</td><td>0.832×</td><td>1 / none</td></tr>
+<tr><td><a href="https://github.com/Adapton/adapton-ml/blob/22b1b9f15b5eef840b8cdbba7bbc9c9d6b96dbf5/docs/anderson/blocks/results.md">adapton-ml</a></td><td>3.474×</td><td>0.931×</td><td>1 / none</td></tr></table>
+<p>In both ports the widest tested width minimized cumulative cost through edit 16 in all four cases at maximum size. A different width can reach the same cross-over. For example, in adapton-ml both 1,024 and 4,096 reached a sustained lead at edit 1 for list contraction. Their total times through edit 16 were 4.210 and 2.629 ms. The narrower blocks had faster repairs. The sweep ends at 4,096, so the minimum is only among tested widths.</p>
+<figure id="rs-blocks-speedup"><a href="rs-blocks-speedup.png"><img loading="lazy" alt="adapton-rs blocks speedup" src="rs-blocks-speedup.png"></a><figcaption><b>adapton-rs</b> · Repair speedup by input size. Each color fixes a block width. Above the horizontal line, repair is faster than a fresh scan. The shared light stays below it at maximum size.</figcaption></figure>
+<figure id="rs-blocks-crossover"><a href="rs-blocks-crossover.png"><img loading="lazy" alt="adapton-rs blocks crossover" src="rs-blocks-crossover.png"></a><figcaption><b>adapton-rs</b> · Cumulative time at maximum size. The dark line is Fresh. Lower curves cost less. Compare the two shading panels and follow the widest blocks in blue.</figcaption></figure>
+<details><summary>See both plots for adapton-ml</summary><figure id="ml-blocks-speedup"><a href="ml-blocks-speedup.png"><img loading="lazy" alt="adapton-ml blocks speedup" src="ml-blocks-speedup.png"></a><figcaption><b>adapton-ml</b> · Repair speedup by input size. Each color fixes a block width. Above the horizontal line, repair is faster than a fresh scan. The shared light stays below it at maximum size.</figcaption></figure>
+<figure id="ml-blocks-crossover"><a href="ml-blocks-crossover.png"><img loading="lazy" alt="adapton-ml blocks crossover" src="ml-blocks-crossover.png"></a><figcaption><b>adapton-ml</b> · Cumulative time at maximum size. The dark line is Fresh. Lower curves cost less. Compare the two shading panels and follow the widest blocks in blue.</figcaption></figure>
+</details>
+<p>See the <a href="https://github.com/Adapton/adapton-rs/blob/809ba7d83c3e25036e39c90ead0a293b8f4919ac/docs/anderson/blocks/README.md">Rust experiment</a> and <a href="https://github.com/Adapton/adapton-ml/blob/22b1b9f15b5eef840b8cdbba7bbc9c9d6b96dbf5/docs/anderson/blocks/README.md">OCaml experiment</a> for edit addresses, trial ranges, raw timings and replay instructions. Read the <a href="https://github.com/Adapton/adapton-rs/blob/809ba7d83c3e25036e39c90ead0a293b8f4919ac/examples/anderson_blocks.rs">Rust driver</a> and <a href="https://github.com/Adapton/adapton-ml/blob/22b1b9f15b5eef840b8cdbba7bbc9c9d6b96dbf5/bench/anderson/blocks/main.ml">OCaml driver</a> alongside the plots.</p>
+<h2 id="status">Research log <a href="#status" aria-label="Link to Research log">#</a> <button data-id="status">copy link</button></h2>
+<p><b>29 December · Initial audit.</b> Both drafts contain 23 cases and two structural forest studies. All six families have measured analogues. List contraction, filtering and rendering needed chunk sweeps for both objectives. This draft tracks <a href="https://github.com/Adapton/adapton-reports/issues/99">issue 99</a>, <a href="https://github.com/Adapton/adapton-rs/pull/31">rs 31</a> and <a href="https://github.com/Adapton/adapton-ml/pull/92">ml 92</a>.</p>
+<p><b>29 December · Benchmark coverage checkpoint.</b> Both ports now cover the six families at the adaptation level defined above. Sequence, filter and shading add 9,900 checked observations per port. All 8,910 that overlap earlier measurements matched the recorded answers. The remaining observations extend rendering to the largest size. We keep the negative global-light result. Replaying more scenes and edit histories would test how far these conclusions travel.</p>
+<h2 id="conclusion">When to combine the approaches <a href="#conclusion" aria-label="Link to When to combine the approaches">#</a> <button data-id="conclusion">copy link</button></h2>
+<p>Use invariant maintenance directly when the data structure already answers the whole query cheaply. Add trace repair when a client computes something substantial over that structure and edits leave identifiable subcomputations intact. To test the value of that combination, hold the index and demand fixed and vary how the derived computation is refreshed. A win over Fresh alone cannot settle the comparison with a specialized dynamic algorithm.</p>
+<h2 id="sources">Appendix · What gets a name? <a href="#sources" aria-label="Link to Appendix · What gets a name?">#</a> <button data-id="sources">copy link</button></h2>
+<p>Both implementations use the same decision. Follow the links for full native sources. See the <a href="https://github.com/Adapton/adapton-rs/blob/809ba7d83c3e25036e39c90ead0a293b8f4919ac/docs/anderson/trees/README.md">Rust protocol</a> and <a href="https://github.com/Adapton/adapton-ml/blob/22b1b9f15b5eef840b8cdbba7bbc9c9d6b96dbf5/docs/anderson/trees/README.md">OCaml protocol</a> for commands, raw data and independent traversal checks. Measurements used an Intel i7-1165G7 on AC, CPU 2, powersave, Rust 1.91.1 release and OCaml 5.4.1 Dune release.</p>
+<div class="grid"><div><a href="https://github.com/Adapton/adapton-rs/blob/809ba7d83c3e25036e39c90ead0a293b8f4919ac/examples/anderson_trees.rs#L71-L78">adapton-rs · 809ba7d</a><pre class="listing"><span class="k">fn</span> <span class="nf">cluster</span><span class="p">(</span><span class="n">q</span>: <span class="nc">Query</span><span class="p">,</span><span class="w"> </span><span class="n">pages</span>: <span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="p">[</span><span class="n">Page</span><span class="p">]</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">Segment</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">pages</span><span class="p">.</span><span class="n">is_some</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">q</span><span class="p">.</span><span class="n">policy</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">level</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">base</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">fold</span><span class="p">(</span><span class="o">&amp;</span><span class="n">q</span><span class="p">,</span><span class="w"> </span><span class="n">pages</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">policy</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">offset</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">start</span><span class="w"> </span><span class="p">};</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">q</span><span class="p">.</span><span class="n">scope</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">64</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">q</span><span class="p">.</span><span class="n">level</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="mi">22</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">key</span><span class="p">;</span>
+<span class="w">    </span><span class="n">memo</span><span class="p">(</span><span class="n">Symbol</span>::<span class="n">nat</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="kt">u64</span><span class="p">),</span><span class="w"> </span><span class="n">contract</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">)</span>
+<span class="p">}</span>
+</pre></div><aside>Fresh supplies flat pages. The leaf policy computes upper levels directly. Position names use offsets that can shift after a splice.</aside></div>
+<div class="grid"><div><a href="https://github.com/Adapton/adapton-ml/blob/22b1b9f15b5eef840b8cdbba7bbc9c9d6b96dbf5/bench/anderson/trees/main.ml#L19-L25">adapton-ml · 22b1b9f</a><pre class="listing"><span class="k">let</span> <span class="k">rec</span> <span class="n">contract</span> <span class="n">q</span> <span class="o">=</span> <span class="n">fold</span> <span class="nc">None</span> <span class="n">q</span>
+<span class="k">and</span> <span class="n">cluster</span> <span class="n">pages</span> <span class="n">q</span> <span class="o">=</span>
+  <span class="k">if</span> <span class="nn">Option</span><span class="p">.</span><span class="n">is_some</span> <span class="n">pages</span> <span class="o">||</span> <span class="o">(</span><span class="n">q</span><span class="o">.</span><span class="n">policy</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">&amp;&amp;</span> <span class="n">q</span><span class="o">.</span><span class="n">level</span> <span class="o">&gt;</span> <span class="n">q</span><span class="o">.</span><span class="n">base</span><span class="o">)</span> <span class="k">then</span> <span class="n">fold</span> <span class="n">pages</span> <span class="n">q</span>
+  <span class="k">else</span>
+    <span class="k">let</span> <span class="n">key</span> <span class="o">=</span> <span class="k">if</span> <span class="n">q</span><span class="o">.</span><span class="n">policy</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">then</span> <span class="n">q</span><span class="o">.</span><span class="n">offset</span> <span class="k">else</span> <span class="n">q</span><span class="o">.</span><span class="n">start</span> <span class="k">in</span>
+    <span class="k">let</span> <span class="n">name</span> <span class="o">=</span> <span class="o">((</span><span class="n">q</span><span class="o">.</span><span class="n">scope</span><span class="o">*</span><span class="mi">64</span><span class="o">+</span><span class="n">q</span><span class="o">.</span><span class="n">level</span><span class="o">+</span><span class="mi">1</span><span class="o">)</span> <span class="ow">lsl</span> <span class="mi">22</span><span class="o">)</span> <span class="o">+</span> <span class="n">key</span> <span class="k">in</span>
+    <span class="n">memo</span> <span class="o">(</span><span class="nn">Symbol</span><span class="p">.</span><span class="n">nat</span> <span class="n">name</span><span class="o">)</span> <span class="n">contract</span> <span class="n">q</span>
+</pre></div><aside>The start token identifies a segment across moves. Scope separates private queries or lets them share. Level distinguishes nested summaries.</aside></div>
+<script>
+for(const b of document.querySelectorAll('button[data-id]')) b.onclick=async()=>{
+ const url=new URL('#'+b.dataset.id,location.href).href
+ try{await navigator.clipboard.writeText(url);b.textContent='copied';setTimeout(()=>b.textContent='copy link',1800)}
+ catch{prompt('Copy this section link',url)}
+}
+</script></html>

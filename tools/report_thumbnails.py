@@ -30,9 +30,18 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==38:
+    if number==39:
+        for x in (76,224):
+            path(f"M{x-43} 110L{x} 38L{x+43} 110",ink,2)
+            dot(x,38,10,ink)
+            dot(x-43,110,9,teal)
+            dot(x+43,110,9,teal)
+        path("M119 110L99 149M119 110L139 149",rose,3)
+        path("M120 87Q150 57 180 87L170 84M180 87L177 77",rose,3)
+        for x in (99,139): dot(x,149,8,rose)
+    elif number==38:
         return '<img src="038/landscape.png" alt="" width="1148" height="340" style="display:block;width:100%;height:auto">'
-    if number==37:
+    elif number==37:
         return ('<img src="037/art-sections.webp" alt="" width="1536" height="1024" '
                 'style="display:block;width:100%;height:auto;border-radius:6px">')
     elif number==36:

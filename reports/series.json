@@ -330,5 +330,14 @@
     "date": "2026-12-29",
     "kind": "Interactive experiment",
     "blurb": "Dig into a riverbed or close a valve. Watch water redistribute and see which parts of an Adapton dependency graph run again. The OCaml solver checks every forecast against a fresh calculation."
+  },
+  {
+    "n": 39,
+    "wip": true,
+    "title": "What survives a subtree move?",
+    "subtitle": "Anderson’s batch-dynamic algorithms through the lens of Adapton",
+    "date": "2026-12-29",
+    "kind": "Benchmark study",
+    "blurb": "A dynamic tree maintains an invariant. Adapton repairs a demanded computation. Follow a branch across two trees, compare the work each approach can save and see which dissertation workloads our benchmarks cover."
   }
 ]
