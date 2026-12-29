@@ -1,0 +1,2 @@
+POWER start 1 Ordinary-Stable ['1', 'balanced'] 140.0.7339.16
+POWER end 1 Ordinary-Stable ['1', 'balanced'] 140.0.7339.16

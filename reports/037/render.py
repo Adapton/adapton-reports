@@ -57,11 +57,12 @@ def chart(tag,title,values):
 for (n,t),rows in cases.items():
     chart(key(n,t),f'{titles[t]} · {n:,} lets',lines(rows))
 
-from pilot.fine97 import results as pilot
+from pilot.fine97.results import read as counted
+from pilot.refresh97 import results as pilot, components
 evidence=Path('pilot/recorded97')
-pilot.read(200,1,evidence)
-c.NAMES.update(Inner='Context',Fine='Binding')
-c.STYLE.update(Inner=('#7b4395','7 3'),Fine=('#007263',''))
+counted(200,1,evidence)
+c.NAMES.update(Reads='Reads',Inner='Context',Fine='Binding')
+c.STYLE.update(Reads=('#81511b','2 4'),Inner=('#7b4395','7 3'),Fine=('#007263',''))
 for n in (5,50,200):
     samples=dict(zip(pilot.methods,pilot.summarize(n,evidence),strict=True))
     for col,kind in enumerate(('digit','type'),1):
@@ -109,6 +110,14 @@ def maxima():
             rows.append([f'{n:,}',label(n,t),*[f"{group[m]['maximum']:.2f}" for m in engines]])
     return table(['Lets','Edit',*names.values()],rows)
 doc=Path('draft.md').read_text()
+localrows=[]
+for size in (5,50,200):
+    localrows.append([size]+[f'{row[3]:.2f}' for row in pilot.summarize(size,evidence)])
+doc=doc.replace('{{localtotals}}',table(['Lets']+[c.NAMES[m] for m in pilot.methods],localrows))
+samples=components.plot(evidence,Path('binding-demand.svg'))
+demandrows=[[f'{size:,}']+[f'{v:.4f}' for v in pts]+[f'{a:.2f} / {b:.2f}' for a,b in runs]
+            for size,pts,runs in samples]
+doc=doc.replace('{{demandtable}}',table(['Lets','Point ms','Outer let ms','Map and elaboration ms','Scope search µs','Cached search µs'],demandrows))
 for n in (1600,400,6400):
     if not any(size==n for size,t in cases):continue
     doc=doc.replace(f'{{{{counts{n}}}}}',counts(n)).replace(f'{{{{costs{n}}}}}',costs(n))

@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     assert 'Fresh' not in fan.locator('output').text_content()
     assert fan.locator('input[type=range]').input_value()=='8'
     for el in p.locator('svg[data-model]').all():
-        expected=4 if el.get_attribute('data-model').startswith('cost-local-') else 2
+        expected=5 if el.get_attribute('data-model').startswith('cost-local-') else 2
         assert el.locator('[data-engine]').count()==expected
         assert 'Beat DS' in el.text_content()
         assert el.evaluate("""el=>Array.from(el.querySelectorAll('[data-engine] path:first-child')).every(path=>{
@@ -45,9 +45,11 @@ with sync_playwright() as pw:
     p.evaluate("location.hash='pt-local-200-type-3'")
     p.wait_for_timeout(300)
     pilot=p.locator(".models37:has(svg[data-model=cost-local-200-type])")
-    assert 'Binding 144.70 ms' in pilot.locator('output').text_content()
+    assert 'Binding 141.60 ms' in pilot.locator('output').text_content()
+    assert 'Reads 136.00 ms' in pilot.locator('output').text_content()
+    assert p.locator('img[src="binding-demand.svg"]').evaluate('im=>im.naturalWidth>0')
     pilot.get_by_role('checkbox').uncheck()
-    assert 'DefStatics 148.65 ms' in pilot.locator('output').text_content()
+    assert 'DefStatics 138.90 ms' in pilot.locator('output').text_content()
     assert p.locator('svg[data-model] [data-engine=Fresh]').count()==0
     assert p.evaluate('document.documentElement.scrollWidth<=window.innerWidth')
     p.evaluate("location.hash='pt-item-400-fan-8'")

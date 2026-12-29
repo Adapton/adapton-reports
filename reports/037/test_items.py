@@ -52,12 +52,24 @@ class Checks(unittest.TestCase):
 
 class BindingPilot(unittest.TestCase):
     def test_projected_leads(self):
-        from pilot.fine97.results import summarize
+        from pilot.refresh97.results import summarize
         root = p.parent / 'pilot/recorded97'
-        for size, expected in [(5, [8, 18]), (50, [3, 8]), (200, [1, 3])]:
-            _, ordinary, _, _, binding = summarize(size, root)
+        for size, expected in [(5, [16, 39]), (50, [3, 5]), (200, [2, 4])]:
+            _, ordinary, _, reads, _, binding = summarize(size, root)
             self.assertEqual([cross((binding[0], binding[i]), (ordinary[0], ordinary[i]))
                               for i in [1, 2]], expected)
+
+    def test_inner_demand(self):
+        from pilot.refresh97.components import rows
+        from pilot.refresh97.results import summarize
+        root = p.parent / 'pilot/recorded97'
+        size, points, (plain, cached) = list(rows(root))[-1]
+        self.assertEqual(size, 6400)
+        self.assertEqual([round(x,4) for x in points], [0.4045,2.53,7.975])
+        self.assertEqual([round(x,2) for x in plain+cached],[380.25,472.75,16.25,19.25])
+        _, ds, _, reads, _, binding = summarize(200,root)
+        self.assertEqual([ds[3],reads[3],binding[3]],[171.85,162.50,159.45])
+        self.assertEqual(cross((reads[0],reads[2]),(ds[0],ds[2])),3)
 
     def test_binding_audit(self):
         from pilot.fine97.results import read

@@ -1,12 +1,12 @@
 # Incremental Type-Checking in Hazel
 
-**Report 037 · Work in progress · 28 December 2026 · Prepared checker experiment**
+**Report 037 · Work in progress · 29 December 2026 · Prepared checker experiment**
 
-[The edit](#the-edit) · [Design](#what-the-graph-replaces) · [Setup](#experimental-setup) · [Counts](#which-items-ran) · [Correctness](#what-the-checks-caught) · [Crossover plots](#what-reuse-costs) · [Inner bindings](#inside-one-helper) · [Discussion](#discussion) · [Artwork](#artwork) · [Reproduction](#reproduction)
+[The edit](#the-edit) · [Design](#what-the-graph-replaces) · [Setup](#experimental-setup) · [Counts](#which-items-ran) · [Correctness](#what-the-checks-caught) · [Crossover plots](#what-reuse-costs) · [Inner bindings](#inside-one-helper) · [Point queries](#what-does-the-editor-ask-for) · [Discussion](#discussion) · [Artwork](#artwork) · [Reproduction](#reproduction)
 
 ## Abstract
 
-When a binding changes, which parts of Hazel’s type checker need to run again? We keep DefStatics’s checker and replace one decision with an Adapton dependency graph. The graph discovers readers while the checker runs. On the tested edits it selected [the same bodies](#which-items-ran) as ordinary DefStatics. It cost more to start and often less to repair on [flat chains](#what-reuse-costs). The difference nearly disappeared with [nested definitions](#nested-bodies). In a [separate pilot](#inside-one-helper), tracking individual bindings inside a helper reduced repair time for two local edits. Both original incremental policies also kept [outdated scope information](#what-the-checks-caught). The practical question is whether recording reads can simplify the next language extension while preserving all the answers Hazel needs.
+When a binding changes, which parts of Hazel’s type checker need to run again? We keep DefStatics’s checker and replace one decision with an Adapton dependency graph. The graph discovers readers while the checker runs. On the tested edits it selected [the same bodies](#which-items-ran) as ordinary DefStatics. It cost more to start and often less to repair on [flat chains](#what-reuse-costs). The difference nearly disappeared with [nested definitions](#nested-bodies). Inside a [large helper](#inside-one-helper), recording binding reads reduced type repair time. A separate result index supplied most of the saving on a digit edit. The [answer the editor asks for](#what-does-the-editor-ask-for) also changes the cost of repair. Both original incremental policies also kept [outdated scope information](#what-the-checks-caught). The practical question is whether recording reads can simplify the next language extension while preserving all the answers Hazel needs.
 
 ## The edit
 
@@ -190,21 +190,55 @@ let u101 = focus + u99 in
 let u102 = u101 in
 ```
 
-**Adapton** in these plots is the original item graph. **Context** gives each local binding a computation that reads the preceding scope. **Binding** records which earlier local variables the checker actually looks up. It also indexes the edited literal in the result. Both inner graphs keep separate results for Hazel’s two passes because their scopes differ. A single demand inside the selected item covers both passes.
+The plots separate two questions. Which bindings does the checker revisit? How much of the result must it rebuild?
 
-We replay the same captured input for all five engines, using the [visible checker clock](#from-a-key-to-a-sample). Ten orders place each engine in each position twice. Each line uses ten starts, ten digit repairs or forty type repairs including undo and redo. These are separate runs from the main study. Each trace contains one digit insertion. Repeating the same cost on a line projects a crossover, with no claim about successive digit edits.
+| Line | What happens inside the edited helper |
+| --- | --- |
+| Fresh | Clear history and check the whole program. |
+| DefStatics | Use ordinary item reuse. Check the changed helper again. |
+| Adapton | Use the item graph to select helpers. Check the changed helper again. |
+| Context | Give each local binding a computation that reads the entire preceding scope. |
+| Reads | Track the local variables each binding actually reads. Finish the enclosing expressions normally. |
+| Binding | Use the same reads and also index the literal’s occurrences in the result for the first digit edit. |
+
+The inner graphs keep separate results for Hazel’s two passes because their scopes differ. One demand inside the selected item covers both passes. For each size we captured the same input twice, first in ascending size order and then descending. Each session rotates six engines through twelve orders. Each engine occupies each position twice. The [visible checker clock](#from-a-key-to-a-sample) includes setup for the initial result. The lines use 24 starts, 24 digit repairs and 96 type repairs per engine and size. Each trace contains one digit insertion. Repeating its median cost projects a crossover.
 
 ### Where the extra startup pays back
 
-Hide Fresh to compare against DefStatics. Start with the largest helper. At [zero edits](#pt-local-200-digit-0), Binding costs 108.55 ms against 97.65 ms. The digit costs 3.80 ms against 17.55 ms. After [one edit](#pt-local-200-digit-1), the totals are 112.35 and 115.20 ms. For a type change the Context graph takes 25.05 ms per repair, Binding takes 12.05 ms and DefStatics takes 17.00 ms. Binding first leads DefStatics at [edit 3](#pt-local-200-type-3), 144.70 versus 148.65 ms.
+Hide Fresh and compare **Reads** with **Binding** at [zero edits](#pt-local-200-digit-0). On 200 lets the index raises startup from 98.95 to 105.30 ms. It cuts digit repair from 13.05 to 4.00 ms, saving more than its setup cost on the first digit. DefStatics starts at 89.10 ms, so Binding needs [two modeled digits](#pt-local-200-digit-2) to lead it, 113.30 versus 123.40 ms.
+
+On a type change, Reads and Binding cost 12.35 and 12.10 ms. The index offers little here. Reads leads DefStatics at [edit 3](#pt-local-200-type-3), 136.00 versus 138.90 ms. Binding first leads at [edit 4](#pt-local-200-type-4), 153.70 versus 155.50 ms. Context costs 25.50 ms per repair, more than DefStatics at 16.60 ms. What each binding depends on matters.
 
 @@local-200-digit local-200-type@@
 
-With 50 lets, Binding first leads DefStatics at [digit 3](#pt-local-50-digit-3) and [type edit 8](#pt-local-50-type-8). With five lets, the initial premium is 4.35 ms. The [digit crossover](#pt-local-5-digit-8) moves to edit 8. The [type model](#pt-local-5-type-10) predicts edit 18, beyond the slider. Differences of a few tenths of a millisecond in this small case deserve a longer trace.
+At 50 lets Binding first leads DefStatics at [digit 3](#pt-local-50-digit-3) and [type edit 5](#pt-local-50-type-5). At five lets the extra 7.75 ms at startup buys only 0.50 ms per digit and 0.20 ms per type action. Neither projection crosses in the [first ten edits](#pt-local-5-digit-10). Small timing differences dominate these estimates.
 
 @@local-50-digit local-50-type@@
 
 @@local-5-digit local-5-type@@
+
+### Does the measured trace agree?
+
+Each entry is the median **total milliseconds** for one start, a digit insertion, a type change, undo, redo and undo. We sum within each trace before taking the median. These are observed totals. The lines above ask what would happen if a single class of edit repeated.
+
+{{localtotals}}
+
+DefStatics wins the short helper. Binding leads on the two larger helpers, but the margin over Reads is small. At 200 lets it saves 12.40 ms over DefStatics across this trace and 3.05 ms over Reads.
+
+We checked for regressions by repeating the five-engine harness without the Reads line on the same captured edits. The [control records](pilot/refresh97/README.md) agree on which of Binding and DefStatics wins the mixed trace at all three sizes. At five lets, Binding’s digit median was 2.35 ms in the control and 2.20 ms with six engines. At 200 lets the order reverses, 3.55 versus 4.00 ms. In both six-engine sessions, Binding first led on the 200-let digit at modeled edit 2. The corresponding type lead moved from edit 3 to edit 5. The experiment supports the larger repair savings more strongly than the precise crossing.
+
+### Should the graph wait for the first edit?
+
+A separate 50-let helper includes an annotated function. We supply the edit location in advance and try two positions. **Eager** constructs the binding graph and result index at startup. **Deferred** waits until the first edit to this helper. We time two digit insertions followed by four type actions, including undo and redo. Each column is a median over ten balanced trials in milliseconds.
+
+| Position | Policy | Start | First digit | Second digit | Start and six edits |
+| --- | --- | --- | --- | --- | --- |
+| 11 | Eager | 90.60 | 2.40 | 2.20 | 111.20 |
+| 11 | Deferred | 86.95 | 7.85 | 2.30 | 117.35 |
+| 41 | Eager | 92.35 | 2.50 | 2.50 | 114.15 |
+| 41 | Deferred | 90.25 | 8.15 | 2.50 | 117.80 |
+
+Deferring construction reduces startup in both trials. At both tested positions the first edit more than consumes the startup saving. This [position test](pilot/ablate97/adaptive.py) supplies the location and cannot tell us how to predict it.
 
 ### What still grows with depth?
 
@@ -215,13 +249,33 @@ The [200-let count run](pilot/recorded97/chain1480-97-deep-1-fine/rows.jsonl) se
 | Digit | 2 | 2 | 0 |
 | Type change | 200 | 4 | 400 |
 
-Both inner engines check just one binding per pass on the digit. Binding saves additional time by using the result index. It still follows the input prefix, copies 622 arrays along shared paths and updates 104 map entries. On the type edit the reader’s output stabilizes, so later copies can reuse their checks. The enclosing checker still finishes the body and reconnects 196 cached results to changed scopes. Both paths retain the outer item scan. **Neither qualifies as a repair free of linear walks.**
+All three inner policies check one binding per pass on the digit. Binding saves additional time by using the result index. It still follows the input prefix, copies 622 arrays along shared paths and updates 104 map entries. On the type edit the reader’s output stabilizes, so later copies can reuse their checks. The enclosing checker still finishes the body and reconnects 196 cached results to changed scopes. Both paths retain the outer item scan. **Neither qualifies as a repair free of linear walks.**
 
 The stronger audit caught an early bug. The elaborated program showed `12`, but the expression map still showed `1`. The index now retains every reference to the shared literal. In the corrected 200-let run, all 404 audited expression entries agreed with Fresh on source, elaboration, context and type after each action. The audit excludes the artificial outer root. This result leaves the [original stale contexts](#what-the-checks-caught) unresolved.
 
 We also tried growing just the edited helper to 6,400 inner lets. The editor [timed out after 300 seconds](pilot/stress.txt) waiting for the first refresh. No replay started. This is a separate workload from the [flat stress test](#stress-test), and neither timeout measures repair speed.
 
-The [pilot implementation](pilot/fine97/fine.js) assumes a known midpoint, a first digit insertion and unique local names. Its extra index contributes to the digit result, so that speedup cannot be attributed solely to dependency tracking. The [reproduction notes](pilot/fine97/README.md) cover the workload, controls and raw calls.
+The [pilot implementation](pilot/fine97/fine.js) assumes a known midpoint, a first digit insertion and unique local names. The [reproduction notes](pilot/refresh97/README.md) cover the workload, controls and raw calls.
+
+### What does the editor ask for?
+
+A cursor query can ask for the changed literal and one name in scope. A consumer that requests every local expression and the elaborated helper needs much more. We isolated those requests after the editor capture timed out. **These times cover one generated helper, outside the editor clock.** They cannot replace an editor crossover.
+
+A direct handle identifies the midpoint literal. Each integer substitution preserves its type. A single demand checks the binding in both scopes and returns a new view. Reading one expression copies two arrays in the adapter. Requesting the map and elaboration at 6,400 lets copies 19,222. The two retained snapshots, with literals `12` and `123`, passed comparison against fresh item checks, including 12,804 expression entries at the largest size.
+
+![One integer substitution followed by different requests. The upper plot shows local result costs in milliseconds. The lower plot shows the effect of caching scope searches in microseconds.](binding-demand.svg)
+
+At 6,400 lets the point request took 0.4045 ms. Reading the outermost local let took 2.53 ms. Asking for the map and elaboration took 7.975 ms. The first three time columns show medians of eight batch means after a warmup. The [driver and batch sizes](pilot/refresh97/README.md) keep this single-setup study separate from the two cache sessions.
+
+{{demandtable}}
+
+### Why did the point query grow?
+
+The result view copied the same two arrays at every size. In a separate instrumented run at 6,400 lets, the two binding checks occupied 364.75 µs out of 385.50 µs. Reading the point result took 1.75 µs. The [CPU samples](pilot/recorded97/chain1285-cpu-6400-a/cpu-False.json) led to a scope search inside Hazel’s checker, `Ctx.newest_tvar_or_var`. A fast result lookup still leaves that search to do.
+
+We tried a [cache](pilot/profile97/cache.py) keyed by the immutable scope object and requested name. It remembers misses as well as hits. Fresh validation bypasses it. Each pair in the last two columns gives two sessions in the same order, with internal timers off. The plot shows the midpoint of each pair. We ran the uncached version first in one session and the cached version first in the other. Each session contributes eight batches of 200 edits after warmup.
+
+At 6,400 lets the search cache reduced the median point cost from 380.25 to 16.25 µs in one session and from 472.75 to 19.25 µs in the other. Initial item setup also varied, from 3.73 and 4.26 seconds without the cache to 1.70 and 1.67 seconds with it. Two starts per mode give little precision. This code patches the experimental browser bundle. Repeated edits reuse one location and unchanged scopes. A rename, a type change or a new scope may require fresh work.
 
 ## Discussion
 
@@ -276,7 +330,7 @@ The [nested trace](#pt-item-1600-bodies-1) has fewer item boundaries at which a 
 
 ### What should change next?
 
-For the pilot, separate the two interventions. Compare binding reads with and without the literal index on the same inputs. Then vary the edit position, introduce shadowing and annotations, and check both old and new snapshots. Compare indexing every helper at startup with waiting until the first edit inside a large helper. Include that first edit in the total.
+The [index comparison](#where-the-extra-startup-pays-back) and [first-edit test](#should-the-graph-wait-for-the-first-edit) suggest choosing what to index by how often the editor asks for it. Next, move the cursor between helpers, rename a shadowing binder and ask for completions in retained snapshots. Charge the first miss, retained memory and any eventual full export to the policy that incurred them.
 
 For the original study, count the ordinary chain walk, graph input scan, output list construction, overlay operations and summary visits separately on both sparse edits at 400 and 1,600. Use a separate instrumentation run so the extra counters stay outside the timing comparison.
 
@@ -288,13 +342,13 @@ Keep the [Hazel experiment](https://github.com/hazelgrove/hazel/pull/3633) opt-i
 
 ## Conclusion
 
-Replacing reader selection leaves two kinds of size-dependent work. [A digit](#what-grows-when-the-edit-stays-small) still pays for whole-list work. Both incremental engines also rebuild **1,599 summaries** on a [sparse type edit](cost-item-1600-type.svg) and **1,601** on a [final-expression edit](cost-item-1600-end.svg). That makes the summary chain the next structure to replace and measure.
+Replacing reader selection leaves two kinds of size-dependent work. [A digit](#what-grows-when-the-edit-stays-small) still pays for whole-list work. Both incremental engines also rebuild nearly every summary on a [sparse type edit](cost-item-1600-type.svg) and a [final-expression edit](cost-item-1600-end.svg). That makes the summary chain the next structure to replace and measure.
 
-Adapton can discover the same readers as a hand-written policy on these traces. [Flat edits](#what-reuse-costs) often recover the cost of building the graph. [Nested bodies](#nested-bodies) show how quickly that advantage can disappear. The [local pilot](#inside-one-helper) shows how finer dependencies can help, but its special treatment of one literal limits the result. The harder test of generality is whether the next feature needs fewer special rules. The [scope discrepancy](#what-the-checks-caught) gives that test a concrete starting point. Ask what a programmer can see at an unchanged expression after a nearby binding changes.
+Adapton can discover the same readers as a hand-written policy on these traces. [Flat edits](#what-reuse-costs) often recover the cost of building the graph. [Nested bodies](#nested-bodies) show how quickly that advantage can disappear. Inside a helper, [tracking reads](#where-the-extra-startup-pays-back) helps on type changes. Indexing the literal helps on digit edits. A [point request](#what-does-the-editor-ask-for) can leave most of the result shared, provided the consumer can use it in that form. The harder test of generality is whether the next feature needs fewer special rules. The [scope discrepancy](#what-the-checks-caught) gives that test a concrete starting point. Ask what a programmer can see at an unchanged expression after a nearby binding changes.
 
 ## Reproduction
 
-[Study kit](shared-037.tar.gz) · [Commands and environment](SHARED.md) · [Raw measured calls](shared-items.json.gz) · [Validation script](item_models.py) · [Implementation](https://github.com/hazelgrove/hazel/tree/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37) · [Discussion thread](https://github.com/Adapton/adapton-reports/issues/88)
+[Study kit](shared-037.tar.gz) · [Inner-binding and cache replay](pilot/refresh97/README.md) · [Commands and environment](SHARED.md) · [Raw measured calls](shared-items.json.gz) · [Validation script](item_models.py) · [Implementation](https://github.com/hazelgrove/hazel/tree/1522a83e073fa9c38620bd54b763d331d17617f5/.browser17/report037/replay37) · [Discussion thread](https://github.com/Adapton/adapton-reports/issues/88)
 
 ## Appendix · What runs in the item loop?
 

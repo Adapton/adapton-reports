@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 549" role="img" aria-labelledby="cost-local-50-type-title" data-model="cost-local-50-type">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 580" role="img" aria-labelledby="cost-local-50-type-title" data-model="cost-local-50-type">
 <title id="cost-local-50-type-title">Type edit · 50 inner lets. Modeled cumulative checking time in milliseconds.</title>
-<rect width="560" height="549" fill="#fbfaf5" rx="10"/>
+<rect width="560" height="580" fill="#fbfaf5" rx="10"/>
 <g font-family="system-ui,sans-serif" font-size="16" fill="#16323a" style="font-variant-numeric:tabular-nums">
 <text x="22" y="32" text-anchor="start" font-weight="700" font-size="19">Type edit · 50 inner lets</text>
 <text x="22" y="58" text-anchor="start" >Cumulative ms</text>
@@ -30,49 +30,58 @@
 <text x="264" y="366" text-anchor="end" font-weight="650">Initial B</text>
 <text x="389" y="366" text-anchor="end" font-weight="650">Median A</text>
 <text x="536" y="366" text-anchor="end" font-weight="650">Beat Fresh</text>
-<g data-engine="Fresh" data-b="84.7000000000" data-a="86.5500000000">
-<path d="M68,266.552L529,88.259" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
-<circle cx="68" cy="266.552" r="4" fill="#5a5269"/>
+<g data-engine="Fresh" data-b="90.0000000000" data-a="89.9000000000">
+<path d="M68,265.460L529,80.266" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
+<circle cx="68" cy="265.460" r="4" fill="#5a5269"/>
 <path d="M20,388h29" stroke="#5a5269" stroke-width="3.2" stroke-dasharray="6 5"/>
 <text x="58" y="393" text-anchor="start" font-size="16" fill="#5a5269" font-weight="600">Fresh</text>
-<text x="264" y="393" text-anchor="end" >84.70</text>
-<text x="389" y="393" text-anchor="end" >86.55</text>
+<text x="264" y="393" text-anchor="end" >90.00</text>
+<text x="389" y="393" text-anchor="end" >89.90</text>
 <text x="536" y="393" text-anchor="end" >—</text>
 </g>
-<g data-engine="Ordinary" data-b="84.3500000000" data-a="4.9000000000">
-<path d="M68,266.624L529,256.530" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
-<circle cx="68" cy="266.624" r="4" fill="#22599a"/>
+<g data-engine="Ordinary" data-b="90.7500000000" data-a="5.4000000000">
+<path d="M68,265.305L529,254.181" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="265.305" r="4" fill="#22599a"/>
 <path d="M20,419h29" stroke="#22599a" stroke-width="3.2" stroke-dasharray="none"/>
 <text x="58" y="424" text-anchor="start" font-size="16" fill="#22599a" font-weight="600">DefStatics</text>
-<text x="264" y="424" text-anchor="end" >84.35</text>
-<text x="389" y="424" text-anchor="end" >4.90</text>
-<text x="536" y="424" text-anchor="end" >0</text>
+<text x="264" y="424" text-anchor="end" >90.75</text>
+<text x="389" y="424" text-anchor="end" >5.40</text>
+<text x="536" y="424" text-anchor="end" >1</text>
 </g>
-<g data-engine="Adapton" data-b="89.4000000000" data-a="4.8000000000">
-<path d="M68,265.584L529,255.696" stroke="#ae410f" stroke-width="3.2" stroke-dasharray="none"/>
-<circle cx="68" cy="265.584" r="4" fill="#ae410f"/>
+<g data-engine="Adapton" data-b="93.9500000000" data-a="5.4000000000">
+<path d="M68,264.646L529,253.522" stroke="#ae410f" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="264.646" r="4" fill="#ae410f"/>
 <path d="M20,450h29" stroke="#ae410f" stroke-width="3.2" stroke-dasharray="none"/>
 <text x="58" y="455" text-anchor="start" font-size="16" fill="#ae410f" font-weight="600">Adapton</text>
-<text x="264" y="455" text-anchor="end" >89.40</text>
-<text x="389" y="455" text-anchor="end" >4.80</text>
+<text x="264" y="455" text-anchor="end" >93.95</text>
+<text x="389" y="455" text-anchor="end" >5.40</text>
 <text x="536" y="455" text-anchor="end" >1</text>
 </g>
-<g data-engine="Inner" data-b="89.3500000000" data-a="4.9500000000">
-<path d="M68,265.594L529,255.397" stroke="#7b4395" stroke-width="3.2" stroke-dasharray="7 3"/>
-<circle cx="68" cy="265.594" r="4" fill="#7b4395"/>
-<path d="M20,481h29" stroke="#7b4395" stroke-width="3.2" stroke-dasharray="7 3"/>
-<text x="58" y="486" text-anchor="start" font-size="16" fill="#7b4395" font-weight="600">Context</text>
-<text x="264" y="486" text-anchor="end" >89.35</text>
-<text x="389" y="486" text-anchor="end" >4.95</text>
+<g data-engine="Reads" data-b="96.3000000000" data-a="4.0000000000">
+<path d="M68,264.162L529,255.922" stroke="#81511b" stroke-width="3.2" stroke-dasharray="2 4"/>
+<circle cx="68" cy="264.162" r="4" fill="#81511b"/>
+<path d="M20,481h29" stroke="#81511b" stroke-width="3.2" stroke-dasharray="2 4"/>
+<text x="58" y="486" text-anchor="start" font-size="16" fill="#81511b" font-weight="600">Reads</text>
+<text x="264" y="486" text-anchor="end" >96.30</text>
+<text x="389" y="486" text-anchor="end" >4.00</text>
 <text x="536" y="486" text-anchor="end" >1</text>
 </g>
-<g data-engine="Fine" data-b="92.4000000000" data-a="3.8000000000">
-<path d="M68,264.966L529,257.138" stroke="#007263" stroke-width="3.2" stroke-dasharray="none"/>
-<circle cx="68" cy="264.966" r="4" fill="#007263"/>
-<path d="M20,512h29" stroke="#007263" stroke-width="3.2" stroke-dasharray="none"/>
-<text x="58" y="517" text-anchor="start" font-size="16" fill="#007263" font-weight="600">Binding</text>
-<text x="264" y="517" text-anchor="end" >92.40</text>
-<text x="389" y="517" text-anchor="end" >3.80</text>
+<g data-engine="Inner" data-b="96.4000000000" data-a="5.3000000000">
+<path d="M68,264.142L529,253.224" stroke="#7b4395" stroke-width="3.2" stroke-dasharray="7 3"/>
+<circle cx="68" cy="264.142" r="4" fill="#7b4395"/>
+<path d="M20,512h29" stroke="#7b4395" stroke-width="3.2" stroke-dasharray="7 3"/>
+<text x="58" y="517" text-anchor="start" font-size="16" fill="#7b4395" font-weight="600">Context</text>
+<text x="264" y="517" text-anchor="end" >96.40</text>
+<text x="389" y="517" text-anchor="end" >5.30</text>
 <text x="536" y="517" text-anchor="end" >1</text>
+</g>
+<g data-engine="Fine" data-b="97.3000000000" data-a="4.0000000000">
+<path d="M68,263.956L529,255.716" stroke="#007263" stroke-width="3.2" stroke-dasharray="none"/>
+<circle cx="68" cy="263.956" r="4" fill="#007263"/>
+<path d="M20,543h29" stroke="#007263" stroke-width="3.2" stroke-dasharray="none"/>
+<text x="58" y="548" text-anchor="start" font-size="16" fill="#007263" font-weight="600">Binding</text>
+<text x="264" y="548" text-anchor="end" >97.30</text>
+<text x="389" y="548" text-anchor="end" >4.00</text>
+<text x="536" y="548" text-anchor="end" >1</text>
 </g>
 </g></svg>

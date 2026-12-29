@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" viewBox="0 0 640 670">
+<title id="t">One literal edit inside a helper</title>
+<desc id="d">Log scales. Returning the entire result costs more as depth grows. The scope cache reduces the cost of repeated point queries. See the table for both runs.</desc>
+<rect width="640" height="670" rx="10" fill="#fbfaf5"/>
+<g fill="#183845" font-family="system-ui,sans-serif" font-size="16">
+<text x="21" y="31" text-anchor="start" font-size="21" font-weight="700">Edit and deliver a result · ms</text>
+<path d="M80 270.0H585" stroke="#cbd9d5"/>
+<text x="68" y="275.0" text-anchor="end" >0.03</text>
+<path d="M80 232.69413489390567H585" stroke="#cbd9d5"/>
+<text x="68" y="237.69413489390567" text-anchor="end" >0.1</text>
+<path d="M80 198.65293255304715H585" stroke="#cbd9d5"/>
+<text x="68" y="203.65293255304715" text-anchor="end" >0.3</text>
+<path d="M80 161.34706744695282H585" stroke="#cbd9d5"/>
+<text x="68" y="166.34706744695282" text-anchor="end" >1</text>
+<path d="M80 127.3058651060943H585" stroke="#cbd9d5"/>
+<text x="68" y="132.3058651060943" text-anchor="end" >3</text>
+<path d="M80 90.0H585" stroke="#cbd9d5"/>
+<text x="68" y="95.0" text-anchor="end" >10</text>
+<text x="80.0" y="298" text-anchor="middle" >50</text>
+<text x="220.57142857142858" y="298" text-anchor="middle" >200</text>
+<text x="361.14285714285717" y="298" text-anchor="middle" >800</text>
+<text x="431.42857142857144" y="298" text-anchor="middle" >1,600</text>
+<text x="572.0" y="298" text-anchor="middle" >6,400</text>
+<text x="330" y="323" text-anchor="middle" >Local bindings · logarithmic axes</text>
+<path d="M45 59h24" stroke="#007565" stroke-width="4"/>
+<text x="76" y="64" text-anchor="start" >Point</text>
+<polyline points="80.00,256.76 220.57,257.78 361.14,246.04 431.43,235.62 572.00,189.39" stroke="#007565" stroke-width="3" fill="none"/>
+<circle cx="80.0" cy="256.75537466302677" r="5" fill="#007565"><title>Point, 50 lets, 0.0460</title></circle>
+<circle cx="220.57142857142858" cy="257.78261693862225" r="5" fill="#007565"><title>Point, 200 lets, 0.0445</title></circle>
+<circle cx="361.14285714285717" cy="246.04221825593186" r="5" fill="#007565"><title>Point, 800 lets, 0.0650</title></circle>
+<circle cx="431.42857142857144" cy="235.61641143343203" r="5" fill="#007565"><title>Point, 1600 lets, 0.0910</title></circle>
+<circle cx="572.0" cy="189.3922778859848" r="5" fill="#007565"><title>Point, 6400 lets, 0.4045</title></circle>
+<path d="M220 59h24" stroke="#2c5aae" stroke-width="4"/>
+<text x="251" y="64" text-anchor="start" >Outermost let</text>
+<polyline points="80.00,254.17 220.57,243.75 361.14,200.79 431.43,186.79 572.00,132.59" stroke="#2c5aae" stroke-width="3" fill="none"/>
+<circle cx="80.0" cy="254.17174229809967" r="5" fill="#2c5aae"><title>Outermost let, 50 lets, 0.0500</title></circle>
+<circle cx="220.57142857142858" cy="243.74593534875314" r="5" fill="#2c5aae"><title>Outermost let, 200 lets, 0.0700</title></circle>
+<circle cx="361.14285714285717" cy="200.79072070526587" r="5" fill="#2c5aae"><title>Outermost let, 800 lets, 0.2800</title></circle>
+<circle cx="431.42857142857144" cy="186.78567344868543" r="5" fill="#2c5aae"><title>Outermost let, 1600 lets, 0.4400</title></circle>
+<circle cx="572.0" cy="132.58560043702096" r="5" fill="#2c5aae"><title>Outermost let, 6400 lets, 2.5300</title></circle>
+<path d="M395 59h24" stroke="#b6471f" stroke-width="4"/>
+<text x="426" y="64" text-anchor="start" >Map + elaboration</text>
+<polyline points="80.00,241.61 220.57,218.13 361.14,168.26 431.43,149.83 572.00,97.01" stroke="#b6471f" stroke-width="3" fill="none"/>
+<circle cx="80.0" cy="241.60814736143513" r="5" fill="#b6471f"><title>Map + elaboration, 50 lets, 0.0750</title></circle>
+<circle cx="220.57142857142858" cy="218.13077283951307" r="5" fill="#b6471f"><title>Map + elaboration, 200 lets, 0.1600</title></circle>
+<circle cx="361.14285714285717" cy="168.2613126524661" r="5" fill="#b6471f"><title>Map + elaboration, 800 lets, 0.8000</title></circle>
+<circle cx="431.42857142857144" cy="149.83393380324273" r="5" fill="#b6471f"><title>Map + elaboration, 1600 lets, 1.4500</title></circle>
+<circle cx="572.0" cy="97.01122695937121" r="5" fill="#b6471f"><title>Map + elaboration, 6400 lets, 7.9750</title></circle>
+<text x="21" y="361" text-anchor="start" font-size="21" font-weight="700">Edit and read one expression · µs</text>
+<path d="M80 600.0H585" stroke="#cbd9d5"/>
+<text x="68" y="605.0" text-anchor="end" >8</text>
+<path d="M80 560.1147065120201H585" stroke="#cbd9d5"/>
+<text x="68" y="565.1147065120201" text-anchor="end" >20</text>
+<path d="M80 520.2294130240404H585" stroke="#cbd9d5"/>
+<text x="68" y="525.2294130240404" text-anchor="end" >50</text>
+<path d="M80 490.05735325601006H585" stroke="#cbd9d5"/>
+<text x="68" y="495.05735325601006" text-anchor="end" >100</text>
+<path d="M80 459.8852934879799H585" stroke="#cbd9d5"/>
+<text x="68" y="464.8852934879799" text-anchor="end" >200</text>
+<path d="M80 420.0H585" stroke="#cbd9d5"/>
+<text x="68" y="425.0" text-anchor="end" >500</text>
+<text x="80.0" y="628" text-anchor="middle" >50</text>
+<text x="220.57142857142858" y="628" text-anchor="middle" >200</text>
+<text x="361.14285714285717" y="628" text-anchor="middle" >800</text>
+<text x="431.42857142857144" y="628" text-anchor="middle" >1,600</text>
+<text x="572.0" y="628" text-anchor="middle" >6,400</text>
+<text x="330" y="653" text-anchor="middle" >Local bindings · logarithmic axes</text>
+<path d="M45 389h24" stroke="#b6471f" stroke-width="4"/>
+<text x="76" y="394" text-anchor="start" >Scope search</text>
+<polyline points="80.00,528.87 220.57,523.62 361.14,505.12 431.43,489.09 572.00,426.92" stroke="#b6471f" stroke-width="3" fill="none"/>
+<circle cx="80.0" cy="528.8678000143788" r="5" fill="#b6471f"><title>Scope search, 50 lets, 41.0000</title></circle>
+<circle cx="220.57142857142858" cy="523.6230072776182" r="5" fill="#b6471f"><title>Scope search, 200 lets, 46.2500</title></circle>
+<circle cx="361.14285714285717" cy="505.1191835518315" r="5" fill="#b6471f"><title>Scope search, 800 lets, 70.7500</title></circle>
+<circle cx="431.42857142857144" cy="489.08880470688587" r="5" fill="#b6471f"><title>Scope search, 1600 lets, 102.2500</title></circle>
+<circle cx="572.0" cy="426.92093807634126" r="5" fill="#b6471f"><title>Scope search, 6400 lets, 426.5000</title></circle>
+<path d="M265 389h24" stroke="#007565" stroke-width="4"/>
+<text x="296" y="394" text-anchor="start" >Cached search</text>
+<polyline points="80.00,558.78 220.57,560.94 361.14,555.72 431.43,551.06 572.00,565.31" stroke="#007565" stroke-width="3" fill="none"/>
+<circle cx="80.0" cy="558.7752444893879" r="5" fill="#007565"><title>Cached search, 50 lets, 20.6250</title></circle>
+<circle cx="220.57142857142858" cy="560.9386254205612" r="5" fill="#007565"><title>Cached search, 200 lets, 19.6250</title></circle>
+<circle cx="361.14285714285717" cy="555.7193176563197" r="5" fill="#007565"><title>Cached search, 800 lets, 22.1250</title></circle>
+<circle cx="431.42857142857144" cy="551.0593555828605" r="5" fill="#007565"><title>Cached search, 1600 lets, 24.6250</title></circle>
+<circle cx="572.0" cy="565.3097611830484" r="5" fill="#007565"><title>Cached search, 6400 lets, 17.7500</title></circle>
+</g></svg>
