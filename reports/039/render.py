@@ -10,13 +10,19 @@ page = (here/'article.html').read_text()
 fmt = HtmlFormatter(nowrap=True)
 page = page.replace('STYLE',fmt.get_style_defs('.listing'))
 for repo, lang, rev, path, start, end in [
-    ('rs','rust','864de968071109d9cd0d74c88d58735cbfc22a5f','examples/anderson_trees.rs',71,78),
-    ('ml','ocaml','2c574b5f25ecba56118c18b481acaf2cc2c82a0b','bench/anderson/trees/main.ml',19,25)]:
+    ('rs','rust','809ba7d83c3e25036e39c90ead0a293b8f4919ac','examples/anderson_trees.rs',71,78),
+    ('ml','ocaml','22b1b9f15b5eef840b8cdbba7bbc9c9d6b96dbf5','bench/anderson/trees/main.ml',19,25)]:
     root = 'https://github.com/Adapton/adapton-'+repo+'/blob/'+rev+'/'
+    checkout = sys.argv[1 if repo=='rs' else 2]
+    for study in ['trees','blocks']:
+        for plot in ['speedup','crossover']:
+            image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/'+study+'/'+plot+'.png'])
+            (here/f'{repo}-{study}-{plot}.png').write_bytes(image)
     code = subprocess.check_output(['git','-C',sys.argv[1 if repo=='rs' else 2],'show',rev+':'+path],text=True)
     lines = '\n'.join(code.splitlines()[start-1:end])
     link = f'<a href="{root}{path}#L{start}-L{end}">adapton-{repo} · {rev[:7]}</a>'
     page = page.replace('CODE_'+repo,link+'<pre class="listing">'+highlight(lines,get_lexer_by_name(lang),fmt)+'</pre>')
+    page = page.replace('SRC_'+repo,root)
     page = page.replace('ROOT_'+repo,root+'docs/anderson/')
 import re
 def heading(m):
