@@ -27,6 +27,11 @@ python3 tools/check_figures.py _site
 python3 -m http.server --directory _site
 ```
 
+To review a pull request without building locally, open the **Reports** run
+in GitHub Actions, download the **report-preview** artifact and extract the ZIP.
+Open `figures/index.html` to compare images, or browse the PNGs in the same
+folder. The preview expires after 14 days.
+
 Open `/figures/` for the index and `/sitemap.xml` for the image sitemap.
 Pull requests render and check the images. Only main can deploy to Pages.
 
