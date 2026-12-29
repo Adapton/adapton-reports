@@ -3,6 +3,7 @@ from collections import defaultdict
 import struct
 from html import escape, unescape
 from html.parser import HTMLParser
+from key_figures import highlights, select
 from pathlib import Path
 import json
 import re
@@ -262,8 +263,10 @@ def article(entry, out):
     quote += entry["after"]
     if not quote:
         quote = "<p>This figure stands alone on a page without surrounding paragraphs.</p>"
-    return f"""<article id="fig-{n}-{k}">
-<h3><a href="#fig-{n}-{k}">Figure {int(n)}.{k}</a> {escape(entry['caption'])}</h3>
+    anchor = entry.get("key", f"fig-{n}-{k}")
+    alias = f' id="fig-{n}-{k}"' if "key" in entry else ""
+    return f"""<article id="{anchor}">
+<h3{alias}><a href="#{anchor}">Figure {int(n)}.{k}</a> {escape(entry['caption'])}</h3>
 <p class="path">{escape(path)}</p>
 <div class="pair">{pictures}</div>
 <div class="source">From Report {n}</div>
@@ -275,6 +278,7 @@ def article(entry, out):
 
 def write_index(root, entries):
     out = root / "figures"
+    sections = select(entries)
     groups = defaultdict(list)
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     ET.register_namespace("image", IMAGE)
@@ -306,6 +310,7 @@ def write_index(root, entries):
 <p>{len(entries)} figures from {len(groups)} reports. Each pair shows the same figure as a vector and a bitmap.
 The excerpts come from the paragraphs before and after each figure.</p>
 <nav aria-label="Jump to report">{nav}</nav></header>
+{highlights(sections)}
 {chr(10).join(body)}
 </main></body></html>""")
     (out / "manifest.json").write_text(json.dumps(entries, ensure_ascii=False, indent=2))

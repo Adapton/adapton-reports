@@ -44,6 +44,22 @@ view. See `variant` for grouping related charts. Each group quotes the text
 around its first view, with a short rule marking the figure's position.
 Keep generated images and the manifest in `_site`.
 
+### Updating the illustrated overview
+
+Edit [the selections and text](tools/key_figures.json). The first section
+introduces the graph. The next five also appear at the top of the List of
+Figures. Use a source filename, author-supplied SVG ID or unique alt text to
+identify an illustration within its report. Keep its public `id` stable.
+Missing or ambiguous matches and stale excerpts stop the build.
+
+After rendering, run `python3 tools/test_key_figures.py _site`. To refresh
+[the overview](https://adapton.org/overview/), use a clean checkout of
+`Adapton/adapton-homepage` on a branch based on `gh-pages`. Run
+`python3 tools/export_overview.py _site ../adapton-homepage` with that path.
+Review the generated `overview/` directory and `sitemap.xml` there and open
+a homepage PR. Publish any new report anchors before the homepage links to
+them. The exported page includes local PNG and SVG copies, so it works offline.
+
 ## Reproducing the experiments
 
 Start with the report’s experimental setup and the scripts and data in its study directory. Use the revisions recorded for that study when rerunning benchmarks. For studies imported from [adapton-consensus](https://github.com/Adapton/adapton-consensus), use the original driver and oracle paths in a matching checkout. Publishing the checked-in pages requires only Python.
