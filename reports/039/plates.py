@@ -23,7 +23,7 @@ plates = {
 
 def illustrate(number, body):
     title, intro, alt, caption = plates[number]
-    model = (here/'explorer.html').read_text().replace('EXPLORER_TITLE',title).replace('EXPLORER_LEAD',intro)
+    model = (here/'explorer.inc').read_text().replace('EXPLORER_TITLE',title).replace('EXPLORER_LEAD',intro)
     body = body.replace('</nav>', '<a href="#explorer">Explore</a><a href="#artwork">Artwork</a></nav>',1)
     body = body.replace('<h2 id="sources">',model+'<h2 id="sources">',1)
     return body + f"""
