@@ -266,5 +266,17 @@ for number, html in pages.items():
     html = html.replace('LEGACY_LINKS','<details><summary>Links to sections that moved</summary><nav>'+' '.join(links)+'</nav></details>')
     html = html.replace('ROUTE_OLD_LINKS',(route if number=='039' else '')+'\n'+reveal)
     html = annotate(html)
+    if number == '040':
+        html = html.replace('<figure><a href="art.webp">', '<figure id="fork-art"><a href="art.webp">')
+        html = html.replace('</style>', 'caption{text-align:left;padding:1em 0 .5em;font:16px/1.5 system-ui,sans-serif}</style>', 1)
+        # Number after inserting the appendix and explorer, in reading order.
+        for tag, caption, label in [('figure','figcaption','Figure'), ('table','caption','Table')]:
+            ids = re.findall(fr'<{tag} id="([^"]+)">', html)
+            assert len(ids) == html.count('<'+tag) == html.count('<'+caption+'>')
+            items = iter(enumerate(ids, 1))
+            def prefix(match):
+                index, key = next(items)
+                return f'<{caption}><a href="#{key}"><b>{label} {int(number)}.{index}</b></a> · '
+            html = re.sub(fr'<{caption}>', prefix, html)
     html = re.sub(r'<(h[234]) id="([-a-z0-9]+)">(.*?)</\1>',heading,html)
     (here.parent/number/'index.html').write_text(html)

@@ -24,6 +24,9 @@ plates = {
 def illustrate(number, body):
     title, intro, alt, caption = plates[number]
     model = (here/'explorer.inc').read_text().replace('EXPLORER_TITLE',title).replace('EXPLORER_LEAD',intro)
+    if number == '040':
+        model = model.replace('<div class="grove">', '<figure id="fork-model"><div class="grove">')
+        model = model.replace('<small>', '<figcaption>').replace('</small>', '</figcaption></figure>')
     body = body.replace("EXPLORER_MODEL",model.replace("<h2 ", "<h3 ").replace("</h2>", "</h3>"))
     return body + f"""
 <h3 id="artwork">Artwork</h3>

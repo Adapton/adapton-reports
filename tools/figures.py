@@ -167,6 +167,9 @@ def collect(root, series):
         folder = root / n
         number = 0
         for page in sorted(folder.glob("*.html"), key=lambda p: (p.name != "index.html", p.name)):
+            if n == "040" and page.name == "article.html":
+                # The source fragment is embedded in the finished article.
+                continue
             source = page.read_text()
             if "<svg" not in source and ".svg" not in source:
                 continue
@@ -202,6 +205,10 @@ def collect(root, series):
                                  caption=caption, path=path, views=[],
                                  before=excerpt(doc.paragraphs[:at], True),
                                  after=excerpt(doc.paragraphs[at:], False))
+                    # The report counts raster plots too. Preserve the SVG asset
+                    # numbers and permalinks, but show the report's own label.
+                    if re.match(rf"^Figure {int(n)}[.]\d+ · ", caption):
+                        entry["label"], entry["caption"] = caption.split(" · ", 1)
                     entries.append(entry)
                     if family:
                         groups[family] = entry
@@ -265,8 +272,9 @@ def article(entry, out):
         quote = "<p>This figure stands alone on a page without surrounding paragraphs.</p>"
     anchor = entry.get("key", f"fig-{n}-{k}")
     alias = f' id="fig-{n}-{k}"' if "key" in entry else ""
+    title = entry.get("label", f"Figure {int(n)}.{k}")
     return f"""<article id="{anchor}">
-<h3{alias}><a href="#{anchor}">Figure {int(n)}.{k}</a> {escape(entry['caption'])}</h3>
+<h3{alias}><a href="#{anchor}">{escape(title)}</a> {escape(entry['caption'])}</h3>
 <p class="path">{escape(path)}</p>
 <div class="pair">{pictures}</div>
 <div class="source">From Report {n}</div>
