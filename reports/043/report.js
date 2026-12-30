@@ -30,3 +30,41 @@ function show(i) {
 }
 steps.forEach((button, i) => button.onclick = () => show(i))
 show(0)
+
+const bar = document.querySelector('.listing-options')
+const filters = [...bar.querySelectorAll('input')]
+const listings = [...document.querySelectorAll('.listings')]
+function applyFilters() {
+  const enabled = new Set(filters.filter(f => f.checked).map(f => f.value))
+  for (const group of listings) {
+    for (const panel of group.children) {
+      panel.hidden = !enabled.has(panel.dataset.listing)
+    }
+    group.classList.toggle('single', enabled.size === 1)
+    group.classList.toggle('empty', enabled.size === 0)
+  }
+}
+function changeListings() {
+  // Keep the current passage in view when earlier listings change height.
+  const edge = bar.getBoundingClientRect().bottom
+  const anchor = [...document.querySelectorAll('#translations > :not(.listing-options), details .listings')]
+    .find(el => el.getBoundingClientRect().bottom > edge)
+  const before = anchor?.getBoundingClientRect().top
+  applyFilters()
+  if (anchor && anchor.getClientRects().length) {
+    window.scrollBy(0, anchor.getBoundingClientRect().top - before)
+  }
+}
+bar.addEventListener('change', changeListings)
+bar.querySelector('button').onclick = () => {
+  for (const filter of filters) filter.checked = true
+  changeListings()
+}
+bar.hidden = false
+applyFilters()
+window.addEventListener('pageshow', applyFilters)
+function measureBar() {
+  bar.parentElement.style.setProperty('--bar', bar.offsetHeight + 'px')
+}
+measureBar()
+new ResizeObserver(measureBar).observe(bar)
