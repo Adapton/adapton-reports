@@ -17,7 +17,9 @@ sys.path.insert(0, str(here.parent/"040"))
 import speedups, sequence
 template = template.replace("</style>",(here/"explorer.css").read_text()+"</style>").replace("</script>",(here/"explorer.js").read_text()+"</script>")
 def article(number):
-    title = next(r['title'] for r in series if r['n']==int(number))
+    entry = next(r for r in series if r['n']==int(number))
+    title = entry['title']
+    status = 'WORK IN PROGRESS · ' if entry.get('wip') else ''
     body = (here.parent/number/'article.html').read_text()
     style = ''
     checkouts = {"rs":sys.argv[1],"ml":sys.argv[2]}
@@ -29,7 +31,7 @@ def article(number):
         style = (sessions.study/'session.css').read_text()
     body = illustrate(number,body)
     return (template.replace("</style>", style+"</style>").replace('PAGE_NUMBER',number)
-            .replace('PAGE_TITLE',title).replace('ARTICLE_BODY',body))
+            .replace('PAGE_STATUS',status).replace('PAGE_TITLE',title).replace('ARTICLE_BODY',body))
 
 separator = '<!-- end report -->'
 page = separator.join(map(article,numbers))

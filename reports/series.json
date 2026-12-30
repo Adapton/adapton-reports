@@ -342,7 +342,6 @@
   },
   {
     "n": 40,
-    "wip": true,
     "title": "How do PSAC++ and Adapton find work to skip?",
     "subtitle": "Two ways to repair a computation on one worker",
     "date": "2026-12-30",
