@@ -366,5 +366,14 @@
     "date": "2026-12-30",
     "kind": "Benchmark study",
     "blurb": "An editor can delay both publication and repair. See when repeated writes to a block save enough work to pay for a private copy."
+  },
+  {
+    "n": 43,
+    "wip": true,
+    "title": "Adapton Recipe Versus Other Engines",
+    "subtitle": "From Jane Street Incremental to Standing in OCaml and Rust",
+    "date": "2026-12-30",
+    "kind": "API guide",
+    "blurb": "A price changes before the screen refreshes. Translate maps, dynamic choices and observers into both languages, then step through a batch to see which price a reader can see."
   }
 ]

@@ -30,7 +30,7 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if 39 <= number <= 42:
+    if 39 <= number <= 43:
         return (f'<img src="{number:03d}/art.webp" alt="" width="1536" height="1024" '
                 'style="display:block;width:100%;height:auto;border-radius:6px">')
     elif number==38:
