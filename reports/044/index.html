@@ -5,18 +5,41 @@
 :root{color-scheme:light dark;--bg:#faf9f3;--ink:#192f36;--muted:#50666b;--a:#6b409c;--b:#006d60;--c:#a4491e;--line:#c6d3cd;--panel:#eef2eb}
 @media(prefers-color-scheme:dark){:root{--bg:#121e24;--ink:#eef4ed;--muted:#b3c4ca;--a:#d2afff;--b:#65ddc3;--c:#ffae72;--line:#42565c;--panel:#1c3035}}
 *{box-sizing:border-box}body{max-width:1040px;margin:auto;padding:24px clamp(15px,4vw,50px) 90px;background:var(--bg);color:var(--ink);font:17px/1.58 system-ui}p{max-width:77ch}a{color:var(--b)}nav,small,aside,summary{color:var(--muted);font-size:.9rem}nav,.controls,h2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{justify-content:space-between}header{padding:42px 0 8px}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.12}h1{font-size:clamp(44px,7vw,76px);margin:12px 0}header p{font:1.4rem/1.45 Georgia;max-width:66ch}h2{margin-top:2em;font-size:2rem;border-top:1px solid var(--line);padding-top:18px;scroll-margin:14px}h2 a{text-decoration:none;font:18px system-ui}button,select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:14px system-ui;padding:7px;cursor:pointer}button:hover,button:focus,select:focus{border-color:var(--b)}.panel{padding:clamp(10px,2vw,24px);background:var(--panel);border-radius:12px;margin:20px 0}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.93rem}td,th{padding:10px 7px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}td small{display:block;font-size:.77rem;white-space:nowrap}th{font-size:.86rem}label,output{font-size:.9rem}input{width:100%;accent-color:var(--b)}canvas{display:block;width:100%;height:245px;cursor:crosshair}.mrope,b{color:var(--b)}.level{color:var(--a)}.ceal{color:var(--c)}.fresh{color:var(--ink)}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.86rem;font-weight:650}pre{overflow:auto;font:14px/1.6 monospace;background:var(--panel);padding:16px;border-radius:8px}aside{border-left:3px solid var(--a);padding-left:14px}summary{cursor:pointer}strong{font-weight:650}.tag{color:var(--a);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase}
-</style>
+.ratio{display:inline-grid;vertical-align:middle;text-align:center;font-weight:650;color:var(--b);margin:0 8px}.ratio span:first-child{border-bottom:1.5px solid}.filtertable{min-width:590px}.filtertable td{white-space:nowrap}.filtertable th:first-child{min-width:128px}.table{max-width:100%}#fplot{height:275px}.panel summary{font-weight:600}h2{overflow-wrap:anywhere}</style>
 <nav><a href="../">← Adapton reports</a><span>044 · Work in progress · 30 December 2026</span></nav>
 <header><span class="tag">Revisiting CEAL &nbsp; / &nbsp; Benchmark study</span>
 <h1>Mropes versus level trees</h1>
-<p>Prepend a number and ask for the sum. How much of the previous calculation survives?</p></header>
+<p>Prepend a number. How much work survives when we ask for a sum or a filtered sequence?</p><nav><a href="#filter">Filter</a><a href="#chunking">Chunking and crossover</a><a href="#results">Original sum</a><a href="#sources">Code and data</a></nav></header>
 <main>
 <h2 id="abstract">Abstract</h2>
-<p>We revisited Mike Rainey and Matthew Hammer’s mrope with the original CEAL compiler and a new Adapton port in Rust. In the Rust comparison, the level tree ran fewer computations after edits but took longer to build. A flat vector finished the entire experiment sooner than any incremental client. The clearest difference between the trees appears in the occasional expensive edit.</p>
+<p>We revisited Mike Rainey and Matthew Hammer’s mrope with the original CEAL compiler and a new Adapton port in Rust. In the Rust comparison, the level tree ran fewer computations after edits but took longer to build. Fresh Rust won the short sessions. Grouping elements into chunks let Adapton recover its startup costs in longer sessions, especially for filter. CEAL’s separate balancing pass revisited almost the entire filtered tree on an early edit.</p>
 <h2 id="question">What changes when the tree changes?</h2>
 <p>Both trees store values at leaves. An mrope tracks length and depth. Repeated insertions extend its left spine until a subtree exceeds its depth limit. Restoring balance can change how old values are grouped. A level tree uses the levels of stable symbols to decide where to split. A new first element can leave much of the old grouping intact.</p>
 <p>We hold the mrope algorithm close to the historical source while moving from CEAL to Adapton. Then we hold Adapton’s sum code fixed while changing how it gets its tree. The first comparison includes language, compiler and runtime differences. The second includes the cost of the level tree’s list conversion.</p>
-<h2 id="results">The cost of keeping a sum current</h2>
+<h2 id="filter">Filter changes the question</h2>
+<p>Mike Rainey’s <a href="https://github.com/matthewhammer/ceal/blob/cc67ef1ad336649b2362c39faaccdd08ba59d728/src/apps/mrope_filter/mrope_filter.c">filter</a> keeps values greater than 20 in their original order. For seed 12345 at 10,000 leaves, 9,779 values survive. The first two prepends both pass. The output grows to 9,780 and then 9,781. The answer changes by the same amount each time, yet the cost of maintaining it changes dramatically.</p>
+<div class="table"><table><thead><tr><th>CEAL · seed 12345</th><th>Output length</th><th>Filter calls</th><th>Balance calls</th></tr></thead>
+<tbody><tr><th>Initial build</th><td>9,779</td><td>19,999</td><td>19,557</td></tr><tr><th>Prepend once</th><td>9,780</td><td>4</td><td>13</td></tr><tr><th>Prepend twice</th><td>9,781</td><td>4</td><td>19,546</td></tr></tbody></table></div>
+<p>The filter itself stays local. On the second edit the separate bottom-up balancing pass enters almost as many nodes as it did on startup. These are <a href="entries.csv">function entries in generated C</a> from a separate run. They locate the extra work, but do not isolate the trigger or the time in each pass.</p>
+<p>The Rust mrope port applies the same depth test while joining filtered children. It fuses two passes, so a timing difference here cannot be attributed to the runtime alone. Both Rust level trees keep the surviving input groups and collapse empty branches. All incremental clients maintain the entire ordered result and read its length. Fresh Rust shifts the input vector and builds a new filtered vector. Verification traverses each answer in a separate process and checks every value in sequence.</p>
+<h2 id="chunking">When does chunking pay off?</h2>
+<p>At 100,000 inputs, the K10 level tree took <strong>19.88 ms</strong> for filter through 512 edits, including construction. Fresh took <strong>73.75 ms</strong>. The median paired speedup was <strong>3.71×</strong> (3.04–4.63×). The median elapsed-time curve first held a lead from edit 88 through the last edit. Neither single-element Rust tree recovered its startup cost.</p>
+<p>Sum needed a longer history. K10 held a lead on the median curve from edit 747 through 2,048 and finished with a median paired speedup of <strong>1.24×</strong>. At the original horizon of 128 edits it was still behind. K7 finished with the lower median elapsed time. Taking the median of paired ratios can rank clients differently from comparing their median times.</p>
+<div class="panel">
+<div class="controls"><label>Workload <select id="fcase"><option value="filter100000">Filter · 100,000 · Rust</option><option value="sum100000">Sum · 100,000 · Rust</option><option value="filter10000">Filter · 10,000 · with CEAL</option><option value="filter5000">Filter · 5,000 · with CEAL</option><option value="filter1000">Filter · 1,000 · with CEAL</option></select></label>
+<label>Trial <select id="fseed"><option value="0">Median</option><option>12345</option><option>12346</option><option>12347</option></select></label></div>
+<p><span class="ratio"><span>Fresh session time</span><span>Client session time</span></span> includes startup. Above 1× means the client leads. The median uses ratios paired by seed.</p>
+<div class="table"><table class="filtertable"><thead><tr><th>Client</th><th>Startup<br>ms</th><th>Mean edit<br>µs</th><th>Session<br>ms</th><th>Speedup</th><th>First lead<br>edit</th><th>Sustained<br>edit</th></tr></thead><tbody id="ftable"></tbody></table></div>
+<p><small>Full sessions above. Each time column uses its own median. A dash means no strict lead. Sustained means ahead through the last measured edit. Crossings compare cumulative times for the selected trial or the pointwise median.</small></p>
+<label>Compare Fresh with <select id="fclient"></select></label>
+<p class="legend"><span>— Fresh Rust</span><span class="level" id="flabel"></span></p>
+<canvas id="fplot" role="img" aria-label="Cumulative elapsed milliseconds including startup. Use the slider for exact times."></canvas>
+<label for="fedit">Completed edits · <output id="fwhich"></output></label><input id="fedit" type="range" min="0" max="512" value="88">
+<div aria-live="polite" id="fdetail"></div>
+</div>
+<p>In the historical mrope a leaf holds one value. There is no chunk-size switch. The original Rust clients also used single elements. The new Rust client uses <code>chunk_input</code> to cut before symbols at whole level K or higher, then builds a level tree over the chunk heads. K4, K7 and K10 target approximately 16, 128 and 1,024 elements per group. Actual lengths vary. Prepending copies the first group unless its old head is a boundary. Each changed group is filtered or summed locally.</p>
+<p>For the three-way comparison we ran 16 edits at 1,000, 5,000 and 10,000 leaves. Fresh had the lowest median session time in each. CEAL’s repeated balancing cost led us to limit the larger sweep to Rust. The 100,000-element filter sweep includes both unchunked clients and three chunk sizes. The long sum sweep compares just those chunk sizes with Fresh. These runs use the same three value seeds and machine as the original study. We measured CEAL first and rotated Rust client order by seed. Each trial used a separate process pinned to CPU 2. Variation across these short runs limits conclusions about widths.</p>
+<h2 id="results">Sum without chunking</h2>
 <p>At 100,000 elements the level tree averaged <strong>35.0 µs per insertion and demand</strong> in the median replay, compared with 42.1 µs for the Rust mrope and 75.3 µs for CEAL. Its initial construction cost 1,291 ms. Even the fastest incremental session took far longer than Fresh over these 128 edits.</p>
 <div class="panel">
 <div class="controls"><label>Initial leaves <select id="size"><option>10000</option><option>50000</option><option selected>100000</option></select></label>
@@ -43,12 +66,12 @@
 <p>Debian 13 x86-64 guest, AMD EPYC 9V74, CPU 2 affinity, GCC 14.2 at -O2 and rustc 1.101.0 in Cargo release mode. Power profile, governor and other host activity were uncontrolled. The clients ran sequentially in separate processes, rotating start order with seed. Timing excludes process launch, engine initialization, checks and output. Each seed has one trial per size per sweep. The headline uses the second sweep after rebuilding CEAL from a clean checkout. The earlier paired sweep overlapped compiler work. Both sweeps are available above. The <a href="rust-first.json">preliminary Rust-only run</a> predates the paired comparison.</p>
 <p>We used OCaml 4.05 bytecode, repaired CIL format-string handling and linked a static runtime archive without debug and analytic instrumentation. We supplied minimal declarations to the old parser, allocated the split result to avoid returning a stack address and exposed a scalar read. The historical <code>--ceal-hobble</code> option allows intermediate type diagnostics involving signedness and pointers versus integers. Agreement on these inputs leaves other workloads unverified. Adapton counts come from separate Performance runs. Timing runs use Timing mode.</p></details>
 <h2 id="discussion">Where the evidence is strongest</h2>
-<p>The Rust level tree had the lowest median edit cost among incremental clients at each tested size in the clean replay. The two mropes change order across sweeps. For example, at 100,000 leaves the Rust port finished the first paired session sooner by median, while CEAL finished the replay sooner. The variation is too large to rank the engines. Fresh led every measured cumulative prefix, including startup.</p>
-<p>For a sum alone, an editor could add the new value to a running total. We deliberately use a full reduction to study reuse. The next tests should count rebuilt nodes directly, vary the insertion position and measure retained memory before extending the comparison to filter and quicksort.</p>
+<p>The Rust level tree had the lowest median edit cost among incremental clients at each tested size in the clean replay. The two mropes change order across sweeps. For example, at 100,000 leaves the Rust port finished the first paired session sooner by median, while CEAL finished the replay sooner. The variation is too large to rank the engines. In the original unchunked sum experiment, Fresh led every measured cumulative prefix, including startup.</p>
+<p>For a sum alone, an editor could add the new value to a running total. We deliberately use a full reduction to study reuse. The filter comparison asks for an ordered sequence, which makes materialization part of the Fresh baseline. Repeated front insertions also make the flat vector shift its contents. A deque, a specialized running sum or a client that only counts matches would answer different performance questions.</p>
 <h2 id="related">Related work</h2>
 <p>The <a href="https://matthewhammer.org/pldi09/">original CEAL paper</a> explains how the compiler turns C-based self-adjusting programs into C and runtime calls. <a href="../027/">Report 027</a> examines chunked sorting with partial demand. Here every observation asks for the entire scalar answer.</p>
 <h2 id="conclusion">Conclusion</h2>
-<p>Keeping more of the reduction intact helped the level tree after insertion. Building that representation took longer than the observed savings could repay. A longer edit history and workloads with more expensive leaf operations will test how far this result extends.</p>
+<p>The unchunked trees struggled to recover their construction costs. With chunks, the level tree beat the flat vector over longer histories for both workloads. The strongest result is for a filter whose output stays available as a tree. A consumer that exports every element after each edit would require a separate experiment.</p>
 <h2 id="sources">Appendix · Follow an insertion</h2>
 <p><a href="runs.json">Replay data</a> · <a href="paired-first.json">First paired data</a> · <a href="https://github.com/Adapton/adapton-rs/tree/4895d77a84f9115826dde110dae16e13ae75a523/adapton-bench/ceal44">CEAL build and replay instructions</a> · <a href="https://github.com/Adapton/adapton-rs/blob/4895d77a84f9115826dde110dae16e13ae75a523/adapton-bench/replay44.py">Paired driver</a></p>
 <p><a href="https://github.com/matthewhammer/ceal/blob/cc67ef1ad336649b2362c39faaccdd08ba59d728/src/apps/common/mrope_reduce.h">Rainey’s CEAL reduction</a></p>
@@ -72,4 +95,22 @@ memo(Symbol::text("sum"), sum, root)</pre>
     level_tree::reduce(t, &amp;0, |_, v| *v, |_, a, b| a + b)
 }</pre>
 <aside>Only the level tree takes the conversion step. Both trees reach this sum with a cell pointing at their root.</aside>
-</main><script src="explore.js"></script></html>
+<h2 id="filter-source">Appendix · Filter and chunking</h2>
+<p><a href="https://github.com/Adapton/adapton-rs/tree/24a890015cfadc62c743266915574ac4a3eb86a2/adapton-bench/ceal44">Build and replay</a> · <a href="https://github.com/Adapton/adapton-rs/blob/24a890015cfadc62c743266915574ac4a3eb86a2/adapton-bench/src/bin/filter44.rs">Rust clients</a> · Raw samples by seed <a href="filter-12345.json">12345</a>, <a href="filter-12346.json">12346</a>, <a href="filter-12347.json">12347</a></p>
+<p><a href="https://github.com/matthewhammer/ceal/blob/cc67ef1ad336649b2362c39faaccdd08ba59d728/src/apps/common/mrope_filter.h">CEAL filter</a></p>
+<pre><b>mrope_nbfilter</b>(m, p, c, d);
+<b>mrope_cbal_bu</b>(d);</pre>
+<aside>The second pass reads the tree produced by the first. The diagnostic counts calls to their generated incremental functions, excluding other runtime work.</aside>
+<p>Rust mrope</p>
+<pre>level_tree::reduce(t, &amp;Out(None), keep,
+    |_, a, b| <b>join</b>(a, b).balance(2))</pre>
+<aside>Each join removes empty children and checks the depth bound. A split preserves already balanced subtrees.</aside>
+<p>Rust level tree with chunks</p>
+<pre>level_tree::reduce(
+    t,
+    &amp;Out(None),
+    |_, xs| Out::leaf(xs.iter().map(|v| v.1).<b>filter</b>(|x| *x &gt; 20).collect()),
+    |_, a, b| join(a, b),
+)</pre>
+<aside>One leaf produces a vector of survivors. The parent holds references to the children, so no concatenation copies the surviving elements.</aside>
+</main><script src="explore.js"></script><script src="filter.js"></script></html>

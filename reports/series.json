@@ -382,6 +382,6 @@
     "subtitle": "Revisiting CEAL with Adapton in Rust",
     "date": "2026-12-30",
     "kind": "Benchmark study",
-    "blurb": "How much work does a front insertion disturb? Follow the same sum through CEAL’s mrope, an Adapton port and a level tree. Compare the first answer with the cost of keeping it current."
+    "blurb": "When does chunking pay off? Compare sum and filter after front insertions, trace a costly balancing pass in CEAL and find the edit where a Rust level tree overtakes Fresh."
   }
 ]
