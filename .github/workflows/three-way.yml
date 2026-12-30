@@ -1,0 +1,20 @@
+name: Report 043 three-way checks
+on:
+  push:
+    branches: [report-043-jsi-source]
+    paths: ['reports/043/quote*', 'reports/043/check.sh', '.github/workflows/three-way.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.2.1
+      - run: opam install -y incremental.v0.17.0 --jobs=4
+      - run: opam exec -- bash reports/043/check.sh
