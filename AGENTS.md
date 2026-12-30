@@ -4,6 +4,14 @@ Read the [experiment guide](https://github.com/Adapton/adapton-consensus/blob/ma
 
 For performance studies, follow [Writing a performance report](PERFORMANCE-REPORTS.md) when drafting or revising the narrative, experiment tour and evidence.
 
+## Modes and comparison labels
+
+Use the [report terminology](TERMINOLOGY.md). **Demanded** is the demand-driven (DD) API. **Standing** retains an observation across edits. Fresh is the recomputation baseline. Identify the output, the observation schedule and the publication boundary independently. Keep Group and Region under Standing in the Anderson studies.
+
+In the Anderson Adapton drivers, `direct` means **Demanded**. Keep raw identifiers stable for replay. Check the port before interpreting them. Describe PSAC++ with its own operations and identify our editor policies separately. Preserve local meanings in earlier reports.
+
+Put a prominent stacked time fraction beside each ratio comparison and inside new standalone speedup plots. Name the baseline, explain 1× and say whether startup counts. Use elapsed time and units for cumulative plots. Check the [comparison guide](PERFORMANCE-REPORTS.md#making-comparisons-visible) before publishing figures, tables or PR summaries.
+
 ## Report section links
 
 Give every report section and subsection a stable, page-unique fragment ID, a visible `#` permalink and a keyboard-accessible `copy link` chip beside the heading. Include appendices, Artwork and other back matter. Preserve existing fragments when revising a report. See [Report 037’s Artwork section](reports/037/index.html#artwork) and its [renderer](reports/037/render.py) and [controls](reports/037/controls.html).

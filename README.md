@@ -4,11 +4,17 @@
 
 This repository publishes the Adapton report series. Reports compare implementation choices and measure their costs. The [consensus process](https://github.com/Adapton/adapton-consensus/blob/main/WORKFLOW.md) checks whether the ports produce the agreed outputs and computation histories. Timing results do not determine adoption.
 
+## Reading comparisons
+
+**Demanded** is Adapton’s demand-driven (DD) API. Force a result when needed. **Standing** keeps an observation registered across edits. Fresh measures recomputation. See the [terminology guide](TERMINOLOGY.md) for raw driver labels and the [same repairs compared with two baselines](https://adapton.github.io/adapton-reports/041/#next).
+
+[Botanical artwork gallery](https://adapton.org/art/) · [Anderson studies and rebuild instructions](reports/039/README.md)
+
 ## Publishing
 
 Follow [Writing a performance report](PERFORMANCE-REPORTS.md) for the report structure and pre-publication checklist.
 
-Edit a report under `reports/NNN/` and its generator if present. Add new reports to [the series index](reports/series.json). A report uses its first SVG as the index thumbnail. Keep the blurb under 51 words.
+Edit a report under `reports/NNN/` and its generator if present. Add new reports to [the series index](reports/series.json). Choose the index illustration in [report_thumbnails.py](tools/report_thumbnails.py). Keep the blurb under 51 words.
 
 ### Building the site and List of Figures
 

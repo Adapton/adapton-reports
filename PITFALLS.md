@@ -2,6 +2,10 @@
 
 Use these counterexamples when porting [optimizations](OPTIMIZATIONS.md). For each proposed shortcut, identify what a caller can observe, then test that observation after an edit.
 
+## Coalescing writes across an observation
+
+Start with a byte equal to 3. Write 9, read the answer, restore 3 and read again. A buffer that keeps only the final assignment across both reads loses the first observation. Test the same writes with only the final read as a separate history. Check every requested output against Fresh. Preserve the observation boundaries for both [Demanded and Standing](TERMINOLOGY.md) and record which writes the editor publishes. See [Report 042](https://adapton.github.io/adapton-reports/042/#batching).
+
 ## Treating cutoff equality as permission to return an old value
 
 A cutoff decides whether a particular dependency needs more work. Returning an earlier result to every caller makes a stronger claim. The caller can distinguish values that the cutoff considers equal.

@@ -8,6 +8,8 @@ Follow a workload name for its measurements. Grades apply to a particular implem
 
 **Family** means a paper evaluates the operation or algorithm in some form. **Related** means a different workload or a shared technique. **Open** means we have yet to verify a paper match. The links do not imply identical edit sequences, data structures, or reproduced speedups.
 
+When comparing results, record the [Adapton mode](TERMINOLOGY.md), observed outputs, read schedule and baseline. A grade for one root does not automatically extend to a second view. The Anderson studies separate [workload coverage](https://adapton.github.io/adapton-reports/039/#coverage), [one-worker comparison](https://adapton.github.io/adapton-reports/040/), [Demanded and Standing](https://adapton.github.io/adapton-reports/041/) and [batch publication](https://adapton.github.io/adapton-reports/042/).
+
 <!-- inventory -->
 
 ### Sorting

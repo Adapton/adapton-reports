@@ -63,6 +63,34 @@ Give each benchmark an appendix subsection. Show syntax-highlighted code and mar
 - Identify the numerator and denominator for every ratio. Distinguish speedup over Fresh from a win over an incremental peer. Report first and sustained strict leads through a named horizon and say explicitly when neither occurs. For cumulative medians sum each run before taking medians. Include typical individual repair costs separately. Never infer cumulative time from a median edit.
 - Attach a polish rating to the particular workload, implementation, demand and baseline that earned it. A short agreement fixture does not inherit a rating from another client with a similar name.
 
+## Making comparisons visible
+
+Define [Demanded and Standing](TERMINOLOGY.md) before comparing them. Name the actual policy on each curve. Separate the mode from the number of results, how often the caller requests them and how many assignments precede an observation.
+
+**Put a stacked fraction where the reader sees the comparison.** Use readable words above and below the bar. Include it above the relevant table or figure and in new standalone ratio plots so a PR image is self-contained. Repeat it when the baseline changes. Give an accessible text equivalent. See [Report 041](https://adapton.github.io/adapton-reports/041/#next) and its [fraction renderer](reports/039/comparisons.py).
+
+| Question | Numerator | Denominator |
+|---|---|---|
+| How much does repair save over recomputation? | Fresh recomputation time | Named policy’s repair time |
+| What does this Standing policy add over DD? | Demanded repair time | Named Standing policy’s repair time |
+| What does buffering save? | Region repair time with publication on every write | API repair time with one publication per touched block |
+| How close is the API to hand buffering? | Hand-buffered repair time | API repair time |
+
+Above 1× favors the denominator. Below 1× favors the numerator. At 1× the times match. For example, a 0.18× gain over Demanded means Demanded takes about 18% of the other policy’s time. That policy may still beat Fresh. Show both baselines on matched trials when both questions matter.
+
+- **Speedup** plots vary input size. Fix the edit and observation contract within a curve. Label chunk widths and units. For the Anderson repair plots, sum elapsed time over the same repairs in each trial, exclude initial construction, divide within each pair and report the median of those ratios. Keep the range available. Explain any different estimator.
+- **Cross-over** plots vary completed edits or batches. Show cumulative elapsed time from initial demand, including setup. Lower is faster. Give the first strict lead and the first lead sustained through the stated horizon. Show when neither occurs. Distinguish a cold build, a primed build and a session charged for priming.
+- **Tuning** can yield two useful widths. Report the width minimizing total elapsed time through a named horizon and the width reaching the earliest sustained cross-over against Fresh. Preserve ties, the tested range and cases with no crossing.
+- **Across implementations**, show absolute time alongside speedup relative to each implementation’s own Fresh. A larger speedup can accompany a slower repair. Keep ratios separate from paired values in tables. Use distinct columns for two durations or two crossing points.
+
+Record power source, selected profile, CPU affinity, governor and energy preference where available. Keep original runs alongside replays. A profile change between sessions with different load does not isolate a power effect. Collect execution counts and history separately from timings. Explain work outside the counters.
+
+## Illustrations and explorers
+
+Show the mechanism behind a result. Let readers follow an edit, identify shared work and inspect the answer. A small interactive model can use sums to make a fingerprint example checkable by hand. Label the simplification and distinguish it from a recorded trace. Provide a text explanation, keyboard controls, readable mobile layout and reduced-motion behavior.
+
+Use stylized botanical illustrations where they help explain dependencies at different scales. Link the full illustration from an Artwork section, credit its provenance and explain the analogy. Keep the [artwork archive](https://adapton.org/art/) curated for stylized work. Ordinary diagrams, plots and explorer screenshots belong in the reports. See the [gallery maintenance notes](https://github.com/Adapton/adapton-homepage/blob/gh-pages/art/_README.md).
+
 ## Before publication
 
 Check every section and subsection in the rendered page, including appendices and Artwork. Each heading needs a unique, stable ID, a visible `#` link and a `copy link` chip. On phone and desktop widths, test the controls by keyboard as well as pointer. From a different fragment, copy a section link and open it in a fresh tab. Verify it lands at that heading and that copying left the original page in place.

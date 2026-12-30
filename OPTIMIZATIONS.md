@@ -46,6 +46,8 @@ The [integrated OCaml engine](https://github.com/Adapton/adapton-ml/blob/dd04fac
 
 ## When the graph shape is stable
 
+Use [Demanded and Standing](TERMINOLOGY.md) to describe the API before attributing a speedup to an optimization. In [Report 041](https://adapton.github.io/adapton-reports/041/#standing), compare Demanded with Group on the ordinary DCG, then compare Group with Region. The second step changes the graph representation and scheduling together. Report executed reductions separately from dependency scans, equality checks and publication costs.
+
 First check whether the client already builds the graph once. The OCaml
 scope loop does. The next costs to investigate are what crosses each
 boundary, how equality is checked, and how far an edit travels. These
