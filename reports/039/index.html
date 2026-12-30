@@ -85,17 +85,25 @@ p{max-width:72ch}button{cursor:pointer;background:white;border:1px solid #78948d
 aside{padding:1em;border-left:4px solid #c75a27;background:#f5ede0}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:.6em;border-bottom:1px solid #c7d1cd}th{color:#00685c}pre{font-size:14px;overflow:auto;background:#fff;padding:1em}
 .grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:1em;align-items:center}img{width:100%}figure{margin:1em 0}summary{cursor:pointer;color:#00685c}
 @media(max-width:680px){.grid{display:block}tr,td,th{display:block}td{border:none}th{background:#edf2ee}table{font-size:15px}}
+.grove{background:#031425;color:#e8fff7;border-radius:14px;overflow:hidden;font:16px/1.45 system-ui;margin:1em 0}
+.grove svg{display:block;width:100%;max-height:490px;background:radial-gradient(ellipse at center,#102d3a,transparent 75%)}
+.grove .tools{border-block:1px solid #355365;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px}
+.grove button{background:#123546;color:#d7fff2;border-color:#558580;padding:5px 12px}
+.grove button:first-child{color:#092232;background:#ffda80;min-width:76px}
+.grove label{display:flex;align-items:center;gap:6px}
+.grove input{width:105px;accent-color:#ffc56b}
+.grove [role=status]{padding:14px;min-height:3em}
 </style>
 <header><a href="../">ADAPTON IMPLEMENTATION NOTES</a> 039 · WORK IN PROGRESS · 29 DEC 2026</header>
 <h1>What survives a subtree move?</h1>
 <p>Move a branch from one tree to another. Almost every vertex stays put. Does that mean the next query is cheap? The answer depends on what the program remembers. We use Daniel Anderson’s batch-dynamic algorithms to design sequential Adapton benchmarks and ask where their independent subcomputations survive an edit.</p>
-<nav><a href="#investigations">Research plan</a><a href="#distinction">Invariant vs. trace</a><a href="#psac">PSAC++ sources</a><a href="#coverage">Coverage</a><a href="#experiment">Tree experiment</a><a href="#status">Research log</a></nav>
+<nav><a href="#investigations">Research plan</a><a href="#distinction">Invariant vs. trace</a><a href="#psac">PSAC++ sources</a><a href="#coverage">Coverage</a><a href="#experiment">Tree experiment</a><a href="#status">Research log</a><a href="#explorer">Explore</a><a href="#artwork">Artwork</a></nav>
 <h2 id="investigations">Three investigations <a href="#investigations" aria-label="Link to Three investigations">#</a> <button data-id="investigations">copy link</button></h2>
-<p>The studies are proceeding in the order below. Each links to its protocol, results and current questions.</p>
+<p>All three follow-up experiments have results. Each study links to its protocol, measurements and open questions.</p>
 <table>
 <tr><th>First · <a href="../041/">041 · What does Standing save?</a></th><td>Separate the effect of registration from the effect of fixed dependencies. <a href="../041/#next">Read the secondary demand results.</a></td></tr>
 <tr><th>Next · <a href="../042/">042 · When should an editor publish?</a></th><td>Hold demand fixed and vary how many blocks each burst touches. <a href="../042/#next">See the break-even interval.</a></td></tr>
-<tr><th>Then · <a href="../040/">040 · One worker, two repair strategies</a></th><td>Compare PSAC++ and adapton-rs with the same publication contract. <a href="../040/#next">Isolate the cost of first use.</a></td></tr>
+<tr><th>Then · <a href="../040/">040 · One worker, two repair strategies</a></th><td>Compare PSAC++ and adapton-rs with the same publication contract. <a href="../040/#next">See who pays for the first graph.</a></td></tr>
 </table>
 <h2 id="distinction">Invariant maintenance and trace repair <a href="#distinction" aria-label="Link to Invariant maintenance and trace repair">#</a> <button data-id="distinction">copy link</button></h2>
 <p>Delete a record and ask for the first few records in sorted order. <a href="https://matthewhammer.org/hazel/reports/092/#q-incremental-structure">Hazel Report 092</a> identifies two ways to answer. Both can offer the same update and query calls.</p>
@@ -162,9 +170,20 @@ aside{padding:1em;border-left:4px solid #c75a27;background:#f5ede0}table{width:1
 <p><b>29 December · Benchmark coverage checkpoint.</b> Both ports now cover the six families at the adaptation level defined above. Sequence, filter and shading add 9,900 checked observations per port. All 8,910 that overlap earlier measurements matched the recorded answers. The remaining observations extend rendering to the largest size. We keep the negative global-light result. Replaying more scenes and edit histories would test how far these conclusions travel.</p>
 <p><b>29 December · Standing checkpoint.</b> The single-edit comparison and batch sweeps added 33,264 checked observations per port. Answers agreed across ports. The earlier results remain visible so changes in the control can be inspected.</p>
 <p><b>29 December · Follow-up reports.</b> The <a href="../040/#one-worker">single-worker comparison</a>, <a href="../041/#standing">Standing experiments</a> and <a href="../042/#publisher">batch publisher</a> now live in separate reports. The <a href="../042/#batch-review">design review</a> and <a href="../042/#publication-history">History example</a> accompany the publisher.</p>
-<details><summary>Links to sections that moved</summary><nav><a id="one-worker" href="../040/#one-worker">040 · one-worker</a> <a id="worker-times" href="../040/#worker-times">040 · worker-times</a> <a id="worker-batches" href="../040/#worker-batches">040 · worker-batches</a> <a id="worker-speedup" href="../040/#worker-speedup">040 · worker-speedup</a> <a id="worker-crossover" href="../040/#worker-crossover">040 · worker-crossover</a> <a id="standing" href="../041/#standing">041 · standing</a> <a id="rs-standing-speedup" href="../041/#rs-standing-speedup">041 · rs-standing-speedup</a> <a id="rs-standing-crossover" href="../041/#rs-standing-crossover">041 · rs-standing-crossover</a> <a id="ml-standing-speedup" href="../041/#ml-standing-speedup">041 · ml-standing-speedup</a> <a id="ml-standing-crossover" href="../041/#ml-standing-crossover">041 · ml-standing-crossover</a> <a id="demand-rs" href="../041/#demand-rs">041 · demand-rs</a> <a id="demand-ml" href="../041/#demand-ml">041 · demand-ml</a> <a id="batching" href="../042/#batching">042 · batching</a> <a id="rs-standing-batches" href="../042/#rs-standing-batches">042 · rs-standing-batches</a> <a id="ml-standing-batches" href="../042/#ml-standing-batches">042 · ml-standing-batches</a> <a id="batch-api" href="../042/#batch-api">042 · batch-api</a> <a id="batch-contract" href="../042/#batch-contract">042 · batch-contract</a> <a id="batch-semantics" href="../042/#batch-semantics">042 · batch-semantics</a> <a id="batch-review" href="../042/#batch-review">042 · batch-review</a> <a id="publisher" href="../042/#publisher">042 · publisher</a> <a id="rs-publisher-batches" href="../042/#rs-publisher-batches">042 · rs-publisher-batches</a> <a id="rs-publisher-speedup" href="../042/#rs-publisher-speedup">042 · rs-publisher-speedup</a> <a id="rs-publisher-crossover" href="../042/#rs-publisher-crossover">042 · rs-publisher-crossover</a> <a id="ml-publisher-batches" href="../042/#ml-publisher-batches">042 · ml-publisher-batches</a> <a id="ml-publisher-speedup" href="../042/#ml-publisher-speedup">042 · ml-publisher-speedup</a> <a id="ml-publisher-crossover" href="../042/#ml-publisher-crossover">042 · ml-publisher-crossover</a> <a id="publication-history" href="../042/#publication-history">042 · publication-history</a> <a id="touch-rs" href="../042/#touch-rs">042 · touch-rs</a> <a id="touch-ml" href="../042/#touch-ml">042 · touch-ml</a></nav></details>
+<details><summary>Links to sections that moved</summary><nav><a id="one-worker" href="../040/#one-worker">040 · one-worker</a> <a id="worker-times" href="../040/#worker-times">040 · worker-times</a> <a id="worker-batches" href="../040/#worker-batches">040 · worker-batches</a> <a id="worker-speedup" href="../040/#worker-speedup">040 · worker-speedup</a> <a id="worker-crossover" href="../040/#worker-crossover">040 · worker-crossover</a> <a id="prime-rs" href="../040/#prime-rs">040 · prime-rs</a> <a id="standing" href="../041/#standing">041 · standing</a> <a id="rs-standing-speedup" href="../041/#rs-standing-speedup">041 · rs-standing-speedup</a> <a id="rs-standing-crossover" href="../041/#rs-standing-crossover">041 · rs-standing-crossover</a> <a id="ml-standing-speedup" href="../041/#ml-standing-speedup">041 · ml-standing-speedup</a> <a id="ml-standing-crossover" href="../041/#ml-standing-crossover">041 · ml-standing-crossover</a> <a id="demand-rs" href="../041/#demand-rs">041 · demand-rs</a> <a id="demand-ml" href="../041/#demand-ml">041 · demand-ml</a> <a id="batching" href="../042/#batching">042 · batching</a> <a id="rs-standing-batches" href="../042/#rs-standing-batches">042 · rs-standing-batches</a> <a id="ml-standing-batches" href="../042/#ml-standing-batches">042 · ml-standing-batches</a> <a id="batch-api" href="../042/#batch-api">042 · batch-api</a> <a id="batch-contract" href="../042/#batch-contract">042 · batch-contract</a> <a id="batch-semantics" href="../042/#batch-semantics">042 · batch-semantics</a> <a id="batch-review" href="../042/#batch-review">042 · batch-review</a> <a id="publisher" href="../042/#publisher">042 · publisher</a> <a id="rs-publisher-batches" href="../042/#rs-publisher-batches">042 · rs-publisher-batches</a> <a id="rs-publisher-speedup" href="../042/#rs-publisher-speedup">042 · rs-publisher-speedup</a> <a id="rs-publisher-crossover" href="../042/#rs-publisher-crossover">042 · rs-publisher-crossover</a> <a id="ml-publisher-batches" href="../042/#ml-publisher-batches">042 · ml-publisher-batches</a> <a id="ml-publisher-speedup" href="../042/#ml-publisher-speedup">042 · ml-publisher-speedup</a> <a id="ml-publisher-crossover" href="../042/#ml-publisher-crossover">042 · ml-publisher-crossover</a> <a id="publication-history" href="../042/#publication-history">042 · publication-history</a> <a id="touch-rs" href="../042/#touch-rs">042 · touch-rs</a> <a id="touch-ml" href="../042/#touch-ml">042 · touch-ml</a></nav></details>
 <h2 id="conclusion">When to combine the approaches <a href="#conclusion" aria-label="Link to When to combine the approaches">#</a> <button data-id="conclusion">copy link</button></h2>
 <p>Use invariant maintenance directly when the data structure already answers the whole query cheaply. Add trace repair when a client computes something substantial over that structure and edits leave identifiable subcomputations intact. To test the value of that combination, hold the index and demand fixed and vary how the derived computation is refreshed. A win over Fresh alone cannot settle the comparison with a specialized dynamic algorithm.</p>
+<h2 id="explorer">Same total, different dependencies <a href="#explorer" aria-label="Link to Same total, different dependencies">#</a> <button data-id="explorer">copy link</button></h2>
+<p>What if we exchange two subtrees? Follow the edges as they change parents. This small example keeps the leaves intact and repairs the summaries above them.</p>
+<div class="grove">
+<svg viewBox="0 0 760 450" role="img" aria-label="Eight inputs below three levels of cached sums. Highlighted edges connect edits to affected sums."></svg>
+<div class="tools"><button type="button">Play</button><button type="button">Step</button><button type="button">Reset</button>
+<label>Stage <input aria-label="Stage" type="range" min="0" max="4" value="0"></label>
+<label>Rotate <input aria-label="Rotate" type="range" min="-38" max="38" value="12"></label>
+</div>
+<div role="status"></div>
+</div>
+<small>Illustrative model · Read from bottom to top. Numbers are sums so you can check the result by hand. The benchmarks use fingerprints. Gold rings mark work at this stage, pink paths show affected dependencies and green nodes retain their values.</small>
 <h2 id="sources">Appendix · What gets a name? <a href="#sources" aria-label="Link to Appendix · What gets a name?">#</a> <button data-id="sources">copy link</button></h2>
 <p>Both implementations use the same decision. Follow the links for full native sources. See the <a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/trees/README.md">Rust protocol</a> and <a href="https://github.com/Adapton/adapton-ml/blob/efc28027dba03f499540f15f0050660e4deeecc8/docs/anderson/trees/README.md">OCaml protocol</a> for commands, raw data and independent traversal checks. Measurements used an Intel i7-1165G7 on AC, CPU 2, powersave, Rust 1.91.1 release and OCaml 5.4.1 Dune release.</p>
 <div class="grid"><div><a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/examples/anderson_trees.rs#L71-L78">adapton-rs · feb3025</a><pre class="listing"><span class="k">fn</span> <span class="nf">cluster</span><span class="p">(</span><span class="n">q</span>: <span class="nc">Query</span><span class="p">,</span><span class="w"> </span><span class="n">pages</span>: <span class="nb">Option</span><span class="o">&lt;&amp;</span><span class="p">[</span><span class="n">Page</span><span class="p">]</span><span class="o">&gt;</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">Segment</span><span class="w"> </span><span class="p">{</span>
@@ -185,6 +204,10 @@ aside{padding:1em;border-left:4px solid #c75a27;background:#f5ede0}table{width:1
     <span class="n">memo</span> <span class="o">(</span><span class="nn">Symbol</span><span class="p">.</span><span class="n">nat</span> <span class="n">name</span><span class="o">)</span> <span class="n">contract</span> <span class="n">q</span>
 </pre></div><aside>The start token identifies a segment across moves. Scope separates private queries or lets them share. Level distinguishes nested summaries.</aside></div>
 
+<h2 id="artwork">Artwork <a href="#artwork" aria-label="Link to Artwork">#</a> <button data-id="artwork">copy link</button></h2>
+<figure><a href="art.webp"><img loading="lazy" src="art.webp" alt="An oak with a golden route from a root tip to the canopy" width="1536" height="1024" style="height:auto"></a><figcaption>A root tip and a distant branch share one path through the trunk. The fine arcs across the canopy suggest dependencies that cross the tree’s physical branches. In the model, the input tree and the calculation over it can change in different ways.</figcaption></figure>
+<p>AI-generated botanical study after <a href="../037/#artwork">Report 037’s illustrations</a>. <a href="#explorer">Return to the interactive model</a>.</p>
+
 <script>
 const moved = {
   "one-worker": "../040/#one-worker",
@@ -192,6 +215,7 @@ const moved = {
   "worker-batches": "../040/#worker-batches",
   "worker-speedup": "../040/#worker-speedup",
   "worker-crossover": "../040/#worker-crossover",
+  "prime-rs": "../040/#prime-rs",
   "standing": "../041/#standing",
   "rs-standing-speedup": "../041/#rs-standing-speedup",
   "rs-standing-crossover": "../041/#rs-standing-crossover",
@@ -235,4 +259,109 @@ for(const b of document.querySelectorAll('button[data-id]')) b.onclick=async()=>
  try{await navigator.clipboard.writeText(url);b.textContent='copied';setTimeout(()=>b.textContent='copy link',1800)}
  catch{prompt('Copy this section link',url)}
 }
+;(() => {
+  const report = Number('039')
+  const panel = document.querySelector('.grove')
+  const [play, step, reset] = panel.querySelectorAll('button')
+  const [stage, yaw] = panel.querySelectorAll('input')
+  const svg = panel.querySelector('svg')
+  const messages = {
+    39: ['The two halves sum to 10 and 26. Their parent holds 36.',
+         'Exchange the middle two branches. Their sums, 7 and 11, travel with them.',
+         'The left parent now combines 3 and 11. Its answer changes to 14.',
+         'The right parent combines 7 and 15. Its answer changes to 22.',
+         'The total is still 36. Both paths needed attention even though the final sum stayed equal.'],
+    40: ['One worker has built the full reduction tree.',
+         'Change the second input from 2 to 9. Its sibling stays at 1.',
+         'The first join reads the unchanged sibling and produces 10.',
+         'Reuse 7 from the adjacent branch. The left half becomes 17.',
+         'Reuse the right half’s 26. The answer is 43 after one changed input and three joins.'],
+    41: ['The whole view reads 36. The left view reads the existing subtotal of 10.',
+         'Change the last input from 8 to 3. Only the right side depends on it.',
+         'The last pair now sums to 10. The left view keeps its cached 10.',
+         'The right half becomes 21. Both views share the same graph.',
+         'The whole view reads 31. Reading the left view again requires no new sums. Dependency checks can still cost time.'],
+    42: ['Each input represents a block. Buffer four writes before asking for the answer.',
+         'Write 9, then 6, then 4 into block B. Write 1 into G. The graph still sees the old values.',
+         'Publish B and G once each. Four writes have produced two snapshots.',
+         'Repair the two affected pairs. The two middle pairs retain their sums.',
+         'The halves now hold 12 and 20. Their shared parent runs once and returns 32.']
+  }
+  function draw() {
+    const t = +stage.value, a = +yaw.value * Math.PI / 180
+    const turn = report === 39, views = report === 41, batch = report === 42
+    const parent = Array.from({length:16}, (_,i)=>i>>1)
+    if (turn && t) { parent[5]=3; parent[6]=2 }
+    const values = [0,36,10,26,3,7,11,15,1,2,3,4,5,6,7,8]
+    const sequence = turn ? [[],[5,6],[2],[3],[1]]
+        : views ? [[],[15],[7],[3],[1]]
+        : batch ? [[],[],[9,14],[4,7],[2,3,1]]
+        : [[],[9],[4],[2],[1]]
+    const marked = new Set(sequence.slice(1,t+1).flat())
+    if (marked.has(9)) values[9]=batch?4:9
+    if (marked.has(14)) values[14]=1
+    if (marked.has(15)) values[15]=3
+    for(let i=7;i>0;i--) if(marked.has(i))
+      values[i]=values.reduce((sum,v,j)=>sum+(parent[j]===i?v:0),0)
+    // Orthographic view of a stepped canopy. Rotate around its vertical axis.
+    function project(x,depth,z) {
+      return [380+x*Math.cos(a)+z*Math.sin(a),73+depth*91+0.22*(z*Math.cos(a)-x*Math.sin(a))]
+    }
+    const points=values.map((_,i)=>{
+      if(!i) return null
+      const d=Math.floor(Math.log2(i)), n=2**d
+      return project(((i-n+.5)/n-.5)*720,d,(d-1.5)*20)
+    })
+    let markup=''
+    function text(x,y,s,color='#ddfff4',size=23) {
+      markup+='<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="middle" font-family="system-ui" font-size="'+size+'">'+s+'</text>'
+    }
+    for(let d=0;d<4;d++) {
+      const w=340-70*(3-d), z=(d-1.5)*20
+      const corners=[[-w,-50],[w,-50],[w,50],[-w,50]].map(([x,r])=>project(x,d,z+r))
+      markup+='<polygon points="'+corners.join(' ')+'" fill="#44caae" fill-opacity=".055" stroke="#214653"/>'
+    }
+    for(let i=2;i<=15;i++){
+      const hot=marked.has(i)
+      markup+='<path d="M'+points[i]+' L'+points[parent[i]]+'" stroke="'+(hot?'#ff84ae':'#569b95')+'" stroke-width="'+(hot?5:2)+'"/>'
+    }
+    // Show the flow toward the next join without obscuring cached values.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const i of sequence[t]) if (i>1) {
+        markup+='<circle r="6" visibility="hidden" fill="#ffe192"><set attributeName="visibility" to="visible" dur="1.15s"/><animateMotion dur="1.15s" repeatCount="1" path="M'+points[i]+' L'+points[parent[i]]+'"/></circle>'
+      }
+    }
+    for(let i=1;i<=15;i++){
+      const [x,y]=points[i], active=sequence[t].includes(i)
+      const color=active?'#ffda80':marked.has(i)?'#ff91b3':'#77dbc5'
+      if(active) markup+='<circle cx="'+x+'" cy="'+y+'" r="30" stroke="#ffda80" stroke-width="2" fill="#ffda8020"/>'
+      markup+='<circle cx="'+x+'" cy="'+y+'" r="23" stroke="'+color+'" stroke-width="3" fill="#092638"/>'
+      text(x,y+8,values[i],color,24)
+      if(batch && i>=8) text(x,y+49,String.fromCharCode(57+i),'#a6cdc9',19)
+    }
+    text(380,28,batch&&t===1?'B ← 9, 6, 4     G ← 1':views?'Whole view':'Stage '+t+' / 4','#ffdb87',21)
+    if(views) text(points[2][0],points[2][1]-36,'Left view','#ffdb87',21)
+    svg.innerHTML=markup
+    panel.querySelector('[role=status]').textContent=messages[report][t]
+  }
+  let timer
+  function stop(){clearInterval(timer);timer=null;play.textContent='Play'}
+  function advance(){
+    stage.value=(+stage.value+1)%5
+    draw()
+    if(+stage.value===4) stop()
+  }
+  play.onclick=()=>{
+    if(timer) return stop()
+    if(+stage.value===4) stage.value=0
+    draw()
+    play.textContent='Pause'
+    timer=setInterval(advance,1800)
+  }
+  step.onclick=()=>{stop();advance()}
+  reset.onclick=()=>{stop();stage.value=0;yaw.value=12;draw()}
+  stage.oninput=()=>{stop();draw()}
+  yaw.oninput=draw
+  draw()
+})()
 </script></html>

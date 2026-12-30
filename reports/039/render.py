@@ -10,9 +10,12 @@ here = Path(__file__).resolve().parent
 series = json.loads((here.parent/'series.json').read_text())
 numbers = ['039','040','041','042']
 template = (here/'template.html').read_text()
+from plates import illustrate
+template = template.replace("</style>",(here/"explorer.css").read_text()+"</style>").replace("</script>",(here/"explorer.js").read_text()+"</script>")
 def article(number):
     title = next(r['title'] for r in series if r['n']==int(number))
     body = (here.parent/number/'article.html').read_text()
+    body = illustrate(number,body)
     return template.replace('PAGE_NUMBER',number).replace('PAGE_TITLE',title).replace('ARTICLE_BODY',body)
 
 separator = '<!-- end report -->'
@@ -134,6 +137,11 @@ page = page.replace('TOUCH_ml', 'https://github.com/Adapton/adapton-ml/blob/1ff2
 (here/'touch-ml.png').write_bytes(subprocess.check_output([
     'git','-C',sys.argv[2],'show','1ff255a4b4ea496fd7c5ed0a79fbeba0ccd4a0b7:docs/anderson/blocks/touch.png']))
 
+
+page = page.replace('PRIME_rs', 'https://github.com/Adapton/adapton-rs/blob/d72e652760d202baf6eab57f3b6d51ae836110d2')
+(here/'prime-rs.png').write_bytes(subprocess.check_output([
+    'git','-C',sys.argv[1],'show','d72e652760d202baf6eab57f3b6d51ae836110d2:docs/anderson/psac/prime.png']))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
@@ -145,7 +153,7 @@ for number, html in pages.items():
     if number=='039':
         continue
     for key in re.findall(r'<(?:h2|figure) id="([^"]+)"',html):
-        if key in ('client','next','interpretation','sources'):
+        if key in ('client','next','interpretation','sources','explorer','artwork'):
             continue
         moves[key] = '../'+number+'/#'+key
         links.append(f'<a id="{key}" href="{moves[key]}">{number} · {key}</a>')

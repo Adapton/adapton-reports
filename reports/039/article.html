@@ -1,11 +1,11 @@
 <p>Move a branch from one tree to another. Almost every vertex stays put. Does that mean the next query is cheap? The answer depends on what the program remembers. We use Daniel Anderson’s batch-dynamic algorithms to design sequential Adapton benchmarks and ask where their independent subcomputations survive an edit.</p>
 <nav><a href="#investigations">Research plan</a><a href="#distinction">Invariant vs. trace</a><a href="#psac">PSAC++ sources</a><a href="#coverage">Coverage</a><a href="#experiment">Tree experiment</a><a href="#status">Research log</a></nav>
 <h2 id="investigations">Three investigations</h2>
-<p>The studies are proceeding in the order below. Each links to its protocol, results and current questions.</p>
+<p>All three follow-up experiments have results. Each study links to its protocol, measurements and open questions.</p>
 <table>
 <tr><th>First · <a href="../041/">041 · What does Standing save?</a></th><td>Separate the effect of registration from the effect of fixed dependencies. <a href="../041/#next">Read the secondary demand results.</a></td></tr>
 <tr><th>Next · <a href="../042/">042 · When should an editor publish?</a></th><td>Hold demand fixed and vary how many blocks each burst touches. <a href="../042/#next">See the break-even interval.</a></td></tr>
-<tr><th>Then · <a href="../040/">040 · One worker, two repair strategies</a></th><td>Compare PSAC++ and adapton-rs with the same publication contract. <a href="../040/#next">Isolate the cost of first use.</a></td></tr>
+<tr><th>Then · <a href="../040/">040 · One worker, two repair strategies</a></th><td>Compare PSAC++ and adapton-rs with the same publication contract. <a href="../040/#next">See who pays for the first graph.</a></td></tr>
 </table>
 <h2 id="distinction">Invariant maintenance and trace repair</h2>
 <p>Delete a record and ask for the first few records in sorted order. <a href="https://matthewhammer.org/hazel/reports/092/#q-incremental-structure">Hazel Report 092</a> identifies two ways to answer. Both can offer the same update and query calls.</p>

@@ -1,0 +1,8 @@
+.grove{background:#031425;color:#e8fff7;border-radius:14px;overflow:hidden;font:16px/1.45 system-ui;margin:1em 0}
+.grove svg{display:block;width:100%;max-height:490px;background:radial-gradient(ellipse at center,#102d3a,transparent 75%)}
+.grove .tools{border-block:1px solid #355365;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px}
+.grove button{background:#123546;color:#d7fff2;border-color:#558580;padding:5px 12px}
+.grove button:first-child{color:#092232;background:#ffda80;min-width:76px}
+.grove label{display:flex;align-items:center;gap:6px}
+.grove input{width:105px;accent-color:#ffc56b}
+.grove [role=status]{padding:14px;min-height:3em}

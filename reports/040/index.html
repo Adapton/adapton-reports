@@ -85,11 +85,19 @@ p{max-width:72ch}button{cursor:pointer;background:white;border:1px solid #78948d
 aside{padding:1em;border-left:4px solid #c75a27;background:#f5ede0}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:.6em;border-bottom:1px solid #c7d1cd}th{color:#00685c}pre{font-size:14px;overflow:auto;background:#fff;padding:1em}
 .grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:1em;align-items:center}img{width:100%}figure{margin:1em 0}summary{cursor:pointer;color:#00685c}
 @media(max-width:680px){.grid{display:block}tr,td,th{display:block}td{border:none}th{background:#edf2ee}table{font-size:15px}}
+.grove{background:#031425;color:#e8fff7;border-radius:14px;overflow:hidden;font:16px/1.45 system-ui;margin:1em 0}
+.grove svg{display:block;width:100%;max-height:490px;background:radial-gradient(ellipse at center,#102d3a,transparent 75%)}
+.grove .tools{border-block:1px solid #355365;display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px}
+.grove button{background:#123546;color:#d7fff2;border-color:#558580;padding:5px 12px}
+.grove button:first-child{color:#092232;background:#ffda80;min-width:76px}
+.grove label{display:flex;align-items:center;gap:6px}
+.grove input{width:105px;accent-color:#ffc56b}
+.grove [role=status]{padding:14px;min-height:3em}
 </style>
 <header><a href="../">ADAPTON IMPLEMENTATION NOTES</a> 040 · WORK IN PROGRESS · 29 DEC 2026</header>
 <h1>One worker, two repair strategies</h1>
 <p>A parallel fork can guide repair even when there is only one worker. Count the joins that rerun, then compare the cost of an edit and the first answer in PSAC++ and adapton-rs.</p>
-<nav><a href="../039/#investigations">Research plan</a><a href="#one-worker">Parallel nodes</a><a href="#worker-times">Timings</a><a href="#next">When we resume</a></nav>
+<nav><a href="../039/#investigations">Research plan</a><a href="#one-worker">Parallel nodes</a><a href="#worker-times">Timings</a><a href="#next">First use</a><a href="#explorer">Explore</a><a href="#artwork">Artwork</a></nav>
 <p>The <a href="../039/#psac">source audit</a> shows how Anderson’s original C++ benchmarks edit their inputs. Here the list toggles membership at fixed positions and the filter changes a value against a threshold. Both demand the ordered fingerprint of all surviving values. The <a href="../041/#standing">ordinary DCG and Standing region</a> use the same binary reduction. The <a href="../042/#batching">publication study</a> explains why counting writes alone can be misleading.</p>
 <h2 id="one-worker">PSAC++ on one worker <a href="#one-worker" aria-label="Link to PSAC++ on one worker">#</a> <button data-id="one-worker">copy link</button></h2>
 <p><strong>The fork also guides repair.</strong> In PSAC++, <a href="https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/include/psac/core.hpp#L71-L98"><code>psac_par</code> installs a parallel node</a> whose children represent the two branches. Writing a changed value <a href="https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/include/psac/types.hpp#L805-L809">notifies its readers</a>. Dirty marks travel up to ancestors. During <a href="https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/include/psac/types.hpp#L465-L503">propagation</a>, a parallel node follows just the dirty side, or forks if both sides need work. A sequence node visits children in order. The <a href="https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/include/parlay/scheduler.h#L232-L245">worker setting</a> controls who executes that work. We retain the same nodes and set <code>PARLAY_NUM_THREADS=1</code>.</p>
@@ -114,8 +122,30 @@ aside{padding:1em;border-left:4px solid #c75a27;background:#f5ede0}table{width:1
 
 <h2 id="interpretation">What a single worker tells us <a href="#interpretation" aria-label="Link to What a single worker tells us">#</a> <button data-id="interpretation">copy link</button></h2>
 <p>Parallel nodes retain useful information about which branches can be repaired separately. Compare the actual wait for the same answer before drawing conclusions from speedup. The first demand and later repairs can favor different implementations.</p>
-<h2 id="next">When we resume · isolate first use <a href="#next" aria-label="Link to When we resume · isolate first use">#</a> <button data-id="next">copy link</button></h2>
-<aside>Paused. Use the publication policy documented in <a href="../042/#next">042</a>. Begin with one million elements and a single edit per demand. Alternate fresh processes with processes that build a tiny unrelated graph before the measured build. Record allocator initialization, construction, first answer, repair and collection separately. Keep one worker, check every result and pair the trial order. Stop after five process pairs per client and report whether priming changes the sustained cross-over. If the components do not explain the gap, leave its cause open.</aside>
+<h2 id="next">Who pays for the first graph? <a href="#next" aria-label="Link to Who pays for the first graph?">#</a> <button data-id="next">copy link</button></h2>
+<p>Build a two-leaf graph on the bytes <code>ab</code>, verify it and drop it. Then start the real session. PSAC++ now catches Fresh after one list edit or two filter edits. Include that little graph in the bill and neither client catches Fresh within the measured window. Region crosses at the first edit either way.</p>
+<figure id="prime-rs"><a href="../039/prime-rs.png"><img loading="lazy" src="../039/prime-rs.png" alt="PSAC++ charged curves track cold starts. Region crosses Fresh almost immediately in both conditions."></a><figcaption>Cold and primed sessions versus each implementation’s own full scan. The dashed line adds priming once. Where it follows the cold line, the small graph shifted the work earlier. Collection counts toward every cumulative curve.</figcaption></figure>
+<p>Each client uses 1,048,576 bytes, 1,024-byte blocks, one edit per demand and 16 edits followed by their inverses. We alternate cold and primed process order over five pairs per client and system. Each pair shares a separate Fresh replay. Cross-over requires a strict lead of the median cumulative time at every remaining prefix through 32. Every answer passed the oracle.</p>
+<table><tr><th>List · median ms</th><th>Preliminary work</th><th>Editor setup</th><th>Graph and first evaluation</th><th>Final read (ns)</th></tr>
+<tr><th>PSAC++ cold</th><td>0</td><td>0.525</td><td>41.673</td><td>107</td></tr>
+<tr><th>PSAC++ tiny graph</th><td>40.163</td><td>0.571</td><td>1.304</td><td>42</td></tr>
+<tr><th>PSAC++ two node pools</th><td>0.001</td><td>0.571</td><td>41.655</td><td>120</td></tr>
+<tr><th>Region cold</th><td>0</td><td>0.536</td><td>1.590</td><td>171</td></tr>
+<tr><th>Region tiny graph</th><td>0.005</td><td>0.577</td><td>1.620</td><td>180</td></tr></table>
+<p>The cold PSAC++ list averaged 2.08 µs per repair plus 0.11 µs for collection in the median trial by phase. Region averaged 1.69 µs with no separate collection. The final read includes timer overhead. Both graphs compute eagerly. A separate process allocated and freed one sequential and one parallel node through Parlay. The long first build remained. Other allocation and initialization costs are still mixed with evaluation, so the cause remains open.</p>
+<p>We also replayed <a href="../042/#next">042’s changing batches</a> with 256 writes and one publication per touched block. Across 1, 128 and 256 distinct blocks the primed PSAC++ cross-over was one batch throughout, disappearing when charged. Primed Region crossed after one, one and two batches respectively. At 256 blocks PSAC++ repaired in 355 µs plus 5 µs collection versus 407 µs for Region. A faster repair can coexist with a slower session.</p>
+<p><a href="https://github.com/Adapton/adapton-rs/blob/d72e652760d202baf6eab57f3b6d51ae836110d2/docs/anderson/psac/prime.md">All phases and cross-overs</a> · <a href="https://github.com/Adapton/adapton-rs/blob/d72e652760d202baf6eab57f3b6d51ae836110d2/docs/anderson/psac/prime.csv">Raw samples</a> · <a href="https://github.com/Adapton/adapton-rs/blob/d72e652760d202baf6eab57f3b6d51ae836110d2/docs/anderson/psac/prime.py">Paired replay</a>. A useful next probe would time the remaining first-use allocations inside graph construction.</p>
+<h2 id="explorer">A fork on one worker <a href="#explorer" aria-label="Link to A fork on one worker">#</a> <button data-id="explorer">copy link</button></h2>
+<p>Follow one path through three joins. At each fork the unchanged sibling supplies a saved result. A single worker can use the fork structure to decide which work to skip.</p>
+<div class="grove">
+<svg viewBox="0 0 760 450" role="img" aria-label="Eight inputs below three levels of cached sums. Highlighted edges connect edits to affected sums."></svg>
+<div class="tools"><button type="button">Play</button><button type="button">Step</button><button type="button">Reset</button>
+<label>Stage <input aria-label="Stage" type="range" min="0" max="4" value="0"></label>
+<label>Rotate <input aria-label="Rotate" type="range" min="-38" max="38" value="12"></label>
+</div>
+<div role="status"></div>
+</div>
+<small>Illustrative model · Read from bottom to top. Numbers are sums so you can check the result by hand. The benchmarks use fingerprints. Gold rings mark work at this stage, pink paths show affected dependencies and green nodes retain their values.</small>
 <h2 id="sources">Appendix · The fork and the join <a href="#sources" aria-label="Link to Appendix · The fork and the join">#</a> <button data-id="sources">copy link</button></h2>
 <div class="grid"><div><a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/psac/blocks.cpp#L42-L58">docs/anderson/psac/blocks.cpp · feb3025</a><pre class="listing"><span class="n">psac_function</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span><span class="w"> </span><span class="n">Block</span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">,</span><span class="w"> </span><span class="n">psac</span><span class="o">::</span><span class="n">Mod</span><span class="o">&lt;</span><span class="n">Answer</span><span class="o">&gt;*</span><span class="w"> </span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -153,6 +183,10 @@ aside{padding:1em;border-left:4px solid #c75a27;background:#f5ede0}table{width:1
 <span class="p">}</span>
 </pre></div><aside>The Standing client fixes both dependencies at construction. The join combines the same pairs of fingerprints and powers.</aside></div>
 
+<h2 id="artwork">Artwork <a href="#artwork" aria-label="Link to Artwork">#</a> <button data-id="artwork">copy link</button></h2>
+<figure><a href="art.webp"><img loading="lazy" src="art.webp" alt="A forked twig with a single coral leaf and gold stem" width="1536" height="1024" style="height:auto"></a><figcaption>Trace the coral leaf back to the cut stem. At each fork there is another twig whose leaves stayed green. That is the saved sibling result in the explorer. The drawing omits the bookkeeping that makes the shortcut possible.</figcaption></figure>
+<p>AI-generated botanical study after <a href="../037/#artwork">Report 037’s illustrations</a>. <a href="#explorer">Return to the interactive model</a>.</p>
+
 <script>
 
 function revealFigure(){
@@ -167,4 +201,109 @@ for(const b of document.querySelectorAll('button[data-id]')) b.onclick=async()=>
  try{await navigator.clipboard.writeText(url);b.textContent='copied';setTimeout(()=>b.textContent='copy link',1800)}
  catch{prompt('Copy this section link',url)}
 }
+;(() => {
+  const report = Number('040')
+  const panel = document.querySelector('.grove')
+  const [play, step, reset] = panel.querySelectorAll('button')
+  const [stage, yaw] = panel.querySelectorAll('input')
+  const svg = panel.querySelector('svg')
+  const messages = {
+    39: ['The two halves sum to 10 and 26. Their parent holds 36.',
+         'Exchange the middle two branches. Their sums, 7 and 11, travel with them.',
+         'The left parent now combines 3 and 11. Its answer changes to 14.',
+         'The right parent combines 7 and 15. Its answer changes to 22.',
+         'The total is still 36. Both paths needed attention even though the final sum stayed equal.'],
+    40: ['One worker has built the full reduction tree.',
+         'Change the second input from 2 to 9. Its sibling stays at 1.',
+         'The first join reads the unchanged sibling and produces 10.',
+         'Reuse 7 from the adjacent branch. The left half becomes 17.',
+         'Reuse the right half’s 26. The answer is 43 after one changed input and three joins.'],
+    41: ['The whole view reads 36. The left view reads the existing subtotal of 10.',
+         'Change the last input from 8 to 3. Only the right side depends on it.',
+         'The last pair now sums to 10. The left view keeps its cached 10.',
+         'The right half becomes 21. Both views share the same graph.',
+         'The whole view reads 31. Reading the left view again requires no new sums. Dependency checks can still cost time.'],
+    42: ['Each input represents a block. Buffer four writes before asking for the answer.',
+         'Write 9, then 6, then 4 into block B. Write 1 into G. The graph still sees the old values.',
+         'Publish B and G once each. Four writes have produced two snapshots.',
+         'Repair the two affected pairs. The two middle pairs retain their sums.',
+         'The halves now hold 12 and 20. Their shared parent runs once and returns 32.']
+  }
+  function draw() {
+    const t = +stage.value, a = +yaw.value * Math.PI / 180
+    const turn = report === 39, views = report === 41, batch = report === 42
+    const parent = Array.from({length:16}, (_,i)=>i>>1)
+    if (turn && t) { parent[5]=3; parent[6]=2 }
+    const values = [0,36,10,26,3,7,11,15,1,2,3,4,5,6,7,8]
+    const sequence = turn ? [[],[5,6],[2],[3],[1]]
+        : views ? [[],[15],[7],[3],[1]]
+        : batch ? [[],[],[9,14],[4,7],[2,3,1]]
+        : [[],[9],[4],[2],[1]]
+    const marked = new Set(sequence.slice(1,t+1).flat())
+    if (marked.has(9)) values[9]=batch?4:9
+    if (marked.has(14)) values[14]=1
+    if (marked.has(15)) values[15]=3
+    for(let i=7;i>0;i--) if(marked.has(i))
+      values[i]=values.reduce((sum,v,j)=>sum+(parent[j]===i?v:0),0)
+    // Orthographic view of a stepped canopy. Rotate around its vertical axis.
+    function project(x,depth,z) {
+      return [380+x*Math.cos(a)+z*Math.sin(a),73+depth*91+0.22*(z*Math.cos(a)-x*Math.sin(a))]
+    }
+    const points=values.map((_,i)=>{
+      if(!i) return null
+      const d=Math.floor(Math.log2(i)), n=2**d
+      return project(((i-n+.5)/n-.5)*720,d,(d-1.5)*20)
+    })
+    let markup=''
+    function text(x,y,s,color='#ddfff4',size=23) {
+      markup+='<text x="'+x+'" y="'+y+'" fill="'+color+'" text-anchor="middle" font-family="system-ui" font-size="'+size+'">'+s+'</text>'
+    }
+    for(let d=0;d<4;d++) {
+      const w=340-70*(3-d), z=(d-1.5)*20
+      const corners=[[-w,-50],[w,-50],[w,50],[-w,50]].map(([x,r])=>project(x,d,z+r))
+      markup+='<polygon points="'+corners.join(' ')+'" fill="#44caae" fill-opacity=".055" stroke="#214653"/>'
+    }
+    for(let i=2;i<=15;i++){
+      const hot=marked.has(i)
+      markup+='<path d="M'+points[i]+' L'+points[parent[i]]+'" stroke="'+(hot?'#ff84ae':'#569b95')+'" stroke-width="'+(hot?5:2)+'"/>'
+    }
+    // Show the flow toward the next join without obscuring cached values.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const i of sequence[t]) if (i>1) {
+        markup+='<circle r="6" visibility="hidden" fill="#ffe192"><set attributeName="visibility" to="visible" dur="1.15s"/><animateMotion dur="1.15s" repeatCount="1" path="M'+points[i]+' L'+points[parent[i]]+'"/></circle>'
+      }
+    }
+    for(let i=1;i<=15;i++){
+      const [x,y]=points[i], active=sequence[t].includes(i)
+      const color=active?'#ffda80':marked.has(i)?'#ff91b3':'#77dbc5'
+      if(active) markup+='<circle cx="'+x+'" cy="'+y+'" r="30" stroke="#ffda80" stroke-width="2" fill="#ffda8020"/>'
+      markup+='<circle cx="'+x+'" cy="'+y+'" r="23" stroke="'+color+'" stroke-width="3" fill="#092638"/>'
+      text(x,y+8,values[i],color,24)
+      if(batch && i>=8) text(x,y+49,String.fromCharCode(57+i),'#a6cdc9',19)
+    }
+    text(380,28,batch&&t===1?'B ← 9, 6, 4     G ← 1':views?'Whole view':'Stage '+t+' / 4','#ffdb87',21)
+    if(views) text(points[2][0],points[2][1]-36,'Left view','#ffdb87',21)
+    svg.innerHTML=markup
+    panel.querySelector('[role=status]').textContent=messages[report][t]
+  }
+  let timer
+  function stop(){clearInterval(timer);timer=null;play.textContent='Play'}
+  function advance(){
+    stage.value=(+stage.value+1)%5
+    draw()
+    if(+stage.value===4) stop()
+  }
+  play.onclick=()=>{
+    if(timer) return stop()
+    if(+stage.value===4) stage.value=0
+    draw()
+    play.textContent='Pause'
+    timer=setInterval(advance,1800)
+  }
+  step.onclick=()=>{stop();advance()}
+  reset.onclick=()=>{stop();stage.value=0;yaw.value=12;draw()}
+  stage.oninput=()=>{stop();draw()}
+  yaw.oninput=draw
+  draw()
+})()
 </script></html>
