@@ -1,4 +1,4 @@
-<h2 id="psac">What the PSAC++ implementation adds</h2>
+<h3 id="psac">What the PSAC++ implementation adds</h3>
 <p>Chapter 10 links to <a href="https://github.com/cmuparlay/psac">PSAC++</a>, the C++ library by Daniel Anderson, Guy Blelloch, Anubhav Baweja and Umut Acar. We inspected <a href="https://github.com/cmuparlay/psac/tree/2bb497ff29c227867228d4bedc7864af0fe06f52">revision 2bb497f</a>. The links below identify source behavior at that revision. We have not established that it was the exact dissertation revision. Our one-worker experiment uses a new matched client with this library.</p>
 <p>The <a href="PSAC/include/psac/examples/listcontraction.hpp#L151-L193">list implementation</a> illustrates why invariant maintenance and trace repair can coexist. The editor knows that a split must change the right link of a node and the left link of its successor. Joining pieces restores the neighbor relation. A separate propagation step repairs the previously run contraction. The editor maintains valid input links. The runtime discovers which derived work to redo.</p>
 <table>

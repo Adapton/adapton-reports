@@ -221,21 +221,45 @@ for plot in ('speedup','walk-speedup','crossover','long-crossover'):
     name = f'rake-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',rake_rev+':'+first_dir+name]))
 
+def listing(key, title, revision, path, first, last, note):
+    source = subprocess.check_output(['git','-C',sys.argv[1],'show',revision+':'+path],text=True)
+    code = snippet('cpp' if path.endswith('.cpp') else 'rust', '\n'.join(source.splitlines()[first-1:last]))
+    url = f'https://github.com/Adapton/adapton-rs/blob/{revision}/{path}#L{first}-L{last}'
+    return (f'<h3 id="{key}">{title}</h3><div class="grid"><div>'
+            f'<a href="{url}">{Path(path).name} · lines {first}–{last}</a>{code}</div>'
+            f'<aside>{note}</aside></div>')
+
+page = page.replace('STRUCTURAL_LISTINGS', '\n'.join([
+    listing('splice-code','Demanding the head',splice_rev,'examples/anderson_splice.rs',64,72,
+            'Each edit redirects a link. Forcing the head asks for one answer after all redirects.'),
+    listing('range-code','Asking for several ranges',ranges_rev,'docs/anderson/psac/splice.cpp',52,59,
+            'PSAC++ updates the sequence once before the loop over queries. Each additional range shares that update.'),
+    listing('split-code','Splitting a full leaf',bst_rev,'examples/anderson_bst.rs',46,52,
+            'The inserted key overflows the leaf. The test restricts the next edits so undo can join its children.'),
+    listing('jump-code','Following a shortcut',roots_rev,'examples/anderson_roots.rs',12,32,
+            'At the base the browser reads a parent. Higher levels reuse smaller jumps until they reach a root or a vertex of sufficient rank.'),
+    listing('round-code','Naming a contraction step',rake_rev,'examples/anderson_rake.rs',76,87,
+            'A vertex and a round identify one computation. Reads of neighboring states in the preceding round determine its dependencies.')
+]))
+
 def heading(m):
-    key, title = m.groups()
-    return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
+    level, key, title = m.groups()
+    return f'<{level} id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></{level}>'
 
 pages = dict(zip(numbers,page.split(separator),strict=True))
-moves = {}
+# Preserve the original combined report’s public fragments independently of new headings.
+moves = json.loads((here/'moved.json').read_text())
 links = []
+for key, href in moves.items():
+    number = href.split('/')[1]
+    assert f'id="{key}"' in pages[number], key
+    links.append(f'<a id="{key}" href="{href}">{number} · {key}</a>')
 for number, html in pages.items():
+    assert re.findall(r'<h2 id="([^"]+)"',html) == [
+        'abstract','introduction','experiments','discussion','conclusion','appendix'], number
+    assert html.index('id="setup"') < html.index('id="experimental-results"')
     if number=='039':
         continue
-    for key in re.findall(r'<(?:h2|figure) id="([^"]+)"',html):
-        if key in ('client','next','interpretation','sources','explorer','artwork'):
-            continue
-        moves[key] = '../'+number+'/#'+key
-        links.append(f'<a id="{key}" href="{moves[key]}">{number} · {key}</a>')
     pages[number] = re.sub(r'((?:href|src)=")([a-z-]+[.](?:png|py))"',r'\1../039/\2"',html)
 
 route = """const moved = """+json.dumps(moves,indent=2)+""";
@@ -256,5 +280,5 @@ for number, html in pages.items():
     html = html.replace('LEGACY_LINKS','<details><summary>Links to sections that moved</summary><nav>'+' '.join(links)+'</nav></details>')
     html = html.replace('ROUTE_OLD_LINKS',(route if number=='039' else '')+'\n'+reveal)
     html = annotate(html)
-    html = re.sub(r'<h2 id="([-a-z]+)">(.*?)</h2>',heading,html)
+    html = re.sub(r'<(h[234]) id="([-a-z0-9]+)">(.*?)</\1>',heading,html)
     (here.parent/number/'index.html').write_text(html)

@@ -1,8 +1,8 @@
-<h2 id="batch-api">A Standing batch API</h2>
+<h3 id="batch-api">A Standing batch API</h3>
 <p><strong>Experimental in both ports.</strong> We want to avoid building a new block for every assignment. Delaying repair is already possible. If the client hands Standing a finished block on every call to <code>set</code>, the client has already paid for every copy. Instead, let the editor submit the indexed edits themselves.</p>
 <p>The first client is a fixed-length sequence of bytes in a Standing region. A <code>ByteBlocks</code> adapter owns a private editor copy and the region inputs. Its read-only outputs are the leaves used to build the existing reduction. Batching is opt-in. Ordinary writes and early reads keep their current meanings.</p>
 <aside><b>Three boundaries.</b> Publish a sequence of assignments with one region write per touched block. Stabilize when the standing outputs should be current. Read the result when the client needs it. Several publishers can share a stabilization. Calling a reader before then can itself trigger repair.</aside>
-<h2 id="batch-contract">Calls in both ports</h2>
+<h3 id="batch-contract">Calls in both ports</h3>
 <p>These sketches use the existing <a href="SRC_rssrc/standing/region.rs">Rust region</a> and <a href="SRC_mlsrc/standing.mli">OCaml Standing</a> abstractions. Only the block adapter and its error types are new. The proposed Rust type lives under <code>standing::region</code>. The proposed OCaml module lives under <code>Standing</code>.</p>
 RUST_BATCH_API
 ML_BATCH_API
@@ -10,7 +10,7 @@ ML_BATCH_API
 RUST_BATCH_USE
 ML_BATCH_USE
 <p>The assignment at position 3 ends at 7. The editor publishes blocks 0 and 2 in that order. An editor that needs to see 9 must split the calls after the first assignment and read there. Passing singleton arrays is the unbuffered publication policy. The client can still stabilize only once at the end.</p>
-<h2 id="batch-semantics">What a successful publication guarantees</h2>
+<h3 id="batch-semantics">What a successful publication guarantees</h3>
 <ol>
 <li><b>Construct.</b> Require a nonempty input and positive width. Copy the bytes and partition them into consecutive blocks, preserving a short final block. Width greater than length gives one block. Allocate the region sources and one reusable mark per block. Never export a writable input, a mutable alias to a snapshot or a clonable independent writer.</li>
 <li><b>Validate.</b> Accept a finite array or slice of zero-based assignments. Before changing anything, check the original editor session, region ownership, sealed state, availability for editing and all indices. Check OCaml indices for negative values. Use <code>u8</code> and <code>char</code> for the byte range. Check empty data before width at construction. At publication check the region before reporting the first invalid index in assignment order. Invalid layouts, invalid indices and foreign writers are rejected before any publication. Retain the engine’s existing misuse checks for stale sessions, reentrancy and broken regions.</li>
@@ -19,8 +19,8 @@ ML_BATCH_USE
 <li><b>Observe.</b> Return to the editor without forcing. An explicit stabilization or a read that demands this output observes the published inputs. Two publications before a demand may enqueue the same work, but they do not promise coalescing across calls. No guarantee covers intermediate states, concurrent callers or rollback after an engine failure.</li>
 </ol>
 <p>For <i>b</i> assignments to <i>d</i> distinct blocks of width <i>w</i>, editor work is linear in <i>b</i> plus the bytes in those blocks, bounded by <i>d × w</i> bytes copied for publication. Region scheduling and equality checks are additional. The adapter retains a flat input copy plus marks and a list of touched block indices. Its extra memory and construction belong in the startup measurement.</p>
-<h2 id="batch-review">Design review</h2>
-<p><strong>Recommendation · prototype the adapter on the existing regions.</strong> Keep a general transaction or automatic buffering of arbitrary <code>set</code> calls out of this first experiment. The following counterexamples shaped the proposal.</p>
+<h3 id="batch-review">Design review</h3>
+<p><strong>Design decision · build the adapter on existing regions.</strong> Keep a general transaction or automatic buffering of arbitrary <code>set</code> calls out of this first experiment. The following counterexamples shaped the proposal.</p>
 <table>
 <tr><th>Risk</th><th>Counterexample and decision</th></tr>
 <tr><td>Early demand</td><td>Write 9, read, write 7. A delayed final write would hide 9. The caller supplies a closed list of assignments and chooses each observation boundary. No ambient batching scope changes reads.</td></tr>
