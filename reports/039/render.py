@@ -174,6 +174,16 @@ page = page.replace('PRIME_rs', 'https://github.com/Adapton/adapton-rs/blob/d72e
 (here/'prime-rs.png').write_bytes(subprocess.check_output([
     'git','-C',sys.argv[1],'show','d72e652760d202baf6eab57f3b6d51ae836110d2:docs/anderson/psac/prime.png']))
 
+first_rev = 'b6f2e77a0081c03663e016e50d543789dfe866b6'
+first_dir = 'docs/anderson/psac/'
+first_url = f'https://github.com/Adapton/adapton-rs/blob/{first_rev}/'+first_dir
+def first_asset(name):
+    return subprocess.check_output(['git','-C',sys.argv[1],'show',first_rev+':'+first_dir+name])
+(here/'first-use.png').write_bytes(first_asset('first-use.png'))
+page = page.replace('FIRST/',first_url)
+page = page.replace('FIRST_CODE',f'<a href="{first_url}blocks.cpp#L127-L131">C++ probes</a>'
+                    +snippet('cpp','\n'.join(first_asset('blocks.cpp').decode().splitlines()[126:131])))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'

@@ -28,7 +28,7 @@ def annotate(html):
         tag, key = match.group(0), match.group(1)
         if key in ('worker-batches','touch-rs','touch-ml'):
             metric='<div class="units">Elapsed time · Lower is faster</div>'
-        elif key.endswith('crossover') or key=='prime-rs':
+        elif key.endswith('crossover') or key in ('prime-rs','first-use'):
             metric='<div class="units">Cross-over · Cumulative time including startup · Lower is faster</div>'
         elif key=='worker-speedup':
             metric=worker
