@@ -30,6 +30,10 @@ def annotate(html):
             metric='<div class="units">Elapsed time · Lower is faster</div>'
         elif key.endswith('crossover') or key in ('prime-rs','first-use'):
             metric='<div class="units">Cross-over · Cumulative time including startup · Lower is faster</div>'
+        elif key=='rake-speedup':
+            metric='<div class="metrics">'+fraction('PSAC++ speedup','Rust contraction rebuild time','PSAC++ step time','Above 1× beats rebuilding the contraction.')+fraction('Demanded speedup','Rust contraction rebuild time','Demanded step time','All times include the swap and queries.')+'</div>'
+        elif key=='rake-walk-speedup':
+            metric='<div class="metrics">'+fraction('PSAC++ speedup','C++ walk time','PSAC++ step time','Above 1× beats walking in C++.')+fraction('Demanded speedup','Rust walk time','Demanded step time','Above 1× beats walking in Rust.')+'</div>'
         elif key=='roots-speedup':
             metric='<div class="metrics">'+fraction('PSAC++ speedup','C++ Fresh walk time','PSAC++ step time','Both include the swap and queries.')+fraction('Demanded speedup','Rust Fresh walk time','Demanded step time','Above 1× beats walking the parent links.')+'</div>'
         elif key=='roots-control-speedup':

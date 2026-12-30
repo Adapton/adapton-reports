@@ -214,6 +214,13 @@ for plot in ('speedup','crossover','control-speedup','control-crossover'):
     name = f'roots-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',roots_rev+':'+first_dir+name]))
 
+rake_rev = '98cf65e9613ead39be240242bb61fb111ba8e57e'
+rake_url = f'https://github.com/Adapton/adapton-rs/blob/{rake_rev}/'
+page = page.replace('RAKEFILES/',rake_url+first_dir).replace('RAKECODE',rake_url+'examples/anderson_rake.rs')
+for plot in ('speedup','walk-speedup','crossover','long-crossover'):
+    name = f'rake-{plot}.png'
+    (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',rake_rev+':'+first_dir+name]))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
