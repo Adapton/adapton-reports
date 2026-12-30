@@ -1,4 +1,4 @@
-"""Run with Python 3 and Pygments. Pass the two benchmark checkouts, rs then ml."""
+"""Run with Python 3, Pygments, PyGObject and librsvg. Pass the two benchmark checkouts, rs then ml."""
 import json, re, subprocess, sys
 from pathlib import Path
 from pygments import highlight
@@ -13,6 +13,8 @@ template = (here/'template.html').read_text()
 from plates import illustrate
 from comparisons import annotate
 import selective, sessions
+sys.path.insert(0, str(here.parent/"040"))
+import speedups
 template = template.replace("</style>",(here/"explorer.css").read_text()+"</style>").replace("</script>",(here/"explorer.js").read_text()+"</script>")
 def article(number):
     title = next(r['title'] for r in series if r['n']==int(number))
@@ -117,7 +119,7 @@ for repo, lang, rev, path, start, end in [
     for folder in ('blocks','psac'):
         page = page.replace(f'ROOT_{repo}{folder}/',f'https://github.com/Adapton/adapton-{repo}/blob/{plot_rev}/docs/anderson/{folder}/')
     if repo == 'rs':
-        for plot in ['speedup','crossover','batches']:
+        for plot in ['crossover','batches']:
             image = subprocess.check_output(['git','-C',checkout,'show',plot_rev+':docs/anderson/psac/'+plot+'.png'])
             (here/f'worker-{plot}.png').write_bytes(image)
     for study in ['trees','blocks']:
@@ -186,40 +188,46 @@ page = page.replace('FIRST_CODE',f'<a href="{first_url}blocks.cpp#L127-L131">C++
 
 inline_rev = '9553a30cd073786c4b84987392cc0822b9fb9e0b'
 page = page.replace('INLINE/',f'https://github.com/Adapton/adapton-rs/blob/{inline_rev}/'+first_dir)
-for plot in ('speedup','crossover','batches'):
+for plot in ('crossover','batches'):
     name = f'inline-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',inline_rev+':'+first_dir+name]))
 
 splice_rev = '3fdb277551e3e9fa5d39aaefb4aaddceeea09972'
 page = page.replace('SPLICE/',f'https://github.com/Adapton/adapton-rs/blob/{splice_rev}/'+first_dir)
-for plot in ('speedup','crossover'):
+for plot in ('crossover',):
     name = f'splice-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',splice_rev+':'+first_dir+name]))
 
 ranges_rev = '4acb4b7d06aa467570c8603dd47d7edb33c438a9'
 page = page.replace('RANGES/',f'https://github.com/Adapton/adapton-rs/blob/{ranges_rev}/'+first_dir)
-for plot in ('speedup','crossover','time'):
+for plot in ('crossover','time'):
     name = f'ranges-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',ranges_rev+':'+first_dir+name]))
 
 bst_rev = 'e951e553814d4d2a12e1e95e2b34d981ae2a6f55'
 page = page.replace('BSTFILES/',f'https://github.com/Adapton/adapton-rs/blob/{bst_rev}/'+first_dir)
-for plot in ('speedup','crossover','width','tuned-crossover'):
+for plot in ('crossover','width','tuned-crossover'):
     name = f'bst-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',bst_rev+':'+first_dir+name]))
 
 roots_rev = 'bdfea9b7b3780ce86a5f640ae44adc5b6d856d18'
 page = page.replace('ROOTFILES/',f'https://github.com/Adapton/adapton-rs/blob/{roots_rev}/'+first_dir)
-for plot in ('speedup','crossover','control-speedup','control-crossover'):
+for plot in ('crossover','control-speedup','control-crossover'):
     name = f'roots-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',roots_rev+':'+first_dir+name]))
 
 rake_rev = '98cf65e9613ead39be240242bb61fb111ba8e57e'
 rake_url = f'https://github.com/Adapton/adapton-rs/blob/{rake_rev}/'
 page = page.replace('RAKEFILES/',rake_url+first_dir).replace('RAKECODE',rake_url+'examples/anderson_rake.rs')
-for plot in ('speedup','walk-speedup','crossover','long-crossover'):
+for plot in ('crossover','long-crossover'):
     name = f'rake-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',rake_rev+':'+first_dir+name]))
+
+forest_rows, other_rows = speedups.generate(sys.argv[1], {
+    "rake": rake_rev, "roots": roots_rev, "inline": inline_rev, "splice": splice_rev,
+    "ranges": ranges_rev, "bst": bst_rev, "samples": plot_revisions["rs"],
+})
+page = page.replace("FOREST_ROWS", forest_rows).replace("OTHER_ROWS", other_rows)
 
 def listing(key, title, revision, path, first, last, note):
     source = subprocess.check_output(['git','-C',sys.argv[1],'show',revision+':'+path],text=True)

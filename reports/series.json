@@ -343,8 +343,8 @@
   {
     "n": 40,
     "wip": true,
-    "title": "One worker, two repair strategies",
-    "subtitle": "PSAC++ and adapton-rs on matched edit histories",
+    "title": "When is repair faster than walking to the root?",
+    "subtitle": "PSAC++ and Adapton on one worker",
     "date": "2026-12-30",
     "kind": "Benchmark study",
     "blurb": "After a branch moves, should a forest browser repair shortcuts or walk to the root? Compare PSAC++ and adapton-rs on one worker, from the first answer through repeated edits."

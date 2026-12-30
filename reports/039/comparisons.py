@@ -13,8 +13,10 @@ direct = fraction('Gain over Demanded', 'Demanded repair time', 'Policy repair t
 both = '<div class="metrics">'+fresh+direct+'</div>'
 region = fraction('Gain from buffering', 'Region repair time', 'API repair time',
                   'Above 1× favors publishing once per touched block. Below 1× favors publishing every write.')
-worker = '<div class="metrics">'+fraction('PSAC++ speedup','C++ Fresh time','PSAC++ repair time','Compare each dashed curve with the C++ scan.')+fraction('Adapton speedup','Rust Fresh time','Rust policy repair time','Compare each solid curve with the Rust scan.')+'</div>'
-
+worker = fraction('Speedup', 'Rust Fresh step time', 'Policy step time',
+                  'Above 1× beats the scan. Both systems use the same baseline.')
+baseline = fraction('Baseline ratio', 'Rust baseline step time', 'C++ baseline step time',
+                    'Above 1× the C++ implementation is faster. Below 1× Rust is faster.')
 publisher = '<div class="metrics">'+region+fraction('Compared with hand buffering',
     'Hand-buffered repair time', 'API repair time', 'Above 1× favors the API. Below 1× favors the hand-written loop.')+'</div>'
 session = fraction('Short session including startup', 'Hand-buffered total time', 'API total time',
@@ -32,17 +34,12 @@ def annotate(html):
             metric='<div class="units">Cross-over · Cumulative time including startup · Lower is faster</div>'
         elif key=='rake-speedup':
             metric='<div class="metrics">'+fraction('PSAC++ speedup','Rust contraction rebuild time','PSAC++ step time','Above 1× beats rebuilding the contraction.')+fraction('Demanded speedup','Rust contraction rebuild time','Demanded step time','All times include the swap and queries.')+'</div>'
-        elif key=='rake-walk-speedup':
-            metric='<div class="metrics">'+fraction('PSAC++ speedup','C++ walk time','PSAC++ step time','Above 1× beats walking in C++.')+fraction('Demanded speedup','Rust walk time','Demanded step time','Above 1× beats walking in Rust.')+'</div>'
-        elif key=='roots-speedup':
-            metric='<div class="metrics">'+fraction('PSAC++ speedup','C++ Fresh walk time','PSAC++ step time','Both include the swap and queries.')+fraction('Demanded speedup','Rust Fresh walk time','Demanded step time','Above 1× beats walking the parent links.')+'</div>'
+        elif key in ('rake-walk-speedup', 'roots-speedup'):
+            metric=fraction('Speedup over walking', 'Rust parent walk step time', 'Policy step time',
+                            'Above 1× beats walking. Both times include the swap and queries.')
         elif key=='roots-control-speedup':
             metric=fraction('Speedup over rebuilding','Full comb rebuild and queries','Repair and queries','Above 1× favors the repair policy. Both use 64 layers per block.')
-        elif key in ('ranges-speedup','bst-speedup'):
-            metric='<div class="metrics">'+fraction('C++ speedup','C++ Fresh step time','C++ policy step time','Dashed curves include the edit and its queries.')+fraction('Rust speedup','Rust Fresh step time','Rust policy step time','Solid curves include the edit and its queries.')+'</div>'
-        elif key=='splice-speedup':
-            metric='<div class="metrics">'+fraction('C++ speedup','C++ Fresh time','PSAC++ or C++ walk time','Dashed curves use the C++ scan.')+fraction('Rust speedup','Rust Fresh time','Demanded or Rust walk time','Solid curves use the Rust scan.')+'</div>'
-        elif key in ('worker-speedup','inline-speedup'):
+        elif key in ('ranges-speedup','bst-speedup','splice-speedup','worker-speedup','inline-speedup'):
             metric=worker
         elif key.endswith("-session-gain"):
             metric=total
@@ -56,6 +53,6 @@ def annotate(html):
             return tag
         return tag+metric
     html=re.sub(r'<figure id="([a-z-]+)">',figure,html)
-    return (html.replace('BOTH_METRICS',both).replace('FRESH_METRIC',fresh)
+    return (html.replace('BASELINE_METRIC',baseline).replace('BOTH_METRICS',both).replace('FRESH_METRIC',fresh)
             .replace('PUBLISHER_METRICS',publisher).replace('SESSION_METRIC',session)
             .replace('TOTAL_METRIC',total).replace('REGION_METRIC',region).replace('WORKER_METRIC',worker))
