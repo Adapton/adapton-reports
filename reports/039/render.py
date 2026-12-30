@@ -1,18 +1,28 @@
 """Run with Python 3 and Pygments. Pass the two benchmark checkouts, rs then ml."""
-import subprocess, sys
+import json, re, subprocess, sys
 from pathlib import Path
 from pygments import highlight
 from pygments.lexers import get_lexer_by_name
 from pygments.formatters import HtmlFormatter
 
 here = Path(__file__).resolve().parent
-page = (here/'article.html').read_text()
+# The original paths for images and the executable model are permanent.
+series = json.loads((here.parent/'series.json').read_text())
+numbers = ['039','040','041','042']
+template = (here/'template.html').read_text()
+def article(number):
+    title = next(r['title'] for r in series if r['n']==int(number))
+    body = (here.parent/number/'article.html').read_text()
+    return template.replace('PAGE_NUMBER',number).replace('PAGE_TITLE',title).replace('ARTICLE_BODY',body)
+
+separator = '<!-- end report -->'
+page = separator.join(map(article,numbers))
 fmt = HtmlFormatter(nowrap=True)
 def snippet(lang, text):
     return '<pre class="listing">'+highlight(text, get_lexer_by_name(lang), fmt)+'</pre>'
 
 def insert_batch(page):
-    section = (here/'batch-api.html').read_text()
+    section = (here.parent/'042'/'batch-api.html').read_text()
     section = section.replace('RUST_BATCH_API', snippet('rust', '''pub enum LayoutError { Empty, InvalidWidth }
 pub enum PublishError { ForeignRegion, InvalidIndex(usize) }
 
@@ -46,7 +56,7 @@ let answer = output.value();'''))
     return page.replace('BATCH_SECTION',section)
 
 page = insert_batch(page)
-page = page.replace('ONE_WORKER_SECTION', (here/'one-worker.html').read_text())
+page = page.replace('ONE_WORKER_SECTION', (here.parent/'040'/'one-worker.html').read_text())
 page = page.replace('PSAC_SECTION', (here/'psac.html').read_text()).replace('PSAC/', 'https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/')
 
 figures = []
@@ -60,7 +70,7 @@ for repo in ('rs','ml'):
         key = f'{repo}-publisher-{plot}'
         figures.append(f'<figure id="{key}"><a href="{key}.png"><img loading="lazy" alt="Block API {plot} in adapton-{repo}" src="{key}.png"></a><figcaption><b>adapton-{repo}</b> · {caption}</figcaption></figure>')
 figures.append('</details>')
-page = page.replace('PUBLISHER_SECTION',(here/'publisher.html').read_text().replace('PUBLISHER_FIGURES','\n'.join(figures)))
+page = page.replace('PUBLISHER_SECTION',(here.parent/'042'/'publisher.html').read_text().replace('PUBLISHER_FIGURES','\n'.join(figures)))
 
 page = page.replace('STYLE',fmt.get_style_defs('.listing'))
 for repo, lang, rev, path, start, end in [
@@ -95,9 +105,50 @@ for repo, lang, rev, path, start, end in [
     lines = '\n'.join(code.splitlines()[first-1:last])
     link = f'<a href="{root}{source}#L{first}-L{last}">adapton-{repo} · {rev[:7]}</a>'
     page = page.replace('BATCH_'+repo,link+'<pre class="listing">'+highlight(lines,get_lexer_by_name(lang),fmt)+'</pre>')
-import re
+
+    def listing(file,first,last,language):
+        code = subprocess.check_output(['git','-C',checkout,'show',rev+':'+file],text=True)
+        link = f'<a href="{root}{file}#L{first}-L{last}">{file} · {rev[:7]}</a>'
+        return link+snippet(language,'\n'.join(code.splitlines()[first-1:last]))
+
+    first,last = (127,142) if repo=='rs' else (76,86)
+    page = page.replace('FIXED_'+repo,listing(source,first,last,lang))
+    if repo=='rs':
+        page = page.replace('FORK_CPP',listing('docs/anderson/psac/blocks.cpp',42,58,'cpp'))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
-page = re.sub(r'<h2 id="([-a-z]+)">(.*?)</h2>',heading,page)
-(here/'index.html').write_text(page)
+
+pages = dict(zip(numbers,page.split(separator),strict=True))
+moves = {}
+links = []
+for number, html in pages.items():
+    if number=='039':
+        continue
+    for key in re.findall(r'<(?:h2|figure) id="([^"]+)"',html):
+        if key in ('client','next','interpretation','sources'):
+            continue
+        moves[key] = '../'+number+'/#'+key
+        links.append(f'<a id="{key}" href="{moves[key]}">{number} · {key}</a>')
+    pages[number] = re.sub(r'((?:href|src)=")([a-z-]+[.](?:png|py))"',r'\1../039/\2"',html)
+
+route = """const moved = """+json.dumps(moves,indent=2)+""";
+function followSection(){
+ const key=location.hash.slice(1)
+ if(Object.hasOwn(moved,key)) location.replace(moved[key])
+}
+addEventListener('hashchange',followSection)
+followSection()"""
+reveal = """function revealFigure(){
+ const target=document.getElementById(location.hash.slice(1))
+ const details=target?.closest('details')
+ if(details && !details.open){details.open=true;target.scrollIntoView()}
+}
+addEventListener('hashchange',revealFigure)
+revealFigure()"""
+for number, html in pages.items():
+    html = html.replace('LEGACY_LINKS','<details><summary>Links to sections that moved</summary><nav>'+' '.join(links)+'</nav></details>')
+    html = html.replace('ROUTE_OLD_LINKS',(route if number=='039' else '')+'\n'+reveal)
+    html = re.sub(r'<h2 id="([-a-z]+)">(.*?)</h2>',heading,html)
+    (here.parent/number/'index.html').write_text(html)

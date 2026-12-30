@@ -1,0 +1,162 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does Standing save? · Adapton 041</title>
+<style>
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.listing .hll { background-color: #ffffcc }
+.listing { background: #f8f8f8; }
+.listing .c { color: #3D7B7B; font-style: italic } /* Comment */
+.listing .err { border: 1px solid #FF0000 } /* Error */
+.listing .k { color: #008000; font-weight: bold } /* Keyword */
+.listing .o { color: #666666 } /* Operator */
+.listing .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.listing .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.listing .cp { color: #9C6500 } /* Comment.Preproc */
+.listing .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.listing .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.listing .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.listing .gd { color: #A00000 } /* Generic.Deleted */
+.listing .ge { font-style: italic } /* Generic.Emph */
+.listing .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.listing .gr { color: #E40000 } /* Generic.Error */
+.listing .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.listing .gi { color: #008400 } /* Generic.Inserted */
+.listing .go { color: #717171 } /* Generic.Output */
+.listing .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.listing .gs { font-weight: bold } /* Generic.Strong */
+.listing .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.listing .gt { color: #0044DD } /* Generic.Traceback */
+.listing .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.listing .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.listing .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.listing .kp { color: #008000 } /* Keyword.Pseudo */
+.listing .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.listing .kt { color: #B00040 } /* Keyword.Type */
+.listing .m { color: #666666 } /* Literal.Number */
+.listing .s { color: #BA2121 } /* Literal.String */
+.listing .na { color: #687822 } /* Name.Attribute */
+.listing .nb { color: #008000 } /* Name.Builtin */
+.listing .nc { color: #0000FF; font-weight: bold } /* Name.Class */
+.listing .no { color: #880000 } /* Name.Constant */
+.listing .nd { color: #AA22FF } /* Name.Decorator */
+.listing .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.listing .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.listing .nf { color: #0000FF } /* Name.Function */
+.listing .nl { color: #767600 } /* Name.Label */
+.listing .nn { color: #0000FF; font-weight: bold } /* Name.Namespace */
+.listing .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.listing .nv { color: #19177C } /* Name.Variable */
+.listing .ow { color: #AA22FF; font-weight: bold } /* Operator.Word */
+.listing .w { color: #bbbbbb } /* Text.Whitespace */
+.listing .mb { color: #666666 } /* Literal.Number.Bin */
+.listing .mf { color: #666666 } /* Literal.Number.Float */
+.listing .mh { color: #666666 } /* Literal.Number.Hex */
+.listing .mi { color: #666666 } /* Literal.Number.Integer */
+.listing .mo { color: #666666 } /* Literal.Number.Oct */
+.listing .sa { color: #BA2121 } /* Literal.String.Affix */
+.listing .sb { color: #BA2121 } /* Literal.String.Backtick */
+.listing .sc { color: #BA2121 } /* Literal.String.Char */
+.listing .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.listing .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.listing .s2 { color: #BA2121 } /* Literal.String.Double */
+.listing .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.listing .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.listing .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.listing .sx { color: #008000 } /* Literal.String.Other */
+.listing .sr { color: #A45A77 } /* Literal.String.Regex */
+.listing .s1 { color: #BA2121 } /* Literal.String.Single */
+.listing .ss { color: #19177C } /* Literal.String.Symbol */
+.listing .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.listing .fm { color: #0000FF } /* Name.Function.Magic */
+.listing .vc { color: #19177C } /* Name.Variable.Class */
+.listing .vg { color: #19177C } /* Name.Variable.Global */
+.listing .vi { color: #19177C } /* Name.Variable.Instance */
+.listing .vm { color: #19177C } /* Name.Variable.Magic */
+.listing .il { color: #666666 } /* Literal.Number.Integer.Long */
+body{margin:auto;padding:4vw;max-width:960px;background:#fcfaf5;color:#193745;font:19px/1.55 Georgia,serif}
+header,nav,small,aside,table,button,summary,figcaption{font:16px/1.5 system-ui,sans-serif}
+header,nav{display:flex;gap:1em;flex-wrap:wrap}strong,a,header{color:#00685c}header{font-weight:700;letter-spacing:.07em}
+h1,h2{font:700 clamp(26px,4vw,35px)/1.15 system-ui;letter-spacing:-.03em}
+h1{font-size:clamp(38px,7vw,74px);max-width:15em;margin:.55em 0}h2{margin-top:1.8em;border-top:1px solid #afbbb7;padding-top:.65em}
+p{max-width:72ch}button{cursor:pointer;background:white;border:1px solid #78948d;border-radius:6px;color:#00685c;padding:2px 9px;vertical-align:middle}
+aside{padding:1em;border-left:4px solid #c75a27;background:#f5ede0}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:.6em;border-bottom:1px solid #c7d1cd}th{color:#00685c}pre{font-size:14px;overflow:auto;background:#fff;padding:1em}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:1em;align-items:center}img{width:100%}figure{margin:1em 0}summary{cursor:pointer;color:#00685c}
+@media(max-width:680px){.grid{display:block}tr,td,th{display:block}td{border:none}th{background:#edf2ee}table{font-size:15px}}
+</style>
+<header><a href="../">ADAPTON IMPLEMENTATION NOTES</a> 041 · WORK IN PROGRESS · 29 DEC 2026</header>
+<h1>What does Standing save?</h1>
+<p>Keep the reduction and the edit fixed. Does registering a root make it cheaper to repair, or does the gain come from how the computation stores and schedules its dependencies?</p>
+<nav><a href="../039/#investigations">Research plan</a><a href="#client">Client</a><a href="#standing">Measurements</a><a href="#next">When we resume</a></nav>
+<h2 id="client">The same answer after each edit <a href="#client" aria-label="Link to The same answer after each edit">#</a> <button data-id="client">copy link</button></h2>
+<p>We adapt the sequence and filter workloads from <a href="../039/#coverage">Anderson’s dissertation</a>. A balanced binary tree combines fingerprints of contiguous byte blocks. The list client drops and restores elements at fixed positions. The filter client replaces a value x by 250 − x and retains values below 125 in order. Both demand a 30-bit polynomial fingerprint of the entire surviving sequence. These measurements exclude materializing a new list or search tree.</p>
+<p>Position 3 changes first, then 7,922 modulo the input size. Starts advance by 7,919. Each deterministic history includes 16 forward edits or batches and their inverses. Fresh scans the updated flat array. Startup includes the initial demand. Repair speedup divides Fresh time by incremental time over 32 repairs. Cross-over is the first strict lead in median cumulative time that holds through the final demand. All ratios use three paired trials. The sweeps use an Intel i7-1165G7 on AC, powersave, CPU 2, Rust 1.91.1 release and OCaml 5.4.1 Dune release.</p>
+<h2 id="standing">Does Standing improve the speedup curve? <a href="#standing" aria-label="Link to Does Standing improve the speedup curve?">#</a> <button data-id="standing">copy link</button></h2>
+<p><strong>For these two clients, fixed Standing regions usually do. Registering an ordinary demand alone changes little.</strong> The distinction matters because a batch describes the inputs we change together. Standing describes which outputs stay in demand across batches. We can vary them independently.</p>
+<p>Take the list and filter reductions from the <a href="../039/#shading">earlier block study</a>. Keep the flat editor input, block width, binary reduction, Fresh scan and final fingerprint fixed. Direct DCG publishes each write and forces the root at the end. Group registers the same ordinary root once, then stabilizes and reads it after each batch. Region builds a fixed dependency graph with a block reduction at each leaf and a join at each parent. It stabilizes once before the answer is read. We use one terminal observation throughout.</p>
+<p>Each row below fixes 1,048,576 elements, width 1,024 and one edit per observation. The first four columns of ratios compare repair with Fresh. The last compares the matched Direct DCG time with Region time, trial by trial. Ratios are medians of three pairs. Dividing the two column medians can give a different number.</p>
+<table><tr><th>Client</th><th>Earlier DCG</th><th>Direct DCG</th><th>Group</th><th>Region</th><th>Direct / Region</th></tr>
+<tr><td>List · rs</td><td>285.62×</td><td>353.27×</td><td>349.90×</td><td>868.41×</td><td>2.35×</td></tr>
+<tr><td>Filter · rs</td><td>350.34×</td><td>210.33×</td><td>200.72×</td><td>702.31×</td><td>3.40×</td></tr>
+<tr><td>List · ml</td><td>391.08×</td><td>396.77×</td><td>394.82×</td><td>927.86×</td><td>2.15×</td></tr>
+<tr><td>Filter · ml</td><td>368.98×</td><td>385.51×</td><td>389.55×</td><td>818.05×</td><td>2.12×</td></tr></table>
+<p>The earlier editor read each block from a cell. The new editor retains the flat input and copies modified blocks for publication. The earlier line uses its own timings. At width 4,096 the Rust filter reached 218.59× versus 227.17× previously, even though Region beat the matched DCG by 1.66×. Use the paired control for conclusions about policy. The region also changes storage, equality checks and access to blocks, so the comparison cannot isolate scheduling cost.</p>
+<p>Including startup changes the question. At width 1,024 the two Rust Region runs held a lead over Fresh from edit 1. The OCaml list did too, while the OCaml filter needed edit 2. Large repair speedups have little room to improve a cross-over already near the first edit.</p>
+<figure id="rs-standing-speedup"><a href="../039/rs-standing-speedup.png"><img loading="lazy" alt="Standing speedup in adapton-rs" src="../039/rs-standing-speedup.png"></a><figcaption><b>adapton-rs</b> · Fresh divided by repair time across 32 single edits. Compare teal Region with orange Direct at each fixed width. The historical DCG line is gray.</figcaption></figure>
+<figure id="rs-standing-crossover"><a href="../039/rs-standing-crossover.png"><img loading="lazy" alt="Standing crossover in adapton-rs" src="../039/rs-standing-crossover.png"></a><figcaption><b>adapton-rs</b> · Startup and cumulative time at maximum size. Compare Fresh with the three matched policies. The incremental curves can overlap.</figcaption></figure>
+<details><summary>See the corresponding adapton-ml measurements</summary><figure id="ml-standing-speedup"><a href="../039/ml-standing-speedup.png"><img loading="lazy" alt="Standing speedup in adapton-ml" src="../039/ml-standing-speedup.png"></a><figcaption><b>adapton-ml</b> · Fresh divided by repair time across 32 single edits. Compare teal Region with orange Direct at each fixed width. The historical DCG line is gray.</figcaption></figure>
+<figure id="ml-standing-crossover"><a href="../039/ml-standing-crossover.png"><img loading="lazy" alt="Standing crossover in adapton-ml" src="../039/ml-standing-crossover.png"></a><figcaption><b>adapton-ml</b> · Startup and cumulative time at maximum size. Compare Fresh with the three matched policies. The incremental curves can overlap.</figcaption></figure>
+</details>
+<p>Three shuffled trials use seed 3901. Every run includes startup, 16 forward batches and the inverse history. Only batch-end answers enter the oracle. This report reads the single-edit rows at widths 1,024 and 4,096. <a href="../042/#batching">Report 042</a> studies the batch rows. See <a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/blocks/standing.md">Rust timings</a>, <a href="https://github.com/Adapton/adapton-ml/blob/efc28027dba03f499540f15f0050660e4deeecc8/docs/anderson/blocks/standing.md">OCaml timings</a>, the <a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/blocks/standing.py">trace generator</a> and <a href="https://github.com/Adapton/adapton-ml/blob/efc28027dba03f499540f15f0050660e4deeecc8/docs/anderson/blocks/README.md#standing-and-batch-boundaries">replay contract</a>. <a href="../036/">Report 036</a> examines Standing in a type checker with changing demand.</p>
+<h2 id="interpretation">What the fixed graph buys <a href="#interpretation" aria-label="Link to What the fixed graph buys">#</a> <button data-id="interpretation">copy link</button></h2>
+<p>Registering the same ordinary root leaves its computation largely intact. A fixed region also changes storage, scheduling and equality checks. The observed advantage belongs to that combination. It remains open how much of it survives when different outputs are demanded at different times.</p>
+<h2 id="next">When we resume · vary demand <a href="#next" aria-label="Link to When we resume · vary demand">#</a> <button data-id="next">copy link</button></h2>
+<aside>Paused. Start with the existing list and filter at width 1,024. Give the editor a whole-input result and a second view of the left half. Compare demanding the second view every edit, every eighth edit and only at the end. Match each schedule across direct, registered and fixed clients. Count executed leaves and joins separately from timed replays. Stop when both ports agree with Fresh at every demand and we can show which schedules, if any, reverse the repair or cumulative ranking. Record missing support for independent demand explicitly.</aside>
+<h2 id="sources">Appendix · Fixed dependencies <a href="#sources" aria-label="Link to Appendix · Fixed dependencies">#</a> <button data-id="sources">copy link</button></h2>
+<div class="grid"><div><a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/examples/anderson_blocks.rs#L127-L142">examples/anderson_blocks.rs · feb3025</a><pre class="listing"><span class="k">fn</span> <span class="nf">fixed_tree</span><span class="o">&lt;</span><span class="n">N</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="n">r</span>: <span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">Region</span><span class="p">,</span>
+<span class="w">    </span><span class="n">cells</span>: <span class="kp">&amp;</span><span class="p">[</span><span class="n">N</span><span class="p">],</span>
+<span class="w">    </span><span class="n">k</span>: <span class="kt">u8</span><span class="p">,</span>
+<span class="w">    </span><span class="n">watch</span>: <span class="nc">fn</span><span class="p">(</span><span class="o">&amp;</span><span class="n">N</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="nc">region</span>::<span class="n">Node</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">region</span>::<span class="n">Node</span><span class="o">&lt;</span><span class="n">Answer</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">cells</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="n">watch</span><span class="p">(</span><span class="o">&amp;</span><span class="n">cells</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span><span class="w"> </span><span class="k">move</span><span class="w"> </span><span class="o">|</span><span class="n">b</span><span class="o">|</span><span class="w"> </span><span class="n">reduce</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="fm">unreachable!</span><span class="p">()));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cells</span><span class="p">.</span><span class="n">split_at</span><span class="p">(</span><span class="n">cells</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fixed_tree</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">watch</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fixed_tree</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">watch</span><span class="p">);</span>
+<span class="w">    </span><span class="n">r</span><span class="p">.</span><span class="n">map2</span><span class="p">(</span><span class="o">&amp;</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">((</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">MASK</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">MASK</span><span class="p">)</span>
+<span class="w">    </span><span class="p">})</span>
+<span class="p">}</span>
+</pre></div><aside>Each parent declares both children before the first query. A leaf observes a single block.</aside></div>
+<div class="grid"><div><a href="https://github.com/Adapton/adapton-ml/blob/efc28027dba03f499540f15f0050660e4deeecc8/bench/anderson/blocks/main.ml#L76-L86">bench/anderson/blocks/main.ml · efc2802</a><pre class="listing"><span class="k">let</span> <span class="k">rec</span> <span class="n">fixed_tree</span> <span class="n">leaf</span> <span class="n">first</span> <span class="n">count</span> <span class="o">=</span>
+  <span class="k">let</span> <span class="k">open</span> <span class="nc">Standing</span> <span class="k">in</span>
+  <span class="k">let</span> <span class="n">result</span> <span class="o">=</span>
+    <span class="k">if</span> <span class="n">count</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">then</span> <span class="n">leaf</span> <span class="n">first</span>
+    <span class="k">else</span> <span class="o">(</span>
+      <span class="k">let</span> <span class="n">half</span> <span class="o">=</span> <span class="n">count</span><span class="o">/</span><span class="mi">2</span> <span class="k">in</span>
+      <span class="k">let</span> <span class="n">a</span> <span class="o">=</span> <span class="n">fixed_tree</span> <span class="n">leaf</span> <span class="n">first</span> <span class="n">half</span> <span class="k">in</span>
+      <span class="k">let</span> <span class="n">b</span> <span class="o">=</span> <span class="n">fixed_tree</span> <span class="n">leaf</span> <span class="o">(</span><span class="n">first</span><span class="o">+</span><span class="n">half</span><span class="o">)</span> <span class="o">(</span><span class="n">count</span><span class="o">-</span><span class="n">half</span><span class="o">)</span> <span class="k">in</span>
+      <span class="n">map2</span> <span class="n">a</span> <span class="n">b</span> <span class="o">~</span><span class="n">f</span><span class="o">:(</span><span class="k">fun</span> <span class="o">(</span><span class="n">x</span><span class="o">,</span><span class="n">p</span><span class="o">)</span> <span class="o">(</span><span class="n">y</span><span class="o">,</span><span class="n">q</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="o">(</span><span class="n">x</span><span class="o">*</span><span class="n">q</span><span class="o">+</span><span class="n">y</span><span class="o">)</span> <span class="ow">land</span> <span class="n">mask</span><span class="o">,</span> <span class="o">(</span><span class="n">p</span><span class="o">*</span><span class="n">q</span><span class="o">)</span> <span class="ow">land</span> <span class="n">mask</span><span class="o">))</span> <span class="k">in</span>
+  <span class="n">set_equal</span> <span class="n">result</span> <span class="o">(=);</span>
+  <span class="n">result</span>
+</pre></div><aside>The same pairwise join uses structural equality. An unchanged summary can stop propagation.</aside></div>
+
+<script>
+
+function revealFigure(){
+ const target=document.getElementById(location.hash.slice(1))
+ const details=target?.closest('details')
+ if(details && !details.open){details.open=true;target.scrollIntoView()}
+}
+addEventListener('hashchange',revealFigure)
+revealFigure()
+for(const b of document.querySelectorAll('button[data-id]')) b.onclick=async()=>{
+ const url=new URL('#'+b.dataset.id,location.href).href
+ try{await navigator.clipboard.writeText(url);b.textContent='copied';setTimeout(()=>b.textContent='copy link',1800)}
+ catch{prompt('Copy this section link',url)}
+}
+</script></html>

@@ -30,7 +30,28 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if number==39:
+    if number==42:
+        for j,x in enumerate((47,95,143,191,239)):
+            dot(x,34,10,rose if j<3 else violet)
+            path(f'M{x} 46L{95 if j<3 else 216} 93',ink,2)
+        card(42,93,106,39,rose,'Block A')
+        card(163,93,106,39,violet,'Block B')
+        text(150,165,'Publish once',16)
+    elif number==41:
+        for x,color,title in [(77,teal,'Direct'),(223,violet,'Standing')]:
+            path(f'M{x-39} 104L{x} 55L{x+39} 104',ink)
+            for dx in (-39,39): dot(x+dx,104,11,teal)
+            dot(x,55,13,color)
+            text(x,155,title,16,color)
+        path('M205 30H241V78H205Z',violet,2)
+    elif number==40:
+        for x,y,c in [(150,31,ink),(82,81,rose),(218,81,teal)]:
+            dx=68 if y==31 else 37
+            path(f'M{x-dx} {y+50}L{x} {y}L{x+dx} {y+50}',c,3)
+            dot(x,y,9,c)
+        for x in (45,119,181,255): dot(x,131,8,rose if x==45 else teal)
+        text(150,171,'One worker',16)
+    elif number==39:
         for x in (76,224):
             path(f"M{x-43} 110L{x} 38L{x+43} 110",ink,2)
             dot(x,38,10,ink)

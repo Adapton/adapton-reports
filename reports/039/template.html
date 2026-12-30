@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAGE_TITLE · Adapton PAGE_NUMBER</title>
+<style>
+STYLE
+body{margin:auto;padding:4vw;max-width:960px;background:#fcfaf5;color:#193745;font:19px/1.55 Georgia,serif}
+header,nav,small,aside,table,button,summary,figcaption{font:16px/1.5 system-ui,sans-serif}
+header,nav{display:flex;gap:1em;flex-wrap:wrap}strong,a,header{color:#00685c}header{font-weight:700;letter-spacing:.07em}
+h1,h2{font:700 clamp(26px,4vw,35px)/1.15 system-ui;letter-spacing:-.03em}
+h1{font-size:clamp(38px,7vw,74px);max-width:15em;margin:.55em 0}h2{margin-top:1.8em;border-top:1px solid #afbbb7;padding-top:.65em}
+p{max-width:72ch}button{cursor:pointer;background:white;border:1px solid #78948d;border-radius:6px;color:#00685c;padding:2px 9px;vertical-align:middle}
+aside{padding:1em;border-left:4px solid #c75a27;background:#f5ede0}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:.6em;border-bottom:1px solid #c7d1cd}th{color:#00685c}pre{font-size:14px;overflow:auto;background:#fff;padding:1em}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:1em;align-items:center}img{width:100%}figure{margin:1em 0}summary{cursor:pointer;color:#00685c}
+@media(max-width:680px){.grid{display:block}tr,td,th{display:block}td{border:none}th{background:#edf2ee}table{font-size:15px}}
+</style>
+<header><a href="../">ADAPTON IMPLEMENTATION NOTES</a> PAGE_NUMBER · WORK IN PROGRESS · 29 DEC 2026</header>
+<h1>PAGE_TITLE</h1>
+ARTICLE_BODY
+<script>
+ROUTE_OLD_LINKS
+for(const b of document.querySelectorAll('button[data-id]')) b.onclick=async()=>{
+ const url=new URL('#'+b.dataset.id,location.href).href
+ try{await navigator.clipboard.writeText(url);b.textContent='copied';setTimeout(()=>b.textContent='copy link',1800)}
+ catch{prompt('Copy this section link',url)}
+}
+</script></html>

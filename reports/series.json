@@ -339,5 +339,32 @@
     "date": "2026-12-29",
     "kind": "Benchmark study",
     "blurb": "A dynamic tree maintains an invariant. Adapton repairs a demanded computation. Follow a branch across two trees, compare the work each approach can save and see which dissertation workloads our benchmarks cover."
+  },
+  {
+    "n": 40,
+    "wip": true,
+    "title": "One worker, two repair strategies",
+    "subtitle": "PSAC++ and adapton-rs on matched edit histories",
+    "date": "2026-12-29",
+    "kind": "Benchmark study",
+    "blurb": "A parallel fork can guide repair even when there is only one worker. Count the joins that rerun, then compare the cost of an edit and the first answer in PSAC++ and adapton-rs."
+  },
+  {
+    "n": 41,
+    "wip": true,
+    "title": "What does Standing save?",
+    "subtitle": "Ordinary demands, registered roots and fixed regions",
+    "date": "2026-12-29",
+    "kind": "Benchmark study",
+    "blurb": "Keep the reduction and the edit fixed. Does registering a root make it cheaper to repair, or does the gain come from how the computation stores and schedules its dependencies?"
+  },
+  {
+    "n": 42,
+    "wip": true,
+    "title": "When should an editor publish?",
+    "subtitle": "Batch boundaries, block publication and Standing",
+    "date": "2026-12-29",
+    "kind": "Benchmark study",
+    "blurb": "A burst of edits can touch one block or many. Compare repair after each write, repair after a batch and publishing each block once. Inspect how the prototype records a canceled edit."
   }
 ]

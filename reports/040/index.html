@@ -1,0 +1,170 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One worker, two repair strategies · Adapton 040</title>
+<style>
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.listing .hll { background-color: #ffffcc }
+.listing { background: #f8f8f8; }
+.listing .c { color: #3D7B7B; font-style: italic } /* Comment */
+.listing .err { border: 1px solid #FF0000 } /* Error */
+.listing .k { color: #008000; font-weight: bold } /* Keyword */
+.listing .o { color: #666666 } /* Operator */
+.listing .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.listing .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.listing .cp { color: #9C6500 } /* Comment.Preproc */
+.listing .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.listing .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.listing .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.listing .gd { color: #A00000 } /* Generic.Deleted */
+.listing .ge { font-style: italic } /* Generic.Emph */
+.listing .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.listing .gr { color: #E40000 } /* Generic.Error */
+.listing .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.listing .gi { color: #008400 } /* Generic.Inserted */
+.listing .go { color: #717171 } /* Generic.Output */
+.listing .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.listing .gs { font-weight: bold } /* Generic.Strong */
+.listing .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.listing .gt { color: #0044DD } /* Generic.Traceback */
+.listing .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.listing .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.listing .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.listing .kp { color: #008000 } /* Keyword.Pseudo */
+.listing .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.listing .kt { color: #B00040 } /* Keyword.Type */
+.listing .m { color: #666666 } /* Literal.Number */
+.listing .s { color: #BA2121 } /* Literal.String */
+.listing .na { color: #687822 } /* Name.Attribute */
+.listing .nb { color: #008000 } /* Name.Builtin */
+.listing .nc { color: #0000FF; font-weight: bold } /* Name.Class */
+.listing .no { color: #880000 } /* Name.Constant */
+.listing .nd { color: #AA22FF } /* Name.Decorator */
+.listing .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.listing .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.listing .nf { color: #0000FF } /* Name.Function */
+.listing .nl { color: #767600 } /* Name.Label */
+.listing .nn { color: #0000FF; font-weight: bold } /* Name.Namespace */
+.listing .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.listing .nv { color: #19177C } /* Name.Variable */
+.listing .ow { color: #AA22FF; font-weight: bold } /* Operator.Word */
+.listing .w { color: #bbbbbb } /* Text.Whitespace */
+.listing .mb { color: #666666 } /* Literal.Number.Bin */
+.listing .mf { color: #666666 } /* Literal.Number.Float */
+.listing .mh { color: #666666 } /* Literal.Number.Hex */
+.listing .mi { color: #666666 } /* Literal.Number.Integer */
+.listing .mo { color: #666666 } /* Literal.Number.Oct */
+.listing .sa { color: #BA2121 } /* Literal.String.Affix */
+.listing .sb { color: #BA2121 } /* Literal.String.Backtick */
+.listing .sc { color: #BA2121 } /* Literal.String.Char */
+.listing .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.listing .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.listing .s2 { color: #BA2121 } /* Literal.String.Double */
+.listing .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.listing .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.listing .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.listing .sx { color: #008000 } /* Literal.String.Other */
+.listing .sr { color: #A45A77 } /* Literal.String.Regex */
+.listing .s1 { color: #BA2121 } /* Literal.String.Single */
+.listing .ss { color: #19177C } /* Literal.String.Symbol */
+.listing .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.listing .fm { color: #0000FF } /* Name.Function.Magic */
+.listing .vc { color: #19177C } /* Name.Variable.Class */
+.listing .vg { color: #19177C } /* Name.Variable.Global */
+.listing .vi { color: #19177C } /* Name.Variable.Instance */
+.listing .vm { color: #19177C } /* Name.Variable.Magic */
+.listing .il { color: #666666 } /* Literal.Number.Integer.Long */
+body{margin:auto;padding:4vw;max-width:960px;background:#fcfaf5;color:#193745;font:19px/1.55 Georgia,serif}
+header,nav,small,aside,table,button,summary,figcaption{font:16px/1.5 system-ui,sans-serif}
+header,nav{display:flex;gap:1em;flex-wrap:wrap}strong,a,header{color:#00685c}header{font-weight:700;letter-spacing:.07em}
+h1,h2{font:700 clamp(26px,4vw,35px)/1.15 system-ui;letter-spacing:-.03em}
+h1{font-size:clamp(38px,7vw,74px);max-width:15em;margin:.55em 0}h2{margin-top:1.8em;border-top:1px solid #afbbb7;padding-top:.65em}
+p{max-width:72ch}button{cursor:pointer;background:white;border:1px solid #78948d;border-radius:6px;color:#00685c;padding:2px 9px;vertical-align:middle}
+aside{padding:1em;border-left:4px solid #c75a27;background:#f5ede0}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:.6em;border-bottom:1px solid #c7d1cd}th{color:#00685c}pre{font-size:14px;overflow:auto;background:#fff;padding:1em}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:1em;align-items:center}img{width:100%}figure{margin:1em 0}summary{cursor:pointer;color:#00685c}
+@media(max-width:680px){.grid{display:block}tr,td,th{display:block}td{border:none}th{background:#edf2ee}table{font-size:15px}}
+</style>
+<header><a href="../">ADAPTON IMPLEMENTATION NOTES</a> 040 · WORK IN PROGRESS · 29 DEC 2026</header>
+<h1>One worker, two repair strategies</h1>
+<p>A parallel fork can guide repair even when there is only one worker. Count the joins that rerun, then compare the cost of an edit and the first answer in PSAC++ and adapton-rs.</p>
+<nav><a href="../039/#investigations">Research plan</a><a href="#one-worker">Parallel nodes</a><a href="#worker-times">Timings</a><a href="#next">When we resume</a></nav>
+<p>The <a href="../039/#psac">source audit</a> shows how Anderson’s original C++ benchmarks edit their inputs. Here the list toggles membership at fixed positions and the filter changes a value against a threshold. Both demand the ordered fingerprint of all surviving values. The <a href="../041/#standing">ordinary DCG and Standing region</a> use the same binary reduction. The <a href="../042/#batching">publication study</a> explains why counting writes alone can be misleading.</p>
+<h2 id="one-worker">PSAC++ on one worker <a href="#one-worker" aria-label="Link to PSAC++ on one worker">#</a> <button data-id="one-worker">copy link</button></h2>
+<p><strong>The fork also guides repair.</strong> In PSAC++, <a href="https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/include/psac/core.hpp#L71-L98"><code>psac_par</code> installs a parallel node</a> whose children represent the two branches. Writing a changed value <a href="https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/include/psac/types.hpp#L805-L809">notifies its readers</a>. Dirty marks travel up to ancestors. During <a href="https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/include/psac/types.hpp#L465-L503">propagation</a>, a parallel node follows just the dirty side, or forks if both sides need work. A sequence node visits children in order. The <a href="https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/include/parlay/scheduler.h#L232-L245">worker setting</a> controls who executes that work. We retain the same nodes and set <code>PARLAY_NUM_THREADS=1</code>.</p>
+<aside><b>Count the joins.</b> Build a balanced tree over 1,024 blocks. The initial run evaluates 1,024 leaves and 1,023 joins. In a <a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/psac/check_work.py">separate counting run</a>, two edits to the same block evaluated one leaf and ten joins. Two neighboring blocks evaluated two leaves and still only ten joins. Opposite halves needed nineteen joins. Restoring the original byte before propagation evaluated one leaf and zero joins. These are evaluations of the client functions, not counts of all runtime operations.</aside>
+<p>We wrote a <a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/psac/blocks.cpp">PSAC++ client</a> that performs the same ordered reduction as the <a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/examples/anderson_blocks.rs">Rust client</a>. This comparison uses the fixed-position list and filter adaptations. Both clients check the same 30-bit fingerprint, including startup and every intermediate batch. We use the same 1,024-byte width, addresses and observation schedule. Single edits start at position 3, then 7,922 modulo the input size. Each 256-write batch starts at the corresponding position and either walks consecutive bytes or spaces them uniformly across the input. Each C++ process checks for one worker and one Linux thread.</p>
+<p>For each of three shuffled trials, build a new graph, replay 16 batches and their inverses, then repeat with a new graph in the same process. The second build can benefit from runtime and allocator initialization. Timing includes publication, demand and PSAC++ collection. Worker setup, parsing and final graph disposal are outside timing. We compiled the standalone C++ client with GCC 13.3, C++17, <code>-O3</code> and the system allocator. Upstream CMake requests jemalloc, unavailable on this host. Rust 1.91.1 used Cargo release. Both executables ran on CPU 2 of an Intel i7-1165G7 on AC power with the powersave governor. The results measure the combination of client, compiler, allocator and runtime.</p>
+<h2 id="worker-times">Where the rankings change <a href="#worker-times" aria-label="Link to Where the rankings change">#</a> <button data-id="worker-times">copy link</button></h2>
+<p>Median microseconds per repair at 1,048,576 elements on the second build. Each trial averages 32 batches. Direct PSAC++, DCG and Region publish every write. The last two columns validate assignments and submit each touched block once. The C++ version of that editor is local to this experiment.</p>
+<table><tr><th>Client and writes</th><th>PSAC++</th><th>DCG</th><th>Region</th><th>PSAC++ buffered API</th><th>Standing block API</th></tr>
+<tr><td>List · single</td><td>1.97</td><td>4.67</td><td>1.80</td><td>1.94</td><td>1.88</td></tr>
+<tr><td>List · 256 clustered</td><td>12.57</td><td>26.78</td><td>12.50</td><td>3.75</td><td>2.74</td></tr>
+<tr><td>List · 256 spread</td><td>380.31</td><td>726.52</td><td>434.34</td><td>377.46</td><td>423.48</td></tr>
+<tr><td>Filter · single</td><td>1.41</td><td>3.66</td><td>1.06</td><td>1.45</td><td>1.11</td></tr>
+<tr><td>Filter · 256 clustered</td><td>12.43</td><td>26.62</td><td>11.66</td><td>3.25</td><td>1.72</td></tr>
+<tr><td>Filter · 256 spread</td><td>277.55</td><td>759.59</td><td>268.58</td><td>342.95</td><td>288.24</td></tr></table>
+<p>Look at spread list edits. The buffered C++ client finished sooner, yet its speedup was 3.20× compared with 3.50× for the Standing API. The two Fresh scans take different times. A larger speedup can accompany a longer wait.</p>
+<figure id="worker-batches"><a href="../039/worker-batches.png"><img loading="lazy" src="../039/worker-batches.png" alt="Median time per batch for 256 clustered or spread writes"></a><figcaption>Absolute repair time. Lower is faster. Dashed lines are C++ clients. Left and right panels use different log ranges.</figcaption></figure>
+<figure id="worker-speedup"><a href="../039/worker-speedup.png"><img loading="lazy" src="../039/worker-speedup.png" alt="Speedup over each language’s Fresh scan"></a><figcaption>Repair speedup. Higher is faster relative to the client’s own scan. The two buffered curves publish complete snapshots once per touched block.</figcaption></figure>
+<p><strong>First use changes the answer.</strong> At the largest list size, direct PSAC++ took 44.24 ms to build the first time and 1.62 ms the second time. It never sustained a lead over C++ Fresh within 32 single edits on the first run. On the second it led from edit 1. Region began at 2.15 and 1.82 ms respectively, crossing at edit 1 in both runs. The measurements do not isolate the cause of that first-build difference.</p>
+<figure id="worker-crossover"><a href="../039/worker-crossover.png"><img loading="lazy" src="../039/worker-crossover.png" alt="Cumulative time including first and second graph construction"></a><figcaption>Cross-over on single edits. Compare dashed PSAC++ to dashed C++ Fresh and solid Region and DCG to solid Rust Fresh. The right column rebuilds the graph within the same process.</figcaption></figure>
+<p>See the <a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/psac/README.md">full protocol and build flags</a>, <a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/psac/results.md">trial ranges and cleanup sensitivity</a>, <a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/psac/samples.csv">raw measurements</a> and <a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/psac/run.py">paired replay</a>. Each size and layout has one deterministic history. This is a one-worker experiment and says nothing about scaling across cores.</p>
+
+<h2 id="interpretation">What a single worker tells us <a href="#interpretation" aria-label="Link to What a single worker tells us">#</a> <button data-id="interpretation">copy link</button></h2>
+<p>Parallel nodes retain useful information about which branches can be repaired separately. Compare the actual wait for the same answer before drawing conclusions from speedup. The first demand and later repairs can favor different implementations.</p>
+<h2 id="next">When we resume · isolate first use <a href="#next" aria-label="Link to When we resume · isolate first use">#</a> <button data-id="next">copy link</button></h2>
+<aside>Paused. Use the publication policy documented in <a href="../042/#next">042</a>. Begin with one million elements and a single edit per demand. Alternate fresh processes with processes that build a tiny unrelated graph before the measured build. Record allocator initialization, construction, first answer, repair and collection separately. Keep one worker, check every result and pair the trial order. Stop after five process pairs per client and report whether priming changes the sustained cross-over. If the components do not explain the gap, leave its cause open.</aside>
+<h2 id="sources">Appendix · The fork and the join <a href="#sources" aria-label="Link to Appendix · The fork and the join">#</a> <button data-id="sources">copy link</button></h2>
+<div class="grid"><div><a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/docs/anderson/psac/blocks.cpp#L42-L58">docs/anderson/psac/blocks.cpp · feb3025</a><pre class="listing"><span class="n">psac_function</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span><span class="w"> </span><span class="n">Block</span><span class="o">*</span><span class="w"> </span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">limit</span><span class="p">,</span><span class="w"> </span><span class="n">psac</span><span class="o">::</span><span class="n">Mod</span><span class="o">&lt;</span><span class="n">Answer</span><span class="o">&gt;*</span><span class="w"> </span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">psac_read</span><span class="p">((</span><span class="k">const</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span><span class="w"> </span><span class="n">bytes</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">a</span><span class="p">),</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">psac_write</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">reduce_block</span><span class="p">(</span><span class="n">bytes</span><span class="p">,</span><span class="n">limit</span><span class="p">));</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">psac_alloc</span><span class="p">(</span><span class="n">Answer</span><span class="p">);</span>
+<span class="w">    </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">right</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">psac_alloc</span><span class="p">(</span><span class="n">Answer</span><span class="p">);</span>
+<span class="w">    </span><span class="n">psac_par</span><span class="p">(</span>
+<span class="w">      </span><span class="n">psac_call</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span><span class="n">a</span><span class="p">,</span><span class="n">n</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="n">limit</span><span class="p">,</span><span class="n">left</span><span class="p">),</span>
+<span class="w">      </span><span class="n">psac_call</span><span class="p">(</span><span class="n">tree</span><span class="p">,</span><span class="n">a</span><span class="o">+</span><span class="n">n</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="n">n</span><span class="o">-</span><span class="n">n</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span><span class="n">limit</span><span class="p">,</span><span class="n">right</span><span class="p">)</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">    </span><span class="n">psac_read</span><span class="p">((</span><span class="k">auto</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="k">auto</span><span class="w"> </span><span class="n">y</span><span class="p">),(</span><span class="n">left</span><span class="p">,</span><span class="n">right</span><span class="p">),{</span>
+<span class="w">      </span><span class="n">psac_write</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="n">combine</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">));</span>
+<span class="w">    </span><span class="p">});</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div><aside>Each branch writes to a separate modifiable. The read after the fork merges their summaries. Both branches execute on the same worker.</aside></div>
+<div class="grid"><div><a href="https://github.com/Adapton/adapton-rs/blob/feb3025c62ab6226cfe5642c5c316f7c2de9be72/examples/anderson_blocks.rs#L127-L142">examples/anderson_blocks.rs · feb3025</a><pre class="listing"><span class="k">fn</span> <span class="nf">fixed_tree</span><span class="o">&lt;</span><span class="n">N</span><span class="o">&gt;</span><span class="p">(</span>
+<span class="w">    </span><span class="n">r</span>: <span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">Region</span><span class="p">,</span>
+<span class="w">    </span><span class="n">cells</span>: <span class="kp">&amp;</span><span class="p">[</span><span class="n">N</span><span class="p">],</span>
+<span class="w">    </span><span class="n">k</span>: <span class="kt">u8</span><span class="p">,</span>
+<span class="w">    </span><span class="n">watch</span>: <span class="nc">fn</span><span class="p">(</span><span class="o">&amp;</span><span class="n">N</span><span class="p">)</span><span class="w"> </span>-&gt; <span class="kp">&amp;</span><span class="nc">region</span>::<span class="n">Node</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;&gt;</span><span class="p">,</span>
+<span class="p">)</span><span class="w"> </span>-&gt; <span class="nc">region</span>::<span class="n">Node</span><span class="o">&lt;</span><span class="n">Answer</span><span class="o">&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">cells</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="n">watch</span><span class="p">(</span><span class="o">&amp;</span><span class="n">cells</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span><span class="w"> </span><span class="k">move</span><span class="w"> </span><span class="o">|</span><span class="n">b</span><span class="o">|</span><span class="w"> </span><span class="n">reduce</span><span class="p">(</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="fm">unreachable!</span><span class="p">()));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cells</span><span class="p">.</span><span class="n">split_at</span><span class="p">(</span><span class="n">cells</span><span class="p">.</span><span class="n">len</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fixed_tree</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">l</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">watch</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fixed_tree</span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="w"> </span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">watch</span><span class="p">);</span>
+<span class="w">    </span><span class="n">r</span><span class="p">.</span><span class="n">map2</span><span class="p">(</span><span class="o">&amp;</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">b</span><span class="p">,</span><span class="w"> </span><span class="o">|</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="o">|</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="p">((</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">q</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">MASK</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">q</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">MASK</span><span class="p">)</span>
+<span class="w">    </span><span class="p">})</span>
+<span class="p">}</span>
+</pre></div><aside>The Standing client fixes both dependencies at construction. The join combines the same pairs of fingerprints and powers.</aside></div>
+
+<script>
+
+function revealFigure(){
+ const target=document.getElementById(location.hash.slice(1))
+ const details=target?.closest('details')
+ if(details && !details.open){details.open=true;target.scrollIntoView()}
+}
+addEventListener('hashchange',revealFigure)
+revealFigure()
+for(const b of document.querySelectorAll('button[data-id]')) b.onclick=async()=>{
+ const url=new URL('#'+b.dataset.id,location.href).href
+ try{await navigator.clipboard.writeText(url);b.textContent='copied';setTimeout(()=>b.textContent='copy link',1800)}
+ catch{prompt('Copy this section link',url)}
+}
+</script></html>

@@ -1,0 +1,11 @@
+<p>A parallel fork can guide repair even when there is only one worker. Count the joins that rerun, then compare the cost of an edit and the first answer in PSAC++ and adapton-rs.</p>
+<nav><a href="../039/#investigations">Research plan</a><a href="#one-worker">Parallel nodes</a><a href="#worker-times">Timings</a><a href="#next">When we resume</a></nav>
+<p>The <a href="../039/#psac">source audit</a> shows how Anderson’s original C++ benchmarks edit their inputs. Here the list toggles membership at fixed positions and the filter changes a value against a threshold. Both demand the ordered fingerprint of all surviving values. The <a href="../041/#standing">ordinary DCG and Standing region</a> use the same binary reduction. The <a href="../042/#batching">publication study</a> explains why counting writes alone can be misleading.</p>
+ONE_WORKER_SECTION
+<h2 id="interpretation">What a single worker tells us</h2>
+<p>Parallel nodes retain useful information about which branches can be repaired separately. Compare the actual wait for the same answer before drawing conclusions from speedup. The first demand and later repairs can favor different implementations.</p>
+<h2 id="next">When we resume · isolate first use</h2>
+<aside>Paused. Use the publication policy documented in <a href="../042/#next">042</a>. Begin with one million elements and a single edit per demand. Alternate fresh processes with processes that build a tiny unrelated graph before the measured build. Record allocator initialization, construction, first answer, repair and collection separately. Keep one worker, check every result and pair the trial order. Stop after five process pairs per client and report whether priming changes the sustained cross-over. If the components do not explain the gap, leave its cause open.</aside>
+<h2 id="sources">Appendix · The fork and the join</h2>
+<div class="grid"><div>FORK_CPP</div><aside>Each branch writes to a separate modifiable. The read after the fork merges their summaries. Both branches execute on the same worker.</aside></div>
+<div class="grid"><div>FIXED_rs</div><aside>The Standing client fixes both dependencies at construction. The join combines the same pairs of fingerprints and powers.</aside></div>
