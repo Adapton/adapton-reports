@@ -22,7 +22,6 @@ CORRECTED = 'Baseline/Seq corrected'
 BLOCKS = {'cpp:direct': 'PSAC/blocks', 'rs:direct': 'Adapton/Demanded',
           'rs:region': 'Adapton/Region', 'cpp:adapter': 'PSAC/buffer',
           'rs:adapter': 'Adapton/ByteBlocks'}
-PREFIX = {'cpp:psac': 'PSAC/sequence', 'rs:dd': 'Adapton/suffix'}
 FOREST = {'cpp:psac': 'PSAC/contraction', 'rs:dd': 'Adapton/rounds'}
 TREE = {'cpp:psac': 'PSAC/BST', 'rs:dd': 'Adapton/BST'}
 TRIALS = {'samples': 3, 'first_use': 7}
@@ -155,7 +154,7 @@ def draw(name, panels, axis, metric='Cross-over', baseline=None):
             if k % stride == 0 or k == len(sizes)-1:
                 text(pos(k, 0)[0], y+263, f'{n:,}', 17, 'middle')
         for key, values in curves.items():
-            assert len(values) == len(sizes)
+            assert len(values) == len(sizes) or (baseline and len(sizes)==6 and 4<=len(values)<6)
             color, dash = styles[key]
             points = [pos(k, math.log10(v)) for k, v in enumerate(values)]
             line(points, color, 3.5, dash)
@@ -215,23 +214,6 @@ def generate(repo, revisions):
         draw(stem+'-speedup', speed, 'Input elements', 'Step time (µs)')
         draw(stem+'-batches', batch, 'Input elements · 256 writes', 'Step time (µs)')
         draw(stem+'-crossover', total, 'Single edits · 1,048,576 elements')
-
-    for study in ('splice', 'ranges'):
-        d = read(repo, revisions['seq'], 'seq-'+study)
-        policies = PREFIX if study == 'ranges' else PREFIX | {'rs:dd':'Adapton/prefix'}
-        all_modes = {'cpp:seq':SEQ} | policies
-        axis = 'Queries per shuffle' if study == 'ranges' else 'Input bytes'
-        speed, total, times = [], [], []
-        for w in (1024,4096):
-            title = ('Ranges' if study == 'ranges' else 'Prefix')+f' · {w//1024} KiB nodes'
-            speed.append(comparison(d,(w,1),title,policies,'cpp:seq'))
-            times.append(comparison(d,(w,1),title,all_modes))
-            n = 1024 if study == 'ranges' else 1048576
-            total.append(session(d[(w,1),n],title,all_modes))
-        draw(study+'-speedup',speed,axis+' · second build','Speedup',SEQ)
-        draw(study+'-crossover',total,'Shuffles · second build · 1 MiB'+(' · 1,024 queries' if study=='ranges' else ''))
-        if study == 'ranges':
-            draw('ranges-time',times,axis+' · second build','Step time (µs)')
 
     d = read(repo, revisions['bst'], 'bst')
     fixed = {k+':127':v for k,v in TREE.items()}

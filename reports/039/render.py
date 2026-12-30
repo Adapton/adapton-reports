@@ -14,7 +14,7 @@ from plates import illustrate
 from comparisons import annotate
 import selective, sessions
 sys.path.insert(0, str(here.parent/"040"))
-import speedups
+import speedups, sequence
 template = template.replace("</style>",(here/"explorer.css").read_text()+"</style>").replace("</script>",(here/"explorer.js").read_text()+"</script>")
 def article(number):
     title = next(r['title'] for r in series if r['n']==int(number))
@@ -198,6 +198,11 @@ rake_rev = '98cf65e9613ead39be240242bb61fb111ba8e57e'
 rake_url = f'https://github.com/Adapton/adapton-rs/blob/{rake_rev}/'
 page = page.replace('RAKEFILES/',rake_url+first_dir).replace('RAKECODE',rake_url+'examples/anderson_rake.rs')
 
+scale_rev = '2b8faa00e198fc1fd208b6d122c48f15a078d8da'
+page = page.replace('SCALEFILES/',f'https://github.com/Adapton/adapton-rs/blob/{scale_rev}/'+first_dir)
+list_rows, counts = sequence.render(sys.argv[1], scale_rev, speedups.draw, speedups.session,
+    speedups.steps, speedups.cumulative, speedups.cross, speedups.ratio)
+page = page.replace('LIST_ROWS',list_rows).replace('LIST_COUNTS',counts)
 seq_rev = '4631ec63fd658e1ee42e77839a6375fc4ea2e94b'
 page = page.replace('SEQFILES/',f'https://github.com/Adapton/adapton-rs/blob/{seq_rev}/'+first_dir)
 forest_rows, other_rows = speedups.generate(sys.argv[1], {
@@ -218,6 +223,8 @@ def listing(key, title, revision, path, first, last, note):
 page = page.replace('STRUCTURAL_LISTINGS', '\n'.join([
     listing('splice-code','Demanding the head',splice_rev,'examples/anderson_splice.rs',64,72,
             'Each edit redirects a link. Forcing the head asks for one answer after all redirects.'),
+    listing('list-round-code','Following the two neighbours',scale_rev,'examples/anderson_splice/rounds.rs',51,82,
+            'Each request names a node in a round. When the left neighbour leaves, the survivor adds its weight and gap. A departing right neighbour changes the next link.'),
     listing('range-code','Asking for several ranges',ranges_rev,'docs/anderson/psac/splice.cpp',52,59,
             'PSAC++ updates the sequence once before the loop over queries. Each additional range shares that update.'),
     listing('split-code','Splitting a full leaf',bst_rev,'examples/anderson_bst.rs',46,52,
