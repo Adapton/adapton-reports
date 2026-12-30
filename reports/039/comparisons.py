@@ -26,10 +26,12 @@ total = fraction('Session gain from buffering', 'Region cumulative time', 'API c
 def annotate(html):
     def figure(match):
         tag, key = match.group(0), match.group(1)
-        if key in ('worker-batches','inline-batches','touch-rs','touch-ml'):
+        if key in ('ranges-time','worker-batches','inline-batches','touch-rs','touch-ml'):
             metric='<div class="units">Elapsed time · Lower is faster</div>'
         elif key.endswith('crossover') or key in ('prime-rs','first-use'):
             metric='<div class="units">Cross-over · Cumulative time including startup · Lower is faster</div>'
+        elif key=='ranges-speedup':
+            metric='<div class="metrics">'+fraction('C++ speedup','C++ Fresh step time','C++ policy step time','Dashed curves include the shuffle and all queries.')+fraction('Rust speedup','Rust Fresh step time','Rust policy step time','Solid curves include the shuffle and all queries.')+'</div>'
         elif key=='splice-speedup':
             metric='<div class="metrics">'+fraction('C++ speedup','C++ Fresh time','PSAC++ or C++ walk time','Dashed curves use the C++ scan.')+fraction('Rust speedup','Rust Fresh time','Demanded or Rust walk time','Solid curves use the Rust scan.')+'</div>'
         elif key in ('worker-speedup','inline-speedup'):

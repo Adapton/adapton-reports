@@ -196,6 +196,12 @@ for plot in ('speedup','crossover'):
     name = f'splice-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',splice_rev+':'+first_dir+name]))
 
+ranges_rev = '4acb4b7d06aa467570c8603dd47d7edb33c438a9'
+page = page.replace('RANGES/',f'https://github.com/Adapton/adapton-rs/blob/{ranges_rev}/'+first_dir)
+for plot in ('speedup','crossover','time'):
+    name = f'ranges-{plot}.png'
+    (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',ranges_rev+':'+first_dir+name]))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
