@@ -374,6 +374,6 @@
     "subtitle": "From Jane Street Incremental to Standing in OCaml and Rust",
     "date": "2026-12-30",
     "kind": "API guide",
-    "blurb": "A price changes before the screen refreshes. Translate maps, dynamic choices and observers into both languages, then step through a batch to see which price a reader can see."
+    "blurb": "Can a demand-driven engine match a JSI display’s refresh schedule? Step through a market switch, run the OCaml and Rust translations, and revisit Google’s comparison with Salsa."
   }
 ]
