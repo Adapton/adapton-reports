@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mropes versus level trees · Adapton 044</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf9f3;--ink:#192f36;--muted:#50666b;--a:#6b409c;--b:#006d60;--c:#a4491e;--line:#c6d3cd;--panel:#eef2eb}
+@media(prefers-color-scheme:dark){:root{--bg:#121e24;--ink:#eef4ed;--muted:#b3c4ca;--a:#d2afff;--b:#65ddc3;--c:#ffae72;--line:#42565c;--panel:#1c3035}}
+*{box-sizing:border-box}body{max-width:1040px;margin:auto;padding:24px clamp(15px,4vw,50px) 90px;background:var(--bg);color:var(--ink);font:17px/1.58 system-ui}p{max-width:77ch}a{color:var(--b)}nav,small,aside,summary{color:var(--muted);font-size:.9rem}nav,.controls,h2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{justify-content:space-between}header{padding:42px 0 8px}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.12}h1{font-size:clamp(44px,7vw,76px);margin:12px 0}header p{font:1.4rem/1.45 Georgia;max-width:66ch}h2{margin-top:2em;font-size:2rem;border-top:1px solid var(--line);padding-top:18px;scroll-margin:14px}h2 a{text-decoration:none;font:18px system-ui}button,select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:14px system-ui;padding:7px;cursor:pointer}button:hover,button:focus,select:focus{border-color:var(--b)}.panel{padding:clamp(10px,2vw,24px);background:var(--panel);border-radius:12px;margin:20px 0}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.93rem}td,th{padding:10px 7px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}td small{display:block;font-size:.77rem;white-space:nowrap}th{font-size:.86rem}label,output{font-size:.9rem}input{width:100%;accent-color:var(--b)}canvas{display:block;width:100%;height:245px;cursor:crosshair}.mrope,b{color:var(--b)}.level{color:var(--a)}.ceal{color:var(--c)}.fresh{color:var(--ink)}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.86rem;font-weight:650}pre{overflow:auto;font:14px/1.6 monospace;background:var(--panel);padding:16px;border-radius:8px}aside{border-left:3px solid var(--a);padding-left:14px}summary{cursor:pointer}strong{font-weight:650}.tag{color:var(--a);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase}
+</style>
+<nav><a href="../">← Adapton reports</a><span>044 · Work in progress · 30 December 2026</span></nav>
+<header><span class="tag">Revisiting CEAL &nbsp; / &nbsp; Benchmark study</span>
+<h1>Mropes versus level trees</h1>
+<p>Prepend a number and ask for the sum. How much of the previous calculation survives?</p></header>
+<main>
+<h2 id="abstract">Abstract</h2>
+<p>We revisited Mike Rainey and Matthew Hammer’s mrope with the original CEAL compiler and a new Adapton port in Rust. In the Rust comparison, the level tree ran fewer computations after edits but took longer to build. A flat vector finished the entire experiment sooner than any incremental client. The clearest difference between the trees appears in the occasional expensive edit.</p>
+<h2 id="question">What changes when the tree changes?</h2>
+<p>Both trees store values at leaves. An mrope tracks length and depth. Repeated insertions extend its left spine until a subtree exceeds its depth limit. Restoring balance can change how old values are grouped. A level tree uses the levels of stable symbols to decide where to split. A new first element can leave much of the old grouping intact.</p>
+<p>We hold the mrope algorithm close to the historical source while moving from CEAL to Adapton. Then we hold Adapton’s sum code fixed while changing how it gets its tree. The first comparison includes language, compiler and runtime differences. The second includes the cost of the level tree’s list conversion.</p>
+<h2 id="results">The cost of keeping a sum current</h2>
+<p>At 100,000 elements the level tree averaged <strong>35.0 µs per insertion and demand</strong> in the median replay, compared with 42.1 µs for the Rust mrope and 75.3 µs for CEAL. Its initial construction cost 1,291 ms. Even the fastest incremental session took far longer than Fresh over these 128 edits.</p>
+<div class="panel">
+<div class="controls"><label>Initial leaves <select id="size"><option>10000</option><option>50000</option><option selected>100000</option></select></label>
+<label>Run <select id="run"><option value="runs">Clean rebuild</option><option value="paired-first">First paired run</option></select></label>
+<label>Values <select id="seed"><option value="0">Median and range</option><option>12345</option><option>12346</option><option>12347</option></select></label></div>
+<div class="table"><table><thead><tr><th>Client</th><th>First sum · ms</th><th>Mean edit · µs</th><th>Session · ms</th></tr></thead><tbody id="timing"></tbody></table></div>
+<p><small>Smaller is faster. Session includes construction and all edits. Each column summarizes trials separately. The smaller line gives the observed minimum and maximum.</small></p>
+<div class="controls"><label>Plot <select id="metric"><option value="bodies">Thunk bodies executed</option><option value="signals">Edges signaled</option><option value="ns">Edit time · µs</option><option value="total">Cumulative time · ms</option></select></label><button id="peak">Jump to mrope peak</button></div>
+<p class="legend" id="legend"></p>
+<canvas id="chart" role="img" aria-label="Per-edit measurements. Read exact values with the edit slider below."></canvas>
+<label for="edit">Completed edits · <output id="which">72</output></label>
+<input id="edit" type="range" min="0" max="128" value="72">
+<div id="detail" aria-live="polite"></div>
+<small>Choose a seed to see its sum. Counts include list conversion and reduction in Rust. CEAL and Fresh have no Adapton counters. Edit plots start at one. Select zero for setup in the readout.</small>
+</div>
+<p>At edit 72 in the large case the Rust mrope executes 171 thunk bodies. The level tree never exceeds 24 on any edit. Across the full edit sequence the two execute 3,674 and 2,030 bodies respectively. Startup reverses that order, with 199,999 and 399,997 bodies. A body can do different amounts of work. The counters alone cannot tell us the elapsed cost of rebalancing.</p>
+<h2 id="method">How we ran the comparison</h2>
+<p>Each client receives the same 64-bit integer sequence. A 32-bit linear congruential generator produces values from 0 through 999 before timing. The seeds are 12345, 12346 and 12347. They vary the values. Stable symbols follow creation order, so the level tree has one shape per size. We build 10,000, 50,000 or 100,000 leaves and read the whole sum. We prepend 99,999 at index zero, read again, prepend another 99,999 and repeat without undo. This is the active edit in the historical <a href="https://github.com/matthewhammer/ceal/blob/cc67ef1ad336649b2362c39faaccdd08ba59d728/src/apps/common/mrope_input.c">input driver</a>.</p>
+<p><strong class="ceal">CEAL mrope</strong> uses the 2011 compiler, ring modrefs and change propagation. We timed input construction through the first scalar read, then each insertion through propagation and the read. The CEAL code also writes the subtotal into each internal node. We preserved that write.</p>
+<p><strong class="mrope">Rust mrope</strong> ports the nonempty front insertion path, cached lengths and depths, halfway split and recursive balancing. Its editor keeps metadata outside Adapton cells. It publishes the tree links to the same binary reduction used by the level tree. The memoized subtotal serves as the cache.</p>
+<p><strong class="level">Rust levelTree</strong> maintains a list of named cells. Each insertion updates the head and tail link. We include conversion via <code>from_list</code> and demand the root sum. Both Rust trees use Adapton’s Demanded API and one element per leaf. The Rust clients are new research drivers. No chunk tuning or polish rating is implied.</p>
+<p><strong>Fresh Rust</strong> copies the prepared vector and sums it, then shifts the elements on every prepend and scans again. All four clients check the initial sum plus the accumulated insertions. We also compare every answer to the corresponding Fresh answer outside timing. All 129 answers agreed in every paired trial.</p>
+<details><summary>Machine, sampling and compiler caveats</summary>
+<p>Debian 13 x86-64 guest, AMD EPYC 9V74, CPU 2 affinity, GCC 14.2 at -O2 and rustc 1.101.0 in Cargo release mode. Power profile, governor and other host activity were uncontrolled. The clients ran sequentially in separate processes, rotating start order with seed. Timing excludes process launch, engine initialization, checks and output. Each seed has one trial per size per sweep. The headline uses the second sweep after rebuilding CEAL from a clean checkout. The earlier paired sweep overlapped compiler work. Both sweeps are available above. The <a href="rust-first.json">preliminary Rust-only run</a> predates the paired comparison.</p>
+<p>We used OCaml 4.05 bytecode, repaired CIL format-string handling and linked a static runtime archive without debug and analytic instrumentation. We supplied minimal declarations to the old parser, allocated the split result to avoid returning a stack address and exposed a scalar read. The historical <code>--ceal-hobble</code> option allows intermediate type diagnostics involving signedness and pointers versus integers. Agreement on these inputs leaves other workloads unverified. Adapton counts come from separate Performance runs. Timing runs use Timing mode.</p></details>
+<h2 id="discussion">Where the evidence is strongest</h2>
+<p>The Rust level tree had the lowest median edit cost among incremental clients at each tested size in the clean replay. The two mropes change order across sweeps. For example, at 100,000 leaves the Rust port finished the first paired session sooner by median, while CEAL finished the replay sooner. The variation is too large to rank the engines. Fresh led every measured cumulative prefix, including startup.</p>
+<p>For a sum alone, an editor could add the new value to a running total. We deliberately use a full reduction to study reuse. The next tests should count rebuilt nodes directly, vary the insertion position and measure retained memory before extending the comparison to filter and quicksort.</p>
+<h2 id="related">Related work</h2>
+<p>The <a href="https://matthewhammer.org/pldi09/">original CEAL paper</a> explains how the compiler turns C-based self-adjusting programs into C and runtime calls. <a href="../027/">Report 027</a> examines chunked sorting with partial demand. Here every observation asks for the entire scalar answer.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>Keeping more of the reduction intact helped the level tree after insertion. Building that representation took longer than the observed savings could repay. A longer edit history and workloads with more expensive leaf operations will test how far this result extends.</p>
+<h2 id="sources">Appendix · Follow an insertion</h2>
+<p><a href="runs.json">Replay data</a> · <a href="paired-first.json">First paired data</a> · <a href="https://github.com/Adapton/adapton-rs/tree/4895d77a84f9115826dde110dae16e13ae75a523/adapton-bench/ceal44">CEAL build and replay instructions</a> · <a href="https://github.com/Adapton/adapton-rs/blob/4895d77a84f9115826dde110dae16e13ae75a523/adapton-bench/replay44.py">Paired driver</a></p>
+<p><a href="https://github.com/matthewhammer/ceal/blob/cc67ef1ad336649b2362c39faaccdd08ba59d728/src/apps/common/mrope_reduce.h">Rainey’s CEAL reduction</a></p>
+<pre><b>mrope_reduce</b>(mrope_left(m), a, z, &amp;l);
+<b>mrope_reduce</b>(mrope_right(m), a, z, &amp;r);
+*d = m-&gt;node_u.cat_s.c = assoc_op(a, l, r);</pre>
+<aside>Each child writes into its destination. The parent stores the combined value both in the node and at the output destination.</aside>
+<p><a href="https://github.com/Adapton/adapton-rs/blob/4895d77a84f9115826dde110dae16e13ae75a523/adapton-bench/src/bin/mrope44.rs#L93">Rust mrope insertion</a></p>
+<pre><b>let</b> l = self.prepend(a, x);
+<b>let</b> u = self.cat(l, b.clone(), Some(t));
+<b>if</b> u.depth &gt; 2 * u.len.next_power_of_two().ilog2() {
+    self.balance(u)
+} <b>else</b> {
+    u
+}</pre>
+<aside>The left path grows. The right child survives. The threshold uses twice the rounded-up binary logarithm of length.</aside>
+<p><a href="https://github.com/Adapton/adapton-rs/blob/4895d77a84f9115826dde110dae16e13ae75a523/src/level_tree.rs">Rust levelTree</a> · <a href="https://github.com/Adapton/adapton-rs/blob/4895d77a84f9115826dde110dae16e13ae75a523/adapton-bench/src/bin/mrope44.rs#L107">shared sum</a></p>
+<pre><b>let</b> root = level_tree::from_list(&amp;get(h)).unwrap();
+memo(Symbol::text("sum"), sum, root)</pre>
+<pre><b>fn</b> sum(t: &amp;Tree&lt;i64&gt;) -&gt; i64 {
+    level_tree::reduce(t, &amp;0, |_, v| *v, |_, a, b| a + b)
+}</pre>
+<aside>Only the level tree takes the conversion step. Both trees reach this sum with a cell pointing at their root.</aside>
+</main><script src="explore.js"></script></html>

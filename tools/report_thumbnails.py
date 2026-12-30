@@ -30,7 +30,14 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if 39 <= number <= 43:
+    if number == 44:
+        for dx, c, label in [(0, teal, "mrope"), (146, violet, "level tree")]:
+            text(dx+77, 157, label, 15, c)
+            for x, y, a, b in ([(76,30,44,69),(76,30,108,69),(44,69,26,111),(44,69,60,111),(108,69,94,111),(108,69,128,111)] if not dx else [(56,30,26,111),(56,30,88,57),(88,57,60,111),(88,57,111,84),(111,84,94,111),(111,84,128,111)]):
+                path(f'M{dx+x} {y}L{dx+a} {b}', c, 2.5)
+                dot(dx+x,y,6,c)
+                dot(dx+a,b,7,gold if a==26 else c)
+    elif 39 <= number <= 43:
         return (f'<img src="{number:03d}/art.webp" alt="" width="1536" height="1024" '
                 'style="display:block;width:100%;height:auto;border-radius:6px">')
     elif number==38:

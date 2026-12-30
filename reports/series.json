@@ -374,5 +374,14 @@
     "date": "2026-12-30",
     "kind": "API guide",
     "blurb": "Can a demand-driven engine match a JSI display’s refresh schedule? Step through a market switch, run the OCaml and Rust translations, and revisit Google’s comparison with Salsa."
+  },
+  {
+    "n": 44,
+    "wip": true,
+    "title": "Mropes versus level trees",
+    "subtitle": "Revisiting CEAL with Adapton in Rust",
+    "date": "2026-12-30",
+    "kind": "Benchmark study",
+    "blurb": "How much work does a front insertion disturb? Follow the same sum through CEAL’s mrope, an Adapton port and a level tree. Compare the first answer with the cost of keeping it current."
   }
 ]
