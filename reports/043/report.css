@@ -2,27 +2,27 @@
 @media(prefers-color-scheme:dark){:root{--bg:#102128;--paper:#142d33;--ink:#edf4ec;--muted:#b4cbc7;--rule:#365358;--link:#8ee0cd;--ochre:#ffc180;--blue:#adc8ff;--wash:#1d393c}}
 body{background:var(--bg);color:var(--ink);margin:auto;width:min(94%,1160px);font:18px/1.64 system-ui,sans-serif;padding-bottom:5rem}
 a{color:var(--link);text-underline-offset:.18em}a:hover{color:var(--ochre)}
-nav,header,.pair,.stats,.steps{display:flex;gap:1rem;align-items:center}
+nav,header, .listings,.stats,.steps{display:flex;gap:1rem;align-items:center}
 nav{justify-content:space-between;padding:1.1rem 0;border-bottom:1px solid var(--rule);font-size:.9rem}
 header{padding:3rem 0;gap:4%}header div{flex:1}header>a{width:38%}
 img{width:100%;height:auto;display:block;border-radius:12px}
 h1,h2,h3{font-family:Georgia,serif;line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
 h1{font-size:clamp(2.45rem,5.6vw,4.7rem);margin:.65rem 0 1.3rem}
-h2,h3,main>p,aside,figcaption,.contents{max-width:780px;margin:1.1rem auto}
+h2,h3,main>p,#translations>p,aside,figcaption,.contents{max-width:780px;margin:1.1rem auto}
 h2,h3{scroll-margin-top:1.4rem;margin-top:3.5rem;font-size:clamp(2rem,4vw,2.65rem)}
 h2{padding-top:1.4rem;border-top:1px solid var(--rule)}
 h3{font-size:1.65rem;margin-top:2.5rem}
-.label,.pair b,dt{font:700 .8rem/1.4 system-ui;letter-spacing:.09em;text-transform:uppercase;color:var(--ochre)}
+.label, .listings b,dt{font:700 .8rem/1.4 system-ui;letter-spacing:.09em;text-transform:uppercase;color:var(--ochre)}
 button,.hash{font:600 .83rem/1.5 system-ui;border:1px solid var(--rule);border-radius:2rem;background:var(--paper);color:var(--link);padding:.32rem .72rem;cursor:pointer;vertical-align:middle;letter-spacing:normal}
 .hash{font-size:1.1rem;background:none;border:none;text-decoration:none;padding:.4rem}
 button:hover,button[aria-pressed=true]{background:var(--link);color:var(--bg)}
 :focus-visible{outline:3px solid var(--ochre);outline-offset:3px}
 .contents,.steps{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;font-size:.93rem}
 .contents{margin:0 auto 2rem}
-.scroll,.pair>div,.demo{background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:auto;margin:1.6rem 0}
+.scroll, .listings>div,.demo{background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:auto;margin:1.6rem 0}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:1rem;min-width:680px}
-th,td{vertical-align:top;padding:1rem;border-bottom:1px solid var(--rule)}thead,.pair b{background:var(--wash)}tbody th{width:15%}td{width:28%}
-.pair{align-items:stretch;margin:1.7rem 0}.pair>div{flex:1;min-width:0;margin:0}.pair b{display:block;padding:.7rem 1rem;color:var(--link)}
+th,td{vertical-align:top;padding:1rem;border-bottom:1px solid var(--rule)}thead, .listings b{background:var(--wash)}tbody th{width:15%}td{width:28%}
+ .listings{align-items:stretch;margin:1.7rem 0} .listings>div{flex:1;min-width:0;margin:0} .listings b{display:block;padding:.7rem 1rem;color:var(--link)}
 pre{margin:0;padding:1rem;overflow:auto;font:clamp(.8rem,1.22vw,.94rem)/1.6 ui-monospace,monospace}
 p code{color:var(--link);font-size:.92em;overflow-wrap:anywhere}
 .k,.kd,.kw,.kr,.kt,.kn,.kc,.ow{color:var(--ochre);font-weight:600}.mi,.s,.s2,.sd,.sa,.mh{color:var(--blue)}.nf,.nb,.nc,.nn,.fm{color:var(--link)}
@@ -31,7 +31,7 @@ aside{border-left:3px solid var(--ochre);padding:.4rem 1rem;color:var(--muted);f
 .stats{align-items:stretch;flex-wrap:wrap;gap:.6rem}.stats div{background:var(--wash);padding:1rem;flex:1;min-width:125px;border-radius:8px}dd{font:2rem Georgia;margin:0}
 #why{margin-bottom:0;min-height:3.3em}
 figure{max-width:1024px;margin:3rem auto}figcaption{color:var(--muted)}figcaption strong{color:var(--ink)}
-@media(max-width:850px){.pair,header{display:block}header>a{width:100%;display:block}.pair>div+div{margin-top:.7rem}body{width:91%;font-size:17px}header{padding:1.5rem 0}h2,h3{margin-top:2.2rem}.demo{padding:.9rem}nav{flex-wrap:wrap}pre{padding:.7rem}}
+@media(max-width:850px){ .listings,header{display:block}header>a{width:100%;display:block} .listings>div+div{margin-top:.7rem}body{width:91%;font-size:17px}header{padding:1.5rem 0}h2,h3{margin-top:2.2rem}.demo{padding:.9rem}nav{flex-wrap:wrap}pre{padding:.7rem}}
 
 caption,summary{font:600 1.06rem/1.45 system-ui;text-align:left;color:var(--link);padding:1rem}
 summary{cursor:pointer;text-align:center}
@@ -44,3 +44,28 @@ details[open] summary{padding-bottom:0}
 .scroll td::before{display:block;content:attr(data-engine);font-size:.85rem;font-weight:bold;color:var(--ochre);margin-bottom:.3rem}
 .stats div{min-width:80px;padding:.65rem}.stats dt{font-size:.7rem}
 }
+
+.listing-options:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem .95rem;position:sticky;top:0;z-index:3;padding:.65rem .3rem;background:var(--bg);border-block:1px solid var(--rule);box-shadow:0 4px 8px #00000008}
+.listing-options label{display:flex;align-items:center;gap:.38rem;font-size:.9rem;font-weight:600;cursor:pointer;min-height:2.15rem}
+.listing-options input{margin:0;width:1.08rem;height:1.08rem;accent-color:var(--link);cursor:pointer}
+.listing-options label:has(:not(:checked)){color:var(--muted)}
+.listing-options button{padding:.22rem .64rem}
+#translations :is(h2,h3,summary){scroll-margin-top:calc(var(--bar, 4rem) + 1rem)}
+.listings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.listings>div+div{margin-top:0}
+.listings>div[data-listing^="jsi"] b{color:var(--ochre)}
+.listings>div:only-child,.listings.single>div{grid-column:1/-1;width:min(100%,780px);justify-self:center}
+.listings.empty{display:none}
+.listings b{letter-spacing:.06em}
+.listings pre{tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.listings pre code{font:inherit}
+details .listings{align-items:start}
+@media(max-width:850px){
+  .listings{grid-template-columns:minmax(0,1fr)}
+  .listing-options:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:.08rem .55rem;padding:.35rem .2rem}
+  .listing-options label{font-size:.84rem}
+  .listing-options .label{font-size:.73rem}
+  .listing-options button{grid-column:2;grid-row:1;justify-self:end;font-size:.77rem}
+}
+@media(max-height:480px){.listing-options:not([hidden]){position:static}}
+@media print{.listing-options:not([hidden]){display:none}}
