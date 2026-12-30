@@ -13,8 +13,8 @@ direct = fraction('Gain over Demanded', 'Demanded repair time', 'Policy repair t
 both = '<div class="metrics">'+fresh+direct+'</div>'
 region = fraction('Gain from buffering', 'Region repair time', 'API repair time',
                   'Above 1× favors publishing once per touched block. Below 1× favors publishing every write.')
-worker = fraction('Speedup', 'Rust Fresh step time', 'Policy step time',
-                  'Above 1× beats the scan. Both systems use the same baseline.')
+worker = fraction('Speedup', 'Baseline/Seq step time', 'Policy step time',
+                  'Above 1× beats sequential list contraction. Both systems use the same baseline.')
 baseline = fraction('Baseline ratio', 'Rust baseline step time', 'C++ baseline step time',
                     'Above 1× the C++ implementation is faster. Below 1× Rust is faster.')
 publisher = '<div class="metrics">'+region+fraction('Compared with hand buffering',
@@ -33,13 +33,10 @@ def annotate(html):
         elif key.endswith('crossover') or key in ('prime-rs','first-use'):
             metric='<div class="units">Cross-over · Cumulative time including startup · Lower is faster</div>'
         elif key=='rake-speedup':
-            metric='<div class="metrics">'+fraction('PSAC++ speedup','Rust contraction rebuild time','PSAC++ step time','Above 1× beats rebuilding the contraction.')+fraction('Demanded speedup','Rust contraction rebuild time','Demanded step time','All times include the swap and queries.')+'</div>'
-        elif key in ('rake-walk-speedup', 'roots-speedup'):
-            metric=fraction('Speedup over walking', 'Rust parent walk step time', 'Policy step time',
-                            'Above 1× beats walking. Both times include the swap and queries.')
-        elif key=='roots-control-speedup':
-            metric=fraction('Speedup over rebuilding','Full comb rebuild and queries','Repair and queries','Above 1× favors the repair policy. Both use 64 layers per block.')
-        elif key in ('ranges-speedup','bst-speedup','splice-speedup','worker-speedup','inline-speedup'):
+            metric=fraction('Speedup','Baseline/Seq corrected step time','Policy step time','Above 1× beats sequential tree contraction with the survival test corrected.')
+        elif key in ('roots-control-speedup','rake-walk-speedup','roots-speedup','bst-speedup','worker-speedup','inline-speedup'):
+            metric='<div class="units">Elapsed time per step · Lower is faster</div>'
+        elif key in ('ranges-speedup','splice-speedup'):
             metric=worker
         elif key.endswith("-session-gain"):
             metric=total
