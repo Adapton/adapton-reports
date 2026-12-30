@@ -12,6 +12,7 @@
 <tr><td>Filter · single</td><td>1.41</td><td>3.66</td><td>1.06</td><td>1.45</td><td>1.11</td></tr>
 <tr><td>Filter · 256 clustered</td><td>12.43</td><td>26.62</td><td>11.66</td><td>3.25</td><td>1.72</td></tr>
 <tr><td>Filter · 256 spread</td><td>277.55</td><td>759.59</td><td>268.58</td><td>342.95</td><td>288.24</td></tr></table>
+WORKER_METRIC
 <p>Look at spread list edits. The buffered C++ client finished sooner, yet its speedup was 3.20× compared with 3.50× for the Standing API. The two Fresh scans take different times. A larger speedup can accompany a longer wait.</p>
 <figure id="worker-batches"><a href="worker-batches.png"><img loading="lazy" src="worker-batches.png" alt="Median time per batch for 256 clustered or spread writes"></a><figcaption>Absolute repair time. Lower is faster. Dashed lines are C++ clients. Left and right panels use different log ranges.</figcaption></figure>
 <figure id="worker-speedup"><a href="worker-speedup.png"><img loading="lazy" src="worker-speedup.png" alt="Speedup over each language’s Fresh scan"></a><figcaption>Repair speedup. Higher is faster relative to the client’s own scan. The two buffered curves publish complete snapshots once per touched block.</figcaption></figure>

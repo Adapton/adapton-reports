@@ -7,6 +7,7 @@
 <aside>Begin with position 3. Change the value, then change it back, then ask for the fingerprint. A client can publish both changes and stabilize once. It can also buffer them and publish just the final block. An intervening read could observe the first change. The buffered version is valid here because the client observes only batch boundaries.</aside>
 <h2 id="batching">When should the editor publish?</h2>
 <p>For the clustered layout we write consecutive positions. For spread we stride by the input size divided by the batch size. Each batch below issues 256 writes with width 1,024. The editor either publishes every write and stabilizes once (Region), stabilizes after every write (Per write), or publishes each touched block once and then stabilizes (Buffered). Direct DCG and Group still publish each write and demand the final result.</p>
+FRESH_METRIC
 <p>For the million-element list, clustered writes gave 124.05× over Fresh in the Rust region and 615.46× with buffering. Spread writes gave 3.37× and 3.52×. In OCaml the corresponding clustered results were 75.09× and 498.12×. Spread fell from 3.03× to 2.72× with buffering. A touched-block index costs time even when no copies can be avoided.</p>
 <figure id="rs-standing-batches"><a href="rs-standing-batches.png"><img loading="lazy" alt="Standing batches in adapton-rs" src="rs-standing-batches.png"></a><figcaption><b>adapton-rs</b> · Fresh divided by repair time over 32 batches. The blue line includes collecting touched blocks. Compare the left and right columns at the same input size.</figcaption></figure>
 <details><summary>See the corresponding adapton-ml measurements</summary><figure id="ml-standing-batches"><a href="ml-standing-batches.png"><img loading="lazy" alt="Standing batches in adapton-ml" src="ml-standing-batches.png"></a><figcaption><b>adapton-ml</b> · Fresh divided by repair time over 32 batches. The blue line includes collecting touched blocks. Compare the left and right columns at the same input size.</figcaption></figure>
@@ -20,7 +21,8 @@ PUBLISHER_SECTION
 <h2 id="next">How many distinct blocks make buffering worthwhile?</h2>
 <p>Hold the list at 1,048,576 bytes with a single whole-input demand. Issue 256 assignments to one position in each of <i>d</i> different 1,024-byte blocks, cycling through the positions. Double <i>d</i> from 1 to 256. Run five paired histories per point. In Change the final byte differs from its previous value. In Restore the last assignment puts the previous byte back. At 256 blocks, Restore is a single unchanged assignment to each position.</p>
 <p>Region publishes 256 snapshots per batch. Both buffers submit <i>d</i>. With one touched block, that means 1 KiB of payload instead of 256 KiB. We derived those byte counts from the trace and the publication policy. They exclude internal copies. The table reports the median ratio of Region time to API time over 32 Change batches. Wins count paired histories in which the API was faster.</p>
-<table><tr><th>Blocks</th><th>Rust repair</th><th>OCaml repair</th><th>Rust total wins through 16</th><th>OCaml total wins through 16</th></tr>
+REGION_METRIC
+<table><tr><th>Blocks</th><th>Rust gain · wins</th><th>OCaml gain · wins</th><th>Rust total wins through 16</th><th>OCaml total wins through 16</th></tr>
 <tr><td>1</td><td>5.24× · 5/5</td><td>6.86× · 5/5</td><td>1/5</td><td>0/5</td></tr>
 <tr><td>64</td><td>1.13× · 5/5</td><td>1.20× · 5/5</td><td>1/5</td><td>2/5</td></tr>
 <tr><td>128</td><td>1.04× · 5/5</td><td>1.06× · 4/5</td><td>0/5</td><td>2/5</td></tr>

@@ -11,6 +11,7 @@ series = json.loads((here.parent/'series.json').read_text())
 numbers = ['039','040','041','042']
 template = (here/'template.html').read_text()
 from plates import illustrate
+from comparisons import annotate
 template = template.replace("</style>",(here/"explorer.css").read_text()+"</style>").replace("</script>",(here/"explorer.js").read_text()+"</script>")
 def article(number):
     title = next(r['title'] for r in series if r['n']==int(number))
@@ -120,14 +121,11 @@ for repo, lang, rev, path, start, end in [
         page = page.replace('FORK_CPP',listing('docs/anderson/psac/blocks.cpp',42,58,'cpp'))
 
 
-page = page.replace('DEMAND_rs', 'https://github.com/Adapton/adapton-rs/blob/7da6ddfbaf45ecf08b5fd5619da23191c13b359c')
-(here/'demand-rs.png').write_bytes(subprocess.check_output([
-    'git','-C',sys.argv[1],'show','7da6ddfbaf45ecf08b5fd5619da23191c13b359c:docs/anderson/blocks/demand.png']))
-
-page = page.replace('DEMAND_ml', 'https://github.com/Adapton/adapton-ml/blob/123202d478adb0252184a66f7794abec36576755')
-(here/'demand-ml.png').write_bytes(subprocess.check_output([
-    'git','-C',sys.argv[2],'show','123202d478adb0252184a66f7794abec36576755:docs/anderson/blocks/demand.png']))
-
+for port, rev in {'rs': 'a701445e4155390a6b94f4a3e99ef442b403d1e8', 'ml': '5b62e4ae3f4c13132847246b6979d852589b8493'}.items():
+    page = page.replace('DEMAND_'+port, f'https://github.com/Adapton/adapton-{port}/blob/{rev}')
+    for plot in ('demand','demand-fresh','performance','performance-fresh'):
+        (here/f'{plot}-{port}.png').write_bytes(subprocess.check_output([
+            'git','-C',sys.argv[1 if port=='rs' else 2],'show',f'{rev}:docs/anderson/blocks/{plot}.png']))
 
 page = page.replace('TOUCH_rs', 'https://github.com/Adapton/adapton-rs/blob/23b45ee631e3f1e3d8037bc56ebe389f2b19d4fb')
 (here/'touch-rs.png').write_bytes(subprocess.check_output([
@@ -176,5 +174,6 @@ revealFigure()"""
 for number, html in pages.items():
     html = html.replace('LEGACY_LINKS','<details><summary>Links to sections that moved</summary><nav>'+' '.join(links)+'</nav></details>')
     html = html.replace('ROUTE_OLD_LINKS',(route if number=='039' else '')+'\n'+reveal)
+    html = annotate(html)
     html = re.sub(r'<h2 id="([-a-z]+)">(.*?)</h2>',heading,html)
     (here.parent/number/'index.html').write_text(html)

@@ -1,0 +1,42 @@
+"""Keep the numerator and denominator visible wherever the comparison changes."""
+import re
+
+def fraction(title, top, bottom, reading):
+    return f'''<div class="metric"><b>{title}</b>
+<span class="fraction" role="img" aria-label="{top} divided by {bottom}"><span>{top}</span><span>{bottom}</span></span>
+<span>{reading}</span></div>'''
+
+fresh = fraction('Speedup over Fresh', 'Fresh recomputation time', 'Policy repair time',
+                 'Above 1× means repair beats a full recomputation. Both times exclude startup.')
+direct = fraction('Gain over Direct', 'Direct DCG repair time', 'Policy repair time',
+                  'Above 1× means the policy beats an already incremental graph. Direct itself is always 1×.')
+both = '<div class="metrics">'+fresh+direct+'</div>'
+region = fraction('Gain from buffering', 'Region repair time', 'API repair time',
+                  'Above 1× favors publishing once per touched block. Below 1× favors publishing every write.')
+worker = '<div class="metrics">'+fraction('PSAC++ speedup','C++ Fresh time','PSAC++ repair time','Compare each dashed curve with the C++ scan.')+fraction('Adapton speedup','Rust Fresh time','Rust policy repair time','Compare each solid curve with the Rust scan.')+'</div>'
+
+publisher = '<div class="metrics">'+region+fraction('Compared with hand buffering',
+    'Hand-buffered repair time', 'API repair time', 'Above 1× favors the API. Below 1× favors the hand-written loop.')+'</div>'
+session = fraction('Short session including startup', 'Hand-buffered total time', 'API total time',
+                   'Both totals include startup and 16 batches. Below 1× favors hand buffering.')
+
+def annotate(html):
+    def figure(match):
+        tag, key = match.group(0), match.group(1)
+        if key in ('worker-batches','touch-rs','touch-ml'):
+            metric='<div class="units">Elapsed time · Lower is faster</div>'
+        elif key.endswith('crossover') or key=='prime-rs':
+            metric='<div class="units">Cross-over · Cumulative time including startup · Lower is faster</div>'
+        elif key=='worker-speedup':
+            metric=worker
+        elif key.startswith('demand-') or key.startswith('performance-'):
+            metric=fresh if '-fresh-' in key else direct
+        elif key.endswith(('speedup','batches')):
+            metric=fresh
+        else:
+            return tag
+        return tag+metric
+    html=re.sub(r'<figure id="([a-z-]+)">',figure,html)
+    return (html.replace('BOTH_METRICS',both).replace('FRESH_METRIC',fresh)
+            .replace('PUBLISHER_METRICS',publisher).replace('SESSION_METRIC',session)
+            .replace('REGION_METRIC',region).replace('WORKER_METRIC',worker))
