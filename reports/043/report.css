@@ -32,3 +32,15 @@ aside{border-left:3px solid var(--ochre);padding:.4rem 1rem;color:var(--muted);f
 #why{margin-bottom:0;min-height:3.3em}
 figure{max-width:1024px;margin:3rem auto}figcaption{color:var(--muted)}figcaption strong{color:var(--ink)}
 @media(max-width:850px){.pair,header{display:block}header>a{width:100%;display:block}.pair>div+div{margin-top:.7rem}body{width:91%;font-size:17px}header{padding:1.5rem 0}h2,h3{margin-top:2.2rem}.demo{padding:.9rem}nav{flex-wrap:wrap}pre{padding:.7rem}}
+
+caption,summary{font:600 1.06rem/1.45 system-ui;text-align:left;color:var(--link);padding:1rem}
+summary{cursor:pointer;text-align:center}
+details{border-block:1px solid var(--rule);margin:1.5rem auto}
+details[open] summary{padding-bottom:0}
+.stats div:last-child{border:1px solid var(--link)}
+@media(max-width:700px){.scroll table,.scroll tbody,.scroll tr,.scroll th,.scroll td,.scroll caption{display:block;width:100%;min-width:0}
+.scroll thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.scroll tbody th{background:var(--wash)}
+.scroll td::before{display:block;content:attr(data-engine);font-size:.85rem;font-weight:bold;color:var(--ochre);margin-bottom:.3rem}
+.stats div{min-width:80px;padding:.65rem}.stats dt{font-size:.7rem}
+}

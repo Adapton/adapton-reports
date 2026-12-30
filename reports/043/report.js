@@ -13,8 +13,8 @@ for (const button of document.querySelectorAll('.copy')) {
 const steps = [...document.querySelectorAll('.steps button')]
 const cells = document.querySelectorAll('.stats dd')
 const notes = [
-  'Both displays start with A. Its price is 100 cents.',
-  'A changed. An early Standing read would return 105. The last published price is still 100.',
+  'The screen and the live read agree on A’s price of 100 cents.',
+  'A changed. A live read returns 105. The last published price is still 100.',
   'B changed too. The selector still reads A, so the current answer stays at 105.',
   'The selector now reads B. The current price is 125, but the display still says 100.',
   'Stabilize, read and publish once. The display jumps directly from 100 to 125.'
