@@ -29,6 +29,8 @@ def annotate(html):
             metric='<div class="units">Cross-over · Cumulative time including startup · Lower is faster</div>'
         elif key=='worker-speedup':
             metric=worker
+        elif key.endswith("-selective-gain"):
+            metric=direct
         elif key.startswith('demand-') or key.startswith('performance-'):
             metric=fresh if '-fresh-' in key else direct
         elif key.endswith(('speedup','batches')):

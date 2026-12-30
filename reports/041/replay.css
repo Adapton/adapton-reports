@@ -1,0 +1,11 @@
+#views{padding:16px;border-radius:12px;background:#061e2b;color:#e5faf7;font:16px/1.4 system-ui;margin:1em 0}
+#views .pick{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:1em}
+#views select{font:inherit}#views input{accent-color:#ffda80;vertical-align:middle}
+#views .panel{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+#views .trees{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+#views .trees span{display:grid;place-items:center;aspect-ratio:1;background:#193747;border-radius:4px;font-size:clamp(11px,1.5vw,16px)}
+#views .trees .lit{background:#80ead4;color:#06212d;font-weight:bold}
+#views .trees .edit{outline:3px solid #ffca58;outline-offset:-2px}
+#views .visits{display:grid;grid-template-columns:auto auto auto;gap:8px;font-variant-numeric:tabular-nums}
+#views .visits b{color:#ffda80}
+@media(max-width:760px){#views .panel{grid-template-columns:1fr}#views .visits{font-size:14px}}

@@ -12,12 +12,15 @@ numbers = ['039','040','041','042']
 template = (here/'template.html').read_text()
 from plates import illustrate
 from comparisons import annotate
+import selective
 template = template.replace("</style>",(here/"explorer.css").read_text()+"</style>").replace("</script>",(here/"explorer.js").read_text()+"</script>")
 def article(number):
     title = next(r['title'] for r in series if r['n']==int(number))
     body = (here.parent/number/'article.html').read_text()
+    if number=="041":
+        body = selective.insert(body, {"rs":sys.argv[1],"ml":sys.argv[2]})
     body = illustrate(number,body)
-    return template.replace('PAGE_NUMBER',number).replace('PAGE_TITLE',title).replace('ARTICLE_BODY',body)
+    return template.replace("</style>", ((selective.study/"replay.css").read_text() if number=="041" else "")+"</style>").replace('PAGE_NUMBER',number).replace('PAGE_TITLE',title).replace('ARTICLE_BODY',body)
 
 separator = '<!-- end report -->'
 page = separator.join(map(article,numbers))
@@ -60,6 +63,16 @@ let answer = output.value();'''))
     return page.replace('BATCH_SECTION',section)
 
 page = insert_batch(page)
+for port,lang,source,first,last in [
+    ('rs','rust','examples/anderson_blocks/demand.rs',221,247),
+    ('ml','ocaml','bench/anderson/blocks/demand.ml',137,156)]:
+    rev = selective.pins[port]
+    lines = subprocess.check_output(['git','-C',sys.argv[1 if port=='rs' else 2],
+                                     'show',rev+':'+source],text=True).splitlines()
+    url = f'https://github.com/Adapton/adapton-{port}/blob/{rev}/{source}#L{first}-L{last}'
+    page = page.replace('SELECT_CODE_'+port, f'<a href="{url}">adapton-{port} · {rev[:7]}</a>'
+                        +snippet(lang,'\n'.join(lines[first-1:last])))
+
 page = page.replace('ONE_WORKER_SECTION', (here.parent/'040'/'one-worker.html').read_text())
 page = page.replace('PSAC_SECTION', (here/'psac.html').read_text()).replace('PSAC/', 'https://github.com/cmuparlay/psac/blob/2bb497ff29c227867228d4bedc7864af0fe06f52/')
 

@@ -1,5 +1,5 @@
 <p>Keep the reduction and the edit fixed. Does registering a root make it cheaper to repair, or does the gain come from how the computation stores and schedules its dependencies?</p>
-<nav><a href="../039/#investigations">Research plan</a><a href="#client">Client</a><a href="#standing">Measurements</a><a href="#next">Two views and two baselines</a></nav>
+<nav><a href="../039/#investigations">Research plan</a><a href="#client">Client</a><a href="#standing">Measurements</a><a href="#next">Two views and two baselines</a><a href="#selective">Selective demand</a></nav>
 <h2 id="client">The same answer after each edit</h2>
 <p>We adapt the sequence and filter workloads from <a href="../039/#coverage">Anderson’s dissertation</a>. A balanced binary tree combines fingerprints of contiguous byte blocks. The list client drops and restores elements at fixed positions. The filter client replaces a value x by 250 − x and retains values below 125 in order. Both demand a 30-bit polynomial fingerprint of the entire surviving sequence. These measurements exclude materializing a new list or search tree.</p>
 <p>Position 3 changes first, then 7,922 modulo the input size. Starts advance by 7,919. Each deterministic history includes 16 forward edits or batches and their inverses. Fresh scans the updated flat array. Startup includes the initial demand. Repair speedup divides Fresh time by incremental time over 32 repairs. Cross-over is the first strict lead in median cumulative time that holds through the final demand. All ratios use three paired trials. The sweeps use an Intel i7-1165G7 on AC, powersave, CPU 2, Rust 1.91.1 release and OCaml 5.4.1 Dune release.</p>
@@ -26,7 +26,7 @@ BOTH_METRICS
 </details>
 <p>Three shuffled trials use seed 3901. Every run includes startup, 16 forward batches and the inverse history. Only batch-end answers enter the oracle. This report reads the single-edit rows at widths 1,024 and 4,096. <a href="../042/#batching">Report 042</a> studies the batch rows. See <a href="ROOT_rsblocks/standing.md">Rust timings</a>, <a href="ROOT_mlblocks/standing.md">OCaml timings</a>, the <a href="ROOT_rsblocks/standing.py">trace generator</a> and <a href="ROOT_mlblocks/README.md#standing-and-batch-boundaries">replay contract</a>. <a href="../036/">Report 036</a> examines Standing in a type checker with changing demand.</p>
 <h2 id="interpretation">What the fixed graph buys</h2>
-<p>Registering the same ordinary root leaves its computation largely intact. A fixed region also changes storage, scheduling and equality checks. The observed advantage belongs to that combination. It remains open how much of it survives when different outputs are demanded at different times.</p>
+<p>Registering the same ordinary root leaves its computation largely intact. A fixed region also changes storage, scheduling and equality checks. The observed advantage belongs to that combination. The <a href="#selective">selective-demand study</a> tests how much survives when the reader switches between independent outputs.</p>
 <h2 id="next">What changes when we also read the left half?</h2>
 <p><strong>Primary demand</strong> means asking for the fingerprint of the whole sequence after every edit. <strong>Secondary demand</strong> means also reading the fingerprint of its left half. The left half is already a subtree of the whole computation. An edit on the right changes the whole answer while leaving that subtree intact. <a href="#explorer">Step through an example.</a></p>
 <p>Read the left half after every edit, every eighth edit or only after the final undo. The first two edits touch positions 3 and n/2 + 7,922. We alternate halves so that a view of the left subtree can be clean even while the whole result changes. Each schedule runs five times plus a separate counting pass at width 1,024.</p>
@@ -63,6 +63,9 @@ BOTH_METRICS
 <p>Trial ranges and cumulative times · <a href="DEMAND_rs/docs/anderson/blocks/demand.md">Rust tables</a> · <a href="DEMAND_ml/docs/anderson/blocks/demand.md">OCaml tables</a></p>
 </details>
 <p>The <a href="DEMAND_rs/docs/anderson/blocks/demand.py">driver</a> checks every requested result against sequential scans and shuffles policy order with seed 4101.</p>
+SELECTIVE_SECTION
 <h2 id="sources">Appendix · Fixed dependencies</h2>
 <div class="grid"><div>FIXED_rs</div><aside>Each parent declares both children before the first query. A leaf observes a single block.</aside></div>
 <div class="grid"><div>FIXED_ml</div><aside>The same pairwise join uses structural equality. An unchanged summary can stop propagation.</aside></div>
+<div class="grid"><div>SELECT_CODE_rs</div><aside>Rust · Only the edited region receives a snapshot. Region on read skips the explicit stabilization. Reading a visible region drains its pending work.</aside></div>
+<div class="grid"><div>SELECT_CODE_ml</div><aside>OCaml · Each tree has its own local observer. A hidden tree can retain a pending edit across several steps before its value is requested.</aside></div>
