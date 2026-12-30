@@ -7,7 +7,8 @@ try:
     with sync_playwright() as p:
         b=p.chromium.launch(channel='chrome')
         for width in (390,1366):
-            page=b.new_page(viewport={'width':width,'height':850},permissions=['clipboard-write','clipboard-read'])
+            ctx=b.new_context(viewport={'width':width,'height':850},permissions=['clipboard-write','clipboard-read'])
+            page=ctx.new_page()
             page.goto('http://127.0.0.1:8765/043/#batch')
             page.get_by_role('button',name='Switch to B',exact=True).click()
             assert page.locator('dd').all_text_contents()==['105','125','B','125','100']
@@ -32,6 +33,10 @@ try:
             page.locator('summary').click()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             print(width,'passed')
-            page.close()
+            page.goto('https://adapton.github.io/adapton-reports/043/index.html#revised')
+            assert page.locator('table').count()==2
+            assert page.locator('figure').count()==4
+            assert page.locator('h2#revised').bounding_box()['y']<90
+            ctx.close()
 finally:
     server.terminate()
