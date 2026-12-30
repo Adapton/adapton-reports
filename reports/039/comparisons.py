@@ -20,6 +20,9 @@ publisher = '<div class="metrics">'+region+fraction('Compared with hand bufferin
 session = fraction('Short session including startup', 'Hand-buffered total time', 'API total time',
                    'Both totals include startup and 16 batches. Below 1× favors hand buffering.')
 
+total = fraction('Session gain from buffering', 'Region cumulative time', 'API cumulative time',
+                 'Both include startup. Above 1× favors the API. Below 1× favors publishing every write.')
+
 def annotate(html):
     def figure(match):
         tag, key = match.group(0), match.group(1)
@@ -29,6 +32,8 @@ def annotate(html):
             metric='<div class="units">Cross-over · Cumulative time including startup · Lower is faster</div>'
         elif key=='worker-speedup':
             metric=worker
+        elif key.endswith("-session-gain"):
+            metric=total
         elif key.endswith("-selective-gain"):
             metric=direct
         elif key.startswith('demand-') or key.startswith('performance-'):
@@ -41,4 +46,4 @@ def annotate(html):
     html=re.sub(r'<figure id="([a-z-]+)">',figure,html)
     return (html.replace('BOTH_METRICS',both).replace('FRESH_METRIC',fresh)
             .replace('PUBLISHER_METRICS',publisher).replace('SESSION_METRIC',session)
-            .replace('REGION_METRIC',region).replace('WORKER_METRIC',worker))
+            .replace('TOTAL_METRIC',total).replace('REGION_METRIC',region).replace('WORKER_METRIC',worker))

@@ -12,15 +12,22 @@ numbers = ['039','040','041','042']
 template = (here/'template.html').read_text()
 from plates import illustrate
 from comparisons import annotate
-import selective
+import selective, sessions
 template = template.replace("</style>",(here/"explorer.css").read_text()+"</style>").replace("</script>",(here/"explorer.js").read_text()+"</script>")
 def article(number):
     title = next(r['title'] for r in series if r['n']==int(number))
     body = (here.parent/number/'article.html').read_text()
+    style = ''
+    checkouts = {"rs":sys.argv[1],"ml":sys.argv[2]}
     if number=="041":
-        body = selective.insert(body, {"rs":sys.argv[1],"ml":sys.argv[2]})
+        body = selective.insert(body, checkouts)
+        style = (selective.study/'replay.css').read_text()
+    elif number=="042":
+        body = sessions.insert(body, checkouts)
+        style = (sessions.study/'session.css').read_text()
     body = illustrate(number,body)
-    return template.replace("</style>", ((selective.study/"replay.css").read_text() if number=="041" else "")+"</style>").replace('PAGE_NUMBER',number).replace('PAGE_TITLE',title).replace('ARTICLE_BODY',body)
+    return (template.replace("</style>", style+"</style>").replace('PAGE_NUMBER',number)
+            .replace('PAGE_TITLE',title).replace('ARTICLE_BODY',body))
 
 separator = '<!-- end report -->'
 page = separator.join(map(article,numbers))
@@ -63,6 +70,16 @@ let answer = output.value();'''))
     return page.replace('BATCH_SECTION',section)
 
 page = insert_batch(page)
+for port,lang,source,first,last in [
+    ('rs','rust','examples/anderson_blocks.rs',204,213),
+    ('ml','ocaml','bench/anderson/blocks/main.ml',150,154)]:
+    rev = sessions.pins[port]
+    lines = subprocess.check_output(['git','-C',sys.argv[1 if port=='rs' else 2],
+                                     'show',rev+':'+source],text=True).splitlines()
+    url = f'https://github.com/Adapton/adapton-{port}/blob/{rev}/{source}#L{first}-L{last}'
+    page = page.replace('COPY_CODE_'+port, f'<a href="{url}">adapton-{port} · {rev[:7]}</a>'
+                        +snippet(lang,'\n'.join(lines[first-1:last])))
+
 for port,lang,source,first,last in [
     ('rs','rust','examples/anderson_blocks/demand.rs',221,247),
     ('ml','ocaml','bench/anderson/blocks/demand.ml',137,156)]:
