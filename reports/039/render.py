@@ -208,6 +208,12 @@ for plot in ('speedup','crossover','width','tuned-crossover'):
     name = f'bst-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',bst_rev+':'+first_dir+name]))
 
+roots_rev = 'bdfea9b7b3780ce86a5f640ae44adc5b6d856d18'
+page = page.replace('ROOTFILES/',f'https://github.com/Adapton/adapton-rs/blob/{roots_rev}/'+first_dir)
+for plot in ('speedup','crossover','control-speedup','control-crossover'):
+    name = f'roots-{plot}.png'
+    (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',roots_rev+':'+first_dir+name]))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
