@@ -1,0 +1,27 @@
+name: Report 043 query engines
+on:
+  push:
+    branches: [report-043-salsa-queries]
+    paths: ['reports/043/quote_salsa.rs','reports/043/quote_incr_db.ml','reports/043/check_queries.sh','.github/workflows/queries.yml']
+permissions:
+  contents: read
+jobs:
+  salsa:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash reports/043/check_queries.sh rust
+  incr_db:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5.2.1
+      - run: sudo apt-get update && sudo apt-get install -y libxxhash-dev
+      - run: opam install -y 'dune>=3.20' conf-xxhash fmt 'bytesrw>=0.4'
+      - run: opam exec -- bash reports/043/check_queries.sh ocaml
