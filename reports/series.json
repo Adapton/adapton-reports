@@ -379,9 +379,9 @@
     "n": 44,
     "wip": true,
     "title": "Mropes versus level trees",
-    "subtitle": "Revisiting CEAL with Adapton in Rust",
+    "subtitle": "How stable chunk boundaries affect reuse in CEAL and Adapton",
     "date": "2026-12-30",
     "kind": "Benchmark study",
-    "blurb": "Give CEAL mropes, Adapton mropes and level trees the same chunk boundaries. Follow a prepend through the filter, count balancing calls and find when each client overtakes a flat Rust vector."
+    "blurb": "Compare CEAL/mrope, Adapton/mrope and Adapton/levelTree against Fresh/vector. Vary the names while keeping values fixed to see when adding a leaf makes balancing expensive."
   }
 ]

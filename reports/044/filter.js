@@ -1,5 +1,5 @@
 (()=>{
-const by=id=>document.getElementById('f'+id), names={fresh:'Fresh Rust',c4:'CEAL · K4',c7:'CEAL · K7',c10:'CEAL · K10',m4:'Rust mrope · K4',m7:'Rust mrope · K7',m10:'Rust mrope · K10',ceal:'CEAL mrope',mrope:'Rust mrope',level:'Level · single',k4:'Level · K4',k7:'Level · K7',k10:'Level · K10'};
+const by=id=>document.getElementById('f'+id), names={"fresh": "Fresh/vector", "ceal": "CEAL/mrope", "mrope": "Adapton/mrope", "level": "Adapton/levelTree", "c4": "CEAL/mrope K4", "c7": "CEAL/mrope K7", "c10": "CEAL/mrope K10", "m4": "Adapton/mrope K4", "m7": "Adapton/mrope K7", "m10": "Adapton/mrope K10", "k4": "Adapton/levelTree K4", "k7": "Adapton/levelTree K7", "k10": "Adapton/levelTree K10"};
 const median=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 const plot=by('plot'),slider=by('edit'),select=by('client');
 let data=[],curves={},last=0;
@@ -11,10 +11,19 @@ function prepare(){
  select.replaceChildren(...clients.slice(1).map(c=>new Option(names[c],c)));
  select.value=clients.includes(old)?old:clients.includes('c10')?'c10':'k10';
  const samples=c=>rows.filter(r=>r.client===c).sort((a,b)=>a.seed-b.seed).map(r=>r.elapsed);
- const fresh=samples('fresh');
+ // One Fresh execution per seed serves every engine and width in this selection.
+ const baseline=new Map();
+ for(const row of rows.filter(r=>r.client==='fresh')){
+  if(baseline.has(row.seed))throw Error('Duplicate Fresh/vector trial');
+  baseline.set(row.seed,row.elapsed);
+ }
  by('table').innerHTML=clients.map(c=>{
   const trials=samples(c),v=curves[c]=Array.from({length:last+1},(_,i)=>median(trials.map(t=>t[i])));
-  const speed=median(trials.map((t,j)=>fresh[j][last]/t[last]));
+  const speed=median(rows.filter(r=>r.client===c).map(r=>{
+   const fresh=baseline.get(r.seed);
+   if(!fresh||fresh.length!==r.elapsed.length)throw Error('Missing matched Fresh/vector trial');
+   return fresh[last]/r.elapsed[last];
+  }));
   const ahead=v.map((x,i)=>x<curves.fresh[i]);
   const first=ahead.indexOf(true),held=ahead.lastIndexOf(false)+1;
   const mean=median(trials.map(t=>(t[last]-t[0])*1000/last));
@@ -27,7 +36,7 @@ function draw(){
  if(!last)return;
  const i=+slider.value,c=select.value,a=curves.fresh,b=curves[c],w=plot.clientWidth,h=275,d=devicePixelRatio;
  by('which').textContent=i;by('label').textContent='— '+names[c];
- by('detail').textContent='Fresh '+a[i].toFixed(3)+' ms · '+names[c]+' '+b[i].toFixed(3)+' ms · '+(b[i]<a[i]?names[c]+' leads':b[i]>a[i]?'Fresh leads':'Tie');
+ by('detail').textContent='Fresh/vector '+a[i].toFixed(3)+' ms · '+names[c]+' '+b[i].toFixed(3)+' ms · '+(b[i]<a[i]?names[c]+' leads':b[i]>a[i]?'Fresh/vector leads':'Tie');
  plot.width=w*d;plot.height=h*d;
  const ctx=plot.getContext('2d'),color=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k);
  ctx.scale(d,d);ctx.font='12px system-ui';ctx.fillStyle=color('muted');ctx.fillText('Cumulative time · ms',3,13);
@@ -46,4 +55,25 @@ Promise.all(['chunks','filter-12345','filter-12346','filter-12347'].map(async fi
  by('case').onchange=()=>{prepare();slider.value=last;draw()};by('seed').onchange=prepare;select.onchange=slider.oninput=draw;
  window.addEventListener('resize',draw);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);prepare()
 }).catch(()=>by('detail').textContent='Could not load the data. See the filter appendix for raw samples.')
+Promise.all(['histories','events'].map(async file=>(await fetch(file+'.json')).json())).then(([sessions,traces])=>{
+ const task=$('historyTask'), prefix=$('historyPrefix');
+ function show(){
+  const session=sessions[task.selectedIndex],index=prefix.selectedIndex;
+  const times=session.trials[index], trace=traces[index];
+  $('historyTimes').innerHTML=Object.keys(names).filter(c=>c in times).map(c=>
+   '<tr><th>'+names[c]+'</th><td>'+(times[c]/1e6).toFixed(2)+'</td><td>'+(times.fresh/times[c]).toFixed(2)+'×</td></tr>').join('');
+  const events=trace.events.filter(([i])=>i<=session.edits);
+  const filter=session.task==='filter';
+  $('historyText').textContent=filter?'CEAL/mrope K10 created '+events.length+' new leaves. '+(events.length?'The table shows recursive entries on those edits.':'No edit entered the recursive balance function.'):'The recursive balance counts apply only to filter.';
+  $('eventTable').hidden=!filter||!events.length;
+  $('eventRows').innerHTML=events.map(([i,f,b])=>'<tr><th>'+i+'</th><td>'+f+'</td><td>'+b+'</td></tr>').join('');
+ }
+ function choose(){
+  const old=prefix.value||'106';
+  prefix.replaceChildren(...sessions[task.selectedIndex].trials.map((_,j)=>new Option(traces[j].prefix,traces[j].prefix)));
+  prefix.value=+old<100+prefix.length?old:'100';
+  show()
+ }
+ task.onchange=choose;prefix.onchange=show;choose()
+}).catch(()=>{$('historyText').textContent='Could not load the history samples. See the replay appendix.'});
 })();

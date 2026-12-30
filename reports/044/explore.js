@@ -7,7 +7,7 @@ for(const h of document.querySelectorAll('h2')){
  catch{prompt('Copy this section URL',a.href)}};
  h.append(a,btn)
 }
-const names={ceal:'CEAL mrope',mrope:'Rust mrope',level:'Rust levelTree',fresh:'Fresh Rust'};
+const names={"fresh": "Fresh/vector", "ceal": "CEAL/mrope", "mrope": "Adapton/mrope", "level": "Adapton/levelTree"};
 const clients=Object.keys(names),data={},chart=$('chart'),med=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 const sum=a=>a.reduce((x,y)=>x+y,0);
 function draw(){

@@ -1,0 +1,209 @@
+diff --git a/adapton-bench/ceal44/CHUNKS.md b/adapton-bench/ceal44/CHUNKS.md
+index 442933d..d18f0a7 100644
+--- a/adapton-bench/ceal44/CHUNKS.md
++++ b/adapton-bench/ceal44/CHUNKS.md
+@@ -17,3 +17,28 @@ For generated function entry counts, run from ceal/chunks-filter with K = 4, 7,
+     N44=100000 taskset -c 3 python3 ../../adapton-rs/adapton-bench/ceal44/entries.py "$K" 512 verify > "entries-$K.csv"
+
+ Rows are initial demand then edits in order. The columns count entries to the generated recursive filter and balance functions. A continuation may execute leaf work without entering either function. The run logs initial input leaves, new leaves and copied input values on stderr. The driver never reads input element counts after initialization. Cached element counts are for the filtered answer only.
++
++## Symbol histories
++
++Use the same build and CPU pinning as above. Run
++`taskset -c 2 python3 adapton-bench/ceal44/symbols.py ../symbols44`.
++The high 32 bits of each natural symbol are SYMBOL44, default zero. Keep the low word as the creation index. The first two insertions use indices 100001 and 100002. The boundary test uses old heads 1 and 100001. Values and answers stay fixed at seed 12345. Run prefixes 100 through 115 at K7 and K10 plus Fresh in rotating order for each workload. Extend K10 filter for the first four prefixes to 32768 edits as separate sessions. Use history.rs linked against the same release rlib to enumerate predicted K10 edits independently of timing. Long CEAL processes retain arrays for their full lifetime.
++
++Run the structural checks from adapton-rs after building the chunk clients.
++The entries binary records recursive entries in generated CEAL C and checks
++the output length after each edit. Values are verified by symbols.py separately.
++
++    rustc --edition=2021 -O -L target/release/deps --extern adapton_rs="$(ls target/release/deps/libadapton_rs-*.rlib | head -1)" adapton-bench/ceal44/history.rs -o ../history44
++    ../history44 > ../cuts44
++    mkdir ../symcounts44
++    (cd ../ceal/chunks-filter && N44=100000 SYMBOL44=100 python3 ../../adapton-rs/adapton-bench/ceal44/entries.py 10 2 >/dev/null)
++    for s in {100..115}; do
++        n=512
++        if [ "$s" -lt 104 ]; then n=32768; fi
++        SYMBOL44=$s taskset -c 3 ../ceal/chunks-filter/entries 100000 12345 10 "$n" > "../symcounts44/$s.csv"
++    done
++    python3 adapton-bench/ceal44/events.py ../cuts44 ../symcounts44 > events.json
++
++Each event gives the edit index, filter entries and balance entries.
++Missing edits have zero entries in both functions. Predictions use symbol
++levels alone. The checker compares every predicted edit with the observed trace.
+diff --git a/adapton-bench/ceal44/chunks.c b/adapton-bench/ceal44/chunks.c
+index 299bcca..ed9f43b 100644
+--- a/adapton-bench/ceal44/chunks.c
++++ b/adapton-bench/ceal44/chunks.c
+@@ -11,9 +11,12 @@ static Chunk *allocate_chunk(long n) {
+     p->size = n;
+     return p;
+ }
++static uint64_t prefix;
+ static long k, head_id, next_id, copies, cuts;
+ static Chunk **initial;
+ static long prepare(long n) {
++    const char *s = getenv("SYMBOL44");
++    prefix = s ? strtoull(s, NULL, 10) << 32 : 0;
+     initial = calloc(n, sizeof(*initial));
+     if (!initial) abort();
+     head_id = 1;
+@@ -21,7 +24,7 @@ static long prepare(long n) {
+     long count = 0;
+     for (long i = 0; i < n;) {
+         long j = i+1;
+-        while (j < n && !boundary(j+1, k)) ++j;
++        while (j < n && !boundary(prefix | (j+1), k)) ++j;
+         Chunk *p = allocate_chunk(j-i);
+         for (long a = i; a < j; ++a) p->data[a-i] = input[a];
+         initial[count++] = p;
+@@ -30,7 +33,7 @@ static long prepare(long n) {
+     return count;
+ }
+ long __wrap_random_long(void) { return (long)initial[pos++]; }
+-long new_leaf(void) { return boundary(head_id, k); }
++long new_leaf(void) { return boundary(prefix | head_id, k); }
+ long push_chunk(long old) {
+     Chunk *p = (Chunk *)old;
+     long n = p ? p->size : 0;
+diff --git a/adapton-bench/ceal44/chunks.py b/adapton-bench/ceal44/chunks.py
+index d45d695..8bcddc6 100644
+--- a/adapton-bench/ceal44/chunks.py
++++ b/adapton-bench/ceal44/chunks.py
+@@ -45,8 +45,8 @@ patch('host.c','long __wrap_random_long(void) { return input[pos++]; }',(here/'c
+ patch('host.c','if (argc != 3 && argc != 4) return 1;', '''if (argc != 5 && argc != 6) return 1;
+     k = atol(argv[3]);
+     long edits = atol(argv[4]);
+-    if (atol(argv[1]) < 1 || edits < 0 || edits > 2048) return 1;''')
+-patch('host.c','[129]', '[2049]',2)
++    if (atol(argv[1]) < 1 || edits < 0 || edits > 32768) return 1;''')
++patch('host.c','[129]', '[32769]',2)
+ patch('host.c','<= 16','<= edits',2)
+ patch('host.c','argc == 4','argc == 6',2)
+ patch('host.c','cealtesthook_input_generate(n);','long leaves = prepare(n); cealtesthook_input_generate(leaves);')
+diff --git a/adapton-bench/ceal44/events.py b/adapton-bench/ceal44/events.py
+new file mode 100644
+index 0000000..dc6868e
+--- /dev/null
++++ b/adapton-bench/ceal44/events.py
+@@ -0,0 +1,26 @@
++"""Check the diagnostic trace and retain every nonzero recursive entry."""
++import csv
++import json
++import sys
++from pathlib import Path
++
++predictions = Path(sys.argv[1])
++directory = Path(sys.argv[2])
++histories = []
++for line in predictions.read_text().splitlines():
++    prefix, short, total, positions = line.split(' ', 3)
++    expected = json.loads(positions)
++    assert len(expected) == int(total)
++    assert sum(i <= 512 for i in expected) == int(short)
++    with (directory / f'{prefix}.csv').open() as f:
++        rows = [list(map(int, row)) for row in csv.reader(f)]
++    edits = 32768 if int(prefix) < 104 else 512
++    assert len(rows) == edits + 1
++    events = [[i, a, b] for i, (a, b) in enumerate(rows) if i and (a or b)]
++    observed = [i for i, a, b in events if b]
++    predicted = [i for i in expected if i <= edits]
++    histories.append(dict(prefix=int(prefix), edits=edits, startup=rows[0],
++                          predicted=predicted, events=events))
++    assert observed == predicted, (prefix, observed, predicted)
++assert [r['prefix'] for r in histories] == list(range(100, 116))
++print(json.dumps(histories, indent=1))
+diff --git a/adapton-bench/ceal44/history.rs b/adapton-bench/ceal44/history.rs
+new file mode 100644
+index 0000000..6600143
+--- /dev/null
++++ b/adapton-bench/ceal44/history.rs
+@@ -0,0 +1,15 @@
++// Diagnostic only. The old head at edit 1 is ID 1, then N+1, N+2, ...
++fn main() {
++    for s in 100u64..116 {
++        let cut = |i| adapton_rs::Symbol::nat((s << 32) | i).whole_level() >= 10;
++        let edits: Vec<u64> = (1u64..=32768)
++            .filter(|&e| cut(if e == 1 { 1 } else { 99999 + e }))
++            .collect();
++        println!(
++            "{s} {} {} {:?}",
++            edits.iter().filter(|&&e| e <= 512).count(),
++            edits.len(),
++            edits
++        );
++    }
++}
+diff --git a/adapton-bench/ceal44/symbols.py b/adapton-bench/ceal44/symbols.py
+new file mode 100644
+index 0000000..3a53569
+--- /dev/null
++++ b/adapton-bench/ceal44/symbols.py
+@@ -0,0 +1,38 @@
++"""Paired timings plus independent answer checks. Run from adapton-rs."""
++import json, os
++from pathlib import Path
++import subprocess
++import sys
++
++dest = Path(sys.argv[1])
++dest.mkdir()
++n = 100000
++seed = 12345
++for task, edits, count in [('filter', 512, 16), ('sum', 2048, 16), ('filter', 32768, 4)]:
++    clients = ['fresh','c10','m10','k10']
++    if edits < 32768:
++        clients += ['c7','m7','k7']
++    for trial in range(count):
++        symbol = 100 + trial
++        os.environ['SYMBOL44'] = str(symbol)
++        offset = trial % len(clients)
++        for client in clients[offset:] + clients[:offset]:
++            def run(verify):
++                if client.startswith('c'):
++                    cmd = [f'../ceal/chunks-{task}/run', n, seed, client[1:], edits]
++                    if verify:
++                        cmd.append('verify')
++                else:
++                    cmd = ['target/release/filter44', n, edits, seed, client,
++                           'verify' if verify else 'timing', task]
++                p = subprocess.run(list(map(str, cmd)), capture_output=True, text=True, check=True)
++                rows = [list(map(int, s.split(','))) for s in p.stdout.splitlines()]
++                assert [r[0] for r in rows] == list(range(edits+1))
++                return rows, p.stderr.strip()
++            rows, info = run(False)
++            check, _ = run(True)
++            assert [r[2] for r in rows] == [r[2] for r in check]
++            data = dict(symbol=symbol, n=n, task=task, seed=seed, client=client, edits=edits,
++                        ns=[r[1] for r in rows], initial=rows[0][2], info=info)
++            print(task, edits, symbol, client, sum(data['ns'])/1e6, flush=True)
++            (dest / f'{task}-{edits}-{symbol}-{client}.json').write_text(json.dumps(data)+'\n')
+diff --git a/adapton-bench/src/bin/filter44.rs b/adapton-bench/src/bin/filter44.rs
+index ef9e8b4..d045eb0 100644
+--- a/adapton-bench/src/bin/filter44.rs
++++ b/adapton-bench/src/bin/filter44.rs
+@@ -168,6 +168,9 @@ fn sum(t: &Tree<Chunk>) -> i64 {
+     level_tree::reduce(t, &0, |_, xs| xs.iter().map(|v| v.1).sum(), |_, a, b| a + b)
+ }
+ fn main() {
++    // The lower word is the permanent creation index. Zero replays the original.
++    let prefix = std::env::var("SYMBOL44").map_or(0, |x| x.parse::<u32>().unwrap()) as u64;
++    let name = |index: usize| Symbol::nat((prefix << 32) | u32::try_from(index).unwrap() as u64);
+     let args: Vec<_> = std::env::args().collect();
+     let n: usize = args[1].parse().unwrap();
+     let edits: usize = args[2].parse().unwrap();
+@@ -207,12 +210,8 @@ fn main() {
+             reset_stats()
+         }
+         let start = Instant::now();
+-        let items = || {
+-            xs.iter()
+-                .enumerate()
+-                .map(|(j, x)| (Symbol::nat(j as u64 + 1), *x))
+-        };
+-        let id = || Symbol::nat((n + i) as u64);
++        let items = || xs.iter().enumerate().map(|(j, x)| (name(j + 1), *x));
++        let id = || name(n + i);
+         let value = match mode {
+             "fresh" => {
+                 if i == 0 {
