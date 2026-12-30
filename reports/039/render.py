@@ -202,6 +202,12 @@ for plot in ('speedup','crossover','time'):
     name = f'ranges-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',ranges_rev+':'+first_dir+name]))
 
+bst_rev = 'e951e553814d4d2a12e1e95e2b34d981ae2a6f55'
+page = page.replace('BSTFILES/',f'https://github.com/Adapton/adapton-rs/blob/{bst_rev}/'+first_dir)
+for plot in ('speedup','crossover','width','tuned-crossover'):
+    name = f'bst-{plot}.png'
+    (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',bst_rev+':'+first_dir+name]))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
