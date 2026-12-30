@@ -30,6 +30,8 @@ def annotate(html):
             metric='<div class="units">Elapsed time · Lower is faster</div>'
         elif key.endswith('crossover') or key in ('prime-rs','first-use'):
             metric='<div class="units">Cross-over · Cumulative time including startup · Lower is faster</div>'
+        elif key=='splice-speedup':
+            metric='<div class="metrics">'+fraction('C++ speedup','C++ Fresh time','PSAC++ or C++ walk time','Dashed curves use the C++ scan.')+fraction('Rust speedup','Rust Fresh time','Demanded or Rust walk time','Solid curves use the Rust scan.')+'</div>'
         elif key in ('worker-speedup','inline-speedup'):
             metric=worker
         elif key.endswith("-session-gain"):

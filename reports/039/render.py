@@ -190,6 +190,12 @@ for plot in ('speedup','crossover','batches'):
     name = f'inline-{plot}.png'
     (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',inline_rev+':'+first_dir+name]))
 
+splice_rev = '3fdb277551e3e9fa5d39aaefb4aaddceeea09972'
+page = page.replace('SPLICE/',f'https://github.com/Adapton/adapton-rs/blob/{splice_rev}/'+first_dir)
+for plot in ('speedup','crossover'):
+    name = f'splice-{plot}.png'
+    (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',splice_rev+':'+first_dir+name]))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
