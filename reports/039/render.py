@@ -77,14 +77,18 @@ figures.append('</details>')
 page = page.replace('PUBLISHER_SECTION',(here.parent/'042'/'publisher.html').read_text().replace('PUBLISHER_FIGURES','\n'.join(figures)))
 
 page = page.replace('STYLE',fmt.get_style_defs('.listing'))
+plot_revisions = {'rs': '1473097364a8ce079609e16df4dff650529855f1', 'ml': '3b34bc536ffba828fabf70e7a57989d9807275c4'}
 for repo, lang, rev, path, start, end in [
     ('rs','rust','feb3025c62ab6226cfe5642c5c316f7c2de9be72','examples/anderson_trees.rs',71,78),
     ('ml','ocaml','efc28027dba03f499540f15f0050660e4deeecc8','bench/anderson/trees/main.ml',19,25)]:
     root = 'https://github.com/Adapton/adapton-'+repo+'/blob/'+rev+'/'
     checkout = sys.argv[1 if repo=='rs' else 2]
+    plot_rev = plot_revisions[repo]
+    for folder in ('blocks','psac'):
+        page = page.replace(f'ROOT_{repo}{folder}/',f'https://github.com/Adapton/adapton-{repo}/blob/{plot_rev}/docs/anderson/{folder}/')
     if repo == 'rs':
         for plot in ['speedup','crossover','batches']:
-            image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/psac/'+plot+'.png'])
+            image = subprocess.check_output(['git','-C',checkout,'show',plot_rev+':docs/anderson/psac/'+plot+'.png'])
             (here/f'worker-{plot}.png').write_bytes(image)
     for study in ['trees','blocks']:
         for plot in ['speedup','crossover']:
@@ -92,10 +96,10 @@ for repo, lang, rev, path, start, end in [
             (here/f'{repo}-{study}-{plot}.png').write_bytes(image)
     for plot in ['speedup','crossover','batches']:
         name = 'publisher-'+plot+'.png'
-        image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/blocks/'+name])
+        image = subprocess.check_output(['git','-C',checkout,'show',plot_rev+':docs/anderson/blocks/'+name])
         (here/f'{repo}-{name}').write_bytes(image)
         name = 'standing-'+plot+'.png'
-        image = subprocess.check_output(['git','-C',checkout,'show',rev+':docs/anderson/blocks/'+name])
+        image = subprocess.check_output(['git','-C',checkout,'show',plot_rev+':docs/anderson/blocks/'+name])
         (here/f'{repo}-{name}').write_bytes(image)
     code = subprocess.check_output(['git','-C',sys.argv[1 if repo=='rs' else 2],'show',rev+':'+path],text=True)
     lines = '\n'.join(code.splitlines()[start-1:end])
@@ -121,7 +125,7 @@ for repo, lang, rev, path, start, end in [
         page = page.replace('FORK_CPP',listing('docs/anderson/psac/blocks.cpp',42,58,'cpp'))
 
 
-for port, rev in {'rs': 'a701445e4155390a6b94f4a3e99ef442b403d1e8', 'ml': '5b62e4ae3f4c13132847246b6979d852589b8493'}.items():
+for port, rev in plot_revisions.items():
     page = page.replace('DEMAND_'+port, f'https://github.com/Adapton/adapton-{port}/blob/{rev}')
     for plot in ('demand','demand-fresh','performance','performance-fresh'):
         (here/f'{plot}-{port}.png').write_bytes(subprocess.check_output([

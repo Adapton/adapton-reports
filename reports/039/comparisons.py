@@ -8,8 +8,8 @@ def fraction(title, top, bottom, reading):
 
 fresh = fraction('Speedup over Fresh', 'Fresh recomputation time', 'Policy repair time',
                  'Above 1× means repair beats a full recomputation. Both times exclude startup.')
-direct = fraction('Gain over Direct', 'Direct DCG repair time', 'Policy repair time',
-                  'Above 1× means the policy beats an already incremental graph. Direct itself is always 1×.')
+direct = fraction('Gain over Demanded', 'Demanded repair time', 'Policy repair time',
+                  'Above 1× means the policy beats an already incremental graph. Demanded itself is always 1×.')
 both = '<div class="metrics">'+fresh+direct+'</div>'
 region = fraction('Gain from buffering', 'Region repair time', 'API repair time',
                   'Above 1× favors publishing once per touched block. Below 1× favors publishing every write.')
