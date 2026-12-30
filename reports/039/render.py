@@ -125,6 +125,15 @@ page = page.replace('DEMAND_ml', 'https://github.com/Adapton/adapton-ml/blob/123
 (here/'demand-ml.png').write_bytes(subprocess.check_output([
     'git','-C',sys.argv[2],'show','123202d478adb0252184a66f7794abec36576755:docs/anderson/blocks/demand.png']))
 
+
+page = page.replace('TOUCH_rs', 'https://github.com/Adapton/adapton-rs/blob/23b45ee631e3f1e3d8037bc56ebe389f2b19d4fb')
+(here/'touch-rs.png').write_bytes(subprocess.check_output([
+    'git','-C',sys.argv[1],'show','23b45ee631e3f1e3d8037bc56ebe389f2b19d4fb:docs/anderson/blocks/touch.png']))
+
+page = page.replace('TOUCH_ml', 'https://github.com/Adapton/adapton-ml/blob/1ff255a4b4ea496fd7c5ed0a79fbeba0ccd4a0b7')
+(here/'touch-ml.png').write_bytes(subprocess.check_output([
+    'git','-C',sys.argv[2],'show','1ff255a4b4ea496fd7c5ed0a79fbeba0ccd4a0b7:docs/anderson/blocks/touch.png']))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
