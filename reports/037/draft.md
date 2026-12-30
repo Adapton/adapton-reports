@@ -6,11 +6,11 @@
 
 ## Abstract
 
-When a binding changes, which parts of Hazel’s type checker need to run again? We keep DefStatics’s checker and replace one decision with an Adapton dependency graph. The graph discovers readers while the checker runs. On the tested edits it selected [the same bodies](#which-items-ran) as ordinary DefStatics. It cost more to start and often less to repair on [flat chains](#what-reuse-costs). The difference nearly disappeared with [nested definitions](#nested-bodies). Inside a [large helper](#inside-one-helper), recording binding reads reduced type repair time. A separate result index supplied most of the saving on a digit edit. The [answer the editor asks for](#what-does-the-editor-ask-for) also changes the cost of repair. Both original incremental policies also kept [outdated scope information](#what-the-checks-caught). The practical question is whether recording reads can simplify the next language extension while preserving all the answers Hazel needs.
+When a binding changes, Hazel must find the expressions that depend on it. Can we simplify that search by recording what the checker reads? We replace the reader-selection rule in Hazel’s DefStatics checker with an Adapton graph. Both policies revisit [the same bodies](#which-items-ran). The graph costs more to build and often less to repair on [flat chains](#what-reuse-costs). With [nested definitions](#nested-bodies), that advantage nearly disappears. Inside a [large helper](#inside-one-helper), tracking reads helps when a type changes. For a digit edit, most of the saving comes from indexing the result. Which work the checker can skip also depends on [what the editor requests](#what-does-the-editor-ask-for). Both policies return [stale scope information](#what-the-checks-caught) in one test. A simpler rule for finding readers still leaves the checker responsible for every answer the editor can request.
 
 ## The edit
 
-A programmer changes an integer to a float. The definition immediately below copies it. Far down the file, a sum uses the copy.
+A programmer changes the value of a0. The next definition copies that value into b0. Far down the file, a sum uses b0. Which of these definitions should Hazel check again?
 
 ```ocaml
 let a0 = 12 in
@@ -23,11 +23,11 @@ let b799 = a799 + b798 in
 b799 + 5
 ```
 
-Changing `1` to `12` leaves the exported type alone. Pasting `.5` after `12` changes it. The copy now exports a float, and the integer addition needs a diagnostic. Why should this edit cost more than checking the changed definition, its copy and the sum?
+Change `1` to `12`. The value changes, but the type that a0 exports stays the same. Now paste `.5` after `12`. The new type travels through the copy to the sum, where integer addition now needs a diagnostic. Why should this second edit cost more than checking those three sites?
 
 ![A type change travels forward to a distant use. The summary of that use travels back through the intervening definitions.](item-path.svg)
 
-Two kinds of work move in opposite directions. Binding information flows forward to readers. Each let also encloses the rest of the program. Its answer includes information about that body, so changing a late expression can force earlier summaries to be rebuilt. This study changes how the checker finds readers. The summary algorithm stays fixed.
+The type travels forward to its readers. The diagnostic travels back. Each let encloses the rest of the program, so its summary includes the answer for that body. A diagnostic near the end can therefore change summaries all the way back to the start. We vary how the checker finds readers and keep the summary algorithm fixed.
 
 ## What the graph replaces
 
@@ -89,7 +89,7 @@ Our primary size is **1,600 let bindings**. We use 400 as a small control and at
 
 ## Which items ran?
 
-These are counts for the first edit of each indicated class. The digit and type rows use the same sparse program. The 50-reader and nested rows show the first type change. Fresh runs every body and every summary. The two incremental policies matched on the exact positions for every audited step. “Graph reads” counts lookup calls, including repeated queries. The last column counts expression records with at least one differing lookup.
+The two incremental policies visited exactly the same positions at every audited step. Fresh visited every body and rebuilt every summary. The figure shows the first edit of each class. The digit and type rows share a sparse program. The 50-reader and nested rows show the first type change. “Graph reads” counts lookup calls, including repeated queries. The last column counts expression records where at least one lookup differed.
 
 ![The flat chain in source order. Each pair shows the sites both incremental policies visited for analysis and for summary rebuilding. Nearby marks can overlap. The counts at right are exact.](item-sites.svg)
 
@@ -101,7 +101,7 @@ The sparse type change reaches positions 0, 1 and 1,598, counting from zero. Mov
 
 ### Ordinary DefStatics and Adapton both retain stale expression contexts
 
-The audit asks about `a`, `a0`, `ax`, `b0`, `a1` and `absent`. All sampled incoming item lookups matched Fresh. Ordered diagnostic records and elaboration matched too. After the sparse type change, however, **4,793 of 4,801 expression records** in each incremental result gave a different answer for at least one sampled name. Undo restored agreement.
+The policies agreed about which items to visit. Did they also agree with Fresh about which names were in scope? We queried `a`, `a0`, `ax`, `b0`, `a1` and `absent`. Every sampled lookup at an item’s entrance matched Fresh. Ordered diagnostics and elaboration also matched. Inside expressions, the sparse type change exposed a discrepancy. In each incremental result, **4,793 of 4,801 expression records** disagreed with Fresh on at least one sampled name. Undo restored agreement.
 
 The [6,400-let nested trace](cost-item-6400-bodies.svg) shows the same discrepancy in **13,648 of 13,665** records in each incremental arm. This finding applies to the pinned modular-editors checker. The audit does not test a shipping editor or show that a user received a stale completion.
 
@@ -113,7 +113,7 @@ In a separate [400-binding negative control](https://github.com/hazelgrove/hazel
 
 ## What reuse costs
 
-Each plot models cumulative milliseconds as **B + A × edits**. B is median initial cost. A is median repair cost for the selected edit class across all orders, including history actions in that class. The digit and type lines share B. Each model starts at edit zero and repeats its own class. The legend shows the first whole edit with a strict, sustained lead over Fresh. The table compares Adapton directly with DefStatics. “Never” means there is no sustained lead under the fitted lines.
+If we keep making the same kind of edit, when does cheaper repair pay for startup? Each plot models cumulative milliseconds as **B + A × edits**. B is the median initial cost. A is the median repair cost for that edit class across all orders, including history actions in the class. The digit and type lines start at the same B. Each line repeats its own class from edit zero. The legend gives the first whole edit where the line pulls ahead of Fresh and stays ahead. The table compares Adapton with ordinary DefStatics. “Never” means the fitted lines show no sustained lead.
 
 {{costs1600}}
 
@@ -281,7 +281,7 @@ At 6,400 lets the search cache reduced the median point cost from 380.25 to 16.2
 
 ### What did the graph actually simplify?
 
-Ordinary DefStatics asks whether names an item might use intersect names whose exports changed. The graph asks the lookup operation to record what the checker actually requests. That shifts a maintenance obligation. A new expression form that uses the instrumented lookup inherits tracking for that read. A feature that consults a different environment still needs work. The [missing-edge experiment](#deliberately-remove-one-dependency) shows exactly how a bypass can fail.
+The graph changes what a language implementer must remember. Ordinary DefStatics compares the names an item might use with the names whose exports changed. Adapton records each lookup as it happens. A new expression form inherits that tracking when it uses the instrumented lookup. If the feature consults another environment, its author must arrange to track those reads too. The [missing-edge experiment](#deliberately-remove-one-dependency) shows what happens when a read escapes tracking.
 
 We kept the split into items, scratch analysis, export equality, scope construction, summary reuse, map overlays and the public result. Our prototype removed the ordinary dirty-name decision for these value lookups. It added a name-indexed set of signals, graph allocation, input comparison and the scheduling tree. It still scans every incoming item and emits a complete list after one demand. Under [Report 22’s reuse test](https://github.com/Adapton/adapton-reports/blob/main/reports/022/study/README.md) this is a component experiment. A low crossover by itself cannot qualify the client as polished.
 
@@ -342,9 +342,9 @@ Keep the [Hazel experiment](https://github.com/hazelgrove/hazel/pull/3633) opt-i
 
 ## Conclusion
 
-Replacing reader selection leaves two kinds of size-dependent work. [A digit](#what-grows-when-the-edit-stays-small) still pays for whole-list work. Both incremental engines also rebuild nearly every summary on a [sparse type edit](cost-item-1600-type.svg) and a [final-expression edit](cost-item-1600-end.svg). That makes the summary chain the next structure to replace and measure.
+Finding the right readers solves only the forward half of the opening example. Even [a digit](#what-grows-when-the-edit-stays-small) still incurs a pass over the list. A [sparse type edit](cost-item-1600-type.svg) and a [final-expression edit](cost-item-1600-end.svg) both send summary work back through nearly the whole chain. That chain is the next structure to change and measure.
 
-Adapton can discover the same readers as a hand-written policy on these traces. [Flat edits](#what-reuse-costs) often recover the cost of building the graph. [Nested bodies](#nested-bodies) show how quickly that advantage can disappear. Inside a helper, [tracking reads](#where-the-extra-startup-pays-back) helps on type changes. Indexing the literal helps on digit edits. A [point request](#what-does-the-editor-ask-for) can leave most of the result shared, provided the consumer can use it in that form. The harder test of generality is whether the next feature needs fewer special rules. The [scope discrepancy](#what-the-checks-caught) gives that test a concrete starting point. Ask what a programmer can see at an unchanged expression after a nearby binding changes.
+The graph found the same readers as the hand-written rule. On [flat chains](#what-reuse-costs), cheaper repairs often paid for building the graph. With [nested bodies](#nested-bodies), that advantage nearly vanished. Inside a helper, [tracking reads](#where-the-extra-startup-pays-back) helped on type changes, while indexing the literal helped on digit edits. A consumer that can use a [point answer](#what-does-the-editor-ask-for) can leave most of the result shared. To test whether the graph also simplifies the next feature, start with the [scope discrepancy](#what-the-checks-caught). Can the editor show the right bindings at an unchanged expression without adding another special repair rule?
 
 ## Reproduction
 

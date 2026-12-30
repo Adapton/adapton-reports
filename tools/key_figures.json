@@ -61,7 +61,7 @@
     "title": "Why can a small edit still be expensive?",
     "idea": "Hazel’s type checker follows changed types forward and rebuilds summaries back through enclosing scopes.",
     "body": "Change 12 to 12.5. A copy now has a floating-point type, and a distant integer addition needs a diagnostic. Only three bodies need checking in this example. But each enclosing definition stores a summary of the program inside it. Updating the distant answer changes 1,599 summaries. Finding the right readers solves only one part of the problem.",
-    "quote": "Binding information flows forward to readers.",
+    "quote": "The type travels forward to its readers. The diagnostic travels back.",
     "report": "037",
     "pictures": [
       {"id":"hazel-type-change", "src":"item-path.svg", "alt":"A type change reaches a copy and a distant sum. The new summary travels back through 1,599 definitions.", "caption":"Three bodies are rechecked. The return path crosses the intervening definitions even though their bodies are unchanged."}

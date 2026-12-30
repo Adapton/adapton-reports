@@ -1,5 +1,5 @@
 <h4 id="publisher">How close does the prototype get to hand buffering?</h4>
-<p>The library retains the benefit of hand buffering when writes cluster. Scattering the same number of writes removes most of that benefit.</p>
+<p>When writes cluster, the library saves nearly as much repair time as the hand-written buffer. Spread those same writes across separate blocks and both buffers lose most of their advantage.</p>
 <p>Each row shows the median paired time ratio over 32 batches of 256 writes at 1,048,576 elements and width 1,024. Above one favors the API. Region publishes every write and settles once. Buffered marks touched blocks by hand. Spread touches a different block on every write at this size.</p>
 PUBLISHER_METRICS
 <table><tr><th>Client</th><th>Clustered<br>Region / API</th><th>Clustered<br>Buffered / API</th><th>Spread<br>Region / API</th><th>Spread<br>Buffered / API</th></tr>
@@ -8,6 +8,6 @@ PUBLISHER_METRICS
 <tr><td>List · ml</td><td>6.44×</td><td>1.06×</td><td>0.89×</td><td>1.00×</td></tr>
 <tr><td>Filter · ml</td><td>6.22×</td><td>1.01×</td><td>0.96×</td><td>0.99×</td></tr></table>
 SESSION_METRIC
-<p>With clustered edits the API came close to hand buffering on repairs. The opening cost matters. The API copies the editor input to keep its writable sources private. The hand-written client already owns that input. Including startup through batch 16, the clustered Buffered / API ratios ranged from 0.80× to 0.87×. The hand-written client won these short sessions. The <a href="#next">distinct-block study</a> below measures peak memory separately.</p>
+<p>The short sessions favor Hand. Hand already owns the input, while the API copies it before the first preview. From startup through batch 16, the clustered Buffered / API ratios range from 0.80× to 0.87×. The <a href="#next">distinct-block study</a> also measures how much memory each process uses.</p>
 PUBLISHER_FIGURES
 <p>Each port checked 27,720 timed observations against a flat scan. The <a href="ROOT_rsblocks/publisher.md">Rust tables</a> and <a href="ROOT_mlblocks/publisher.md">OCaml tables</a> include repeated writes, cancellations, startup and trial ranges. See the <a href="ROOT_rsblocks/README.md#byte-block-publisher-prototype">replay protocol</a> and the <a href="ROOT_mlblocks/standing.py">matched trace generator</a>.</p>

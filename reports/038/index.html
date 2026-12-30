@@ -9,7 +9,7 @@
 <main>
 <div class="kicker">REPORT 038 &nbsp; / &nbsp; INTERACTIVE EXPERIMENT &nbsp; <span>WORK IN PROGRESS</span></div>
 <h1>The water table<span>.</span></h1>
-<p class="intro">Dig into a riverbed and watch the water find a new level. Which parts of the computation have to run again? Start with columns or <a href="#grid">jump to the 2D grid</a>.</p>
+<p class="intro">Dig into the riverbed. The water needs time to settle, but the forecast changes at once. Which parts of that forecast can Adapton reuse? Start with columns or <a href="#grid">jump to the 2D grid</a>.</p>
 <section id="experiment" aria-label="Interactive water experiment">
 <div class="toolbar">
 <button id="play" class="primary">▶ &nbsp;Play</button><button id="step">Step</button><button id="reset">↺ Reset</button>
@@ -38,26 +38,26 @@
 </section>
 <article>
 <h2 id="try">Three things to try</h2>
-<ol><li><b>Follow a wave.</b> Reset the hillside reservoir, then step once. Two water cells change. Watch the highlighted paths spread as the wave reaches neighboring columns.</li>
-<li><b>Cut a dependency.</b> Close a valve under a pair of columns. The flow node keeps its valve input, but stops reading both water levels and both bed heights. Opening it restores four edges.</li>
-<li><b>Ask again.</b> Pause and select <em>Demand again</em>. With no intervening edit, the root returns its cached answer. A cache hit here can stand for an entire subtree.</li></ol>
+<ol><li><b>Follow a wave.</b> Reset the hillside reservoir and step once. Two water cells change. Step again and follow the highlighted paths as the wave reaches the next columns.</li>
+<li><b>Cut a dependency.</b> Close the valve between two columns. The flow calculation still reads the valve. It can now skip both water levels and both bed heights. Reopen the valve and watch four edges return.</li>
+<li><b>Ask again.</b> Pause and select <em>Demand again</em>. Nothing has changed since the last forecast. The root can return its saved answer, so one cache hit can cover a whole subtree.</li></ol>
 <h2 id="model">What is the water model?</h2>
 <p><a href="https://github.com/matthewhammer/hazeljs-examples/blob/dc4751e10b580e98f58d5226b8d3071190a434c1/world/app.js#L196-L207">Gnome World</a> inspired this experiment. Its water moves down and sideways in ordered passes. Quiet blocks can sleep, which saves work but also slows seepage. Here we ask a different question. Can a cache reuse the exact next step of a simple conservative model?</p>
-<p>Each equal-width column has a solid bed and a depth of water. An open valve allows water to move from the higher surface toward the lower one. The bed of the receiving column can act as a sill. Every connection reads the same starting frame, so sweeping from left or right gives the same answer.</p>
+<p>Each column has the same width. Its bed height and water depth together determine its surface level. Open a valve and water can flow from the higher surface to the lower one, provided it clears the receiving bed. Every valve uses the same starting levels. The forecast therefore stays the same whichever end we visit first.</p>
 <pre>surface = bed + depth
 drop = higher surface − lower surface
 transfer = floor(min(source depth, drop) / 4)
 next depth = depth + incoming − outgoing</pre>
 <p>One tile holds 1,000 integer units. The quarter step limits what a column can give either neighbor. Differences below four units can persist at rest. Digging and building change the bed by one tile without changing the amount of water. Build up to 10 tiles high. When water reaches the ceiling, each new block pushes excess water into the nearest available space through open valves, left first on ties. A full-height wall blocks flow. If the connected basin lacks room, the edit leaves everything in place. Adding or draining water deliberately changes the total.</p>
-<p>This is a model of connected open vessels. It omits caves, overhangs, momentum, seepage and pressure in enclosed pipes. It does not reproduce the game’s physics. The view shows the current depths. Arrows and the graph describe the next step. Edits pause the clock and recompute that forecast.</p>
+<p>The columns model connected open vessels. They leave out caves, overhangs, momentum, seepage and pressure in pipes, so the model differs from the game. The blue water shows the present. The arrows and graph show what the next tick would do. An edit pauses the clock and updates that forecast.</p>
 <h2 id="repair">What does Adapton repair?</h2>
-<p>The OCaml engine represents water, bed and valve values as named cells. A shared thunk computes each transfer. Each next-depth thunk reads its own depth and the neighboring transfers. A balanced tree combines those answers into one demand. A step commits changed depths and then forces that same root once. Time advances outside the graph, so no thunk needs to depend on its future value.</p>
-<p>Edges come from the actual engine trace. Each line runs from a computation to a dependency above it. An aligned node passed a repair check without rerunning its body. A signal marks an invalidated edge. Multiple forces may reuse the same cached answer. Counts refer to this demand, including any preceding writes.</p>
-<p>After every demand, a separate OCaml loop recomputes all transfers from scratch and checks every depth, the total volume and capacity bounds. The viewer also traverses the answer for drawing and reads the trace. These extra passes make this a correctness demonstration. No timing comparison or polish rating is claimed.</p>
+<p>The OCaml engine stores depths, bed heights and valve settings in named cells. A saved calculation, or thunk, reads these cells to predict one transfer. Both neighboring columns share that prediction. Each column’s next-depth thunk combines its current depth with the transfers on either side. A balanced tree collects the predictions under one root. A step writes the changed depths and requests the root once. The clock advances outside the graph, so the forecast never depends on its own future.</p>
+<p>Follow a line upward from a calculation to an input it read. The engine records those reads as edges. When an edit invalidates an edge, a signal marks it. An aligned node passed its check without running its body again. Several requests can reuse the same saved answer. The counts cover the latest demand and the writes leading up to it.</p>
+<p>Can a reused forecast miss a change? After each demand, a separate OCaml loop computes every transfer from scratch. It checks each depth, total volume and capacity bounds. The viewer also reads the trace and traverses the result to draw it. These checks let us test correctness here. We make no timing or polish claim.</p>
 </article>
 <section id="gridlab">
 <h2 id="grid">From columns to caves</h2>
-<p>Dig through the bottom of the tall dam, then press Play. Watch water move under the shelf and rise on the other side. Reset and try a higher opening. How much water stays behind?</p>
+<p>A column cannot hold water underneath rock. A grid can. Dig through the foot of the tall dam and press Play. Follow the water under the shelf and up the other side. Reset and open a gap higher in the dam. How much water stays behind?</p>
 <div class="duo"><div><div class="toolbar"><button id="gplay" class="primary">▶ Play</button><button id="gstep">Step</button><button id="greset">Reset</button><span id="gtick"></span></div>
 <div class="tools"><button data-grid="inspect">Inspect</button><button data-grid="dig" aria-pressed="true">Dig</button><button data-grid="build">Build</button><button data-grid="add">Add water</button><button data-grid="drain">Drain</button><label><input type="checkbox" id="heat" checked> Show repair</label></div>
 <div id="board" aria-label="Editable cross section"></div>
@@ -88,9 +88,9 @@ next depth = depth + incoming − outgoing</pre>
 <article>
 <p>Each square is rock, air or water. Build on dry squares to stack blocks or suspend a roof. Dig removes rock. Add water fills a square and Drain empties it. Edits pause the clock. Gold dots mark squares where at least one transfer calculation ran on the last demand. Demand again without editing and the dots disappear.</p>
 <h2 id="pressure">How can water climb?</h2>
-<p>A full square holds 1,000 units, plus up to 100 under pressure. Try adding water above a full square. Gravity fills the lower square first. Of the excess, the lower square keeps one sixteenth up to its pressure allowance, leaving the rest above. When compressed water moves sideways under an empty shaft, the next vertical exchange can push some of it up. A white stripe marks compression. This is a local approximation of pressure.</p>
+<p>Watch for a white stripe. It marks compressed water. A full square holds 1,000 units and can take another 100 under pressure. Add water above a full square. Gravity fills the lower square first. That square keeps one sixteenth of the excess up to its pressure limit. The rest stays above. If compressed water moves sideways beneath an empty shaft, the next vertical exchange can push some water up. This rule approximates pressure locally.</p>
 <p>Each tick pairs rows 1–2, 3–4 and so on, then 2–3, 4–5 and so on. Two similar passes across columns split water evenly, leaving odd units with the donor. Rock blocks exchange. The fixed order can bias the motion. A tile can participate in several exchanges per tick.</p>
-<p>Each of 128 input cells feeds four layers of Adapton computations. Each layer reads the previous one. A rock skips the neighbor read. A balanced tree collects the final layer under one demand. The count below the grid covers just the 512 transfer computations. A separate full scan applies the same pair rule to every pair and checks the forecast, volume and walls. The grid and the column experiment run in separate OCaml runtimes.</p>
+<p>The four passes give the graph four layers. The first reads the 128 input cells. Each later layer reads the preceding layer. A rock lets a calculation skip its neighbor, just as a closed valve did in the columns. A balanced tree collects the last layer under one demand. The counter covers only the 512 transfer calculations. A separate scan checks every pair, the forecast, volume and walls. The two models run in separate OCaml runtimes.</p>
 <h2 id="source">Run it yourself</h2>
 <p><a href="water-lab.html" download>Standalone HTML</a> · <a href="water-source.zip" download>OCaml sources and tests</a> · <a href="https://github.com/Adapton/adapton-ml/tree/890bdee9f8189df3f8e7c8af823abf0bcbe93f20">adapton-ml 0.4.1</a></p>
 <p>OCaml 5.4.1 and js_of_ocaml 6.5.0 produce the browser engine. JavaScript draws the scene and sends editor commands. The prototype runs locally without a server. A Hazel Livelit is planned. This draft uses a browser host.</p>
