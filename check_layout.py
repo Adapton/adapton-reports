@@ -1,18 +1,16 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-from subprocess import Popen
-server = Popen(['python','-m','http.server','8765','--bind','127.0.0.1','--directory','reports'])
 with sync_playwright() as p:
     b=p.chromium.launch(channel='chrome')
     for width in (375,820,1024,1440):
         ctx=b.new_context(viewport={'width':width,'height':850},permissions=['clipboard-write','clipboard-read'])
         page=ctx.new_page()
-        page.goto('http://127.0.0.1:8765/043/#batch')
+        page.goto('https://adapton.github.io/adapton-reports/043/#batch')
         page.get_by_role('button',name='Switch to B',exact=True).click()
         assert page.locator('dd').all_text_contents()==['105','125','B','125','100']
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         for h in page.locator('h2,h3').all():
-            url='http://127.0.0.1:8765/043/#'+h.get_attribute('id')
+            url='https://adapton.github.io/adapton-reports/043/#'+h.get_attribute('id')
             assert h.locator('a').evaluate('a=>a.href')==url
             chip=h.locator('button')
             chip.click()
@@ -43,15 +41,13 @@ with sync_playwright() as p:
         controls.nth(0).press('Space')
         assert page.locator('[data-listing]:visible').count()==40
         page.get_by_role('button',name='Show all',exact=True).click()
-        page.goto('http://127.0.0.1:8765/043/#fixed')
+        page.goto('https://adapton.github.io/adapton-reports/043/#fixed')
         assert page.locator('#fixed').bounding_box()['y'] >= page.locator('.listing-options').bounding_box()['height']
         print(width,'passed')
         if width == 1440:
             for file in ('quote_salsa.rs','quote_incr_db.ml','check_queries.sh','quote.ml','quote.rs','quote_jsi.ml','quote_jsi.rs','check.sh'):
-                result = ctx.request.get('http://127.0.0.1:8765/043/'+file)
+                result = ctx.request.get('https://adapton.github.io/adapton-reports/043/'+file)
                 assert result.ok and result.body() == Path('reports/043',file).read_bytes(),file
             assert page.locator('figure').count()==4
             print('All live source files match')
         ctx.close()
-
-server.terminate()
