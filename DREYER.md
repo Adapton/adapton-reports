@@ -22,6 +22,7 @@ Here is how we apply those principles to the [Adapton performance report templat
 | --- | --- |
 | Abstract | Give the context, missing comparison and qualitative finding. Say when the answer changes. |
 | Introduction | Put the reader in the client’s position. Walk through one edit and explain why the obvious experiment leaves a question open. |
+| Implementation | Trace the example through the current design and explain how its improvements work together. Save alternatives for Discussion. |
 | Experiments · Experimental Setup | Define every term, policy, baseline, unit and plot label used in Results. Show what changes, what stays fixed and what the clock includes. |
 | Experiments · Experimental Results | Answer one question at a time. State the finding, show the evidence and explain which uncertainty motivates the next comparison. |
 | Discussion | Explain the result, test plausible alternatives and identify limits. Compare related work on the specific question it answers. |

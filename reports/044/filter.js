@@ -1,16 +1,16 @@
 (()=>{
-const by=id=>document.getElementById('f'+id), names={fresh:'Fresh Rust',ceal:'CEAL mrope',mrope:'Rust mrope',level:'Level · single',k4:'Level · K4',k7:'Level · K7',k10:'Level · K10'};
+const by=id=>document.getElementById('f'+id), names={fresh:'Fresh Rust',c4:'CEAL · K4',c7:'CEAL · K7',c10:'CEAL · K10',m4:'Rust mrope · K4',m7:'Rust mrope · K7',m10:'Rust mrope · K10',ceal:'CEAL mrope',mrope:'Rust mrope',level:'Level · single',k4:'Level · K4',k7:'Level · K7',k10:'Level · K10'};
 const median=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 const plot=by('plot'),slider=by('edit'),select=by('client');
 let data=[],curves={},last=0;
 function prepare(){
- const rows=data.filter(r=>r.task+r.n===by('case').value&&(!+by('seed').value||r.seed===+by('seed').value));
+ const rows=data.filter(r=>(r.study||'')+r.task+r.n===by('case').value&&(!+by('seed').value||r.seed===+by('seed').value));
  last=rows[0].edits;slider.max=last;
  const clients=Object.keys(names).filter(c=>rows.some(r=>r.client===c));
  const old=select.value;
  select.replaceChildren(...clients.slice(1).map(c=>new Option(names[c],c)));
- select.value=clients.includes(old)?old:'k10';
- const samples=c=>rows.filter(r=>r.client===c).map(r=>r.elapsed);
+ select.value=clients.includes(old)?old:clients.includes('c10')?'c10':'k10';
+ const samples=c=>rows.filter(r=>r.client===c).sort((a,b)=>a.seed-b.seed).map(r=>r.elapsed);
  const fresh=samples('fresh');
  by('table').innerHTML=clients.map(c=>{
   const trials=samples(c),v=curves[c]=Array.from({length:last+1},(_,i)=>median(trials.map(t=>t[i])));
@@ -40,7 +40,8 @@ function draw(){
  }
  plot.onclick=e=>{slider.value=Math.round((e.offsetX-48)*last/(w-70));draw()}
 }
-Promise.all([12345,12346,12347].map(async s=>(await fetch('filter-'+s+'.json')).json())).then(files=>{
+Promise.all(['chunks','filter-12345','filter-12346','filter-12347'].map(async file=>(await fetch(file+'.json')).json())).then(files=>{
+ for(const row of files[0])row.study='matched';
  data=files.flat();for(const row of data){let ns=0;row.elapsed=row.ns.map(v=>(ns+=v)/1e6)}
  by('case').onchange=()=>{prepare();slider.value=last;draw()};by('seed').onchange=prepare;select.onchange=slider.oninput=draw;
  window.addEventListener('resize',draw);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);prepare()

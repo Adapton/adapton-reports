@@ -1,0 +1,468 @@
+diff --git a/adapton-bench/ceal44/CHUNKS.md b/adapton-bench/ceal44/CHUNKS.md
+new file mode 100644
+index 0000000..442933d
+--- /dev/null
++++ b/adapton-bench/ceal44/CHUNKS.md
+@@ -0,0 +1,19 @@
++# Report 044 · chunked mrope experiment
++
++Use the pinned CEAL checkout and build.sh in README.md. From adapton-rs run
++
++    cargo build --locked --release -p adapton-bench --bin filter44 --bin mrope44
++    (cd ../ceal && bash ../adapton-rs/adapton-bench/ceal44/chunks.sh)
++    taskset -c 2 python3 adapton-bench/ceal44/sweep.py ../trial44
++
++Use a new directory. These research clients extend the original driver at 24a8900. Keep the original commands for the earlier sweeps. Build the boundary library with the same rustc as Cargo in a clean target directory. On the loaner we used Rust 1.91.1 release, GCC -O2, OCaml 4.05 bytecode, AC, powersave, CPU 2. Other activity was uncontrolled.
++
++Each process uses the original 32-bit LCG (1664525, 1013904223) modulo 1000, seeds 12345–12347. For N=10000 and seed 12345 the sum changes from 4973616 to 5073615 to 5173614. Filter (>20) keeps 9779 then 9780 then 9781 ordered values. Prepend 99999 twice at the head, IDs N+1 then N+2, never undo. Continue to 512 edits for filter and 2048 for sum at N=100000. Each step demands the sum or the length of the maintained filtered sequence. Check every sum and traverse every filtered value separately. Fresh shifts a Vec and scans or rebuilds. Time initial construction through first read, then each prepend through read. Exclude process startup, data generation and checks. Rotate client order across seeds.
++
++K4/7/10 cut before the same natural-number symbols in all three clients. Count leaves for balance and split. CEAL uses LP64 handles to immutable arrays retained for the process, trading reclamation for allocation and memory growth. The input editor only uses structural lengths. Filter caches survivor counts separately. The historical two-pass filter remains intact. Rust fuses balance into the mrope join. Use the companion count run to distinguish entries from cost. Timings are specific to these drivers, including the CEAL call into Rust to compute boundaries.
++
++For generated function entry counts, run from ceal/chunks-filter with K = 4, 7, 10
++
++    N44=100000 taskset -c 3 python3 ../../adapton-rs/adapton-bench/ceal44/entries.py "$K" 512 verify > "entries-$K.csv"
++
++Rows are initial demand then edits in order. The columns count entries to the generated recursive filter and balance functions. A continuation may execute leaf work without entering either function. The run logs initial input leaves, new leaves and copied input values on stderr. The driver never reads input element counts after initialization. Cached element counts are for the filtered answer only.
+diff --git a/adapton-bench/ceal44/boundary.rs b/adapton-bench/ceal44/boundary.rs
+new file mode 100644
+index 0000000..39e9220
+--- /dev/null
++++ b/adapton-bench/ceal44/boundary.rs
+@@ -0,0 +1,5 @@
++// Link the same symbol implementation used by the Rust benchmark.
++#[no_mangle]
++pub extern "C" fn boundary(id: u64, k: u64) -> bool {
++    adapton_rs::Symbol::nat(id).whole_level() >= k
++}
+diff --git a/adapton-bench/ceal44/chunks.c b/adapton-bench/ceal44/chunks.c
+new file mode 100644
+index 0000000..299bcca
+--- /dev/null
++++ b/adapton-bench/ceal44/chunks.c
+@@ -0,0 +1,63 @@
++// Immutable payloads live for one process. A CEAL scalar holds a handle.
++// The LP64 driver only changes the first chunk, never an interior element.
++#include <stdbool.h>
++#include <stdint.h>
++_Static_assert(sizeof(long) == sizeof(void *), "requires LP64");
++extern bool boundary(uint64_t, uint64_t);
++typedef struct { long size, data[]; } Chunk;
++static Chunk *allocate_chunk(long n) {
++    Chunk *p = malloc(sizeof(Chunk) + n*sizeof(long));
++    if (!p) abort();
++    p->size = n;
++    return p;
++}
++static long k, head_id, next_id, copies, cuts;
++static Chunk **initial;
++static long prepare(long n) {
++    initial = calloc(n, sizeof(*initial));
++    if (!initial) abort();
++    head_id = 1;
++    next_id = n;
++    long count = 0;
++    for (long i = 0; i < n;) {
++        long j = i+1;
++        while (j < n && !boundary(j+1, k)) ++j;
++        Chunk *p = allocate_chunk(j-i);
++        for (long a = i; a < j; ++a) p->data[a-i] = input[a];
++        initial[count++] = p;
++        i = j;
++    }
++    return count;
++}
++long __wrap_random_long(void) { return (long)initial[pos++]; }
++long new_leaf(void) { return boundary(head_id, k); }
++long push_chunk(long old) {
++    Chunk *p = (Chunk *)old;
++    long n = p ? p->size : 0;
++    Chunk *q = allocate_chunk(n+1);
++    q->data[0] = 99999;
++    for (long i = 0; i < n; ++i) q->data[i+1] = p->data[i];
++    head_id = ++next_id;
++    copies += n;
++    cuts += !p;
++    return (long)q;
++}
++long width(long h) { return ((Chunk *)h)->size; }
++long select_chunk(long h) {
++    Chunk *p = (Chunk *)h, *q = allocate_chunk(p->size);
++    q->size = 0;
++    for (long i = 0; i < p->size; ++i)
++        if (p->data[i] > 20) q->data[q->size++] = p->data[i];
++    return q->size ? (long)q : 0;
++}
++long sum_chunk(long h) {
++    Chunk *p = (Chunk *)h;
++    long s = 0;
++    for (long i = 0; i < p->size; ++i) s += p->data[i];
++    return s;
++}
++void emit(long);
++void emit_chunk(long h) {
++    Chunk *p = (Chunk *)h;
++    for (long i = 0; i < p->size; ++i) emit(p->data[i]);
++}
+diff --git a/adapton-bench/ceal44/chunks.py b/adapton-bench/ceal44/chunks.py
+new file mode 100644
+index 0000000..d45d695
+--- /dev/null
++++ b/adapton-bench/ceal44/chunks.py
+@@ -0,0 +1,60 @@
++"""Generate the two chunk variants in a disposable CEAL checkout."""
++from pathlib import Path
++import sys
++here = Path(__file__).resolve().parent
++base = Path('../src/apps/common')
++filt = sys.argv[1] == 'filter'
++def patch(file, a, b, n=1):
++    p = Path(file)
++    s = p.read_text()
++    assert s.count(a) == n, a
++    p.write_text(s.replace(a,b))
++patch('mrope.c','long_abs(data_rand() % 1000)','data_rand()')
++patch('mrope_input.c','mrope_insert_ib(&mrope_input, 0, 99999l);','''if (new_leaf()) {
++    mrope_insert_ib(&mrope_input, 0, push_chunk(0));
++  } else {
++    mrope_t m = mrope_sub_ib_node(mrope_input, 0);
++    m->node_u.leaf_s.d = push_chunk(mrope_data(m));
++  }''')
++patch('wrap.c','#include "bench.c"','''extern long width(long), select_chunk(long), sum_chunk(long);
++extern long new_leaf(void), push_chunk(long);
++extern void emit_chunk(long);
++#include "bench.c"''')
++if filt:
++    patch('mrope.c','info_t  len;', 'info_t  len; info_t elements;')
++    patch('mrope.c','/* O(1) singleton','''long elements(mrope_t m) {
++  if (mrope_node(m)==EMPTY) return 0;
++  if (mrope_node(m)==LEAF) return width(mrope_data(m));
++  return m->node_u.cat_s.elements;
++}
++/* O(1) singleton''')
++    patch('mrope.c','m->node_u.cat_s.len =','m->node_u.cat_s.elements = elements(l)+elements(r); m->node_u.cat_s.len =',2)
++    p = Path('mrope_filter.h')
++    p.write_text((base/p).read_text())
++    patch(p,'''if (cmp(c, mrope_data(m), p))
++      *d = mrope_singleton(mrope_data(m));''','''long h = select_chunk(mrope_data(m));
++    if (h) *d = mrope_singleton(h);''')
++    patch('bench.c','return mrope_length(mrope_output_core);','return elements(mrope_output_core);')
++    patch('bench.c','emit(mrope_data(m))','emit_chunk(mrope_data(m))')
++else:
++    p = Path('mrope_reduce.h')
++    p.write_text((base/p).read_text())
++    patch(p,'*d = mrope_data(m);','*d = sum_chunk(mrope_data(m));')
++Path('host.c').write_text((here/'filter_host.c').read_text())
++patch('host.c','long __wrap_random_long(void) { return input[pos++]; }',(here/'chunks.c').read_text())
++patch('host.c','if (argc != 3 && argc != 4) return 1;', '''if (argc != 5 && argc != 6) return 1;
++    k = atol(argv[3]);
++    long edits = atol(argv[4]);
++    if (atol(argv[1]) < 1 || edits < 0 || edits > 2048) return 1;''')
++patch('host.c','[129]', '[2049]',2)
++patch('host.c','<= 16','<= edits',2)
++patch('host.c','argc == 4','argc == 6',2)
++patch('host.c','cealtesthook_input_generate(n);','long leaves = prepare(n); cealtesthook_input_generate(leaves);')
++patch('host.c','pos != n','pos != leaves')
++patch('host.c','free(input);','''fprintf(stderr, "leaves=%ld cuts=%ld copies=%ld\\n", leaves, cuts, copies);
++    free(input);''')
++if not filt:
++    patch('host.c','extern void check_all(void);','static void check_all(void) {}')
++    patch('host.c','argc == 6','0',2)
++    patch('host.c','sum += input[j] > 20','sum += input[j]')
++    patch('host.c','sum + i','sum + i*99999')
+diff --git a/adapton-bench/ceal44/chunks.sh b/adapton-bench/ceal44/chunks.sh
+new file mode 100644
+index 0000000..82c62a7
+--- /dev/null
++++ b/adapton-bench/ceal44/chunks.sh
+@@ -0,0 +1,15 @@
++#!/bin/bash
++# Run after build.sh and the Rust release build, from the CEAL checkout.
++set -eu
++here=$(cd "$(dirname "$0")" && pwd)
++deps="$here/../../target/release/deps"
++rustc --edition=2021 -O --crate-type staticlib "$here/boundary.rs" -L "$deps" --extern adapton_rs="$(ls -t "$deps"/libadapton_rs-*.rlib | head -1)" -o boundary.a
++for task in filter sum; do
++    script=filter
++    if [ "$task" = sum ]; then script=pilot; fi
++    export task here
++    sed -e 's/^mkdir -p .*/mkdir -p chunks-$task/' -e 's/^cd .*/cd chunks-$task/' \
++        -e '/^gcc -E/i python3 "$here/chunks.py" "$task"' \
++        -e 's@libceal.a -lm@libceal.a ../boundary.a -ldl -lpthread -lm@' \
++        -e '/^here=/d' "$here/$script.sh" | bash -e
++done
+diff --git a/adapton-bench/ceal44/entries.py b/adapton-bench/ceal44/entries.py
+index bd403bc..1f9c030 100644
+--- a/adapton-bench/ceal44/entries.py
++++ b/adapton-bench/ceal44/entries.py
+@@ -1,5 +1,5 @@
+ """Run in ceal/filter44 after filter.sh. Count entries in generated C separately."""
+-import re,subprocess
++import os, re, subprocess, sys
+ from pathlib import Path
+ src=Path("out.c").read_text()
+ for name,pattern in [('balance',r'unsigned long \*mrope_cbal_bu__\d+__\d+'),('filter',r'void mrope_nbfilter__\d+')]:
+@@ -14,5 +14,6 @@ host=host.replace('int cealtestperf_main','''static void puts_counts(void){
+ }
+ int cealtestperf_main''').replace('printf("%d,%ld,%ld','fprintf(stderr,"%d,%ld,%ld')
+ Path('check.c').write_text(host)
+-subprocess.run('gcc -O2 -std=gnu99 -w entries.c check.c -Wl,--wrap=random_long ../bin/lib/libceal.a -lm -o entries'.split(),check=True)
+-subprocess.run(['./entries','10000','12345'],check=True)
++extra = ' ../boundary.a -ldl -lpthread' if len(sys.argv) > 1 else ''
++subprocess.run(('gcc -O2 -std=gnu99 -w entries.c check.c -Wl,--wrap=random_long ../bin/lib/libceal.a -lm -o entries'+extra).split(),check=True)
++subprocess.run(['./entries',os.getenv("N44","10000"),'12345', *sys.argv[1:]],check=True)
+diff --git a/adapton-bench/ceal44/sweep.py b/adapton-bench/ceal44/sweep.py
+new file mode 100644
+index 0000000..f43bdb6
+--- /dev/null
++++ b/adapton-bench/ceal44/sweep.py
+@@ -0,0 +1,33 @@
++"""Paired timings plus independent answer checks. Run from adapton-rs."""
++import json
++from pathlib import Path
++import subprocess
++import sys
++
++dest = Path(sys.argv[1])
++dest.mkdir()
++n = 100000
++clients = ['fresh', 'c4', 'm4', 'k4', 'c7', 'm7', 'k7', 'c10', 'm10', 'k10']
++for task, edits in [('filter', 512), ('sum', 2048)]:
++    for trial, seed in enumerate(range(12345, 12348)):
++        offset = trial * 3
++        for client in clients[offset:] + clients[:offset]:
++            def run(verify):
++                if client.startswith('c'):
++                    cmd = [f'../ceal/chunks-{task}/run', n, seed, client[1:], edits]
++                    if verify:
++                        cmd.append('verify')
++                else:
++                    cmd = ['target/release/filter44', n, edits, seed, client,
++                           'verify' if verify else 'timing', task]
++                p = subprocess.run(list(map(str, cmd)), capture_output=True, text=True, check=True)
++                rows = [list(map(int, s.split(','))) for s in p.stdout.splitlines()]
++                assert [r[0] for r in rows] == list(range(edits+1))
++                return rows, p.stderr.strip()
++            rows, info = run(False)
++            check, _ = run(True)
++            assert [r[2] for r in rows] == [r[2] for r in check]
++            data = dict(n=n, task=task, seed=seed, client=client, edits=edits,
++                        ns=[r[1] for r in rows], initial=rows[0][2], info=info)
++            print(task, seed, client, sum(data['ns'])/1e6, flush=True)
++            (dest / f'{task}-{seed}-{client}.json').write_text(json.dumps(data)+'\n')
+diff --git a/adapton-bench/src/bin/filter44.rs b/adapton-bench/src/bin/filter44.rs
+index 68cf8d7..ef9e8b4 100644
+--- a/adapton-bench/src/bin/filter44.rs
++++ b/adapton-bench/src/bin/filter44.rs
+@@ -1,5 +1,5 @@
+-//! Report 044. Single-element mrope editor after Rainey and Hammer.
+-//! filter44 N edits seed fresh|mrope|level|k4|k7|k10 timing|verify|counts filter|sum
++//! Report 044. Single-element and chunked mrope editor after Rainey and Hammer.
++//! filter44 N edits seed fresh|m4|m7|m10|mrope|level|k4|k7|k10 timing|verify|counts filter|sum
+ use adapton_rs::{
+     cell, get,
+     level_tree::{self, LevelTree, Tree},
+@@ -18,6 +18,7 @@ type Chunk = Rc<Vec<(Symbol, i64)>>;
+ struct Out(Option<Rc<Node>>);
+ #[derive(Debug)]
+ struct Node {
++    leaves: usize,
+     len: usize,
+     depth: u32,
+     body: Body,
+@@ -52,6 +53,7 @@ impl Out {
+             Self(None)
+         } else {
+             Self(Some(Rc::new(Node {
++                leaves: 1,
+                 len: xs.len(),
+                 depth: 0,
+                 body: Body::Leaf(xs),
+@@ -62,22 +64,23 @@ impl Out {
+         let Body::Pair(a, b) = &self.0.as_ref().unwrap().body else {
+             unreachable!()
+         };
+-        match i.cmp(&a.len()) {
++        let left = a.0.as_ref().unwrap().leaves;
++        match i.cmp(&left) {
+             std::cmp::Ordering::Equal => (a.clone(), b.clone()),
+             std::cmp::Ordering::Less => {
+                 let (l, r) = a.split(i);
+                 (l, join(&r, b))
+             }
+             std::cmp::Ordering::Greater => {
+-                let (l, r) = b.split(i - a.len());
++                let (l, r) = b.split(i - left);
+                 (join(a, &l), r)
+             }
+         }
+     }
+     fn balance(self, factor: u32) -> Self {
+         if let Some(n) = &self.0 {
+-            if n.depth > factor * n.len.next_power_of_two().ilog2() {
+-                let (l, r) = self.split(n.len / 2);
++            if n.depth > factor * n.leaves.next_power_of_two().ilog2() {
++                let (l, r) = self.split(n.leaves / 2);
+                 return join(&l.balance(1), &r.balance(1));
+             }
+         }
+@@ -100,6 +103,7 @@ fn join(a: &Out, b: &Out) -> Out {
+         (None, _) => b.clone(),
+         (_, None) => a.clone(),
+         (Some(l), Some(r)) => Out(Some(Rc::new(Node {
++            leaves: l.leaves + r.leaves,
+             len: l.len + r.len,
+             depth: 1 + l.depth.max(r.depth),
+             body: Body::Pair(a.clone(), b.clone()),
+@@ -127,6 +131,39 @@ fn blocked(t: &Tree<Chunk>) -> Out {
+         |_, a, b| join(a, b),
+     )
+ }
++fn rope_blocked(t: &Tree<Chunk>) -> Out {
++    level_tree::reduce(
++        t,
++        &Out(None),
++        |_, xs| Out::leaf(xs.iter().map(|v| v.1).filter(|x| *x > 20).collect()),
++        |_, a, b| join(a, b).balance(2),
++    )
++}
++// A chunk occupies exactly one structural leaf, irrespective of its width.
++fn prepend_chunk(ed: &mut Editor, t: Rope<Chunk>, id: Symbol, k: u64) -> Rope<Chunk> {
++    let mut leaf = &t;
++    while let Some(pair) = leaf.kids.as_deref() {
++        leaf = &pair.0;
++    }
++    let LevelTree::Element { symbol, element } = get(&leaf.tree) else {
++        unreachable!()
++    };
++    let mut first = vec![(id, 99999)];
++    if element[0].0.whole_level() >= k {
++        let x = ed.build(&[Rc::new(first)]);
++        ed.prepend(&t, x)
++    } else {
++        first.extend_from_slice(&element);
++        put(
++            &leaf.tree,
++            LevelTree::Element {
++                symbol,
++                element: Rc::new(first),
++            },
++        );
++        t
++    }
++}
+ fn sum(t: &Tree<Chunk>) -> i64 {
+     level_tree::reduce(t, &0, |_, xs| xs.iter().map(|v| v.1).sum(), |_, a, b| a + b)
+ }
+@@ -158,6 +195,7 @@ fn main() {
+     let mut ed = Editor(0);
+     let mut rope: Option<Rope> = None;
+     let mut head = None;
++    let mut chunk_rope = None;
+     let mut blocks = None;
+     let mut flat = Vec::new();
+     let mut rows = vec![];
+@@ -189,6 +227,26 @@ fn main() {
+                     std::hint::black_box(&fresh).len() as i64
+                 }
+             }
++            "m4" | "m7" | "m10" => {
++                let k = mode[1..].parse().unwrap();
++                let t = if i == 0 {
++                    let leaves: Vec<_> = level_tree::chunk_input(&items().collect::<Vec<_>>(), k)
++                        .into_iter()
++                        .map(|(_, chunk)| chunk)
++                        .collect();
++                    ed.build(&leaves)
++                } else {
++                    prepend_chunk(&mut ed, chunk_rope.take().unwrap(), id(), k)
++                };
++                let root = t.tree.clone();
++                chunk_rope = Some(t);
++                if reduce {
++                    memo(Symbol::text("sum"), sum, root)
++                } else {
++                    out = memo(Symbol::text("filter"), rope_blocked, root);
++                    out.len() as i64
++                }
++            }
+             "mrope" => {
+                 let t = if i == 0 {
+                     ed.build(&xs)
+diff --git a/adapton-bench/src/bin/filter44/editor.rs b/adapton-bench/src/bin/filter44/editor.rs
+index 8184669..3b93fb9 100644
+--- a/adapton-bench/src/bin/filter44/editor.rs
++++ b/adapton-bench/src/bin/filter44/editor.rs
+@@ -1,10 +1,10 @@
+ use super::*;
+ #[derive(Clone)]
+-pub(super) struct Rope {
+-    pub(super) tree: Tree<i64>,
++pub(super) struct Rope<T = i64> {
++    pub(super) tree: Tree<T>,
+     len: usize,
+     depth: u32,
+-    kids: Option<Rc<(Rope, Rope)>>,
++    pub(super) kids: Option<Rc<(Rope<T>, Rope<T>)>>,
+     id: Symbol,
+ }
+ pub(super) struct Editor(pub(super) u64);
+@@ -13,7 +13,8 @@ impl Editor {
+         self.0 += 1;
+         Symbol::nat(self.0)
+     }
+-    pub(super) fn build(&mut self, xs: &[i64]) -> Rope {
++    pub(super) fn build<T: adapton_rs::Data>(&mut self, xs: &[T]) -> Rope<T> {
++        assert!(!xs.is_empty());
+         if let [v] = xs {
+             let id = self.key();
+             return Rope {
+@@ -21,7 +22,7 @@ impl Editor {
+                     id.clone(),
+                     LevelTree::Element {
+                         symbol: id.clone(),
+-                        element: *v,
++                        element: v.clone(),
+                     },
+                 ),
+                 len: 1,
+@@ -35,7 +36,12 @@ impl Editor {
+         let b = self.build(r);
+         self.cat(a, b, None)
+     }
+-    fn cat(&mut self, l: Rope, r: Rope, old: Option<&Rope>) -> Rope {
++    fn cat<T: adapton_rs::Data>(
++        &mut self,
++        l: Rope<T>,
++        r: Rope<T>,
++        old: Option<&Rope<T>>,
++    ) -> Rope<T> {
+         let id = old.map_or_else(|| self.key(), |t| t.id.clone());
+         let node = LevelTree::Binary {
+             symbol: id.clone(),
+@@ -57,7 +63,7 @@ impl Editor {
+             id,
+         }
+     }
+-    fn split(&mut self, t: &Rope, n: usize) -> (Rope, Rope) {
++    fn split<T: adapton_rs::Data>(&mut self, t: &Rope<T>, n: usize) -> (Rope<T>, Rope<T>) {
+         let (a, b) = t.kids.as_deref().unwrap();
+         match n.cmp(&a.len) {
+             std::cmp::Ordering::Equal => (a.clone(), b.clone()),
+@@ -71,7 +77,7 @@ impl Editor {
+             }
+         }
+     }
+-    fn balance(&mut self, t: Rope) -> Rope {
++    fn balance<T: adapton_rs::Data>(&mut self, t: Rope<T>) -> Rope<T> {
+         if t.depth <= t.len.next_power_of_two().ilog2() {
+             return t;
+         }
+@@ -80,7 +86,7 @@ impl Editor {
+         let r = self.balance(b);
+         self.cat(l, r, None)
+     }
+-    pub(super) fn prepend(&mut self, t: &Rope, x: Rope) -> Rope {
++    pub(super) fn prepend<T: adapton_rs::Data>(&mut self, t: &Rope<T>, x: Rope<T>) -> Rope<T> {
+         if let Some((a, b)) = t.kids.as_deref() {
+             let l = self.prepend(a, x);
+             let u = self.cat(l, b.clone(), Some(t));

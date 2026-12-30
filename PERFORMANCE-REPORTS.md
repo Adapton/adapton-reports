@@ -48,14 +48,17 @@ Give each benchmark an appendix subsection. Show syntax-highlighted code and mar
 
 ## Manuscript outline
 
+For each new batch of results, follow [Revising an exploratory performance report](PERF_EXPLORE_REVISIONS.md).
+
 1. **Abstract.** Tell the whole story in a short paragraph. Name the client, the choice it faces, the experiment, the qualitative finding and a limit. Make sense without the interactive plots.
 2. **Introduction.** Walk through one concrete input, edit and demand. Explain why two plausible choices might trade places. End by stating the questions the experiments will answer. Save detailed mechanisms, caveats and interpretations for Discussion.
-3. **Techniques and experimental setup.** Explain the contract before the first plot. Give enough detail to reconstruct a run. A reader should know what an answer contains, how much work is still deferred and whether the contenders answer the same question.
-4. **Results.** Lead a tour, one question per subsection. Give the answer first. Point at a particular plot selection or table row and quantify the effect with units, denominator and horizon. Describe an exception or close race when it affects the answer. Use the next question to motivate a change of scale, control, edit or demand. Give any new setup before its results. Place a revision comparison in one subsection and use the chosen current version consistently elsewhere.
-5. **Discussion.** Explain plausible mechanisms, what the evidence rules out, threats to validity and the next discriminating test. Distinguish a timing observation from a causal explanation. Address negative results and any change in semantics explicitly.
-6. **Related work.** Link primary papers, implementation documentation and prior reports where relevant. Say which idea or baseline each supplies and how the new experiment differs. A list of links alone leaves that work to the reader.
-7. **Conclusion.** Return to the opening client. Answer its decision in words and explain which conditions change the answer. State what remains unresolved. Introduce no new result here.
-8. **Reproduction and appendices.** Link exact revisions, jobs, commands, raw data, checks and historical editions. Put extended listings, controls, histories and derivations here when they would interrupt the tour.
+3. **Implementation.** Gather the improvements used by the current clients. Follow one edit through their data structures and explain what each optimization preserves. Put alternatives and discarded designs in Discussion.
+4. **Experimental setup.** Explain the contract before the first plot. Give enough detail to reconstruct a run. A reader should know what an answer contains, how much work is still deferred and whether the contenders answer the same question.
+5. **Experimental results.** Lead a tour, one question per subsection. Give the answer first. Point at a particular plot selection or table row and quantify the effect with units, denominator and horizon. Describe an exception or close race when it affects the answer. Use the next question to motivate a change of scale, control, edit or demand. Give any new setup before its results. Place a revision comparison in one subsection and use the chosen current version consistently elsewhere.
+6. **Discussion.** Explain plausible mechanisms, what the evidence rules out, threats to validity and the next discriminating test. Distinguish a timing observation from a causal explanation. Address negative results and any change in semantics explicitly.
+7. **Related work.** Link primary papers, implementation documentation and prior reports where relevant. Say which idea or baseline each supplies and how the new experiment differs. A list of links alone leaves that work to the reader.
+8. **Conclusion.** Return to the opening client. Answer its decision in words and explain which conditions change the answer. State what remains unresolved. Introduce no new result here.
+9. **Reproduction and appendices.** Link exact revisions, jobs, commands, raw data, checks and historical editions. Put extended listings, controls, histories and derivations here when they would interrupt the tour.
 
 ## Experimental setup checklist
 

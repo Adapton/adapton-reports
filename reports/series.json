@@ -382,6 +382,6 @@
     "subtitle": "Revisiting CEAL with Adapton in Rust",
     "date": "2026-12-30",
     "kind": "Benchmark study",
-    "blurb": "When does chunking pay off? Compare sum and filter after front insertions, trace a costly balancing pass in CEAL and find the edit where a Rust level tree overtakes Fresh."
+    "blurb": "Give CEAL mropes, Adapton mropes and level trees the same chunk boundaries. Follow a prepend through the filter, count balancing calls and find when each client overtakes a flat Rust vector."
   }
 ]
