@@ -116,6 +116,15 @@ for repo, lang, rev, path, start, end in [
     if repo=='rs':
         page = page.replace('FORK_CPP',listing('docs/anderson/psac/blocks.cpp',42,58,'cpp'))
 
+
+page = page.replace('DEMAND_rs', 'https://github.com/Adapton/adapton-rs/blob/7da6ddfbaf45ecf08b5fd5619da23191c13b359c')
+(here/'demand-rs.png').write_bytes(subprocess.check_output([
+    'git','-C',sys.argv[1],'show','7da6ddfbaf45ecf08b5fd5619da23191c13b359c:docs/anderson/blocks/demand.png']))
+
+page = page.replace('DEMAND_ml', 'https://github.com/Adapton/adapton-ml/blob/123202d478adb0252184a66f7794abec36576755')
+(here/'demand-ml.png').write_bytes(subprocess.check_output([
+    'git','-C',sys.argv[2],'show','123202d478adb0252184a66f7794abec36576755:docs/anderson/blocks/demand.png']))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
