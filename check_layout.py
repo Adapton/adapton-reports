@@ -9,7 +9,7 @@ try:
         for width in (390,1366):
             page=b.new_page(viewport={'width':width,'height':850},permissions=['clipboard-write','clipboard-read'])
             page.goto('http://127.0.0.1:8765/043/#batch')
-            page.get_by_text('Switch to B',exact=True).click()
+            page.get_by_role('button',name='Switch to B',exact=True).click()
             assert page.locator('dd').all_text_contents()==['105','125','B','125','100']
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             for h in page.locator('h2,h3').all():
@@ -27,7 +27,7 @@ try:
             fresh.goto(link)
             assert 0<=fresh.locator('#artwork').bounding_box()['y']<90
             fresh.close()
-            page.get_by_text('Stabilize and publish',exact=True).click()
+            page.get_by_role('button',name='Stabilize and publish',exact=True).click()
             assert page.locator('dd').all_text_contents()[-1]=='125'
             page.locator('summary').click()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
