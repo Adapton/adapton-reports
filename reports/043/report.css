@@ -69,3 +69,16 @@ details .listings{align-items:start}
 }
 @media(max-height:480px){.listing-options:not([hidden]){position:static}}
 @media print{.listing-options:not([hidden]){display:none}}
+
+.listings>div:is([data-listing="incr-db-ml"],[data-listing="salsa-rs"]) b{color:var(--blue)}
+@media(min-width:851px) and (max-width:1180px){
+  .listing-options:not([hidden]){display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;column-gap:1.3rem;row-gap:0}
+  .listing-options .label,.listing-options button{grid-row:1/3}
+  .listing-options button{grid-column:5}
+  .listing-options label:nth-of-type(odd){grid-row:1}
+  .listing-options label:nth-of-type(even){grid-row:2}
+}
+@media(max-width:850px){
+  .listing-options label{min-height:1.9rem}
+  .listing-options:not([hidden]){column-gap:.24rem}
+}
