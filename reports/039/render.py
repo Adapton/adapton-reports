@@ -184,6 +184,12 @@ page = page.replace('FIRST/',first_url)
 page = page.replace('FIRST_CODE',f'<a href="{first_url}blocks.cpp#L127-L131">C++ probes</a>'
                     +snippet('cpp','\n'.join(first_asset('blocks.cpp').decode().splitlines()[126:131])))
 
+inline_rev = '9553a30cd073786c4b84987392cc0822b9fb9e0b'
+page = page.replace('INLINE/',f'https://github.com/Adapton/adapton-rs/blob/{inline_rev}/'+first_dir)
+for plot in ('speedup','crossover','batches'):
+    name = f'inline-{plot}.png'
+    (here/name).write_bytes(subprocess.check_output(['git','-C',sys.argv[1],'show',inline_rev+':'+first_dir+name]))
+
 def heading(m):
     key, title = m.groups()
     return f'<h2 id="{key}">{title} <a href="#{key}" aria-label="Link to {title}">#</a> <button data-id="{key}">copy link</button></h2>'
