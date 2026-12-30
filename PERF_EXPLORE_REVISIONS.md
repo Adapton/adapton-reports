@@ -2,6 +2,21 @@
 
 Apply this process whenever a new set of measurements arrives. Read [Dreyer’s writing advice](DREYER.md) again and use the [performance report template](PERFORMANCE-REPORTS.md). A revision usually requires rewriting or substantially revising the whole report.
 
+## Write each revision for a first-time reader
+
+Assume the reader has never seen this report, its data or the conversation that prompted a revision. Introduce the problem, the available choices and the missing comparison using the reader’s example. Explain why the comparison matters even if the reader never learns how the study developed.
+
+For example, “Our earlier comparison gave only the level tree a choice of leaf sizes” asks the reader to reconstruct a previous draft. Start from the scientific question instead. “A tree can store one value per leaf or group several values in an array. If only the level tree uses arrays, a faster run could reflect either the tree shape or the leaf size. We give both trees the same arrays so we can compare how they group them.”
+
+Name each experiment by the question it answers or the condition it tests. In prose, plots and menus, replace labels such as “earlier,” “new,” “original” and “as before” with the relevant distinction, such as “one value per leaf” or “matched chunk boundaries.” When history matters to the argument, identify the work, explain its relevant design and cite it. Keep build chronology and superseded runs in the reproduction notes.
+
+### Check before publication
+
+- Read the opening with the previous draft and change log closed. Can a newcomer describe the client’s decision, the competing explanations and the observation that separates them?
+- Read each caption, control group and table in place. Can the reader identify each comparison, baseline and unit using only what the report has introduced so far?
+- Search the whole page, including generated text, for references to prior versions and unexplained words such as “still,” “again” and “now.” Resolve the missing context wherever the words require knowledge of the revision process.
+- Read the conclusion against the opening example. It should answer the same question without relying on what changed between drafts.
+
 ## Decide what the evidence supports
 
 Write down the client’s decision, the question the old evidence left open, what the new experiment resolves and where the answer changes. Check the workload, demanded output, oracle, baseline, timing boundary, implementation revisions and machine before comparing runs.

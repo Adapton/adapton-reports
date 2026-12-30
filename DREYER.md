@@ -14,6 +14,10 @@ Use **Context, Gap, Innovation (CGI)** to plan the abstract. Expand the same arg
 
 Give readers a concrete example before the general machinery. In [the swap diagram](https://adapton.github.io/adapton-reports/040/#key-idea), readers can follow one leaf to its new root before learning how contraction rounds work. Dreyer explains when to give the whole intuition first and when to develop one idea before introducing the next in [slides 70–84](https://people.mpi-sws.org/~dreyer/talks/talk-plmw20popl.pdf#page=70).
 
+## Establish common ground on the page
+
+A first-time reader shares the example you just gave them. They may know nothing about the previous draft. State the uncertainty that motivated the experiment in terms of that example. For instance, ask whether grouping values into arrays explains a tree’s speed advantage. Introduce the two leaf policies before comparing them. If a published result supplies essential context, cite it and explain the result locally. Apply the same test to the words inside a figure or a menu.
+
 ## Give each section a job
 
 Here is how we apply those principles to the [Adapton performance report template](PERFORMANCE-REPORTS.md).

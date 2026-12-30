@@ -379,9 +379,9 @@
     "n": 44,
     "wip": true,
     "title": "Mropes versus level trees",
-    "subtitle": "How stable chunk boundaries affect reuse in CEAL and Adapton",
+    "subtitle": "When does repairing a tree beat scanning a vector?",
     "date": "2026-12-30",
     "kind": "Benchmark study",
-    "blurb": "Compare CEAL/mrope, Adapton/mrope and Adapton/levelTree against Fresh/vector. Vary the names while keeping values fixed to see when adding a leaf makes balancing expensive."
+    "blurb": "Step through the same insertions in two trees. Compare CEAL/mrope, Adapton/mrope and Adapton/levelTree with Fresh/vector from 100,000 to one million inputs. See how the length of a session changes which client wins."
   }
 ]

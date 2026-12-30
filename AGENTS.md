@@ -5,6 +5,8 @@ Read the [experiment guide](https://github.com/Adapton/adapton-consensus/blob/ma
 For performance studies, follow [Writing a performance report](PERFORMANCE-REPORTS.md) when drafting or revising the narrative, experiment tour and evidence. Use [Derek Dreyer’s writing advice](DREYER.md) to check the narrative, paragraph coherence and sentence flow.
 For each new batch of performance data, follow [Revising an exploratory performance report](PERF_EXPLORE_REVISIONS.md) before updating the report.
 
+Treat each published revision as a reader’s first visit. Follow the [first-time reader check](PERF_EXPLORE_REVISIONS.md#write-each-revision-for-a-first-time-reader) for the full page, including controls and captions. Introduce experiments by their scientific purpose and keep draft chronology in reproduction notes.
+
 ## Modes and comparison labels
 
 Use the [report terminology](TERMINOLOGY.md). **Demanded** is the demand-driven (DD) API. **Standing** retains an observation across edits. Fresh is the recomputation baseline. Identify the output, the observation schedule and the publication boundary independently. Keep Group and Region under Standing in the Anderson studies.

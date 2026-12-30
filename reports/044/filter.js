@@ -49,10 +49,14 @@ function draw(){
  }
  plot.onclick=e=>{slider.value=Math.round((e.offsetX-48)*last/(w-70));draw()}
 }
-Promise.all(['chunks','filter-12345','filter-12346','filter-12347'].map(async file=>(await fetch(file+'.json')).json())).then(files=>{
+Promise.all(['chunks','filter-12345','filter-12346','filter-12347','scale'].map(async file=>(await fetch(file+'.json')).json())).then(files=>{
  for(const row of files[0])row.study='matched';
+ for(const row of files[4]){row.study='scale';row.seed=row.symbol}
  data=files.flat();for(const row of data){let ns=0;row.elapsed=row.ns.map(v=>(ns+=v)/1e6)}
- by('case').onchange=()=>{prepare();slider.value=last;draw()};by('seed').onchange=prepare;select.onchange=slider.oninput=draw;
+ by('case').onchange=()=>{
+  const scale=by('case').value.startsWith('scale');
+  by('seed').replaceChildren(new Option('Median','0'),...(scale?[100,101,102]:[12345,12346,12347]).map(v=>new Option((scale?'Prefix ':'Seed ')+v,v)));
+  prepare();slider.value=last;draw()};by('seed').onchange=prepare;select.onchange=slider.oninput=draw;
  window.addEventListener('resize',draw);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);prepare()
 }).catch(()=>by('detail').textContent='Could not load the data. See the filter appendix for raw samples.')
 Promise.all(['histories','events'].map(async file=>(await fetch(file+'.json')).json())).then(([sessions,traces])=>{

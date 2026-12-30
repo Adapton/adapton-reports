@@ -12,6 +12,10 @@ Use the benchmark to explain the result. For example, a later declaration can en
 
 Verify every claim against all relevant curves. Separate the first answer, the cost of repairs and the whole session. A brief lead does not establish a sustained advantage. If the same implementation always finishes ahead, say so. Distinguish a measured source of time savings from a proposed explanation inside a library. Give a mechanism as a cause only when the experiment isolates it. Otherwise label the hypothesis and explain what remains unknown.
 
+### Make the report stand on its own
+
+Write for someone opening this page directly. Motivate each experiment with a question about the workload. Introduce any control by what it holds fixed, and label runs by the actual differences a reader can interpret. Reserve revision history for reproduction notes. Apply the [first-time reader check](PERF_EXPLORE_REVISIONS.md#write-each-revision-for-a-first-time-reader) to the complete rendered page, including explorer options and captions.
+
 ## Examples in this series
 
 - [018](reports/018/index.html) starts with the nearest disk and returns to the stopping rule in the conclusion. The discussion explains why an unchanged answer can still cost work.
