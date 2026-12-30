@@ -36,7 +36,7 @@ def annotate(html):
             metric=fraction('Speedup','Baseline/Seq corrected step time','Policy step time','Above 1× beats sequential tree contraction with the survival test corrected.')
         elif key in ('roots-control-speedup','rake-walk-speedup','roots-speedup','bst-speedup','worker-speedup','inline-speedup'):
             metric='<div class="units">Elapsed time per step · Lower is faster</div>'
-        elif key in ('ranges-speedup','splice-speedup'):
+        elif key in ('ranges-speedup','splice-speedup','fixed-list-speedup'):
             metric=worker
         elif key.endswith("-session-gain"):
             metric=total

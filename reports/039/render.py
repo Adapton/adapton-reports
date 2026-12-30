@@ -198,11 +198,11 @@ rake_rev = '98cf65e9613ead39be240242bb61fb111ba8e57e'
 rake_url = f'https://github.com/Adapton/adapton-rs/blob/{rake_rev}/'
 page = page.replace('RAKEFILES/',rake_url+first_dir).replace('RAKECODE',rake_url+'examples/anderson_rake.rs')
 
-scale_rev = '2b8faa00e198fc1fd208b6d122c48f15a078d8da'
+scale_rev = 'f4fe7d6a8dcff69dc170a53a01122fe08ddf98d0'
 page = page.replace('SCALEFILES/',f'https://github.com/Adapton/adapton-rs/blob/{scale_rev}/'+first_dir)
-list_rows, counts = sequence.render(sys.argv[1], scale_rev, speedups.draw, speedups.session,
+list_rows, counts, gaps = sequence.render(sys.argv[1], scale_rev, speedups.draw, speedups.session,
     speedups.steps, speedups.cumulative, speedups.cross, speedups.ratio)
-page = page.replace('LIST_ROWS',list_rows).replace('LIST_COUNTS',counts)
+page = page.replace('LIST_ROWS',list_rows).replace('LIST_COUNTS',counts).replace('LIST_GAPS',gaps)
 seq_rev = '4631ec63fd658e1ee42e77839a6375fc4ea2e94b'
 page = page.replace('SEQFILES/',f'https://github.com/Adapton/adapton-rs/blob/{seq_rev}/'+first_dir)
 forest_rows, other_rows = speedups.generate(sys.argv[1], {
