@@ -2,6 +2,8 @@
 
 A reader should be able to describe the client, predict what one edit might save, check that prediction on a graph and say when it fails. Write the report around that sequence. Keep the report number, stable section links and original data when revising it.
 
+See [Derek Dreyer’s writing advice](DREYER.md) for a worked example of carrying one question from the abstract down to individual sentences.
+
 ## Tell a qualitative story
 
 Keep the abstract, introduction and conclusion qualitative. Explain what work the client can reuse, when that matters and where the comparison changes. Put specific sizes, timings, ratios, counts and crossover points in the setup and results. The reader should understand the finding without memorizing a number. Keep navigation and the series blurb consistent with that story.

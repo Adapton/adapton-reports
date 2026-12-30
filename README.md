@@ -12,7 +12,7 @@ This repository publishes the Adapton report series. Reports compare implementat
 
 ## Publishing
 
-Follow [Writing a performance report](PERFORMANCE-REPORTS.md) for the report structure and pre-publication checklist.
+Follow [Writing a performance report](PERFORMANCE-REPORTS.md) for the report structure and pre-publication checklist. See [Derek Dreyer’s writing advice](DREYER.md) for revising the argument, paragraphs and sentences.
 
 Edit a report under `reports/NNN/` and its generator if present. Add new reports to [the series index](reports/series.json). Choose the index illustration in [report_thumbnails.py](tools/report_thumbnails.py). Keep the blurb under 51 words.
 
