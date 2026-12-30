@@ -1,0 +1,29 @@
+name: Report 043 Rust port
+on:
+  push:
+    branches: [report-043-listing-controls]
+    paths: ['reports/043/quote_jsi.rs', '.github/workflows/rust-port.yml', 'reports/043/check.sh']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cd reports/043
+          work=$(mktemp -d)
+          mkdir -p "$work/jsi-rust/src"
+          cp quote_jsi.rs "$work/jsi-rust/src/main.rs"
+          cat > "$work/jsi-rust/Cargo.toml" <<'EOF'
+          [package]
+          name = "quote-jsi"
+          version = "0.1.0"
+          edition = "2021"
+          [dependencies]
+          incremental = "=0.2.8"
+          EOF
+          (cd "$work/jsi-rust" && cargo run) > "$work/jsi-rust.out"
+          printf 'Quote 125\n' | diff -u - "$work/jsi-rust.out"
