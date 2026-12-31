@@ -1,0 +1,60 @@
+[
+  {
+    "section": "graph",
+    "label": "Build",
+    "title": "How does a run become a graph?",
+    "paragraphs": [
+      "Start with the scoreboard switched off. Each runner’s time lives in a <strong>cell</strong>, a named place for an input that can change. Each heat has a <strong>thunk</strong>, a calculation that can save its result. The scoreboard has its own thunk, the <strong>root</strong>, which compares the heat winners.",
+      "Asking a thunk for its value is called <strong>forcing</strong> it. Force the root for the first time and it runs its comparison. To make that comparison it forces the heats. Each heat reads its runners’ cells.",
+      "Adapton records each read and each force as an edge from the caller to the input or calculation it used. The caller keeps those edges in order, together with the values it saw. This record is its <strong>trace</strong>. Each input also keeps track of its readers. Together, these records form a <strong>demanded computation graph (DCG)</strong>.",
+      "A sorting program builds the same kind of graph. Replace each heat with a sorted block and each comparison with a merge. The names let the program find the same blocks and merges again after an edit."
+    ]
+  },
+  {
+    "section": "repair",
+    "label": "Signal & repair",
+    "title": "Why can a signal travel farther than a change?",
+    "paragraphs": [
+      "Suppose the officials correct Ada’s time. Her cell knows which thunk read it. Adapton marks that read and follows the readers back toward the scoreboard, marking their edges too. This is <strong>signaling</strong>. A marked edge means the value a caller saw might be stale. The saved answers are still in place.",
+      "When the scoreboard asks again, <strong>repair</strong> starts at the root. Adapton checks the root’s trace in order. It skips clean edges. For a marked call it repairs the called thunk first, then compares the result with the value the caller saw. For a marked cell read it compares the current input with the saved value.",
+      "The first mismatch makes a thunk run again. Adapton removes its old trace and records the reads it makes this time. If every check passes, the thunk keeps its answer. That is how Heat A can rerun while the scoreboard reuses its comparison.",
+      "In the diagram, follow the signal from the edited cell x0 through T4 and T2 to the root T1. A request starts at T1 and checks back down that path. The other branches can supply their cached answers."
+    ]
+  },
+  {
+    "section": "dependencies",
+    "label": "Changing connections",
+    "title": "What if the next run reads different inputs?",
+    "paragraphs": [
+      "A heat always reads its runners. Other calculations choose what to read as they run. Consider an editor checking a name. A local declaration can hide an outer declaration. While the local declaration is present, the checker can stop there.",
+      "Delete the local declaration and the checker must look farther. When the Adapton thunk runs again, its new trace includes the outer binding. A later edit to that binding can now signal the checker. The contrasting implementation below uses Jane Street Incremental’s <code>map2</code> to connect both inputs from the start."
+    ]
+  },
+  {
+    "section": "hazel",
+    "label": "Limits of reuse",
+    "title": "How far does a correction reach?",
+    "paragraphs": [
+      "In the race, a correction that changes the winner has to reach the display. In the Hazel editor, a change of type can reach a distant use. Change an integer literal to a floating-point literal and a later integer addition may need an error message.",
+      "Few expressions need a fresh type check. Yet each enclosing definition stores a summary of the program inside it. The diagnostic changes those summaries on the way back out. The way a program groups its results determines how much work a change can reach."
+    ]
+  },
+  {
+    "section": "granularity",
+    "label": "Choosing the unit of work",
+    "title": "How much should a thunk remember?",
+    "paragraphs": [
+      "Imagine timing an entire meet in a single thunk. Every correction would repeat the entire search. Splitting the meet into heats limits that search, but each heat adds a result and a trace to maintain.",
+      "The type checker faces the same choice. It groups definitions into chunks. The setting K controls where a new chunk starts. Larger chunks save bookkeeping but can increase the work repeated after an edit. The name table has a separate setting, D, which controls how finely it separates names. The plots show why the cheapest setup and the cheapest repair can call for different choices."
+    ]
+  },
+  {
+    "section": "crossover",
+    "label": "Evidence",
+    "title": "When does keeping the graph pay off?",
+    "paragraphs": [
+      "For a final results sheet printed once, a direct comparison of the times may be cheapest. A live scoreboard can recover the cost of recording dependencies across many corrections. To find out, count everything from the first answer onward.",
+      "The plot compares cumulative time. <strong>Fresh</strong> computes the requested answer from scratch each time. The height at the left includes the first answer. Move right to include successive edits and requests. A repair curve that crosses below Fresh has recovered its extra setup cost. Check whether it stays below for the rest of the session."
+    ]
+  }
+]

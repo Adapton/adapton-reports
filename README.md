@@ -52,7 +52,10 @@ Keep generated images and the manifest in `_site`.
 
 ### Updating the illustrated overview
 
-Edit [the selections and text](tools/key_figures.json). The first section
+Edit [the figure selections and excerpts](tools/key_figures.json). The overview has its
+own [chapter text](tools/overview-story.json), [Standing discussion](tools/overview-standing.html)
+and [interactive trace](tools/overview-demo.js). Keep the section IDs stable. After exporting,
+run `python3 tools/test_overview.py ../adapton-homepage` with Playwright and Chromium installed. The first section
 introduces the graph. The next five also appear at the top of the List of
 Figures. Use a source filename, author-supplied SVG ID or unique alt text to
 identify an illustration within its report. Keep its public `id` stable.

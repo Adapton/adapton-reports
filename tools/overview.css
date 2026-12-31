@@ -1,24 +1,83 @@
-:root { color-scheme:light dark; --paper:#fff; --ink:#1f1f1f; --link:#0451a5; --accent:#3f7d2c; --rule:#dce3df; --soft:#f4f7f3 }
-@media(prefers-color-scheme:dark) {
-  :root { --paper:#171918; --ink:#eee; --link:#8fc5ff; --accent:#a4d98a; --rule:#414742; --soft:#212822 }
+:root{color-scheme:light;--paper:#f7f6ee;--sheet:#fffef9;--ink:#142f30;--dim:#476263;--rule:#c7d4ca;--green:#116452;--mint:#d7eddb;--fire:#a13d16;--warm:#ffdfc2}
+@media(prefers-color-scheme:dark){
+:root{color-scheme:dark;--paper:#0e1b1d;--sheet:#19292a;--ink:#f4f3e5;--dim:#b5c7c2;--rule:#415453;--green:#99e4be;--mint:#204635;--fire:#ffb487;--warm:#582e20}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 system-ui,sans-serif}
+main{width:min(1180px,92%);margin:auto}
+a{color:var(--green);text-underline-offset:.22em;text-decoration-thickness:1px}
+a:hover{color:var(--fire)}
+:focus-visible{outline:3px solid var(--fire);outline-offset:3px}
+.mast,.brand,.toolbar,.controls,.legend,ol,.schedule{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+.mast{border-bottom:1px solid var(--rule);padding:16px 0;font-size:15px}
+.brand{margin-right:auto;font:bold 27px Georgia;gap:8px;text-decoration:none;color:var(--ink)}
+.hero,.pair,.dependencies{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%}
+.hero{padding:48px 0}
+h1,h2,h3{font:normal clamp(2.7rem,5.6vw,5rem)/1.04 Georgia,serif;letter-spacing:-.04em;margin:.27em 0}
+h2{font-size:clamp(2rem,4.3vw,3.3rem);max-width:25ch}
+h2 a{font:normal .54em system-ui;vertical-align:middle;text-decoration:none}
+h3{font-size:1.8rem}
+.hero p{max-width:43ch;font-size:clamp(17px,1.55vw,21px)}
+.step,.legend,.hint,.source,.schedule{font-weight:650;color:var(--green)}
+.step{font:600 13px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em}
+.hero .hint,figcaption,.source,nav,aside{font-size:16px}
+ol{list-style:none;margin:0;padding:18px 0;justify-content:space-between;border-block:1px solid var(--rule)}
+.demo,aside,.pair>div{border:1px solid var(--rule);background:var(--sheet);border-radius:18px;padding:22px}
+.demo{box-shadow:0 10px 35px #21452a0b;font-size:16px}
+.toolbar{justify-content:space-between;font-size:14px;gap:6px}
+select,button{font:inherit;color:inherit;background:var(--sheet);border:1px solid var(--rule);padding:8px;border-radius:7px;cursor:pointer}
+button{font-size:15px;min-height:44px}
+button:hover{border-color:var(--green)}
+button:disabled{opacity:.45}
+#forward{background:var(--green);color:var(--sheet);flex:1;font-weight:650}
+svg{width:100%;display:block;color:var(--dim)}
+svg rect{fill:var(--paper);stroke:var(--rule);stroke-width:1.8}
+svg text{font:600 17px system-ui;fill:var(--ink);text-anchor:middle}
+.cell rect{stroke:var(--dim)}
+.warn rect{fill:var(--warm);stroke:var(--fire)}
+.done rect{fill:var(--mint);stroke:var(--green)}
+#edges path{stroke:var(--dim);stroke-width:2;marker-end:url(#tip)}
+#edges .marked{stroke:var(--fire);stroke-dasharray:6 4;stroke-width:3}
+@media(prefers-reduced-motion:no-preference){
+#edges .marked{animation:travel 1s linear 3}
+@keyframes travel{to{stroke-dashoffset:-30}}}
+.legend{justify-content:center;font-size:13px;gap:12px}
+.legend span:first-child{color:var(--dim)}
+.legend span:nth-child(2){color:var(--fire)}
+.explain{padding:14px 0;min-height:9.6em;line-height:1.46}
+.explain p{margin:.25em 0 0}
+.controls{gap:7px}
+section{width:min(940px,100%);margin:auto;padding:68px 0;border-bottom:1px solid var(--rule)}
+section>p,section>h2,section>.step,aside,.source{max-width:720px;margin-inline:auto}
+.source{display:block}
+#regions{margin-top:1.4em}
+.pair,.dependencies{gap:18px;align-items:stretch;margin:32px 0}
+.pair>div{display:flex;flex-direction:column}
+.schedule{margin-top:auto;font-size:14px;gap:0}
+.schedule>*{flex:auto;padding:10px;text-align:center;border-block:1px solid var(--rule)}
+.schedule b{background:var(--mint)}
+.schedule i{font-style:normal;color:var(--dim)}
+aside p{margin:6px 0 0}
+figure{margin:32px auto;max-width:100%}
+figure img{display:block;width:100%;height:auto;background:white;border-radius:10px}
+.repair,.region{max-width:650px;margin:auto}
+.dependencies figure{margin:0}
+figcaption{color:var(--dim);margin:12px auto;max-width:720px}
+@media(max-width:930px){
+.hero,.pair,.dependencies{grid-template-columns:1fr;gap:16px}
+.hero{max-width:620px;margin:auto;padding:32px 0}
+ol{justify-content:start;gap:10px 22px}
+section{padding:42px 0}
 }
-body { margin:0; font:1.08rem/1.65 system-ui,sans-serif; background:var(--paper); color:var(--ink) }
-main { max-width:48rem; margin:auto; padding:3rem 5vw 6rem }
-a { color:var(--link); text-underline-offset:.18em }
-.brand { display:inline-flex; gap:.75rem; align-items:center; font-size:1.55rem; font-weight:600; color:var(--ink); text-decoration:none }
-h1,h2 { line-height:1.13; letter-spacing:-.035em; text-wrap:balance }
-h1 { font-size:clamp(2.1rem,6vw,3.8rem); margin:.6em 0 .4em }
-header p { font-size:1.18rem }
-ol { padding:1rem 1rem 1rem 2.8rem; background:var(--soft); border-radius:.5rem }
-li::marker,.step { font:600 .9rem ui-monospace,monospace; color:var(--accent) }
-li { padding:.15rem }
-section { border-top:1px solid var(--rule); padding-top:1.8rem; margin-top:2.6rem }
-h2 { font-size:clamp(1.6rem,4vw,2.15rem); margin:.4em 0 }
-h2 a { font-size:.72em; text-decoration:none; color:var(--accent) }
-figure { margin:1.45rem 0 0; min-width:0 }
-figure img { display:block; width:100%; height:auto; background:white; outline:1px solid var(--rule); border-radius:.5rem }
-figcaption { font-size:.94rem; margin:.7rem 0 }
-blockquote { border-left:3px solid var(--accent); padding:.2rem 1rem; margin:1.4rem 0 0; background:var(--soft) }
-blockquote p { margin:.5rem 0; font:1.2rem/1.5 Georgia,serif }
-cite { display:block; margin:.3rem 0; font-size:.9rem }
-@media(min-width:44rem) { .dependencies { display:grid; grid-template-columns:1fr 1fr; gap:1rem } }
+@media(max-width:560px){
+body{font-size:17px}
+.mast{font-size:13px;gap:10px}
+.brand{font-size:22px}
+.brand img{width:34px;height:auto}
+.demo,.pair>div{padding:12px}
+.legend{font-size:11px;gap:7px}
+.controls{gap:4px}
+button{font-size:14px;padding:6px}
+.explain{min-height:11em}
+.schedule>*{padding:7px}
+nav{font-size:14px}
+}

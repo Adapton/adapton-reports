@@ -1,0 +1,29 @@
+<section id="standing">
+<div class="step">Scheduling repair</div>
+<h2>When does the scoreboard need an answer? <a href="#standing" aria-label="Link to Standing">#</a></h2>
+<p>A spectator might close the results page while the officials correct several times. A stadium display stays on. Both screens ask for the fastest time, but each makes a different promise about when it will ask again.</p>
+<div class="pair">
+<div><h3>Demanded</h3><p>The results page uses lazy, demand-driven evaluation. Corrections signal the graph. The next request forces the root. If the spectator never returns, the page can skip that repair.</p>
+<div class="schedule" aria-label="Edit, wait, then repair at the next request"><span>Edit</span><i>Wait</i><b>Ask &amp; repair</b></div></div>
+<div><h3>Standing</h3><p>The stadium registers the fastest time with a Standing Group. Officials batch their corrections and then <em>stabilize</em> the group. Stabilization forces its registered roots, so the display can read a current answer.</p>
+<div class="schedule" aria-label="Edit, repair at stabilization, then display"><span>Edit</span><b>Stabilize</b><i>Display</i></div></div>
+</div>
+<p>Both screens can use the same graph. The Group tells Adapton when to repair it. If both screens show every correction, moving the repair earlier can leave the amount of work unchanged.</p>
+<h2 id="regions">What can a Standing Region prepare in advance? <a href="#regions" aria-label="Link to Regions">#</a></h2>
+<p>Once the roster closes, the officials know which runners belong to each heat. They also know which heats feed the display. A <strong>Standing Region</strong> can use that extra knowledge. The programmer declares the inputs and connects pure calculations in dependency order. The Region computes their initial values and seals the graph around an output.</p>
+<figure class="region">
+<svg viewBox="0 0 540 194" role="img" aria-label="Ada’s time changes from 14 to 13. Heat A compares 13 with Bo’s 12 and still returns 12. Propagation stops there. Heat B and Fastest keep their cached results.">
+<g fill="none" stroke="currentColor" stroke-width="2"><path d="M104 33L193 62M104 97L193 62M313 149L408 101"/><path d="M313 62L408 101" stroke-dasharray="4 6"/></g>
+<g class="warn"><rect x="6" y="9" width="98" height="48" rx="5"/><text x="55" y="39">Ada 13</text></g>
+<rect x="6" y="74" width="98" height="48" rx="5"/><text x="55" y="104">Bo 12</text>
+<g class="done"><rect x="190" y="37" width="125" height="51" rx="25"/><text x="253" y="69">Heat A 12</text></g>
+<rect x="190" y="124" width="125" height="51" rx="25"/><text x="253" y="156">Heat B 10</text>
+<rect x="405" y="76" width="132" height="51" rx="25"/><text x="471" y="108">Fastest 10</text>
+<text x="410" y="38">Stop on equality</text><path d="M370 61l-10 25" stroke="currentColor" stroke-width="5"/>
+</svg>
+<figcaption>Follow the values from left to right. Ada’s correction leaves Heat A’s minimum unchanged. The Region never schedules the comparison between heats.</figcaption>
+</figure>
+<p>At stabilization, the Region runs scheduled calculations in dependency order. An input change schedules its direct consumers. Each calculation runs at most once in the batch. Only a changed result schedules its consumers. In the ordinary graph, the signal reached the root before repair discovered that Heat A’s answer still held. Here equality stops the work at the heat.</p>
+<p>What happens when officials add another heat? That changes the connections. This fixed Region needs a new graph. A changing roster can make rebuilding more expensive than the work the Region saved.</p>
+<aside><strong>Where the tradeoff shows up</strong><p>In a <a href="https://adapton.github.io/adapton-reports/044/#region-cost">filtering experiment</a>, a live display received every answer. A Region saved time while readings fit into an existing chunk. Adding a leaf required rebuilding. Even occasional rebuilds could reverse the result. The experiment timed the whole session, including setup.</p></aside>
+</section>
