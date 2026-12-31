@@ -69,12 +69,25 @@
     const total=m=>r[m].reduce((a,b)=>a+b,0);
     const max=Math.max(...modes.map(total));
     by('EventCount').textContent=(r.edits-r.cuts).toLocaleString('en-US')+' first-array updates and '+r.cuts+' new leaves in '+r.edits.toLocaleString('en-US')+' edits.';
+    const labels=['Lazy (Demanded)','Standing Region'];
     by('Breakdown').innerHTML=modes.map((m,i)=>{
      const bar=r[m].map((v,j)=>'<span style="width:'+100*v/max+'%;background:var(--'+['muted','b','c'][j]+')"></span>').join('');
-     return '<div class="cost44"><strong>'+names[i]+'</strong><div>'+bar+'</div></div>'
+     return '<div class="cost44"><strong>'+labels[i]+'</strong><div>'+bar+'</div></div>'
     }).join('');
     const ms=x=>(x/1e6).toFixed(2)+' ms';
-    by('Parts').innerHTML=modes.map((m,i)=>'<tr><th>'+names[i]+'</th>'+r[m].map((v,j)=>'<td>'+(j===2&&!r.cuts?'—':ms(v))+'</td>').join('')+'<td>'+ms(total(m))+'</td></tr>').join('');
+    function outcome(part,delta){
+     if(Math.abs(delta)<5000)return 'The modes differ by less than 0.005 ms on '+part+'.';
+     const winner=delta>0?'Standing Region':'Lazy evaluation';
+     return winner+' saves '+ms(Math.abs(delta))+' on '+part+'.';
+    }
+    const delta=i=>r.demanded[i]-r.region[i];
+    by('Verdict').textContent=[
+     outcome('startup',delta(0)),
+     outcome('ordinary updates',delta(1)),
+     r.cuts?outcome('edits that add leaves',delta(2)):'No edit adds a leaf.',
+     outcome('the full session',total('demanded')-total('region'))
+    ].join(' ');
+    by('Parts').innerHTML=modes.map((m,i)=>'<tr><th>'+labels[i]+'</th>'+r[m].map((v,j)=>'<td>'+(j===2&&!r.cuts?'—':ms(v))+'</td>').join('')+'<td>'+ms(total(m))+'</td></tr>').join('');
    }
    for(const id of ['Case','Prefix'])by(id).onchange=detail;
    for(const id of ['Tree','Task'])by(id).addEventListener('change',detail);
