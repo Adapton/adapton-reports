@@ -382,6 +382,6 @@
     "subtitle": "When does repairing a tree beat scanning a vector?",
     "date": "2026-12-30",
     "kind": "Benchmark study",
-    "blurb": "Step through the same insertions in two trees. Compare CEAL/mrope, Adapton/mrope and Adapton/levelTree with Fresh/vector from 100,000 to one million inputs. See how the length of a session changes which client wins."
+    "blurb": "Step through the same insertions in two trees. Compare CEAL and Adapton with a flat vector through one million inputs. Does registering a Standing observation help when you read after every edit?"
   }
 ]

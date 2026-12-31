@@ -1,0 +1,276 @@
+diff --git a/adapton-bench/ceal44/CHUNKS.md b/adapton-bench/ceal44/CHUNKS.md
+index d589e68..10eebb3 100644
+--- a/adapton-bench/ceal44/CHUNKS.md
++++ b/adapton-bench/ceal44/CHUNKS.md
+@@ -54,3 +54,34 @@ prefix fixed across sizes. The new IDs start after N, so the edit boundaries
+ can vary with N. Use separate timed and verification runs in rotating order.
+ The baseline is shared within each size, prefix and workload. Run the largest
+ case first. Keep the symbol and size sweeps separate.
++
++## Demanded and Standing
++
++After applying modes.patch rebuild filter44 as above. From adapton-rs run
++
++    taskset -c 2 python3 adapton-bench/ceal44/modes.py ../modes44
++
++Keep seed 12345 and prefixes 100–102. Repeat the size workloads at K10
++and include K4 and K7 at 100000 inputs. The same editor, publishing cell,
++answer thunk and reduction serve both modes. The input name changes on
++each prepend (N+1, N+2, ...). A persistent cell holds the current tree,
++including replacement roots. Both modes pay for the editor and tree conversion
++before publishing. Demanded forces the answer. Standing registers it once
++with Group.observe during startup, stabilizes after each edit and reads
++Group.value. Registration forces immediately. Group.value forces again.
++The physical publication boundary differs from the direct memo calls in
++the size experiment, so rerun both clients. Each edit has one observation.
++
++Take one Fresh/vector baseline for every size, prefix and workload. Run
++each mode pair twice, reversing the order, then verify both in separate
++processes and count thunk bodies and signals separately at 100000 inputs.
++Keep the two runs for each prefix together when computing paired ratios.
++Verify every ordered result and sum. A driver with no API option still
++uses the original memo call. Registration teardown is outside timing.
++
++Run `taskset -c 3 python3 adapton-bench/ceal44/audit.py > audit44.jsonl`
++for a separate build with diagnostic output, using the release dependencies
++from the same checkout. Each line gives sums in Demanded and Standing and
++the minimum and maximum pointwise difference (Standing minus Demanded).
++The columns are index, result, forces, misses, reevaluations, edge signals,
++reuses and repair checks. Include construction and all edits.
+diff --git a/adapton-bench/ceal44/audit.py b/adapton-bench/ceal44/audit.py
+new file mode 100644
+index 0000000..3274b9a
+--- /dev/null
++++ b/adapton-bench/ceal44/audit.py
+@@ -0,0 +1,40 @@
++"""Compile separate counters without changing the timed binary. Run in adapton-rs."""
++import json
++import os
++from pathlib import Path
++import subprocess
++import tempfile
++
++driver = Path('adapton-bench/src/bin/filter44.rs')
++source = driver.read_text().replace('#[path = "filter44/', '#[path = "' + str(driver.parent.resolve()) + '/filter44/')
++point = 'rows.push((i, ns, value, st.misses + st.reevaluations, st.edge_signals));'
++assert source.count(point) == 1
++source = source.replace(point, '''if counts {
++    println!("{i},{value},{},{},{},{},{},{}", st.forces, st.misses,
++             st.reevaluations, st.edge_signals, st.reuses, st.repair_checks);
++    continue;
++}
++''' + point)
++deps = Path('target/release/deps')
++lib = max(deps.glob('libadapton_rs-*.rlib'), key=lambda p: p.stat().st_mtime)
++with tempfile.TemporaryDirectory() as tmp:
++    src = Path(tmp) / 'audit.rs'
++    src.write_text(source)
++    exe = Path(tmp) / 'audit'
++    subprocess.run(['rustc','--edition=2021','-O','-L',str(deps),'--extern',
++                    'adapton_rs='+str(lib), str(src), '-o',str(exe)],check=True)
++    for task, edits in [('filter',512),('sum',2048)]:
++        for prefix in [100,101,102]:
++            os.environ['SYMBOL44'] = str(prefix)
++            for client in ['m4','k4','m7','k7','m10','k10']:
++                runs = {}
++                for mode in ['demanded','standing']:
++                    cmd = [str(exe),'100000',str(edits),'12345',client,'counts',task,mode]
++                    lines = subprocess.check_output(cmd,text=True).splitlines()
++                    runs[mode] = [list(map(int,line.split(','))) for line in lines]
++                    assert len(lines)==edits+1
++                d,s = runs['demanded'],runs['standing']
++                delta = [[b-a for a,b in zip(l,r)] for l,r in zip(d,s)]
++                print(json.dumps(dict(task=task,prefix=prefix,client=client,
++                    demandTotals=list(map(sum,zip(*d))),standingTotals=list(map(sum,zip(*s))),
++                    minDelta=list(map(min,zip(*delta))),maxDelta=list(map(max,zip(*delta))))),flush=True)
+diff --git a/adapton-bench/ceal44/modes.py b/adapton-bench/ceal44/modes.py
+new file mode 100644
+index 0000000..012d6aa
+--- /dev/null
++++ b/adapton-bench/ceal44/modes.py
+@@ -0,0 +1,48 @@
++"""Run from adapton-rs, pinned to one CPU. Output one file per matched trial."""
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++
++dest = Path(sys.argv[1])
++dest.mkdir()
++seed = 12345
++for n in [100000, 250000, 500000, 1000000]:
++    for task, edits in [('filter', 512), ('sum', 2048)]:
++        for prefix in [100, 101, 102]:
++            os.environ['SYMBOL44'] = str(prefix)
++            record = dict(n=n, seed=seed, prefix=prefix, task=task, edits=edits, pairs=[])
++
++            def run(client, mode, action):
++                cmd = ['target/release/filter44', n, edits, seed, client, action, task, mode]
++                output = subprocess.check_output(list(map(str, cmd)), text=True)
++                rows = [list(map(int, line.split(','))) for line in output.splitlines()]
++                assert [r[0] for r in rows] == list(range(edits + 1))
++                if 'initial' not in record:
++                    record['initial'] = rows[0][2]
++                assert all(r[2] == record['initial'] + i * (1 if task == 'filter' else 99999)
++                           for i, r in enumerate(rows))
++                if action == 'counts':
++                    return [r[3:] for r in rows]
++                return [r[1] for r in rows]
++
++            record['fresh'] = run('fresh', 'direct', 'timing')
++            run('fresh', 'direct', 'verify')
++            for k in ([4, 7, 10] if n == 100000 else [10]):
++                for tree in ['m', 'k']:
++                    client = tree + str(k)
++                    pair = dict(client=client, runs=[])
++                    order = ['demanded', 'standing']
++                    if (prefix + k + int(tree == 'm')) % 2:
++                        order.reverse()
++                    for _ in range(2):
++                        pair['runs'].append({mode: run(client, mode, 'timing') for mode in order})
++                        order.reverse()
++                    for mode in order:
++                        run(client, mode, 'verify')
++                    if n == 100000:
++                        pair['counts'] = {mode: run(client, mode, 'counts') for mode in order}
++                    record['pairs'].append(pair)
++            (dest / f'{n}-{task}-{prefix}.json').write_text(json.dumps(record)+'\n')
++            print(n, task, prefix, flush=True)
+diff --git a/adapton-bench/src/bin/filter44.rs b/adapton-bench/src/bin/filter44.rs
+index d045eb0..f991d96 100644
+--- a/adapton-bench/src/bin/filter44.rs
++++ b/adapton-bench/src/bin/filter44.rs
+@@ -1,5 +1,5 @@
+ //! Report 044. Single-element and chunked mrope editor after Rainey and Hammer.
+-//! filter44 N edits seed fresh|m4|m7|m10|mrope|level|k4|k7|k10 timing|verify|counts filter|sum
++//! filter44 N edits seed fresh|m4|m7|m10|mrope|level|k4|k7|k10 timing|verify|counts filter|sum [direct|demanded|standing]
+ use adapton_rs::{
+     cell, get,
+     level_tree::{self, LevelTree, Tree},
+@@ -12,6 +12,8 @@ use std::{
+ };
+ #[path = "filter44/editor.rs"]
+ mod editor;
++#[path = "filter44/observation.rs"]
++mod observation;
+ use editor::*;
+ type Chunk = Rc<Vec<(Symbol, i64)>>;
+ #[derive(Clone, Debug)]
+@@ -176,6 +178,11 @@ fn main() {
+     let edits: usize = args[2].parse().unwrap();
+     let mut seed: u64 = args[3].parse().unwrap();
+     let mode = args[4].as_str();
++    let api = args.get(7).map_or("direct", String::as_str);
++    assert!(matches!(api, "direct" | "demanded" | "standing"));
++    assert!(api == "direct" || matches!(mode, "m4" | "m7" | "m10" | "k4" | "k7" | "k10"));
++    let mut sums = None;
++    let mut filters = None;
+     let verify = args[5] == "verify";
+     let counts = args[5] == "counts";
+     let reduce = args[6] == "sum";
+@@ -240,9 +247,16 @@ fn main() {
+                 let root = t.tree.clone();
+                 chunk_rope = Some(t);
+                 if reduce {
+-                    memo(Symbol::text("sum"), sum, root)
++                    observation::read(&mut sums, api, root, sum, observation::sum_root, "sum")
+                 } else {
+-                    out = memo(Symbol::text("filter"), rope_blocked, root);
++                    out = observation::read(
++                        &mut filters,
++                        api,
++                        root,
++                        rope_blocked,
++                        observation::rope_root,
++                        "filter",
++                    );
+                     out.len() as i64
+                 }
+             }
+@@ -289,9 +303,16 @@ fn main() {
+                 }
+                 let root = level_tree::from_list(&get(h)).unwrap();
+                 if reduce {
+-                    memo(Symbol::text("sum"), sum, root)
++                    observation::read(&mut sums, api, root, sum, observation::sum_root, "sum")
+                 } else {
+-                    out = memo(Symbol::text("filter"), blocked, root);
++                    out = observation::read(
++                        &mut filters,
++                        api,
++                        root,
++                        blocked,
++                        observation::level_root,
++                        "filter",
++                    );
+                     out.len() as i64
+                 }
+             }
+diff --git a/adapton-bench/src/bin/filter44/observation.rs b/adapton-bench/src/bin/filter44/observation.rs
+new file mode 100644
+index 0000000..4d14be8
+--- /dev/null
++++ b/adapton-bench/src/bin/filter44/observation.rs
+@@ -0,0 +1,61 @@
++// A tree edit can replace the root. Publish the current tree through the same
++// cell in both modes so a single registration follows all shape changes.
++use super::*;
++use adapton_rs::{force, standing, thunk, Cell, Data, Thunk};
++
++type Input = Cell<Tree<Chunk>>;
++
++pub(super) struct Query<T: Data> {
++    input: Input,
++    root: Thunk<T>,
++    registration: Option<(standing::Group, standing::Observer<T>)>,
++}
++
++pub(super) fn read<T: Data>(
++    slot: &mut Option<Query<T>>,
++    mode: &str,
++    root: Tree<Chunk>,
++    compute: fn(&Tree<Chunk>) -> T,
++    observe: fn(&Input) -> T,
++    label: &str,
++) -> T {
++    if mode == "direct" {
++        return memo(Symbol::text(label), compute, root);
++    }
++    if let Some(query) = slot {
++        put(&query.input, root);
++        if let Some((group, _)) = &query.registration {
++            group.stabilize().unwrap();
++        }
++    } else {
++        let input = cell(Symbol::text("current-tree"), root);
++        let root = thunk(Symbol::text("answer"), observe, input.clone());
++        let registration = if mode == "standing" {
++            let mut group = standing::Group::new().unwrap();
++            let handle = group.observe(&root).unwrap();
++            Some((group, handle))
++        } else {
++            None
++        };
++        *slot = Some(Query {
++            input,
++            root,
++            registration,
++        });
++    }
++    let query = slot.as_ref().unwrap();
++    match &query.registration {
++        Some((group, handle)) => group.value(handle).unwrap(),
++        None => force(&query.root),
++    }
++}
++
++pub(super) fn sum_root(input: &Input) -> i64 {
++    sum(&get(input))
++}
++pub(super) fn rope_root(input: &Input) -> Out {
++    rope_blocked(&get(input))
++}
++pub(super) fn level_root(input: &Input) -> Out {
++    blocked(&get(input))
++}
