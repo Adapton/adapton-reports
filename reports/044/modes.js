@@ -8,6 +8,7 @@
  const modes=['demanded',variant];
  const names=['Demanded',title];
  const color=['var(--b)','var(--a)'];
+ let options;
  function render(rows){
   const tree=by('Tree').value, task=by('Task').value;
   const editsOnly=by('Cost').value==='edits';
@@ -31,16 +32,18 @@
   const entries=sizes.map(n=>pair(n,10));
   const values=entries.flatMap(p=>p.speeds);
   const svg=by('Plot'),w=Math.max(360,Math.round(svg.clientWidth));
-  const lo=Math.min(-1,Math.floor(Math.log2(Math.min(...values))));
-  const hi=Math.max(1,Math.ceil(Math.log2(Math.max(...values))));
-  const x=n=>62+(n-100000)*(w-96)/900000;
-  const y=v=>286-250*(Math.log2(v)-lo)/(hi-lo);
+  options ??= axes44.controls(panel+'Plot',()=>render(rows));
+  const {logX,logY}=options();
+  const horizontal=axes44.axis(100000,1000000,logX);
+  const vertical=axes44.range(values,logY,true);
+  const x=n=>62+(w-96)*horizontal(n);
+  const y=v=>286-250*vertical.pos(v);
   const label=(x,y,v,anchor='middle')=>'<text x="'+x+'" y="'+y+'" font-size="14" fill="var(--muted)" text-anchor="'+anchor+'">'+v+'</text>';
   svg.setAttribute('viewBox','0 0 '+w+' 342');
   let ink=label(5,17,'K10 speedup relative to Fresh/vector','start');
-  for(let e=lo;e<=hi;e++){
-   const v=2**e;
-   ink+=label(49,y(v)+4,v+'×','end')+'<path stroke="'+(e?'var(--line)':'var(--ink)')+'" stroke-dasharray="'+(e?'none':'5 4')+'" d="M54 '+y(v)+'H'+(w-18)+'"/>';
+  for(const v of vertical.ticks){
+   const e=v!==1;
+   ink+=label(49,e?y(v)+4:Math.min(y(v)+4,272),axes44.label(v)+'×','end')+'<path stroke="'+(e?'var(--line)':'var(--ink)')+'" stroke-dasharray="'+(e?'none':'5 4')+'" d="M54 '+y(v)+'H'+(w-18)+'"/>';
   }
   sizes.forEach((n,i)=>{ink+=label(x(n),308,['100k','250k','500k','1M'][i])});
   ink+=label(w/2,335,'Input size');
@@ -62,6 +65,7 @@
  }
  fetch(file).then(r=>r.json()).then(rows=>{
   if(variant==='region'){
+   const breakdown=axes44.controls('regionBreakdown',detail);
    function detail(){
     const [n,k]=by('Case').value.split('-');
     const prefix=+by('Prefix').value;
@@ -70,7 +74,19 @@
     const max=Math.max(...modes.map(total));
     by('EventCount').textContent=(r.edits-r.cuts).toLocaleString('en-US')+' first-array updates and '+r.cuts+' new leaves in '+r.edits.toLocaleString('en-US')+' edits.';
     const labels=['Lazy (Demanded)','Standing Region'];
+    const {logX}=breakdown();
+    const values=modes.flatMap(m=>r[m]).filter(v=>v>0).map(v=>v/1e6);
+    const lo=Math.floor(Math.log10(Math.min(...values))),hi=Math.max(lo+1,Math.ceil(Math.log10(Math.max(...values))));
+    const x=ms=>100*(Math.log10(ms)-lo)/(hi-lo);
+    const grid=Array.from({length:hi-lo+1},(_,j)=>{
+     const ms=10**(lo+j);
+     return '<i style="left:'+x(ms)+'%"><em>'+Number(ms.toPrecision(2))+'</em></i>';
+    }).join('');
     by('Breakdown').innerHTML=modes.map((m,i)=>{
+     if(logX){
+      const dots=r[m].map((v,j)=>v?'<b style="top:'+(5+j*18)+'px;left:'+x(v/1e6)+'%;background:var(--'+['muted','b','c'][j]+')"></b>':'').join('');
+      return '<div class="cost44"><strong>'+labels[i]+'</strong><div class="dots44">'+grid+dots+'</div></div>';
+     }
      const bar=r[m].map((v,j)=>'<span style="width:'+100*v/max+'%;background:var(--'+['muted','b','c'][j]+')"></span>').join('');
      return '<div class="cost44"><strong>'+labels[i]+'</strong><div>'+bar+'</div></div>'
     }).join('');

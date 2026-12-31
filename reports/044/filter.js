@@ -4,7 +4,9 @@ const median=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
 const plot=by('plot'),slider=by('edit'),select=by('client');
 let data=[],curves={},last=0;
 function prepare(){
- const rows=data.filter(r=>(r.study||'')+r.task+r.n===by('case').value&&(!+by('seed').value||r.seed===+by('seed').value));
+ const width=by('case').value.startsWith('matched');
+ by('passLabel').hidden=!width;
+ const rows=data.filter(r=>(!width||r.pass===by('pass').value)&&(r.study||'')+r.task+r.n===by('case').value&&(!+by('seed').value||r.seed===+by('seed').value));
  last=rows[0].edits;slider.max=last;
  const clients=Object.keys(names).filter(c=>rows.some(r=>r.client===c));
  const old=select.value;
@@ -36,6 +38,7 @@ function prepare(){
  }).join('');
  draw()
 }
+const plotOptions=axes44.controls('fplot',draw);
 function draw(){
  if(!last)return;
  const i=+slider.value,c=select.value,a=curves.fresh,b=curves[c],w=plot.clientWidth,h=275,d=devicePixelRatio;
@@ -44,19 +47,34 @@ function draw(){
  plot.width=w*d;plot.height=h*d;
  const ctx=plot.getContext('2d'),color=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k);
  ctx.scale(d,d);ctx.font='12px system-ui';ctx.fillStyle=color('muted');ctx.fillText('Cumulative time · ms',3,13);
- const top=Math.max(a[last],b[last])*1.04,x=j=>48+(w-70)*j/last,y=v=>242-211*v/top;
- for(let j=0;j<=4;j++){const v=top*j/4;ctx.fillText(v.toFixed(top<10?2:0),2,y(v)+4);ctx.fillRect(48,y(v),w-65,.5);ctx.fillText(j*last/4,x(j*last/4)-9,263)}
+ const {logX,logY}=plotOptions();
+ const horizontal=axes44.edits(0,last,logX);
+ const vertical=axes44.range([a[0],b[0],a[last],b[last]],logY);
+ const x=j=>48+(w-70)*horizontal.pos(j),y=v=>242-211*vertical.pos(v);
+ ctx.textAlign='right';
+ for(const v of vertical.ticks){
+  ctx.fillText(axes44.label(v),44,y(v)+4,43);
+  ctx.fillRect(48,y(v),w-65,.5);
+ }
+ ctx.textAlign='center';
+ for(const j of horizontal.ticks)ctx.fillText(j,x(j),263);
  ctx.fillRect(x(i),28,1,214);
  for(const line of [a,b]){
  ctx.strokeStyle=ctx.fillStyle=color(line===a?'ink':'a');ctx.lineWidth=2;ctx.beginPath();
  line.forEach((v,j)=>ctx.lineTo(x(j),y(v)));ctx.stroke();ctx.beginPath();ctx.arc(x(i),y(line[i]),4,0,Math.PI*2);ctx.fill()
  }
- plot.onclick=e=>{slider.value=Math.round((e.offsetX-48)*last/(w-70));draw()}
+ plot.onclick=e=>{slider.value=horizontal.nearest((e.offsetX-48)/(w-70));draw()}
 }
-Promise.all(['chunks','filter-12345','filter-12346','filter-12347','scale'].map(async file=>(await fetch(file+'.json')).json())).then(files=>{
- for(const row of files[0])row.study='matched';
+const filesToLoad=['chunks','filter-12345','filter-12346','filter-12347','scale','chunks-2','chunks-3','chunks-archive'];
+Promise.all(filesToLoad.map(async file=>(await fetch(file+'.json')).json())).then(files=>{
+ files.forEach((rows,i)=>{
+  if(filesToLoad[i].startsWith('chunks'))for(const row of rows){
+   row.study='matched';row.pass=filesToLoad[i];
+  }
+ });
  for(const row of files[4]){row.study='scale';row.seed=row.symbol}
  data=files.flat();for(const row of data){let ns=0;row.elapsed=row.ns.map(v=>(ns+=v)/1e6)}
+ by('pass').onchange=prepare;
  by('case').onchange=()=>{
   const scale=by('case').value.startsWith('scale');
   by('seed').replaceChildren(new Option('Median','0'),...(scale?[100,101,102]:[12345,12346,12347]).map(v=>new Option((scale?'Prefix ':'Seed ')+v,v)));

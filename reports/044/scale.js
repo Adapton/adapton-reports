@@ -6,7 +6,7 @@
  const median=v=>v.slice().sort((a,b)=>a-b)[1];
  function setup(task,data){
   const host=document.getElementById(task+'Scale'),svg=host.querySelector('svg');
-  const slider=host.querySelector('input'),output=host.querySelector('output');
+  const slider=host.querySelector('input[type=range]'),output=host.querySelector('output');
   const paired=sizes.map(n=>[100,101,102].map(prefix=>{
    const group=data.filter(r=>r.task===task&&r.n===n&&r.symbol===prefix);
    if(group.length!==4||new Set(group.map(r=>r.client)).size!==4)throw Error('Incomplete scale trials');
@@ -15,23 +15,24 @@
     return [r.client,r.ns.map(t=>total+=t)]
    }))
   }));
+  const options=axes44.controls(svg.id,draw);
   function draw(){
    const edit=+slider.value;
    output.textContent=edit.toLocaleString('en-US');
    const series=clients.map(c=>paired.map(group=>median(group.map(r=>r.fresh[edit]/r[c][edit]))));
-   const low=Math.min(-1,Math.floor(Math.log2(Math.min(...series.flat()))));
-   const high=Math.max(1,Math.ceil(Math.log2(Math.max(...series.flat()))));
+   const {logX,logY}=options();
+   const horizontal=axes44.axis(100000,1000000,logX);
+   const vertical=axes44.range(series.flat(),logY,true);
    const w=Math.max(350,Math.round(host.clientWidth-44)),h=306;
-   const x=n=>61+(w-95)*(n-100000)/900000;
-   const y=v=>h-(h-30)*(Math.log2(v)-low)/(high-low);
+   const x=n=>61+(w-95)*horizontal(n);
+   const y=v=>h-(h-30)*vertical.pos(v);
    svg.setAttribute('viewBox','0 0 '+w+' 366');
    const label=(a,b,t,anchor='middle',color='var(--muted)')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="14">'+t+'</text>';
    let ink=label(6,15,'Speedup relative to Fresh/vector','start');
-   for(let p=low;p<=high;p++){
-    const v=2**p,base=p===0,yy=y(v);
-    if(!base&&high-low>8&&p%2!==0)continue;
+   for(const v of vertical.ticks){
+    const base=v===1,yy=y(v);
     ink+='<path d="M54 '+yy+'H'+(w-18)+'" stroke="'+(base?'var(--ink)':'var(--line)')+'" stroke-width="'+(base?2:1)+'" '+(base?'stroke-dasharray="6 4"':'')+'/>';
-    ink+=label(47,yy+5,(p< -2?'1/'+2**(-p):v)+'×','end',base?'var(--ink)':'var(--muted)');
+    ink+=label(47,base?Math.min(yy+5,h-14):yy+5,axes44.label(v)+'×','end',base?'var(--ink)':'var(--muted)');
    }
    sizes.forEach((n,i)=>{ink+=label(x(n),329,['100k','250k','500k','1M'][i])});
    ink+=label(w/2,357,'Input size');

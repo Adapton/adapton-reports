@@ -10,6 +10,7 @@ for(const h of document.querySelectorAll('h2')){
 const names={"fresh": "Fresh/vector", "ceal": "CEAL/mrope", "mrope": "Adapton/mrope", "level": "Adapton/levelTree"};
 const clients=Object.keys(names),data={},chart=$('chart'),med=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 const sum=a=>a.reduce((x,y)=>x+y,0);
+const chartOptions=axes44.controls('chart',draw);
 function draw(){
  const rows=data[$('run').value]?.filter(x=>x.n===+$('size').value&&(!+$('seed').value||x.seed===+$('seed').value));
  if(!rows)return;
@@ -26,18 +27,22 @@ function draw(){
   return Array.from({length:129},(_,i)=>med(a.map(t=>m==='total'?sum(t.slice(0,i+1))/1e6:count?t[i]:t[i]/1000)))
  });
  const first=m==='total'?0:1;
- const max=Math.max(1,...series.flatMap(a=>a.slice(first)));
+ const {logX,logY}=chartOptions();
+ const horizontal=axes44.edits(first,128,logX);
+ const vertical=axes44.range(series.flatMap(a=>a.slice(first)),logY);
  const w=chart.clientWidth,h=245,d=devicePixelRatio;
  chart.width=w*d;chart.height=h*d;
  const ctx=chart.getContext('2d');ctx.scale(d,d);
- const x=i=>53+(w-72)*(i-first)/(128-first),y=v=>211-190*v/max;
+ const x=i=>53+(w-72)*horizontal.pos(i),y=v=>211-190*vertical.pos(v);
  const color=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k);
  ctx.font='12px system-ui';ctx.fillStyle=color('muted');
- for(let j=0;j<=4;j++){
-  const v=max*j/4;ctx.fillText(v.toFixed(max>50?0:1),1,y(v)+4);
+ ctx.textAlign='right';
+ for(const v of vertical.ticks){
+  ctx.fillText(axes44.label(v),46,y(v)+4,45);
   ctx.fillRect(50,y(v),w-62,.45)
  }
- for(const i of [first,32,64,96,128])ctx.fillText(i,x(i)-7,232);
+ ctx.textAlign='center';
+ for(const i of horizontal.ticks)ctx.fillText(i,x(i),232);
  ctx.fillRect(x(Math.max(first,idx)),14,1,198);
  $('legend').innerHTML=shown.map((c,j)=>{
   const a=series[j];ctx.strokeStyle=color(({ceal:'c',mrope:'b',level:'a',fresh:'ink'})[c]);
@@ -51,8 +56,8 @@ function draw(){
  $('detail').innerHTML=shown.map((c,j)=>'<strong class="'+c+'">'+names[c]+'</strong> '+series[j][idx].toFixed(count?0:2)+(count?'':m==='total'?' ms':' µs')).join(' · ')+
  (idx===0?' (startup)':'')+(+$('seed').value?' · Sum '+(rows[0].initial_sum+idx*99999).toLocaleString('en-US'):'');
  $('peak').onclick=()=>{const a=group('mrope','bodies')[0];$('metric').value='bodies';$('edit').value=a.indexOf(Math.max(...a.slice(1)));draw()};
- chart.onclick=e=>{$('edit').value=Math.round(first+(e.offsetX-53)*(128-first)/(w-72));draw()}
+ chart.onclick=e=>{$('edit').value=horizontal.nearest((e.offsetX-53)/(w-72));draw()}
 }
-document.querySelectorAll('input,select').forEach(el=>el.oninput=draw);
+document.querySelectorAll('#run,#size,#seed,#metric,#edit').forEach(el=>el.oninput=draw);
 window.onresize=draw;matchMedia('(prefers-color-scheme:dark)').onchange=draw;
 Promise.all(['runs','paired-first'].map(async k=>{data[k]=await (await fetch(k+'.json')).json()})).then(draw).catch(()=>{$('detail').textContent='Could not load the measurements. Please use the raw data links below.'});

@@ -1,0 +1,99 @@
+{
+  "rust": "c2b500ef8e197457df5cf86d7679a83fc8b7b1db",
+  "ceal": "cc67ef1ad336649b2362c39faaccdd08ba59d728",
+  "sha256": {
+    "../adapton-rs/target/release/filter44": "8027b2a8ead6f648b34dff10cf2c9dba07dc942c033f009955da9818633f66c0",
+    "../ceal/chunks-sum/run": "ea7021d1a44268274a3033bfb7b77060268e7f54bbce794d0396072ec2f82879",
+    "../ceal/chunks-filter/run": "456fc893e9a5540beb42c7cf1c9e131444544293b8411f9ff3fb0df79dd72b62"
+  },
+  "runs": [
+    {
+      "driver": "modes",
+      "passName": "modes",
+      "sessions": 312,
+      "cpu": 2,
+      "firstSampleUnix": 1798683256.1330686,
+      "lastSampleUnix": 1798683324.6956155,
+      "peakChildKiB": 124544,
+      "minimumAvailableMiB": 13589,
+      "minimumFreeSwapMiB": 2677
+    },
+    {
+      "driver": "symbols",
+      "passName": "symbols",
+      "sessions": 240,
+      "cpu": 2,
+      "firstSampleUnix": 1798683324.9755852,
+      "lastSampleUnix": 1798683496.6006074,
+      "peakChildKiB": 770308,
+      "minimumAvailableMiB": 12956,
+      "minimumFreeSwapMiB": 2677
+    },
+    {
+      "driver": "sweep",
+      "passName": "sweep",
+      "sessions": 60,
+      "cpu": 2,
+      "firstSampleUnix": 1798683496.9154658,
+      "lastSampleUnix": 1798683536.983563,
+      "peakChildKiB": 109144,
+      "minimumAvailableMiB": 13576,
+      "minimumFreeSwapMiB": 2681
+    },
+    {
+      "driver": "scale",
+      "passName": "scale",
+      "sessions": 96,
+      "cpu": 2,
+      "firstSampleUnix": 1798683537.2590046,
+      "lastSampleUnix": 1798683585.6737692,
+      "peakChildKiB": 124328,
+      "minimumAvailableMiB": 13579,
+      "minimumFreeSwapMiB": 2687
+    },
+    {
+      "driver": "region",
+      "passName": "region",
+      "sessions": 312,
+      "cpu": 2,
+      "firstSampleUnix": 1798683585.950095,
+      "lastSampleUnix": 1798683661.3096733,
+      "peakChildKiB": 128996,
+      "minimumAvailableMiB": 13620,
+      "minimumFreeSwapMiB": 2687
+    },
+    {
+      "driver": "thread44",
+      "passName": "thread44",
+      "sessions": 75,
+      "cpu": 3,
+      "firstSampleUnix": 1798683661.5848253,
+      "lastSampleUnix": 1798683674.940751,
+      "peakChildKiB": 232740,
+      "minimumAvailableMiB": 13543,
+      "minimumFreeSwapMiB": 2687
+    },
+    {
+      "driver": "sweep",
+      "passName": "width2",
+      "sessions": 60,
+      "cpu": 2,
+      "firstSampleUnix": 1798683685.9404554,
+      "lastSampleUnix": 1798683726.5293825,
+      "peakChildKiB": 109192,
+      "minimumAvailableMiB": 13561,
+      "minimumFreeSwapMiB": 2687
+    },
+    {
+      "driver": "sweep",
+      "passName": "width3",
+      "sessions": 60,
+      "cpu": 2,
+      "firstSampleUnix": 1798683726.8046353,
+      "lastSampleUnix": 1798683767.6405005,
+      "peakChildKiB": 109276,
+      "minimumAvailableMiB": 13623,
+      "minimumFreeSwapMiB": 2687
+    }
+  ]
+}
