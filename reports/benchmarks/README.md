@@ -6,18 +6,18 @@
 
 Install Python 3.10 or newer. Use an idle machine on steady power. The Rust crate includes the replay command and native drivers. Install the whole crate so that the runner can find its siblings.
 
-    cargo install adapton-bench --locked --version '=0.1.0'
+    cargo install adapton-bench --locked --version '=0.1.1'
     adapton-bench-replay-rust --list
     adapton-bench-replay-rust --case mergesort-tree-10 --size 100000 --output prefix.jsonl --note "record compiler, profile, revision, machine load and power"
     adapton-bench-replay-rust --output rust.jsonl --note "record compiler, profile, revision, machine load and power"
 
-The [published Rust source](https://github.com/Adapton/adapton-rs/tree/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/dashboard) uses the [core crate](https://crates.io/crates/adapton-rs/0.4.1) from that revision. The earlier Git tag v0.4.1 lacks its byte-block support.
+The [published Rust source](https://github.com/Adapton/adapton-rs/tree/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/dashboard) uses the [core crate](https://crates.io/crates/adapton-rs/0.4.1) from revision bb9e14c. The earlier Git tag v0.4.1 lacks its byte-block support.
 
-The [OCaml candidate](https://github.com/Adapton/adapton-ml/tree/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/dashboard) is available from GitHub. Use a dedicated OCaml 5.4 switch with the dependencies from both opam files. The candidate has no opam release.
+The [OCaml candidate](https://github.com/Adapton/adapton-ml/tree/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/dashboard) is available from GitHub. Use a dedicated OCaml 5.4 switch with the dependencies from both opam files. The candidate has no opam release.
 
     git clone --branch bench/release-inventory https://github.com/Adapton/adapton-ml.git
     cd adapton-ml
-    git checkout --detach 99833164dc3215c35dba70bb7b08711f6ab315fd
+    git checkout --detach a447fb8ca2fe5e0bad93d71ef79e04baaa66e575
     opam install . --deps-only
     eval "$(opam env)"
     dune build --profile release @install
@@ -41,3 +41,29 @@ From the reports root run
     python3 tools/make_report_site.py _site
 
 Commit the catalog, generated guide and both queue files together. The queue can contain separate implementation and replay tasks for the same port. Pages checks both generators.
+
+## Reproduce the Report 45 width experiment
+
+[Open the width comparison](https://adapton.github.io/adapton-reports/benchmarks/#sweep).
+Use Python 3.10 or newer. For Rust, install the complete crate as above. For OCaml,
+use the candidate checkout and build above. From that checkout run
+
+    dune exec --profile release adapton-bench-mergesort-ocaml -- --sweep --size 10000 --demand first >ocaml-raw.jsonl 2>ocaml-summary.jsonl
+    adapton-bench-mergesort-rust --sweep --size 10000 --demand first >rust-raw.jsonl 2>rust-summary.jsonl
+
+After installing the OCaml package you can call its runner directly. Omit
+both selectors for the full sweep. Allow hours for the larger cases. Use new
+filenames and save the machine, revision, power and compiler settings. Check
+the exit code before importing both summary files together. They stay in the browser.
+The dashboard shows the reference measurements and the imported results side by side.
+Importing leaves grades and the queue unchanged.
+
+Both ports compare the same correction schedule against Fresh at each K.
+Rust also tests Mrope. Rust full demand requests the last rank, while OCaml
+uses a dedicated full sorter. The full-demand Rust study in the frozen
+register remains a distinct contract. The sweep covers timing and answer
+checks. Instrumented counts and the arrivals workload have separate drivers.
+
+The sweep field is independent of the original refresh recipes. Run
+`python3 tools/benchmark_widths.py` to regenerate the Rust reference from
+the three-width measurements in Report 45.

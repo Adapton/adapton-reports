@@ -11,7 +11,7 @@
     "ocaml": {
       "grade": "Audit",
       "crossing": "Retired · copy",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
       "entry": "listtree list",
       "sourceStatus": "v7",
       "package": "Candidate"
@@ -19,12 +19,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/listtree.rs",
       "entry": "listtree list",
       "sourceStatus": "Merged",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 1,
     "inputs": null
@@ -41,7 +41,7 @@
     "ocaml": {
       "grade": "Audit",
       "crossing": "Retired · copy",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
       "entry": "listtree tree",
       "sourceStatus": "v7",
       "package": "Candidate"
@@ -49,12 +49,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/listtree.rs",
       "entry": "listtree tree",
       "sourceStatus": "Merged",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 2,
     "inputs": null
@@ -71,7 +71,7 @@
     "ocaml": {
       "grade": "Well polished",
       "crossing": "1 / 2 · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/polished/reversal.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/polished/reversal.ml",
       "entry": "reversal",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -108,7 +108,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "15 · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
       "entry": "listtree sort-list",
       "sourceStatus": "v7",
       "package": "Candidate"
@@ -116,12 +116,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/listtree.rs",
       "entry": "listtree sort-list",
       "sourceStatus": "Merged",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 4,
     "inputs": null
@@ -138,18 +138,19 @@
     "ocaml": {
       "grade": "Polished",
       "crossing": "1 · 100K K10",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/demand/sorts.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/demand/sorts.ml",
       "entry": "demand · first",
       "sourceStatus": "Study",
       "package": "Candidate",
       "replay": [
         100000
-      ]
+      ],
+      "sweep": "first"
     },
     "rust": {
       "grade": "Polished",
       "crossing": "100K · K10 · 8",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/mergesort45/main.rs",
       "entry": "mergesort45 · first",
       "sourceStatus": "Study",
       "study": "027#first",
@@ -157,8 +158,9 @@
       "replay": [
         100000
       ],
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489",
+      "sweep": "first"
     },
     "origin": 5,
     "inputs": null,
@@ -176,18 +178,19 @@
     "ocaml": {
       "grade": "Polished",
       "crossing": "4 · 100K K9",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/demand/sorts.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/demand/sorts.ml",
       "entry": "demand · 10",
       "sourceStatus": "Study",
       "package": "Candidate",
       "replay": [
         100000
-      ]
+      ],
+      "sweep": "10"
     },
     "rust": {
       "grade": "Polished",
       "crossing": "100K · K9 · 19",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/mergesort45/main.rs",
       "entry": "mergesort45 · 10",
       "sourceStatus": "Study",
       "study": "027#filter",
@@ -195,8 +198,9 @@
       "replay": [
         100000
       ],
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489",
+      "sweep": "10"
     },
     "origin": 6,
     "inputs": null,
@@ -214,24 +218,26 @@
     "ocaml": {
       "grade": "Polished",
       "crossing": "4 · 100K K9",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/demand/sorts.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/demand/sorts.ml",
       "entry": "demand · 25",
       "sourceStatus": "Study",
       "package": "Candidate",
       "replay": [
         100000
-      ]
+      ],
+      "sweep": "25"
     },
     "rust": {
       "grade": "Constraint",
       "crossing": "100K · K9 · 57",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/mergesort45/main.rs",
       "entry": "mergesort45 · 25",
       "sourceStatus": "Study",
       "study": "027#filter",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489",
+      "sweep": "25"
     },
     "origin": 7,
     "inputs": null,
@@ -249,24 +255,26 @@
     "ocaml": {
       "grade": "Polished",
       "crossing": "5 · 100K K9",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/demand/sorts.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/demand/sorts.ml",
       "entry": "demand · 50",
       "sourceStatus": "Study",
       "package": "Candidate",
       "replay": [
         100000
-      ]
+      ],
+      "sweep": "50"
     },
     "rust": {
       "grade": "Constraint",
       "crossing": "100K · K9 · —",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/mergesort45/main.rs",
       "entry": "mergesort45 · 50",
       "sourceStatus": "Study",
       "study": "027#filter",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489",
+      "sweep": "50"
     },
     "origin": 8,
     "inputs": null,
@@ -284,13 +292,14 @@
     "ocaml": {
       "grade": "Polished",
       "crossing": "4 · 100K K9",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/demand/sorts.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/demand/sorts.ml",
       "entry": "demand · 100",
       "sourceStatus": "Study",
       "package": "Candidate",
       "replay": [
         100000
-      ]
+      ],
+      "sweep": "100"
     },
     "rust": {
       "grade": "Evidence",
@@ -350,7 +359,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "1 · sampled",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/main.ml",
       "entry": "sort",
       "sourceStatus": "Port",
       "package": "Candidate"
@@ -378,7 +387,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "13 · full removal",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
       "entry": "listtree sort-list",
       "sourceStatus": "Port",
       "package": "Candidate"
@@ -386,12 +395,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/listtree.rs",
       "entry": "listtree sort-list",
       "sourceStatus": "Merged",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 12,
     "inputs": null
@@ -436,7 +445,7 @@
     "ocaml": {
       "grade": "Constraint",
       "crossing": "41 · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
       "entry": "typecheck",
       "sourceStatus": "v7",
       "package": "Candidate"
@@ -444,12 +453,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
       "entry": "typecheck",
       "sourceStatus": "Merged",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 14,
     "inputs": null
@@ -466,7 +475,7 @@
     "ocaml": {
       "grade": "Constraint",
       "crossing": "None by 5",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
       "entry": "typecheck",
       "sourceStatus": "v7",
       "package": "Candidate"
@@ -474,12 +483,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
       "entry": "typecheck",
       "sourceStatus": "Merged",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 15,
     "inputs": null
@@ -496,7 +505,7 @@
     "ocaml": {
       "grade": "Constraint",
       "crossing": "None by 5",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
       "entry": "typecheck",
       "sourceStatus": "v7",
       "package": "Candidate"
@@ -504,12 +513,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
       "entry": "typecheck",
       "sourceStatus": "Merged",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 16,
     "inputs": null
@@ -526,7 +535,7 @@
     "ocaml": {
       "grade": "Polished",
       "crossing": "3 / 1 / 1 · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/polished/single.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/polished/single.ml",
       "entry": "single",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -539,7 +548,7 @@
     "rust": {
       "grade": "Evidence",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/scope.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/scope.rs",
       "entry": "scope",
       "sourceStatus": "Study",
       "study": "027#scope-general1",
@@ -548,8 +557,8 @@
         10000,
         50000
       ],
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 17,
     "inputs": null,
@@ -570,7 +579,7 @@
     "ocaml": {
       "grade": "Polished",
       "crossing": "1 / 1 / 1 · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/polished/single.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/polished/single.ml",
       "entry": "single",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -583,7 +592,7 @@
     "rust": {
       "grade": "Evidence",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/scope.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/scope.rs",
       "entry": "scope",
       "sourceStatus": "Study",
       "study": "027#scope-bespoke1",
@@ -592,8 +601,8 @@
         10000,
         50000
       ],
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 18,
     "inputs": null,
@@ -614,7 +623,7 @@
     "ocaml": {
       "grade": "Polished",
       "crossing": "2 / 2 / 2 · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/polished/scope.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/polished/scope.ml",
       "entry": "scope",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -627,7 +636,7 @@
     "rust": {
       "grade": "Evidence",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/scope.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/scope.rs",
       "entry": "scope",
       "sourceStatus": "Study",
       "study": "027#scope-general8",
@@ -636,8 +645,8 @@
         10000,
         50000
       ],
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 19,
     "inputs": null,
@@ -658,7 +667,7 @@
     "ocaml": {
       "grade": "Polished",
       "crossing": "2 / 2 / 1 · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/polished/scope.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/polished/scope.ml",
       "entry": "scope",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -671,7 +680,7 @@
     "rust": {
       "grade": "Evidence",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/scope.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/scope.rs",
       "entry": "scope",
       "sourceStatus": "Study",
       "study": "027#scope-bespoke8",
@@ -680,8 +689,8 @@
         10000,
         50000
       ],
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 20,
     "inputs": null,
@@ -702,7 +711,7 @@
     "ocaml": {
       "grade": "Audit",
       "crossing": "None by 10",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
       "entry": "typecheck",
       "sourceStatus": "v7",
       "package": "Candidate"
@@ -710,12 +719,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
       "entry": "typecheck",
       "sourceStatus": "Merged",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 21,
     "inputs": null
@@ -732,7 +741,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "24 · shallow",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
       "entry": "typecheck",
       "sourceStatus": "v7",
       "package": "Candidate"
@@ -740,12 +749,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
       "entry": "typecheck",
       "sourceStatus": "Merged",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 22,
     "inputs": null
@@ -762,7 +771,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "3 · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
       "entry": "typecheck",
       "sourceStatus": "Study",
       "package": "Candidate"
@@ -770,12 +779,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
       "entry": "typecheck",
       "sourceStatus": "Study",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": 23,
     "inputs": null
@@ -1387,7 +1396,7 @@
     "ocaml": {
       "grade": "Well polished",
       "crossing": "1 · 1M · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/blocks/quad.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/blocks/quad.ml",
       "entry": "quad",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -1424,7 +1433,7 @@
     "ocaml": {
       "grade": "Well polished",
       "crossing": "0 · 1M · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/blocks/quad.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/blocks/quad.ml",
       "entry": "quad",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -1629,7 +1638,7 @@
     "ocaml": {
       "grade": "Well polished",
       "crossing": "1 / 1 · pivots",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/quickhull/hull.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/quickhull/hull.ml",
       "entry": "hull",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -1661,7 +1670,7 @@
     "ocaml": {
       "grade": "Well polished",
       "crossing": "1 / 1 · pivots",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/quickhull/hull.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/quickhull/hull.ml",
       "entry": "hull",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -1693,7 +1702,7 @@
     "ocaml": {
       "grade": "Constraint",
       "crossing": "— / 15 · pivots",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/quickhull/hull.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/quickhull/hull.ml",
       "entry": "hull",
       "sourceStatus": "Study",
       "package": "Candidate"
@@ -1833,7 +1842,7 @@
     "ocaml": {
       "grade": "Well polished",
       "crossing": "1 · 512 · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/blocks/matrix.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/blocks/matrix.ml",
       "entry": "matrix",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -1866,7 +1875,7 @@
     "ocaml": {
       "grade": "Well polished",
       "crossing": "1 · 512 · sustained",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/blocks/matrix.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/blocks/matrix.ml",
       "entry": "matrix",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -1927,7 +1936,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "1 native · 2 Chrome",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/datalog/reach.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/datalog/reach.ml",
       "entry": "reach · share",
       "sourceStatus": "Merged",
       "package": "Candidate",
@@ -1959,7 +1968,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "1 native · 2 Chrome",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/datalog/reach.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/datalog/reach.ml",
       "entry": "reach · swap",
       "sourceStatus": "Merged",
       "package": "Candidate",
@@ -1991,7 +2000,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "1 native · 3 Chrome",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/datalog/reach.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/datalog/reach.ml",
       "entry": "reach · hidden",
       "sourceStatus": "Merged",
       "package": "Candidate",
@@ -2023,7 +2032,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "1 native · 4 Chrome",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/datalog/reach.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/datalog/reach.ml",
       "entry": "reach · switch",
       "sourceStatus": "Merged",
       "package": "Candidate",
@@ -2055,7 +2064,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "0 native · 0 Chrome",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/forest/forest.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/forest/forest.ml",
       "entry": "forest · sites",
       "sourceStatus": "Merged",
       "package": "Candidate",
@@ -2089,7 +2098,7 @@
     "ocaml": {
       "grade": "Evidence",
       "crossing": "1 native · 5 Chrome",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/forest/forest.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/forest/forest.ml",
       "entry": "forest · tree",
       "sourceStatus": "Merged",
       "package": "Candidate",
@@ -2123,7 +2132,7 @@
     "ocaml": {
       "grade": "Well polished",
       "crossing": "1 native · 5 Chrome",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/forest/forest.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/forest/forest.ml",
       "entry": "forest · indexed",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -2162,7 +2171,7 @@
     "ocaml": {
       "grade": "Well polished",
       "crossing": "0 / 1 native · 7 / 4 Chrome",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/forest/forest.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/forest/forest.ml",
       "entry": "forest · compact",
       "sourceStatus": "Study",
       "package": "Candidate",
@@ -2278,18 +2287,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2306,18 +2315,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2334,18 +2343,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2362,18 +2371,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2390,18 +2399,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2418,18 +2427,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2446,18 +2455,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2474,18 +2483,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2502,18 +2511,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2530,18 +2539,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2558,18 +2567,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2586,18 +2595,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2614,18 +2623,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2642,18 +2651,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2670,18 +2679,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2698,18 +2707,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2726,18 +2735,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2754,18 +2763,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2782,18 +2791,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2810,18 +2819,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2838,18 +2847,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
       "entry": "anderson-suite",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
       "entry": "anderson_suite",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
@@ -2866,18 +2875,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/main.ml",
       "entry": "anderson",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson.rs",
       "entry": "anderson",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null
@@ -2894,18 +2903,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/main.ml",
       "entry": "anderson",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson.rs",
       "entry": "anderson",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null
@@ -2922,18 +2931,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/comb/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/comb/main.ml",
       "entry": "anderson-comb",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_comb.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_comb.rs",
       "entry": "anderson_comb",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null
@@ -2950,18 +2959,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/trees/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/trees/main.ml",
       "entry": "anderson-trees",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_trees.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_trees.rs",
       "entry": "anderson_trees",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null
@@ -2978,18 +2987,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/forest/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/forest/main.ml",
       "entry": "anderson-forest",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_forest.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_forest.rs",
       "entry": "anderson_forest",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null
@@ -3013,11 +3022,11 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_roots.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_roots.rs",
       "entry": "anderson_roots",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null
@@ -3034,18 +3043,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/blocks/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/blocks/main.ml",
       "entry": "anderson-blocks",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_blocks.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_blocks.rs",
       "entry": "anderson_blocks",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null
@@ -3062,18 +3071,18 @@
     "ocaml": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/blocks/main.ml",
+      "url": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/blocks/main.ml",
       "entry": "anderson-blocks",
       "package": "Candidate"
     },
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_blocks.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_blocks.rs",
       "entry": "anderson_blocks",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null
@@ -3123,11 +3132,11 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mrope44.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/mrope44.rs",
       "entry": "mrope44",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null
@@ -3151,11 +3160,11 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/filter44.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/filter44.rs",
       "entry": "filter44",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null
@@ -3179,11 +3188,12 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/mergesort45/main.rs",
       "entry": "mergesort45",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489",
+      "sweep": "all"
     },
     "origin": null,
     "inputs": null
@@ -3207,11 +3217,11 @@
     "rust": {
       "grade": "Unassessed",
       "crossing": "",
-      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/sort45.rs",
+      "url": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/sort45.rs",
       "entry": "sort45",
       "package": "Released",
-      "release": "https://crates.io/crates/adapton-bench/0.1.0",
-      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+      "release": "https://crates.io/crates/adapton-bench/0.1.1",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52991495489"
     },
     "origin": null,
     "inputs": null

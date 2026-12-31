@@ -29,7 +29,9 @@ def build():
                 assert p['release'] and p['check'] and p['entry'],key
             if p.get('replay'):
                 assert p['entry'] and all(isinstance(n,int) and n>0 for n in p['replay']),key
-            else:
+            if p.get('sweep'):
+                assert p['entry'] and p['sweep'] in ('first','10','25','50','100','all'),key
+            elif not p.get('replay'):
                 queue.append(dict(id=key+'-'+port+'-replay',benchmark=row['name'],role=row['role'],port=name,
                                   action='Define replay or document exclusion',source=p['url'],entry=p['entry'],
                                   link='https://adapton.github.io/adapton-reports/benchmarks/#'+key))

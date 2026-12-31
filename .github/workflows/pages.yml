@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 tools/update_benchmarks.py --check
       - run: python3 tools/benchmark_queue.py --check
+      - run: python3 tools/benchmark_widths.py --check
       - name: Check the report index and build the static site
         run: python3 tools/make_report_site.py _site
       - name: Render and verify the List of Figures

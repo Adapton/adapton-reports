@@ -12,9 +12,10 @@ function column(row,port){
   const source=data.url?'<a href="'+esc(data.url)+'">'+ports[port]+' '+(data.component?'component':data.url.endsWith('.patch')?'patch':data.url.endsWith('.zip')?'source ZIP':'source')+' ↗</a>':'<span class="problem">Missing · queued</span>'
   const entry=data.entry?(port==='ocaml'?'adapton-bench-':'')+data.entry:''
   const status=data.url?'<small>'+esc(data.package)+(entry?' · '+esc(entry):'')+'</small>':''
-  const replay=data.replay?'<small>Replay · '+data.replay.join(', ')+'</small>':'<small>No matched replay</small>'
+  const replay=data.replay?'<small>Replay · '+data.replay.join(', ')+'</small>':data.sweep?'':'<small>No matched replay</small>'
+  const sweep=data.sweep?'<a href="#sweep" data-demand="'+esc(data.sweep)+'">Report 45 sweep ↗</a>':''
   const release=data.release?'<a href="'+esc(data.release)+'">crate ↗</a>':''
-  return '<div class="port"><b class="mobile">'+ports[port]+'</b><strong class="'+tone+'">'+esc(grade)+'</strong>'+source+status+release+replay+'</div>'
+  return '<div class="port"><b class="mobile">'+ports[port]+'</b><strong class="'+tone+'">'+esc(grade)+'</strong>'+source+status+release+sweep+replay+'</div>'
 }
 function card(row){
   const context=[row.contract,row.finding,row.limit].map(x=>'<p>'+esc(x)+'</p>').join('')
@@ -46,7 +47,7 @@ function start(rows){
   [rows.length,'Benchmarks',''],[rows.filter(r=>r.role==='Whole benchmark').length,'Whole benchmarks','role=Whole+benchmark'],
   [pairs.filter(t=>t.package==='Missing').length,'Missing ports','work=Missing'],
   [pairs.filter(t=>t.package==='Source only').length,'Source only','work=Source+only'],
-  [pairs.filter(t=>t.replay).length,'Replay recipes','replay=Recipe'],[pairs.filter(t=>t.package==='Released').length,'Released entries','work=Released'],[pairs.filter(t=>t.package==='Candidate').length,'Candidates','work=Local']]
+  [pairs.filter(t=>t.replay||t.sweep).length,'Replay recipes','replay=Recipe'],[pairs.filter(t=>t.package==='Released').length,'Released entries','work=Released'],[pairs.filter(t=>t.package==='Candidate').length,'Candidates','work=Local']]
  $('summary').innerHTML=summary.map(([n,name,query])=>'<a href="?'+query+'#inventory"><strong>'+n+'</strong>'+name+'</a>').join('')
  function render(update=false){
   const filters=Object.fromEntries(new FormData(form))
@@ -54,7 +55,7 @@ function start(rows){
    if(filters.q&&!([r.family,r.name,r.contract,r.finding,r.limit,r.ocaml.entry,r.rust.entry].join(' ').toLowerCase().includes(filters.q.toLowerCase().trim())))return false
    if(['family','role'].some(k=>filters[k]&&filters[k]!==r[k]))return false
    if(Object.keys(ports).some(k=>filters[k]&&filters[k]!==r[k].grade))return false
-   return Object.entries(ports).some(([k,name])=>(!filters.port||filters.port===name)&&(!filters.replay||Boolean(r[k].replay)===(filters.replay==="Recipe"))&&(!filters.work||r[k].package===filters.work))
+   return Object.entries(ports).some(([k,name])=>(!filters.port||filters.port===name)&&(!filters.replay||Boolean(r[k].replay||r[k].sweep)===(filters.replay==="Recipe"))&&(!filters.work||r[k].package===filters.work))
   })
   $('result').textContent=shown.length+' of '+rows.length+' benchmarks · '+shown.filter(r=>r.role==='Whole benchmark').length+' whole'
   $('list').innerHTML=shown.map(card).join('')||'<p>No matching rows. Reset the filters to see all benchmarks.</p>'

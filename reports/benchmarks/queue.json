@@ -125,7 +125,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#bst-filter"
   },
@@ -135,7 +135,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#bst-filter"
   },
@@ -145,7 +145,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#bst-filter"
   },
@@ -155,7 +155,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/blocks/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/blocks/main.ml",
     "entry": "anderson-blocks",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#batched-publication"
   },
@@ -165,7 +165,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/blocks/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/blocks/main.ml",
     "entry": "anderson-blocks",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#batched-publication"
   },
@@ -175,7 +175,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_blocks.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_blocks.rs",
     "entry": "anderson_blocks",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#batched-publication"
   },
@@ -185,7 +185,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#bipartite-window"
   },
@@ -195,7 +195,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#bipartite-window"
   },
@@ -205,7 +205,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#bipartite-window"
   },
@@ -215,7 +215,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/blocks/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/blocks/main.ml",
     "entry": "anderson-blocks",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#blocked-observations"
   },
@@ -225,7 +225,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/blocks/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/blocks/main.ml",
     "entry": "anderson-blocks",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#blocked-observations"
   },
@@ -235,7 +235,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_blocks.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_blocks.rs",
     "entry": "anderson_blocks",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#blocked-observations"
   },
@@ -245,7 +245,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/forest/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/forest/main.ml",
     "entry": "anderson-forest",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#changing-forest-links"
   },
@@ -255,7 +255,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/forest/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/forest/main.ml",
     "entry": "anderson-forest",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#changing-forest-links"
   },
@@ -265,7 +265,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_forest.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_forest.rs",
     "entry": "anderson_forest",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#changing-forest-links"
   },
@@ -275,7 +275,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#clustered-rc"
   },
@@ -285,7 +285,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#clustered-rc"
   },
@@ -295,7 +295,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#clustered-rc"
   },
@@ -305,7 +305,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/comb/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/comb/main.ml",
     "entry": "anderson-comb",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#comb-blocks"
   },
@@ -315,7 +315,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/comb/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/comb/main.ml",
     "entry": "anderson-comb",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#comb-blocks"
   },
@@ -325,7 +325,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_comb.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_comb.rs",
     "entry": "anderson_comb",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#comb-blocks"
   },
@@ -355,7 +355,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_roots.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_roots.rs",
     "entry": "anderson_roots",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#component-root-lookup"
   },
@@ -365,7 +365,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#connectivity"
   },
@@ -375,7 +375,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#connectivity"
   },
@@ -385,7 +385,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#connectivity"
   },
@@ -395,7 +395,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#cycle-free-window"
   },
@@ -405,7 +405,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#cycle-free-window"
   },
@@ -415,7 +415,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#cycle-free-window"
   },
@@ -465,7 +465,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/blocks/matrix.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/blocks/matrix.ml",
     "entry": "matrix",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#dense-matrix-multiplication-edit-a"
   },
@@ -495,7 +495,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/blocks/matrix.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/blocks/matrix.ml",
     "entry": "matrix",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#dense-matrix-multiplication-edit-b"
   },
@@ -565,7 +565,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#direct-binding-reads"
   },
@@ -575,7 +575,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#direct-binding-reads"
   },
@@ -585,7 +585,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#direct-binding-reads"
   },
@@ -635,7 +635,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/polished/scope.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/polished/scope.ml",
     "entry": "scope",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#eight-name-scope-bespoke"
   },
@@ -645,7 +645,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/polished/scope.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/polished/scope.ml",
     "entry": "scope",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#eight-name-scope-general"
   },
@@ -655,7 +655,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-cut-link"
   },
@@ -665,7 +665,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-cut-link"
   },
@@ -675,7 +675,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-cut-link"
   },
@@ -685,7 +685,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-roots"
   },
@@ -695,7 +695,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-roots"
   },
@@ -705,7 +705,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-roots"
   },
@@ -715,7 +715,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#general-chunking-and-trie-widths"
   },
@@ -725,7 +725,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#general-chunking-and-trie-widths"
   },
@@ -735,7 +735,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#general-chunking-and-trie-widths"
   },
@@ -745,7 +745,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#global-light"
   },
@@ -755,7 +755,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#global-light"
   },
@@ -765,7 +765,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#global-light"
   },
@@ -775,7 +775,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#greedy-tree"
   },
@@ -785,7 +785,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#greedy-tree"
   },
@@ -795,7 +795,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#greedy-tree"
   },
@@ -885,7 +885,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#lca"
   },
@@ -895,7 +895,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#lca"
   },
@@ -905,7 +905,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#lca"
   },
@@ -915,7 +915,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-contraction"
   },
@@ -925,7 +925,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-contraction"
   },
@@ -935,7 +935,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-contraction"
   },
@@ -945,7 +945,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-splice"
   },
@@ -955,7 +955,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-splice"
   },
@@ -965,7 +965,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-splice"
   },
@@ -975,7 +975,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#local-material"
   },
@@ -985,7 +985,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#local-material"
   },
@@ -995,7 +995,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#local-material"
   },
@@ -1005,7 +1005,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#msf-insertion"
   },
@@ -1015,7 +1015,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#msf-insertion"
   },
@@ -1025,7 +1025,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#msf-insertion"
   },
@@ -1075,7 +1075,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#minimum-cut"
   },
@@ -1085,7 +1085,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#minimum-cut"
   },
@@ -1095,7 +1095,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#minimum-cut"
   },
@@ -1105,7 +1105,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mixed-path"
   },
@@ -1115,7 +1115,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mixed-path"
   },
@@ -1125,7 +1125,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mixed-path"
   },
@@ -1135,7 +1135,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/forest/forest.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/forest/forest.ml",
     "entry": "forest · compact",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-compact-k3"
   },
@@ -1165,7 +1165,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/forest/forest.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/forest/forest.ml",
     "entry": "forest · indexed",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-indexed-k3"
   },
@@ -1195,7 +1195,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/forest/forest.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/forest/forest.ml",
     "entry": "forest · tree",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-stable-tree"
   },
@@ -1245,7 +1245,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/filter44.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/filter44.rs",
     "entry": "filter44",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-filtering"
   },
@@ -1275,7 +1275,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/sort45.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/sort45.rs",
     "entry": "sort45",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-mergesort-arrivals"
   },
@@ -1297,16 +1297,6 @@
     "action": "Find or implement",
     "source": null,
     "entry": null,
-    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-mergesort-corrections"
-  },
-  {
-    "id": "mrope-mergesort-corrections-rust-replay",
-    "benchmark": "Mrope mergesort · corrections",
-    "role": "Whole benchmark",
-    "port": "Rust",
-    "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
-    "entry": "mergesort45",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-mergesort-corrections"
   },
   {
@@ -1335,7 +1325,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mrope44.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/mrope44.rs",
     "entry": "mrope44",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-reduction"
   },
@@ -1345,7 +1335,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#nearest-mark"
   },
@@ -1355,7 +1345,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#nearest-mark"
   },
@@ -1365,7 +1355,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#nearest-mark"
   },
@@ -1375,7 +1365,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/trees/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/trees/main.ml",
     "entry": "anderson-trees",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#ordered-tree-moves"
   },
@@ -1385,7 +1375,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/trees/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/trees/main.ml",
     "entry": "anderson-trees",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#ordered-tree-moves"
   },
@@ -1395,7 +1385,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_trees.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_trees.rs",
     "entry": "anderson_trees",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#ordered-tree-moves"
   },
@@ -1405,7 +1395,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/blocks/quad.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/blocks/quad.ml",
     "entry": "quad",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-construction-clustered"
   },
@@ -1435,7 +1425,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/blocks/quad.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/blocks/quad.ml",
     "entry": "quad",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-construction-uniform"
   },
@@ -1585,7 +1575,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/quickhull/hull.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/quickhull/hull.ml",
     "entry": "hull",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-gaussian"
   },
@@ -1615,7 +1605,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/quickhull/hull.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/quickhull/hull.ml",
     "entry": "hull",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-circle"
   },
@@ -1625,7 +1615,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/quickhull/hull.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/quickhull/hull.ml",
     "entry": "hull",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-circle"
   },
@@ -1655,7 +1645,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/quickhull/hull.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/quickhull/hull.ml",
     "entry": "hull",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-uniform-disk"
   },
@@ -1725,7 +1715,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#random-rc"
   },
@@ -1735,7 +1725,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#random-rc"
   },
@@ -1745,7 +1735,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#random-rc"
   },
@@ -1755,7 +1745,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#randomized-tree"
   },
@@ -1765,7 +1755,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#randomized-tree"
   },
@@ -1775,7 +1765,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#randomized-tree"
   },
@@ -1785,7 +1775,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
     "entry": "listtree sort-list",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#removal-and-prefix-demand"
   },
@@ -1795,7 +1785,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
     "entry": "listtree sort-list",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#removal-and-prefix-demand"
   },
@@ -1805,7 +1795,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/listtree.rs",
     "entry": "listtree sort-list",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#removal-and-prefix-demand"
   },
@@ -1815,7 +1805,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/polished/reversal.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/polished/reversal.ml",
     "entry": "reversal",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#reverse-chunked-list"
   },
@@ -1845,7 +1835,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#scattered-rc"
   },
@@ -1855,7 +1845,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#scattered-rc"
   },
@@ -1865,7 +1855,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#scattered-rc"
   },
@@ -1875,7 +1865,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/polished/single.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/polished/single.ml",
     "entry": "single",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#single-name-scope-bespoke"
   },
@@ -1885,7 +1875,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/polished/single.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/polished/single.ml",
     "entry": "single",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#single-name-scope-general"
   },
@@ -1935,7 +1925,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/main.ml",
     "entry": "anderson",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#spellcheck"
   },
@@ -1945,7 +1935,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/main.ml",
     "entry": "anderson",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#spellcheck"
   },
@@ -1955,7 +1945,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson.rs",
     "entry": "anderson",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#spellcheck"
   },
@@ -2005,7 +1995,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/main.ml",
     "entry": "anderson",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#string-fingerprint"
   },
@@ -2015,7 +2005,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/main.ml",
     "entry": "anderson",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#string-fingerprint"
   },
@@ -2025,7 +2015,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson.rs",
     "entry": "anderson",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#string-fingerprint"
   },
@@ -2035,7 +2025,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/datalog/reach.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/datalog/reach.ml",
     "entry": "reach · hidden",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-hidden"
   },
@@ -2065,7 +2055,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/datalog/reach.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/datalog/reach.ml",
     "entry": "reach · share",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-share"
   },
@@ -2095,7 +2085,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/datalog/reach.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/datalog/reach.ml",
     "entry": "reach · swap",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-swap"
   },
@@ -2125,7 +2115,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/datalog/reach.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/datalog/reach.ml",
     "entry": "reach · switch",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-switch"
   },
@@ -2155,7 +2145,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#two-respecting-cut"
   },
@@ -2165,7 +2155,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/anderson/suite/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/anderson/suite/main.ml",
     "entry": "anderson-suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#two-respecting-cut"
   },
@@ -2175,7 +2165,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/anderson_suite.rs",
     "entry": "anderson_suite",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#two-respecting-cut"
   },
@@ -2265,7 +2255,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/demand/sorts.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/demand/sorts.ml",
     "entry": "demand · 10",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-10"
   },
@@ -2275,18 +2265,8 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/demand/sorts.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/demand/sorts.ml",
     "entry": "demand · 25",
-    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-25"
-  },
-  {
-    "id": "mergesort-tree-25-rust-replay",
-    "benchmark": "mergeSort-tree · 25%",
-    "role": "Whole benchmark",
-    "port": "Rust",
-    "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
-    "entry": "mergesort45 · 25",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-25"
   },
   {
@@ -2295,18 +2275,8 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/demand/sorts.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/demand/sorts.ml",
     "entry": "demand · 50",
-    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-50"
-  },
-  {
-    "id": "mergesort-tree-50-rust-replay",
-    "benchmark": "mergeSort-tree · 50%",
-    "role": "Whole benchmark",
-    "port": "Rust",
-    "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
-    "entry": "mergesort45 · 50",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-50"
   },
   {
@@ -2315,7 +2285,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/demand/sorts.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/demand/sorts.ml",
     "entry": "demand · first",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-first-chunk"
   },
@@ -2325,7 +2295,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/report030/demand/sorts.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/report030/demand/sorts.ml",
     "entry": "demand · 100",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-full-demand-100"
   },
@@ -2355,7 +2325,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
     "entry": "listtree sort-list",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-list"
   },
@@ -2365,7 +2335,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
     "entry": "listtree sort-list",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-list"
   },
@@ -2375,7 +2345,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/listtree.rs",
     "entry": "listtree sort-list",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-list"
   },
@@ -2425,7 +2395,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck"
   },
@@ -2435,7 +2405,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck"
   },
@@ -2445,7 +2415,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck"
   },
@@ -2455,7 +2425,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-scope"
   },
@@ -2465,7 +2435,7 @@
     "role": "Whole benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-scope"
   },
@@ -2475,7 +2445,7 @@
     "role": "Whole benchmark",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-scope"
   },
@@ -2525,7 +2495,7 @@
     "role": "Retired benchmark",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/main.ml",
     "entry": "sort",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#array-block-sort"
   },
@@ -2535,7 +2505,7 @@
     "role": "Retired benchmark",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/main.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench/main.ml",
     "entry": "sort",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#array-block-sort"
   },
@@ -3045,7 +3015,7 @@
     "role": "Component",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/tools/forest/forest.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/tools/forest/forest.ml",
     "entry": "forest · sites",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-named-sites"
   },
@@ -3355,7 +3325,7 @@
     "role": "Component",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
     "entry": "listtree list",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-list"
   },
@@ -3365,7 +3335,7 @@
     "role": "Component",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
     "entry": "listtree list",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-list"
   },
@@ -3375,7 +3345,7 @@
     "role": "Component",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/listtree.rs",
     "entry": "listtree list",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-list"
   },
@@ -3385,7 +3355,7 @@
     "role": "Component",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
     "entry": "listtree tree",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-tree"
   },
@@ -3395,7 +3365,7 @@
     "role": "Component",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/listtree.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/listtree.ml",
     "entry": "listtree tree",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-tree"
   },
@@ -3405,7 +3375,7 @@
     "role": "Component",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/listtree.rs",
     "entry": "listtree tree",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-tree"
   },
@@ -3415,7 +3385,7 @@
     "role": "Component",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-17"
   },
@@ -3425,7 +3395,7 @@
     "role": "Component",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-17"
   },
@@ -3435,7 +3405,7 @@
     "role": "Component",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-17"
   },
@@ -3445,7 +3415,7 @@
     "role": "Component",
     "port": "OCaml",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-8"
   },
@@ -3455,7 +3425,7 @@
     "role": "Component",
     "port": "OCaml",
     "action": "Release and verify",
-    "source": "https://github.com/Adapton/adapton-ml/blob/99833164dc3215c35dba70bb7b08711f6ab315fd/experiments/typecheck.ml",
+    "source": "https://github.com/Adapton/adapton-ml/blob/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/experiments/typecheck.ml",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-8"
   },
@@ -3465,7 +3435,7 @@
     "role": "Component",
     "port": "Rust",
     "action": "Define replay or document exclusion",
-    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "source": "https://github.com/Adapton/adapton-rs/blob/92f994810ff20333a2150594c2e53091577397ec/adapton-bench/src/bin/typecheck.rs",
     "entry": "typecheck",
     "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-8"
   }

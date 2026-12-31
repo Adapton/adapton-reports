@@ -30,7 +30,12 @@ h3{font-size:17px;line-height:1.35;margin:.15em 0 .3em}article details{grid-colu
 .mobile{display:none}.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:1.5rem 0 .6rem}.bar p{margin-right:auto}
 footer{padding:25px 0 60px}#list:empty{padding:12px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 @media(max-width:690px){article{grid-template-columns:1fr 1fr;gap:10px;padding:14px 10px}article>div:first-child{grid-column:1/-1}.mobile{display:block;color:var(--muted);font-size:13px}.columns{display:none}label:first-child{min-width:100%}label{min-width:42%}nav{gap:10px;font-size:14px}#summary a{min-width:42%;font-size:14px;padding:10px}dl{display:block}dd{margin-bottom:.8em}header{margin:1em 0}}
-code{overflow-wrap:anywhere}</style></head>
+code{overflow-wrap:anywhere}#sweep{margin:1em 0;padding:1em;border:1px solid var(--edge);border-radius:10px;background:var(--sheet)}
+#sweep table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#sweep td,#sweep th{padding:.5em;border-bottom:1px solid var(--edge);white-space:nowrap}
+#sweep :is(td,th):first-child,caption{text-align:left}
+#sweep pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1em;background:var(--tint)}
+#sweep label{min-width:min(205px,100%)}</style></head>
 <body><nav><a href="https://adapton.org/">adapton</a><a href="../">Reports</a><a href="../022/#inventory">Report 22 snapshot</a><a href="?work=Missing#inventory">Work queue</a></nav>
 <main>
 <header><p class="tag">Implementation notes · live register</p>
@@ -49,10 +54,23 @@ code{overflow-wrap:anywhere}</style></head>
 <dt>Unassessed</dt><dd>No grade has been assigned for this port and contract.</dd>
 </dl>
 <p><b>Candidate</b> identifies an entry in preparation for the next release. <b>Source only</b> means code is available but the exact packaged driver is unconfirmed. <b>Missing</b> means we have no verified implementation link for that port. A study, component or patch link can lead to research code outside the main repository.</p>
-<p><b>Released</b> means the driver ships in <a href="https://crates.io/crates/adapton-bench/0.1.0">adapton-bench 0.1.0</a>. Some drivers require separate circuit inputs. OCaml candidates are still in preparation. See the <a href="https://github.com/Adapton/adapton-reports/blob/main/BENCHMARKS.md">benchmark guide</a>.</p></details>
+<p><b>Released</b> means the driver ships in <a href="https://crates.io/crates/adapton-bench/0.1.1">adapton-bench 0.1.1</a>. Some drivers require separate circuit inputs. OCaml candidates are still in preparation. See the <a href="https://github.com/Adapton/adapton-reports/blob/main/BENCHMARKS.md">benchmark guide</a>.</p></details>
 <h2>Reproduce a comparison</h2>
-<p>Filter by language and replay recipe. Rust recipes ship in the crate. OCaml recipes require the <a href="https://github.com/Adapton/adapton-ml/tree/99833164dc3215c35dba70bb7b08711f6ab315fd/bench">public candidate branch</a>. The sizes beside a driver identify the matched cases in its package.  Open the <a href="https://github.com/Adapton/adapton-reports/blob/main/reports/benchmarks/README.md">replay instructions</a> for installation and coverage.</p>
+<p>Filter by language and replay recipe. Rust recipes ship in the crate. OCaml recipes require the <a href="https://github.com/Adapton/adapton-ml/tree/a447fb8ca2fe5e0bad93d71ef79e04baaa66e575/bench">public candidate branch</a>. The sizes beside a driver identify the matched cases in its package.  Open the <a href="https://github.com/Adapton/adapton-reports/blob/main/reports/benchmarks/README.md">replay instructions</a> for installation and coverage.</p>
 <p>Compare when repair pulls ahead of Fresh and whether it keeps that lead. Check the final gain as well. A change in either pattern calls for review before changing a grade.</p>
+<details id="sweep"><summary>Report 45 · Compare mergesort crossovers by size and chunk width</summary>
+<p>How long does a scoreboard need to stay open before repair saves time? Choose the number of runners and how much of the sorted order the board requests. Each row compares a repair strategy with Fresh at the same chunk setting K. A different K can change the length of a partial answer.</p>
+<div class="filters">
+<label>Runners<select id="runners"><option value="10000">10,000</option><option value="50000">50,000</option><option value="100000" selected>100,000</option><option value="500000">500,000</option><option value="1000000">1,000,000</option></select></label>
+<label>Demand<select id="prefix45"><option value="first">First chunk</option><option value="10">10%</option><option value="25">25%</option><option value="50">50%</option><option value="100">Full</option></select></label>
+<label>Import local summary files<input type="file" id="summaries" multiple accept=".jsonl,.json"></label>
+<button id="clear45">Clear files</button></div>
+<div id="status45" role="status"></div>
+<div style="overflow:auto"><table><caption>First and sustained leads in edits · final Fresh time divided by repair time</caption>
+<thead><tr><th>Source</th><th>Driver</th><th>K</th><th>First</th><th>Sustained</th><th>Gain</th></tr></thead><tbody id="crossings45"></tbody></table></div>
+<p>Zero includes setup. A dash means the curve never met that condition. A sustained lead lasts through the final edit. The reference uses the <a href="../045/#width">Rust width sweep</a>. OCaml uses a dedicated full sorter for full demand. Rust requests the final rank. Compare each with its own Fresh baseline.</p>
+<p>Run either command after <a href="https://github.com/Adapton/adapton-reports/blob/main/reports/benchmarks/README.md">installation</a>. Import the summary files above to compare your runs locally in this browser. Omit both selectors to run the entire sweep.</p>
+<pre id="commands45"></pre></details>
 <h2 id="inventory">Benchmark inventory</h2>
 <form class="filters" id="filters">
 <label>Find a benchmark<input type="search" name="q" placeholder="Mergesort, scope, forest…"></label>
@@ -68,4 +86,4 @@ code{overflow-wrap:anywhere}</style></head>
 <div class="columns"><span>Benchmark</span><span>OCaml</span><span>Rust</span></div>
 <section id="list" aria-label="Benchmark list"></section>
 <footer><a href="#inventory">Back to filters</a> · <a href="https://github.com/Adapton/adapton-reports/blob/main/reports/benchmarks/README.md">Maintaining this register</a> · <a href="https://github.com/Adapton/adapton-reports/blob/main/BENCHMARK-QUEUE.md">Full work queue</a></footer>
-</main><script src="dashboard.js"></script></body></html>
+</main><script src="dashboard.js"></script><script src="widths.js"></script></body></html>
