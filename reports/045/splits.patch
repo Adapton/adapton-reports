@@ -1,0 +1,58 @@
+diff --git a/tools/report030/splits45.py b/tools/report030/splits45.py
+new file mode 100644
+index 0000000..3ec1e83
+--- /dev/null
++++ b/tools/report030/splits45.py
+@@ -0,0 +1,18 @@
++"""Run the fixed Report 027 edit stream and rotate each starting position."""
++import json
++import subprocess
++import sys
++
++clients = ['fresh', 'adapton', 'midpoint']
++exe = 'target/release/demand'
++for demand in sys.argv[1:] or ['first', '10']:
++    for seed in range(12345, 12352):
++        for rep in range(-1, 2 * len(clients)):
++            start = (seed + rep) % len(clients)
++            for c in clients[start:] + clients[:start]:
++                mode = 'check' if rep < 0 else 'time'
++                row = json.loads(subprocess.check_output([exe, str(seed), demand, c, mode]))
++                assert len(row) == 129 and row == sorted(row) and row[0] > 0
++                if rep >= 0:
++                    print('DEMAND', json.dumps(['rs', demand, seed, rep, c, row],
++                                               separators=(',', ':')), flush=True)
+diff --git a/tools/report030/src/bin/demand/main.rs b/tools/report030/src/bin/demand/main.rs
+index d6a9b68..5b35953 100644
+--- a/tools/report030/src/bin/demand/main.rs
++++ b/tools/report030/src/bin/demand/main.rs
+@@ -80,9 +80,9 @@ fn input_tree<X: Data>(xs: &[(Symbol, Tree<X>)], balance: bool) -> Tree<X> {
+         return xs[0].1.clone();
+     }
+     let m = if balance { 1.max(n / 3) } else { 1 };
+-    let cut = (m..=n - m)
++    let cut = if balance { (m..=n - m)
+         .max_by_key(|&j| (xs[j].0.level(), if balance { j } else { n - j }))
+-        .unwrap();
++        .unwrap() } else { n / 2 };
+     let symbol = xs[cut].0.clone();
+     cell(
+         symbol.tag("gap"),
+@@ -235,7 +235,7 @@ impl Work {
+                 if let Some((p,x))=e{a[p]=x*n+p as u64;}
+                 *out=black_box(prefix(a,&self.cuts,rank));
+             },|(_,out)|out.clone())},
+-            "adapton"=>self.run(||{
++            "adapton"|"midpoint"=>self.run(||{
+                 let (starts,owner,lo,hi)=self.layout();
+                 let leaves:Vec<_>=starts.iter().enumerate().map(|(j,&a)|{
+                     let b=starts.get(j+1).copied().unwrap_or(n as usize);
+@@ -243,7 +243,7 @@ impl Work {
+                     let element=(Rc::new(self.raw[a..b].iter().map(|x|x.0).collect()),None);
+                     (s.clone(),cell(s.tag("leaf"),Element{symbol:s,element}))
+                 }).collect();
+-                let tree=input_tree(&leaves,true);
++                let tree=input_tree(&leaves,client=="adapton");
+                 ls::make_nil::<Key>();
+                 let root=if rank==1 {thunk(label("sorted"),first::sorted,(tree,(Key::cut(lo),Key::cut(hi))))}
+                     else{thunk(label("sorted"),rank::sorted,(tree,self.k,rank,(lo.0,lo.1)))};

@@ -387,10 +387,10 @@
   {
     "n": 45,
     "wip": true,
-    "title": "Where does a prepend land?",
-    "subtitle": "Incremental mergesort on mropes and level trees",
+    "title": "How much does the split matter?",
+    "subtitle": "Mergesort on level trees and midpoint splits",
     "date": "2026-12-30",
     "kind": "Benchmark study",
-    "blurb": "A new high score arrives. The lowest scores on screen stay put. How much work does mergesort do to discover that nothing changed?"
+    "blurb": "A timekeeper corrects a result far down the standings. To refresh the leaders, should mergesort group runners by named boundaries or split the field down the middle?"
   }
 ]
