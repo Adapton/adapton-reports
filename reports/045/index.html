@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How much does the split matter? · Adapton 045</title>
+<title>When does mergesort pull ahead? · Adapton 045</title>
 <style>
 :root{--bg:#faf7ee;--ink:#202f30;--paper:#fffcf6;--rule:#ccc7b8;--a:#007162;--b:#9c421c;--c:#684ea1;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#172323;--ink:#eeeada;--paper:#202e30;--rule:#536363;--a:#6adbc5;--b:#ffac81;--c:#c6b3ff;color-scheme:dark}}
@@ -15,110 +15,140 @@ td,th{padding:.45em;text-align:right;border-bottom:1px solid var(--rule)}td:firs
 svg{width:100%;display:block}input{accent-color:var(--a)}input[type=range]{width:100%}
 strong{color:var(--b)}span.frac{vertical-align:middle;display:inline-grid;text-align:center;margin:0 .5em}.frac span:first-child{border-bottom:1px solid}
 code,pre{font-size:.88em}pre b{color:var(--c)}
+
+button[aria-pressed=true]{background:var(--a);color:var(--paper)}
+button{margin:0 0 0 .35em}#matrix button{margin:0;min-width:4.7em}
+.controls{display:flex;align-items:center;gap:1em;flex-wrap:wrap;margin-block:1em}
+.legend{font-weight:650;display:flex;flex-wrap:wrap;gap:1em}
+.panel{overflow:auto;margin:.6em 0 1em}
+.panel table{font-size:14px}figure{overflow:visible;min-width:0}
+h2{scroll-margin-top:1em}th{white-space:normal;min-width:3em}
+@media(max-width:580px){body{font-size:16px}figure{padding:10px}td,th{padding:.35em}figure button{font-size:13px}#matrix button{min-width:4em}select{font-size:16px}}
 </style>
 <header><a href="https://adapton.github.io/adapton-reports/">ADAPTON REPORTS</a> / 045 · EXPERIMENTAL DRAFT</header>
-<h1>How much does the split matter?</h1>
+<h1>When does mergesort pull ahead?</h1>
 <a href="https://adapton.org/art/#interleave"><img src="art.webp" alt="Sprays of gold and red crocosmia curve past each other, their buds interleaved." width="1536" height="1024" style="display:block;width:100%;height:auto;border-radius:12px"></a>
-<p><b>Abstract.</b> A race official corrects a finish time. The scoreboard needs just the leaders. A mergesort that filters out slow times can repair a short answer cheaply, but how much of that advantage depends on the way it groups the field? We change the split rule in Rust’s polished level-tree sort. Both rules recover their setup cost at the same point in our trials. Adding runners to a growing log asks more of the tree, and the cost depends on where those runners finish.</p>
+
+<p><b>Abstract.</b> A race official corrects a finish time. Should the scoreboard repair the standings or select the leaders afresh? We give a level tree and an mrope the same bounded Rust mergesort. Both repay their setup quickly when the field is large and the board is short. Asking for more of the field postpones the payoff and can erase it. For the complete standings, a narrow leaf wins in a smaller field and a wider leaf wins as the field grows.</p>
+<nav aria-label="Report sections"><small><a href="#reference">Reference</a> · <a href="#splits">Crossovers</a> · <a href="#full">Speedups</a> · <a href="#width">Choosing K</a> · <a href="#work">Merge work</a> · <a href="#methods">Reproduction</a></small></nav>
 <h2 id="rank">A correction below the leaders</h2>
-<p>Ada leads Bea. Cy trails them both. A timing official corrects Cy’s time, making it faster. If Cy stays behind Bea, the display should stay put. If Cy slips between Ada and Bea, the scoreboard must find Cy and drop Bea.</p>
-<p>Imagine keeping a sorted shortlist for each group of runners, then merging the shortlists in pairs. A correction touches the group containing Cy and can travel up the tree of merges. Splitting the groups evenly keeps those paths short. Splitting at named boundaries lets the program use the same landmarks when the input grows. Which matters when most runners never make a shortlist?</p>
-<p>Start with corrections, where all the runners have slots. Can a simple midpoint split match the level tree? Then let new runners arrive. What does an unchanged display tell us about the work inside the tree?</p>
+<p>Ada leads Bea. Cy trails them both. A timing official discovers that Cy started late and lowers Cy’s elapsed time. If Cy stays behind Bea, the display should stay put. If Cy slips between Ada and Bea, the scoreboard must find Cy and drop Bea.</p>
+
+<p>Imagine sorting each group of runners separately and merging the shortlists in pairs. A correction can reuse the shortlists in other branches. But a fresh selection also gets to ignore most of the field, and starts without building a tree. How many corrections will it take for reuse to pay?</p>
+<p>The race director might want only the leaders on a small screen, a longer list of qualifiers, or a complete record. As the race grows, does an mrope preserve the level tree’s advantage? Should we change how many runners share a leaf?</p>
 <h2 id="implementation">How Cy reaches the board</h2>
 <p>The <a href="https://github.com/Adapton/adapton-rs/blob/24a890015cfadc62c743266915574ac4a3eb86a2/tools/report030/src/bin/demand/main.rs">Rust client</a> keeps each runner in a fixed slot and groups consecutive slots into chunks. A table locates Cy’s chunk directly. The official adds a patch to that leaf. Its original values stay in place. On the next request the leaf reads the patch and the sort can reuse unaffected siblings.</p>
-<p><b>Level</b> splits a range of chunks near its middle, choosing the highest level among eligible named boundaries. <b>Midpoint</b> divides the same range in half by chunk count, as the mrope builder does. Both keep the same leaf names and use the name at each chosen split. Corrections never add leaves. This isolates a choice in building the tree and leaves the mrope editor out of the timed path.</p>
+
+<p><b>Level</b> divides each range of leaves at the highest named boundary in its middle band. <b>Mrope</b> divides it at the midpoint by leaf count and retains the child links, length and depth of each piece. Both use identical chunks and direct handles to patch Cy’s leaf. Corrections preserve the roster, so neither tree needs to split or rebalance on an edit.</p>
 <p>Both trees can reject Cy early. <a href="https://github.com/Adapton/adapton-rs/blob/24a890015cfadc62c743266915574ac4a3eb86a2/tools/report030/src/bin/demand/first.rs">Deferred</a> keeps times below a boundary chosen from the original field. It merges the survivors and tries a looser boundary only if the result is empty. <a href="https://github.com/Adapton/adapton-rs/blob/24a890015cfadc62c743266915574ac4a3eb86a2/tools/report030/src/bin/demand/rank.rs">Filtered</a> needs a longer shortlist. It discards times beyond a conservative bound and pulls merged chunks through the requested rank. If too few survive, it retries without the bound. A correction can move a runner past an old boundary. The boundary itself stays put.</p>
 <aside><b>Try a correction.</b> This toy model displays the leading pair. The preliminary cutoff admits Ada, Bea and anyone faster than Dale. Choose Cy’s corrected position.
 <label><select id="cy"><option>Behind Dale</option><option>Between Bea and Dale</option><option>Between Ada and Bea</option></select></label>
 <p id="demo" aria-live="polite">Cy misses the cutoff. The board reads Ada, Bea.</p>Here the cutoff is fixed for illustration. The measured client chooses bounds from the input and returns whole chunks.</aside>
 <h2 id="setup">Experimental setup · correcting a time</h2>
-<p>We replay the Rust <a href="https://adapton.github.io/adapton-reports/022/">Polished</a> rows for mergeSort-tree, first chunk and 10%. The <a href="https://github.com/Adapton/adapton-rs/blob/24a890015cfadc62c743266915574ac4a3eb86a2/tools/report030/demand.py">reference driver</a> generates 100,000 random keys per seed, breaks ties by slot and replaces 128 distinct slots without undo. Each replacement is followed immediately by a demand at the same root. For seed 12345, slot 32,736 receives 11,970,492 and slot 93,632 receives 2,334,852. Slots start at zero.</p>
-<p>Deferred uses K10 and 115 input chunks. Filtered uses K9 and 213. The first input chunk holds 1,443 entries in both. For that seed the first output chunk contains 1,158 runners. Asking through rank 10,000 returns 10,148 runners initially and 10,147 after the second correction. Each answer ends before the next original separator.</p>
+
+<p>We start from the Rust <a href="https://adapton.github.io/adapton-reports/022/#native-demand">mergeSort-tree benchmark</a>. Each seed generates random keys modulo 137 times the field size, breaking ties by slot. Replace 128 distinct slots without undo. Force the answer once immediately after each edit. At 100,000 keys with seed 12345 the first two replacements put 11,970,492 in slot 32,736 and 2,334,852 in slot 93,632. Slots start at zero.</p>
+<p>Test 10K, 50K, 100K, 500K and 1M runners. Each slot has a stable name with a pseudorandom level. A slot whose whole level reaches K starts a chunk. The target spacing is roughly 2<sup>K</sup> keys, so adding one to K doubles that target. Our fixed settings are K10 for Deferred and K9 for Filtered. At 100K the example has 115 and 213 input chunks respectively. Its first leaf holds 1,443 entries in both trees.</p>
+<p>Ask for the first sorted chunk, or the entire chunk containing rank 10%, 25%, 50% or 100% along with all preceding chunks. For that example the first chunk contains 1,158 runners. The 10% request returns 10,148 initially and 10,147 after the second edit. Full demand runs Filtered through the final rank. Fresh still calls selection at that rank before sorting. This is a different path from the dedicated full sorter in Report 022.</p>
 <p><b>Fresh</b> updates a prepared flat array, copies it, selects the requested rank and sorts the prefix through the same boundary. The trees build their slot index, cutoffs and named tree on the clock. Edit zero includes the initial answer. The clock stops at each result root. It excludes input generation, initial symbols, process launch and the walk to check the answer. Separate checks read every prefix against a stable full ordering.</p>
-<p>On an AC-powered Intel i7-1165G7 we pinned serial processes to CPU 2, powersave governor, performance energy preference. Rust 1.95.0, locked release. The unchanged driver rotates 4 clients over 4 runs per seed. The matched comparison rotates Fresh, Level and Midpoint over 6 runs. For each seed from 12345 through 12351 we take the median cumulative time at each edit, then the median across seeds. Typical repair takes the median of individual elapsed differences within a run first. Background load was uncontrolled.</p>
-<h2 id="reference">Can we reproduce the advantage over Fresh?</h2>
-<p>Yes. In the unchanged driver, Level starts behind Fresh for the first chunk (0.93 versus 0.33 ms). Each typical repair costs 3.04 µs against 109.59 µs. Level takes a lasting lead at edit 4. For the longer prefix it starts at 3.80 versus 0.49 ms and takes the lead at edit 14. Both leads last through edit 128.</p>
-<p><a href="https://adapton.github.io/adapton-reports/027/#first">Report 027</a> recorded sustained Rust crossings at edits 8 and 19. The maintained port includes compact entries and leaf patches. The runs also differ in environment. We reproduce the order of the crossings and the advantage over Fresh. The difference in crossing points cannot establish which change helped.</p>
-<h2 id="splits">Does the level rule buy an earlier lead?</h2>
-<p>No. With the same filtering and output contract, both trees first beat Fresh at edit 4 for the first chunk and edit 14 for the longer prefix. Neither gives up that lead. The table separates setup from a typical repair and from the complete session. Times in the last column include setup and every repair.</p>
-<figure><table><thead><tr><th>Demand</th><th>Client</th><th>Setup ms</th><th>Repair µs</th><th>128 edits ms</th></tr></thead><tbody id="matched"></tbody></table>
-<figcaption>Matched corrections. Total time sums all intervals in each run before taking medians. Multiplying the typical repair by the edit count would miss unusually expensive corrections.</figcaption></figure>
-<p>For the longer prefix the medians finish within 0.06 ms. Level finishes ahead on 2 of 7 seeds. The ordering changes with the seed for the first chunk too. A small difference in setup can matter at the start without moving the crossing by even one edit.</p>
-<figure><section>
-<label>Demand<select id="demand"><option value="first">First chunk · Deferred</option><option value="10">Through 10% · Filtered</option></select></label>
-<label>Show<select id="which"><option value="all">All clients</option><option value="trees">Trees only</option></select></label>
-<label>Seed<select id="seed"><option value="">Median</option><option>12345</option><option>12346</option><option>12347</option><option>12348</option><option>12349</option><option>12350</option><option>12351</option></select></label>
-<label><input type="checkbox" id="rx">Log X</label><label><input type="checkbox" id="ry">Log Y</label></section>
-<p>Elapsed milliseconds · <b>Level —</b> &nbsp; <strong id="freshLabel">Fresh – –</strong> &nbsp; <b style="color:var(--c)">Midpoint ···</b></p>
-<svg id="repairChart" role="img" aria-label="Elapsed time through each correction"></svg>
-<label>Corrections <output id="position"></output><input id="correction" type="range" min="0" max="128" value="4"></label>
-<p id="reading" aria-live="polite"></p>
-<figcaption>Lower is faster. Choose Trees only to magnify the gap. Try seeds 12345 and 12346 for Filtered. The lines can overlap. Edit 0 includes setup. Log X uses edits + 1 and labels completed edits.</figcaption></figure>
-<h2 id="arrivals">A new runner changes the question</h2>
-<p>A correction preserves the roster. A new runner can start a leaf and force the editor to change how it groups old leaves. We tested that case separately. The splits experiment gives us no reason to expect a large advantage from midpoint grouping alone.</p>
-<p><b>Prepend setup.</b> Both Rust clients call the same lazy <code>sorted_stream</code> on identical input chunks. Mrope edits a tree balanced by leaf count. Level tree converts a named chunk list on each read. Each read exports a contiguous vector. This pilot changes the merge policy, editor, output and timer together. It has no polish rating. Compare times only within this experiment.</p>
-<p>For each shuffled start we assign unique keys offline to realize each requested rank. The low bits preserve creation identity. Symbol levels depend on identity, so changing ranks preserves input cuts. At K = 6 the first sorted chunk ends before the next symbol of level at least 6 after the minimum. The fixed prefix stays at ⌈initial length / 10⌉. Full output grows with every edit.</p>
-<p>Start with 4,096 or 16,384 shuffled entries. Prepend IDs N + 1 and N + 2, then continue through 64 arrivals without undo. For N = 4,096 the first two middle insertions both land at zero-based rank 2,048. The front leaf grows from 70 to 71 to 72 entries. We also test minimum, maximum and random ranks.</p>
-<p>Fresh inserts at the front, then selects and sorts the requested prefix or sorts the whole copy. Set inserts directly into an ordered index. Lazy (Demanded) forces the answer on each read. Standing registers an observation and stabilizes after each edit. Group observes the same lazy root. Region maintains eager vectors for full output. Every edit has a reader.</p>
-<p>For first-chunk demand Fresh scans for the boundary using cached flags. Every client returns a contiguous vector. Timing covers setup through first answer and each prepend through export. It excludes input generation, launch, checksums, answer release and verification.</p>
-<p>Intel i7-1165G7, AC power, powersave, CPU 2, Rust 1.91.1 locked offline release. Seeds 12345–12347, reversed timing orders, serial processes. We checked 960 timed sessions by digest against 480 separate verification runs with exact fresh sorting after every edit. Background load was uncontrolled. Small differences deserve another run.</p><h2 id="prefix">Does an unchanged display save the merge?</h2>
-<p>Start with 16,384 times and keep the fastest 1,639 on screen. Add a new slowest runner at every edit. Across all 3 seeds the answer stayed identical through all 64 edits. Yet the mrope emitted a median of <strong>8,702</strong> items inside merges and the level tree emitted <strong>10,263</strong>.</p>
-<p>Make each arrival the fastest instead. Every display changed, and those counts rose to 16,959 and 11,876. We count emissions across all merge levels after startup, including lookahead. An item can count repeatedly. The screen tells us whether the answer changed. It hides the work of establishing that answer.</p>
-<h2 id="full">When does reuse pay for setup?</h2>
-<p>Ask for the entire field. Fresh must now sort every entry on each read. With a short display it can select the leaders and sort just those. Here are median whole-session times in milliseconds for Lazy at the same input size and edit count, including the initial read.</p>
-<figure><table><thead><tr><th>Arrival</th><th>Fresh</th><th>Mrope</th><th>Level tree</th><th>Set</th></tr></thead><tbody id="fullRows"></tbody></table></figure>
-<p>At the minimum, the mrope pulls ahead of Fresh. At random ranks it falls behind. Its median internal emissions over the edits rise from 18,070 to 144,384. The same input edits admit very different amounts of reuse depending on where the arrivals land.</p>
-<p><b>Set</b> gets the incoming key directly and inserts it into a Rust BTreeSet. It exports the same ordered values and has no obligation to preserve the arrival log. It had the lowest mean session time in all 72 matched seed configurations. That advantage matters when the application needs only the standings.</p>
-<h2 id="explore">Follow the running cost</h2>
-<p>Start with a new maximum and a fixed prefix. Switch to full output, then try random ranks. The lower line has spent less time so far. Look for where the tree recovers its initial cost against Fresh and whether that lead lasts.</p>
+
+<p>Each case uses seeds 12345–12347. Rotate Fresh, Level and Mrope through all starting positions in separate processes. For each seed take the median cumulative time at each edit across 3 rotations, then take the median across seeds. Typical repair takes the median of the 128 time differences within each run first. All timings use Rust 1.95.0 in locked release mode on AC power, Intel i7-1165G7, CPU 2, powersave governor, performance energy preference. Background load was uncontrolled.</p>
+<h2 id="reference">Where are the crossings from Report 022?</h2>
+<p>The lead over Fresh survives. The <a href="https://adapton.github.io/adapton-reports/022/#refresh">original Rust register</a> reports sustained leads at edits 8 and 19 for the first chunk and 10% at 100K. The unchanged <a href="https://github.com/Adapton/adapton-rs/tree/24a890015cfadc62c743266915574ac4a3eb86a2/tools/report030">maintained driver</a> crossed at 4 and 14 in our separate seven-seed replay. Its compact keys, leaf patches and host differ from the original study. Only the original Rust rows have the Polished rating.</p>
+<p>In the matched size sweep, Level crosses at 5 and 15, Mrope at 4 and 13. At first-chunk demand Level spends 0.91 ms on setup against Fresh’s 0.29 ms. A typical repair takes 3 µs against 102 µs. That explains why a visibly slower start can turn into an early lead.</p>
+<h2 id="splits">Can the mrope keep the lead?</h2>
+<p>At 100K both trees stay ahead for the first chunk. The lines nearly coincide. Switch to 10K and follow the first chunk again. Level first leads at 15 but slips back and only stays ahead from 45. The first lead is the first edit at which a tree has spent strictly less than Fresh. The gold marks show when that lead starts to hold through the final edit. Pick any pair in the table to see the underlying race.</p>
 <figure>
+<div class="legend"><span>Sustained lead over Fresh · edit number through 128</span></div>
+<p>Each cell gives <b>Level</b> / <b style="color:var(--c)">Mrope</b>. A dash means no lasting lead. The table uses fixed K throughout.</p>
+<div class="panel"><table><thead><tr><th>Keys</th><th>First</th><th>10%</th><th>25%</th><th>50%</th><th>Full</th></tr></thead><tbody id="matrix"></tbody></table></div>
 <section>
-<label>Starting keys<select id="size"><option>16384</option><option>4096</option></select></label>
-<label>Rank<select id="rankChoice"><option value="max">Maximum</option><option value="min">Minimum</option><option value="middle">Middle</option><option value="random">Random</option></select></label>
-<label>Read<select id="read"><option value="prefix">Fixed prefix</option><option value="first">First chunk</option><option value="full">Full output</option></select></label>
-<label>Tree<select id="tree"><option value="rope">Mrope</option><option value="level">Level tree</option></select></label>
-<label>Observation<select id="mode"><option value="">Lazy</option><option value="-group">Standing Group</option><option value="-region" disabled>Standing Region</option></select></label>
-<label><input type="checkbox" id="lx">Log X</label><label><input type="checkbox" id="ly">Log Y</label>
+<label>Keys<select id="size"><option value="10000">10K</option><option value="50000">50K</option><option selected value="100000">100K</option><option value="500000">500K</option><option value="1000000">1M</option></select></label>
+<label>Demand<select id="demand"><option value="first">First chunk</option><option value="10">10%</option><option value="25">25%</option><option value="50">50%</option><option value="100">Full</option></select></label>
+<label>Window<select id="horizon"><option value="16">First 16 edits</option><option value="128">All 128 edits</option></select></label>
+<label><input type="checkbox" id="chartX">Log X</label><label><input type="checkbox" id="chartY">Log Y</label>
 </section>
-<p>Elapsed milliseconds · <b>Tree —</b> &nbsp; <strong>Fresh – –</strong> &nbsp; <b style="color:var(--c)">Set ···</b></p>
-<svg id="chart" role="img" aria-label="Cumulative median elapsed milliseconds versus completed edits"></svg>
-<label>Completed edits <output id="step"></output><input type="range" id="edit" min="0" max="64" value="64"></label>
-<div id="stats" aria-live="polite">Loading trials…</div>
-<p>Speedup = <span class="frac"><span>Fresh elapsed time</span><span>client elapsed time</span></span> above 1× favors the client.</p>
-<figcaption>Each point includes setup at edit 0. Log X plots edits + 1 and labels actual edit counts. Each seed averages the two timing orders before we take the median across seeds. Speedups use the median of paired ratios. First lead and sustained lead compare median elapsed times against Fresh through edit 64. A dash means no such lead.</figcaption>
+<p class="legend">Elapsed ms <strong>Fresh</strong> <b>Level</b> <b style="color:var(--c)">Mrope – –</b></p>
+<svg id="chart" role="img" aria-label="Cumulative elapsed milliseconds by completed edits, including startup"></svg>
+<label>Completed edits <output id="step"></output><input type="range" min="0" max="128" id="edit" value="5"></label>
+<p id="crossing" aria-live="polite">Loading observations…</p>
+<div class="panel"><table><thead><tr><th>Client</th><th>Setup ms</th><th>Typical edit µs</th><th id="at">Elapsed ms</th><th>Total ms</th><th>First lead</th><th>Sustained</th></tr></thead><tbody id="summary"></tbody></table></div>
+<figcaption>Lower is faster. The gray line follows your selection. The short window magnifies early leads. Totals and both strict leads always use the entire 128-edit trace. Log X spaces edits by log(edits + 1) and labels actual edits.</figcaption></figure>
+<h2 id="full">What if everyone needs a result?</h2>
+<p>At 100K with K9 in the fixed sweep, asking through the final rank erases the lead. Fresh takes 151.01 ms for the session. Level needs 160.88 ms and Mrope 159.16 ms. At 500K that order reverses. Level stays ahead from edit 56 and Mrope from 55. The cost of repeating a full sort grows enough to make repair competitive again.</p>
+<p>At 1M the sustained full-output leads start at edits 53 and 49 respectively. At that same size the first chunk gives both trees a sustained lead from edit 2. With the 10% prefix the leads begin at 13 and 12. Compare the speedups at the end of the session to see how much the delay costs.</p>
+<figure>
+<label>Demand across sizes<select id="secondDemand"></select></label>
+<p>Session speedup = <span class="frac"><span>Fresh elapsed time</span><span>tree elapsed time</span></span> including setup and 128 edits.</p>
+<p class="legend"><b>Level</b> <b style="color:var(--c)">Mrope – –</b> <label><input id="speedX" type="checkbox">Log X</label><label><input id="speedY" type="checkbox">Log Y</label></p>
+<svg id="speed" role="img" aria-label="Session speedup relative to Fresh across input sizes"></svg>
+<p>Starting keys · <span id="demandLabel"></span>. Above the dashed 1× line the tree wins. Below it Fresh wins.</p>
+<div class="panel"><table><thead><tr><th>Keys</th><th>Level</th><th>Seed range</th><th>Mrope</th><th>Seed range</th></tr></thead><tbody id="speedRows"></tbody></table></div>
+<figcaption>Each seed divides its median Fresh time by its median tree time. The plot shows the median ratio. Seed ranges show the smallest and largest ratios. A crossing of the median elapsed curves and the median ratio can tell different stories in close races.</figcaption></figure>
+<h2 id="width">Should larger races use wider chunks?</h2>
+<p>Start with the complete standings, where every K returns the same keys. At 100K, <b>narrower chunks bring back the missing crossover.</b> With K8, Level stays ahead from edit 76 and Mrope from edit 63. Both beat Fresh on every seed at the finish. With K10 neither crosses.</p>
+<p>Grow the field from 100K to 500K and the fastest width changes. With the entire field visible, both trees finish fastest at K8 for 100K and K9 for 500K. At 500K the mrope takes 701.24 ms at K9 against 779.79 ms at K8. Every read returns the same keys across widths here.</p>
+<p>We test K8, K9 and K10 for rank requests and K9, K10 and K11 for the first chunk. We rotate K across the same 3 seeds and retime the middle setting. At 100K and full demand, the K9 Mrope reaches a lasting lead only at edit 126 in this repeat. It finishes behind Fresh on one seed. That close race changed sides between sweeps.</p>
+<p>At 100K and 25% demand, every answer matches across widths. Level recovers setup earliest at K9 (edit 20), but finishes fastest at K8 (22.89 ms against 24.23 ms). Mrope also finishes fastest at K8. The table preserves ties and shows where a width never pulls ahead.</p>
+<p>For a short display, changing K can change the question. Each run ends at a whole chunk. We check the returned sequence against a fresh oracle at each K, then compare lengths across widths at the same seed and edit. Equal lengths imply equal prefixes because every client uses the same total order.</p>
+<figure>
+<section><label>Field size<select id="widthSize"></select></label><label>Requested output<select id="widthDemand"></select></label></section>
+<p>Which K wins at each size? Pick a row to inspect that field. Each entry gives K followed by the winning time in milliseconds or the edit of the sustained lead.</p>
+<div class="panel"><table><thead><tr><th>Keys</th><th>Level · time</th><th>Level · lead</th><th>Mrope · time</th><th>Mrope · lead</th></tr></thead><tbody id="widthMap"></tbody></table></div>
+<p id="best"></p><p id="equal"></p>
+<div class="panel"><table><thead><tr><th>K</th><th>Input chunks</th><th>Keys returned</th><th>Fresh ms</th><th>Level ms</th><th>Mrope ms</th></tr></thead><tbody id="widthRows"></tbody></table></div>
+<div class="panel"><table><thead><tr><th>K</th><th>Level first</th><th>Level sustained</th><th>Mrope first</th><th>Mrope sustained</th></tr></thead><tbody id="widthCross"></tbody></table></div>
+<section><label>Inspect K<select id="showK"><option value="0">Low</option><option selected value="1">Center</option><option value="2">High</option></select></label>
+<label>Window<select id="widthWindow"><option value="16">First 16 edits</option><option value="128" selected>All 128 edits</option></select></label>
+<label><input type="checkbox" id="widthPlotX">Log X</label><label><input type="checkbox" id="widthPlotY">Log Y</label></section>
+<p class="legend">Elapsed ms <strong>Fresh</strong> <b>Level</b> <b style="color:var(--c)">Mrope – –</b></p>
+<svg id="widthPlot" role="img" aria-label="Cumulative session milliseconds for the chosen K"></svg>
+<label>Completed edits <output id="widthStep"></output><input type="range" min="0" max="128" id="widthEdit" value="128"></label>
+<p id="widthPoint"></p>
+<figcaption>Gold marks sustained leads. Log X spaces edits by log(edits + 1). Total elapsed milliseconds include setup and all corrections. Keys returned gives the range across seeds and reads. A dash means no such lead over Fresh through edit 128. A wider first chunk can ask for a substantially different answer. Full demand holds output size fixed.</figcaption>
 </figure>
-<h2 id="standing">Who asks for the answer?</h2>
-<p>Lazy pulls on the answer after each edit. Standing Group registers that answer once and stabilizes it before every read. Every edit gets observed here. Across 144 matched tree traces the leaf and merge counters agreed exactly. Timing differences alone give us little reason to prefer a schedule for this workload.</p>
-<p>Standing Region handles full output only. It eagerly merges sorted vectors, rebuilds the graph when a new leaf appears and copies the result for export. With 16,384 keys and new maxima, mrope Region took 14.24 ms against Lazy’s 8.68 ms. Representation, rebuilds and scheduling all change together.</p>
-<h2 id="discussion">What the split can explain</h2>
-<p>The correction experiment keeps the same boundaries, filters and output. Similar costs under different splits weaken the case that the level rule alone explains the early lead. Both trees avoid passing most candidates up to the root. To isolate that explanation we would need to disable the cutoff while preserving the demand and replay the same corrections.</p>
-<p>With arrivals, a quiet board can hide work below it. The log editor and the conversion path differ, so a faster session cannot tell us which tree shape is intrinsically better. Set also receives each arrival directly. A consumer that receives only a derived sequence may have to discover the change before it can update an index.</p>
+
+<h2 id="work">How much of the field moves through a merge?</h2>
+<p>At 1M the 10% and full requests scan the same median 122,573 leaf entries over 128 corrections in Level. Yet the number of entries emitted inside merges grows from 390,010 to 5,725,053. The changed leaf alone cannot explain how much extra work the full answer requires.</p>
+<p>An entry can count at several merge levels. Returning the unchanged side of a merge without copying it emits nothing in Deferred. The counts omit time spent on the slot index, graph maintenance, leaf sorting and publishing the root. At 25% and 1M both trees requested the unbounded fallback 7 times across the three edit traces.</p>
+<figure><section><label>Keys<select id="thirdSize"></select></label><label>Counted demand<select id="thirdDemand"></select></label></section><p id="workLabel"></p>
+<div class="panel"><table><thead><tr><th>Client</th><th>Leaf entries scanned</th><th>Merge emissions</th><th>Retries</th></tr></thead><tbody id="workRows"></tbody></table></div>
+<figcaption>Separate instrumented runs at fixed K. Counts cover edits 1–128. Scans and emissions are median totals per seed. Retries sum fallback requests across all 3 seeds.</figcaption></figure>
+<h2 id="discussion">What survives a correction?</h2>
+<p>Cy’s slot identifies a leaf directly. In both trees a short answer lets the sort throw away many candidates before their times reach a merge. For a complete answer every runner must survive. The speedup then depends on how much of the old order each merge can reuse.</p>
+<p>Neither split rule wins everywhere. Both clients use direct leaf handles and the same bounded sort. The mrope retains its extra branches, but the experiment never charges it for rebalancing a growing sequence. Repeated corrections to the same slot could also behave differently. A useful next test would concentrate edits in a single leaf and measure the cost of replaying its patches.</p>
+<p>Wider leaves reduce the number of branches built at startup. A patch then risks scanning a longer leaf. This tradeoff could explain why a width that wins the opening race loses the session. We measured internal work only at the fixed widths, so we cannot attribute a timing difference between widths to either mechanism alone.</p>
 <h2 id="related">Related work</h2>
 <p><a href="https://www.cs.tufts.edu/~jfoster/papers/nominal-adapton.pdf">Incremental Computation with Names</a> explains why stable names help a computation recover prior work. Our split test keeps names at chunk boundaries. <a href="https://adapton.github.io/adapton-reports/027/#filter">Sorting by demand</a> supplies the bounded prefix algorithms. <a href="https://adapton.github.io/adapton-reports/044/">The mrope filter study</a> supplies the growing editor. A prepend there preserves the old filtered answer as a suffix. A sorted arrival can land inside it.</p>
+
+<p id="arrivals"><span id="prefix"></span><span id="explore"></span><span id="standing"></span>The <a href="arrivals.html">separate arrivals study</a> asks where a newly prepended runner lands. It uses a general lazy merge and copies the result into a vector. Its timing includes that export. The corrected-roster experiment here stops at the result root.</p>
 <h2 id="choice">What should the scoreboard keep?</h2>
-<p>For the official correcting Cy’s time, keep the bounded sort. Both ways of grouping the field recovered setup early. The evidence gives little reason to replace a working level tree just to change its split. For an arrivals feed that needs only the ordered standings, keep the index directly. Whether the bounded sort can preserve its advantage as the roster grows remains open.</p>
-<h2 id="methods">Reproduction and source</h2>
-<p>Use <a href="https://github.com/Adapton/adapton-rs/tree/24a890015cfadc62c743266915574ac4a3eb86a2/tools/report030/src/bin/demand/">adapton-rs 24a8900</a>. Run the unmodified reference first. Apply the <a href="splits.patch">split patch</a> from the repository root for the matched experiment (local 4ce2c9a). The <a href="replacements.json">cumulative nanoseconds</a> include both series and all reference peers. Each row gives language, demand, seed, rotation, client and times from edit zero. Across both series 98 check traces verified 12,642 answers before timing their respective cases.</p>
-<pre>cd tools/report030
-cargo build --locked --release --bin demand
-taskset -c 2 python3 demand.py
-cd ../..
-git apply splits.patch
+<p>For a large race with frequent corrections and a short display, either tree is a good starting point. The mrope preserves the early payoff. For a complete list, retest leaf width when the field grows. A setting that hides the payoff in a small race can win a larger one. If the race is small or corrections are rare, fresh selection may be all the board needs.</p>
+<h2 id="methods">Reproduction and checks</h2>
+<p>Start at <a href="https://github.com/Adapton/adapton-rs/tree/24a890015cfadc62c743266915574ac4a3eb86a2">adapton-rs 24a8900</a>. Download the <a href="scale.patch">size sweep</a>, <a href="counts.patch">counter changes</a> and <a href="tune.patch">K sweep changes</a>. Apply the size patch first in each checkout. Apply only one extension per checkout. <a href="scale.json">Download timings, lengths and internal counts</a>.</p>
+<pre>git apply scale.patch
+# For the counter build also apply counts.patch here.
+# For the width study instead apply tune.patch here.
 cd tools/report030
-cargo build --locked --release --bin demand
-taskset -c 2 python3 splits45.py</pre>
+cargo build --release --locked --offline --bin demand
+taskset -c 2 python3 scale45.py
+# Use counts45.py or tune45.py for the respective extension.</pre>
+<p>Save stdout from each driver as JSON Lines. Combine the three files with <a href="assemble.py">assemble.py</a> in order of size sweep, counts, then width sweep. The script checks complete case coverage before writing the chart data.</p>
+<p>Timing revision 6620bdd, counters 515c895, width study 3bbdb38. Each timing row begins with size, demand, seed and rotations. Each rotation entry records order index, client and cumulative nanoseconds. The fixed sweep checks all 29,025 answers against a full sort in separate processes. The width study independently keeps a sorted vector by deleting and reinserting each unique packed key. It checks exact keys and lengths for 87,075 answers. Width rows also give K, input chunk count followed by output lengths, then peak child memory in KiB so far.</p>
+<p>The <a href="replacements.json">reference replay</a> used the unchanged demand.py driver, seeds 12345–12351, four rotated orders. Run <code>taskset -c 2 python3 demand.py</code> in the unmodified tools/report030 directory after building the executable there. The file also preserves a separate midpoint-only control from the <a href="https://github.com/Adapton/adapton-reports/tree/03526e8/reports/045">archived split study</a>. No ratio mixes these runs.</p>
 <p>In <a href="https://github.com/Adapton/adapton-rs/blob/24a890015cfadc62c743266915574ac4a3eb86a2/tools/report030/src/bin/demand/main.rs">input_tree</a>, the level policy searches an interior band. The midpoint case uses <code>n / 2</code> in its place. Both recurse on the resulting slices.</p>
 <pre><b>let</b> cut = (m..=n - m)
     .max_by_key(|&amp;j| (xs[j].0.level(), <b>if</b> balance { j } <b>else</b> { n - j }))
     .unwrap();</pre>
+<p>Fresh narrows the working copy to the requested rank before sorting the retained prefix. For full demand this still pays for selecting the last rank.</p>
+<pre><b>let mut</b> x=a.to_vec();
+<b>let</b> pivot=*x.select_nth_unstable(rank-1).1;</pre>
 <p>At the leaf, <a href="https://github.com/Adapton/adapton-rs/blob/24a890015cfadc62c743266915574ac4a3eb86a2/tools/report030/src/bin/demand/first.rs">Deferred</a> compares the packed item, including its slot, before admitting it. This resolves ties at the bound.</p>
 <pre><b>if</b> item &lt; *limit { v.push(item); }</pre>
-<p>The arrival pilot instead starts from a stream and pulls chunks through the requested extent.</p>
-<pre><b>let mut</b> cur = list_tree::sorted_stream(*k, less, &amp;Some(get(root)));</pre>
-<p>The tree client starts here and pulls chunks until it can export the requested values. Fresh prepends to a vector and copies it. For a fixed prefix it narrows that copy before sorting.</p>
-<pre>v.<b>select_nth_unstable</b>(count);
-v.truncate(count)</pre><p>Apply the <a href="sort45.patch" download>replay patch</a> with <code>git apply sort45.patch</code> at <a href="https://github.com/adapton/adapton-rs/tree/24a890015cfadc62c743266915574ac4a3eb86a2">adapton-rs 24a8900</a> and follow the <a href="workload.md">workload instructions</a>. Measured revision 04ed0be. <a href="trials.json" download>Download all trials</a>.</p>
-<p><a href="https://github.com/Adapton/adapton-reports/tree/53e36aaa7c73618827f5dbbfb6e4eebf90e19403/reports/045">Archived prepend pilot</a>. Its workload notes mistakenly describe the polished study as removals. The polished driver replaces existing slots.</p>
+
+<p>The mrope recursively halves the same chunk array. Its leaf handles point at the same kind of named slot cells as Level.</p>
+<pre><b>let</b> (a, b) = xs.split_at(xs.len()/2);
+<b>let</b> left = build(a);
+<b>let</b> right = build(b);</pre>
 <h2 id="artwork">Artwork · Crocosmia</h2>
 <p>In <a href="https://adapton.org/art/#interleave">Interleaving</a> the buds of neighboring sprays suggest the ordered streams entering a merge. <a href="https://adapton.org/art/#dewdrop">At the edge</a> follows a single flower, <a href="https://adapton.org/art/#sprays">A choice of forks</a> follows branching stems and <a href="https://adapton.org/art/#capsules">The whole stem</a> takes in the full sequence. These AI-generated botanical illustrations are available in the <a href="https://adapton.org/art/#crocosmia">artwork archive</a>.</p>
-<script src="explore.js"></script></html>
+<script src="scale.js"></script></html>

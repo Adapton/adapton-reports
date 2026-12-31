@@ -1,0 +1,102 @@
+diff --git a/tools/report030/counts45.py b/tools/report030/counts45.py
+new file mode 100644
+index 0000000..7a4d75d
+--- /dev/null
++++ b/tools/report030/counts45.py
+@@ -0,0 +1,11 @@
++"""Separate performance-mode build. Each observation reports scanned leaf
++entries, merge emissions and fallback requests since the preceding read."""
++import json, subprocess
++for n in [100000,10000,50000,500000,1000000]:
++    for demand in ['first','10','25','50','100']:
++        for seed in range(12345,12348):
++            for client in ['adapton','rope']:
++                cmd=['target/release/demand',str(seed),demand,client,'counts',str(n)]
++                rows=list(map(json.loads,subprocess.check_output(cmd,timeout=120).splitlines()))
++                assert len(rows)==129 and rows[0][0]>=n
++                print(json.dumps([n,demand,seed,client,rows],separators=(',',':')),flush=True)
+diff --git a/tools/report030/src/bin/demand/first.rs b/tools/report030/src/bin/demand/first.rs
+index 25755c3..e899abc 100644
+--- a/tools/report030/src/bin/demand/first.rs
++++ b/tools/report030/src/bin/demand/first.rs
+@@ -4,6 +4,7 @@ type Cuts = (Key, Key);
+ type Run = Rc<Vec<Key>>;
+ fn filter_leaf((b,limit,base): &(Leaf,Key,usize)) -> Run {
+     let mut v = Vec::new();
++    counters::add("leafScan",b.0.len() as u64);
+     visit_values(b, |j,key| {
+         if key <= limit.key() {
+             let item = Key::pack(key,base+j,false);
+@@ -32,12 +33,14 @@ fn first_combine((left,right,cuts):&(Tree<Leaf>,Tree<Leaf>,Cuts))->Run {
+     }
+     x.extend_from_slice(&a[i..]);
+     x.extend_from_slice(&b[j..]);
++    counters::add("chunkMerged",x.len() as u64);
+     Rc::new(x)
+ }
+ pub(super) fn sorted((tree,cuts):&(Tree<Leaf>,Cuts))->Option<Tree<OutChunk<Key>>>{
+     let a=within_space(&label("primary"),||first_reduce(tree,(cuts.0,cuts.0)));
+     let a=if a.is_empty(){
+-        within_space(&label("fallback"),||first_reduce(tree,*cuts))
++        counters::inc("fallback");
++    within_space(&label("fallback"),||first_reduce(tree,*cuts))
+     }else{a};
+     let chunk=Rc::new(a.iter().map(|&x|(x,sym(x.slot()+1))).collect());
+     let symbol=sym(a.first().unwrap_or(&cuts.0).slot()+1);
+diff --git a/tools/report030/src/bin/demand/main.rs b/tools/report030/src/bin/demand/main.rs
+index a3a0afc..c96cb8c 100644
+--- a/tools/report030/src/bin/demand/main.rs
++++ b/tools/report030/src/bin/demand/main.rs
+@@ -181,12 +181,15 @@ impl Work {
+     fn run<T>(&self,build:impl FnOnce()->T,mut step:impl FnMut(&mut T,Option<(usize,u64)>),read:impl Fn(&T)->Vec<u64>){
+         let mut a=self.packed.clone();
+         let mut times=[0;129];
++        counters::clear();
+         let start=Instant::now();
+         let mut state=build();
+         for i in 0..129 {
+             let edit=if i==0{None}else{Some(self.edits[i-1])};
+             step(&mut state,edit);
+             times[i]=start.elapsed().as_nanos();
++            println!("[{},{},{}]",counters::get("leafScan"),counters::get("chunkMerged"),counters::get("fallback"));
++            counters::clear();
+             if self.check {
+                 if let Some((p,x))=edit {a[p]=x*a.len() as u64+p as u64;}
+                 let mut expected=a.clone();expected.sort_unstable();
+@@ -195,7 +198,7 @@ impl Work {
+                 assert_eq!(read(&state),expected,"demand {i}");
+             }
+         }
+-        println!("{times:?}");
++        black_box(times);
+     }
+     fn layout(&self)->(Vec<usize>,Vec<u32>,RawKey,RawKey){
+         let mut starts=vec![0];let mut owner=vec![0u32;self.raw.len()];
+@@ -323,6 +326,6 @@ fn main(){
+     let cuts=Arc::new((0..n).filter(|&i|names[i].whole_level()>=k).map(|i|packed[i]).collect());
+     let edits=schedule(n,seed).into_iter().zip(random::FastRandIter::new(Some(128),seed+107))
+         .map(|(p,x)|(p,x as u64%(137*n as u64))).collect();
+-    set_mode(Mode::Timing);
++    set_mode(Mode::Performance);
+     Work{names,raw,packed,cuts,edits,rank,k,check:args[4]=="check"}.measure(&args[3]);
+ }
+diff --git a/tools/report030/src/bin/demand/rank.rs b/tools/report030/src/bin/demand/rank.rs
+index 9cf0e09..be43901 100644
+--- a/tools/report030/src/bin/demand/rank.rs
++++ b/tools/report030/src/bin/demand/rank.rs
+@@ -79,6 +79,7 @@ fn filtered((s,b,k,stop):&(Symbol,Leaf,u64,Limit))->ChunkList<Key>{
+     let start=match s.kind(){Kind::Nat(i)=>*i as usize-1,_=>unreachable!()};
+     let mut moved = false;
+     let mut v = Vec::new();
++    counters::add("leafScan",b.0.len() as u64);
+     visit_values(b, |j,x| {
+         if j == 0 { moved = s.whole_level() >= *k && x != b.0[0]; }
+         if (x, start+j) >= *stop { return; }
+@@ -110,6 +111,7 @@ pub(super) fn sorted((t,k,rank,stop):&(Tree<Leaf>,u64,usize,Limit))->Option<Tree
+     let ask=|bound|limited_prefix(&split_sort(t,*k,bound),*rank,k+1);
+     let result=within_space(&label("filtered"),||ask(*stop));
+     if result.is_some(){return result}
++    counters::inc("fallback");
+     within_space(&label("fallback"),||ask((u64::MAX,usize::MAX)))
+ }
+ fn le(a:&Key,b:&Key)->bool{a<=b}
