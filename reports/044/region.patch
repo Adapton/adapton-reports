@@ -1,0 +1,420 @@
+diff --git a/adapton-bench/ceal44/CHUNKS.md b/adapton-bench/ceal44/CHUNKS.md
+index 10eebb3..882eeab 100644
+--- a/adapton-bench/ceal44/CHUNKS.md
++++ b/adapton-bench/ceal44/CHUNKS.md
+@@ -85,3 +85,44 @@ from the same checkout. Each line gives sums in Demanded and Standing and
+ the minimum and maximum pointwise difference (Standing minus Demanded).
+ The columns are index, result, forces, misses, reevaluations, edge signals,
+ reuses and repair checks. Include construction and all edits.
++
++## Standing Region
++
++After applying region.patch, rebuild filter44. Run from adapton-rs
++
++    taskset -c 2 python3 adapton-bench/ceal44/region.py ../region44
++
++Keep the editor and complete result checks from the Group study. Compare
++Demanded with a fixed Region built over the edited chunk tree. Every chunk
++feeds an input and a map. Every binary join feeds a map2. An update to
++the first chunk leaves all gaps intact, so set the first input, stabilize
++and read. A new leaf changes the topology. Drop the old graph, construct
++a Region from the updated tree and observe its root. Charge that work to
++the triggering edit. Report the rebuild edit indices and verify them on
++both trees. Teardown after the final answer is outside timing. This design
++rebuilds on every new leaf even if the change is small.
++
++Seed 12345, one input size and width per trial, prepend 99999 at indices
++N+1 then N+2 in creation order, always at the front. Prefix 100 has no
++K10 cuts in the short 100000-element filter, 102 has one, 106 has three.
++We selected them to contrast boundary frequencies. They are not a random
++sample. Compare only within these trials. Run each mode in both orders.
++
++Run `python3 adapton-bench/ceal44/region_summary.py ../region44` to
++verify the trial matrix and write region.json and region-runs.json.
++Each client triple sums startup, ordinary edits and edits adding a leaf
++separately, then averages the two run orders. Each trial uses one Fresh
++session. All times are nanoseconds. K4 and K7 run at 100000 inputs,
++K10 at 100000, 250000, 500000 and 1000000 inputs. There are 512 filter
++edits and 2048 sum edits. The first answer precedes those edits.
++
++For the Linux x86-64 thread CPU check, run
++
++    taskset -c 3 python3 adapton-bench/ceal44/thread44.py ../cpu44
++
++This compiles the same Rust driver with rustc -O against the release
++library, replacing Instant with CLOCK_THREAD_CPUTIME_ID. Run the
++100000-input filter trials with the same prefixes, alternating order and
++checks. This clock excludes time descheduled and has its own reading cost.
++The control is independent of the elapsed-time runs. Never subtract
++readings across processes to estimate scheduler delay.
+diff --git a/adapton-bench/ceal44/region.py b/adapton-bench/ceal44/region.py
+new file mode 100644
+index 0000000..ebcf691
+--- /dev/null
++++ b/adapton-bench/ceal44/region.py
+@@ -0,0 +1,48 @@
++"""Paired runs, including graph construction, repair and topology changes."""
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++
++dest = Path(sys.argv[1])
++dest.mkdir(exist_ok=True)
++seed = 12345
++for n in [100000, 250000, 500000, 1000000]:
++    for task, edits in [('filter', 512), ('sum', 2048)]:
++        for prefix in [100, 102, 106]:
++            os.environ['SYMBOL44'] = str(prefix)
++            path = dest / f'{n}-{task}-{prefix}.json'
++            if path.exists():
++                continue
++            record = dict(n=n, seed=seed, prefix=prefix, task=task, edits=edits, pairs=[])
++            def run(client, mode, action):
++                cmd = ['target/release/filter44', n, edits, seed, client, action, task, mode]
++                p = subprocess.run(list(map(str,cmd)),capture_output=True,text=True,check=True)
++                rows = [list(map(int, line.split(','))) for line in p.stdout.splitlines()]
++                assert [r[0] for r in rows] == list(range(edits+1))
++                if 'initial' not in record:
++                    record['initial'] = rows[0][2]
++                assert all(r[2]==record['initial']+i*(1 if task=='filter' else 99999)
++                           for i,r in enumerate(rows))
++                if mode=='region':
++                    indices = json.loads(p.stderr)
++                    assert indices==record.setdefault('cuts',{}).setdefault(str(k),indices)
++                return [r[1] for r in rows]
++            record['fresh'] = run('fresh','direct','timing')
++            run('fresh','direct','verify')
++            for k in ([10,7,4] if n==100000 else [10]):
++                for tree in ['m','k']:
++                    client=tree+str(k)
++                    pair=dict(client=client,runs=[])
++                    order=['demanded','region']
++                    if (prefix//2+k+int(tree=='m'))%2:
++                        order.reverse()
++                    for _ in range(2):
++                        pair['runs'].append({mode:run(client,mode,'timing') for mode in order})
++                        order.reverse()
++                    for mode in order:
++                        run(client,mode,'verify')
++                    record['pairs'].append(pair)
++                    print(n,task,prefix,client,len(record['cuts'][str(k)]),flush=True)
++            path.write_text(json.dumps(record,separators=(',',':'))+'\n')
+diff --git a/adapton-bench/ceal44/region_summary.py b/adapton-bench/ceal44/region_summary.py
+new file mode 100644
+index 0000000..0b64389
+--- /dev/null
++++ b/adapton-bench/ceal44/region_summary.py
+@@ -0,0 +1,36 @@
++"""Check and partition paired sessions. Write summary and raw JSON in cwd."""
++import json
++from pathlib import Path
++import sys
++
++trials = [json.loads(f.read_text()) for f in sorted(Path(sys.argv[1]).glob('*.json'))]
++expected = {(n,t,p) for n in [100000,250000,500000,1000000]
++            for t in ['filter','sum'] for p in [100,102,106]}
++summary = []
++for trial in trials:
++    n,task,prefix = (trial[x] for x in ['n','task','prefix'])
++    expected.remove((n,task,prefix))
++    edits = trial['edits']
++    assert trial['seed'] == 12345 and edits == (512 if task=='filter' else 2048)
++    clients = {t+str(k) for t in 'mk' for k in ([4,7,10] if n==100000 else [10])}
++    for pair in trial['pairs']:
++        client = pair['client']
++        clients.remove(client)
++        cuts = trial['cuts'][client[1:]]
++        assert cuts == sorted(set(cuts)) and all(0 < i <= edits for i in cuts)
++        row = dict(n=n, task=task, prefix=prefix, edits=edits, client=client, cuts=len(cuts))
++        runs = pair['runs']
++        assert len(runs)==2 and list(runs[0]) == list(reversed(runs[1]))
++        for mode in ['fresh','demanded','region']:
++            samples = [trial['fresh']] if mode=='fresh' else [r[mode] for r in runs]
++            parts = []
++            for ns in samples:
++                assert len(ns)==edits+1 and min(ns)>=0
++                new = sum(ns[i] for i in cuts)
++                parts.append((ns[0],sum(ns[1:])-new,new))
++            row[mode] = [sum(column)/len(column) for column in zip(*parts)]
++        summary.append(row)
++    assert not clients
++assert not expected
++for name,data in [('region',summary),('region-runs',trials)]:
++    Path(name+'.json').write_text(json.dumps(data,separators=(',',':'))+'\n')
+diff --git a/adapton-bench/ceal44/thread44.py b/adapton-bench/ceal44/thread44.py
+new file mode 100644
+index 0000000..9654b3d
+--- /dev/null
++++ b/adapton-bench/ceal44/thread44.py
+@@ -0,0 +1,42 @@
++"""Linux x86-64 thread CPU control for the paired filter workload."""
++from pathlib import Path
++import platform
++import subprocess
++import sys
++import tempfile
++
++assert (platform.system(),platform.machine())==('Linux','x86_64')
++dest = Path(sys.argv[1])
++assert not dest.exists()
++driver = Path('adapton-bench/src/bin/filter44.rs')
++text = driver.read_text().replace('#[path = "filter44/', '#[path = "' + str(driver.parent.resolve()) + '/filter44/')
++assert text.count('time::Instant,') == 1
++text = text.replace('time::Instant,','')
++# timespec is two longs on this platform. CLOCK_THREAD_CPUTIME_ID is 3.
++text += """
++struct Instant(std::time::Duration);
++impl Instant {
++    fn now() -> Self {
++        extern "C" { fn clock_gettime(id:i32, ts:*mut i64) -> i32; }
++        let mut t=[0i64;2];
++        assert_eq!(unsafe {clock_gettime(3,t.as_mut_ptr())},0);
++        Instant(std::time::Duration::new(t[0] as u64,t[1] as u32))
++    }
++    fn elapsed(&self) -> std::time::Duration { Self::now().0 - self.0 }
++}
++"""
++deps = Path('target/release/deps')
++lib = max(deps.glob('libadapton_rs-*.rlib'),key=lambda p:p.stat().st_mtime)
++with tempfile.TemporaryDirectory() as tmp:
++    src = Path(tmp)/'thread44.rs'
++    src.write_text(text)
++    exe = Path(tmp)/'filter'
++    subprocess.run(['rustc','--edition=2021','-O','-L',str(deps),'--extern',
++                    'adapton_rs='+str(lib),str(src),'-o',str(exe)],check=True)
++    sweep = Path(__file__).with_name('region.py').read_text()
++    sweep = sweep.replace('target/release/filter44',str(exe))
++    sweep = sweep.replace('[100000, 250000, 500000, 1000000]', '[100000]')
++    sweep = sweep.replace("[('filter', 512), ('sum', 2048)]", "[('filter', 512)]")
++    run = Path(tmp)/'run.py'
++    run.write_text(sweep)
++    subprocess.run([sys.executable,str(run),str(dest)],check=True)
+diff --git a/adapton-bench/src/bin/filter44.rs b/adapton-bench/src/bin/filter44.rs
+index f991d96..e1af055 100644
+--- a/adapton-bench/src/bin/filter44.rs
++++ b/adapton-bench/src/bin/filter44.rs
+@@ -1,5 +1,5 @@
+ //! Report 044. Single-element and chunked mrope editor after Rainey and Hammer.
+-//! filter44 N edits seed fresh|m4|m7|m10|mrope|level|k4|k7|k10 timing|verify|counts filter|sum [direct|demanded|standing]
++//! filter44 N edits seed fresh|m4|m7|m10|mrope|level|k4|k7|k10 timing|verify|counts filter|sum [direct|demanded|standing|region]
+ use adapton_rs::{
+     cell, get,
+     level_tree::{self, LevelTree, Tree},
+@@ -14,6 +14,8 @@ use std::{
+ mod editor;
+ #[path = "filter44/observation.rs"]
+ mod observation;
++#[path = "filter44/region.rs"]
++mod region;
+ use editor::*;
+ type Chunk = Rc<Vec<(Symbol, i64)>>;
+ #[derive(Clone, Debug)]
+@@ -142,7 +144,13 @@ fn rope_blocked(t: &Tree<Chunk>) -> Out {
+     )
+ }
+ // A chunk occupies exactly one structural leaf, irrespective of its width.
+-fn prepend_chunk(ed: &mut Editor, t: Rope<Chunk>, id: Symbol, k: u64) -> Rope<Chunk> {
++fn prepend_chunk(
++    ed: &mut Editor,
++    t: Rope<Chunk>,
++    id: Symbol,
++    k: u64,
++    changed: &mut Option<Chunk>,
++) -> Rope<Chunk> {
+     let mut leaf = &t;
+     while let Some(pair) = leaf.kids.as_deref() {
+         leaf = &pair.0;
+@@ -156,11 +164,13 @@ fn prepend_chunk(ed: &mut Editor, t: Rope<Chunk>, id: Symbol, k: u64) -> Rope<Ch
+         ed.prepend(&t, x)
+     } else {
+         first.extend_from_slice(&element);
++        let xs = Rc::new(first);
++        *changed = Some(xs.clone());
+         put(
+             &leaf.tree,
+             LevelTree::Element {
+                 symbol,
+-                element: Rc::new(first),
++                element: xs,
+             },
+         );
+         t
+@@ -179,8 +189,10 @@ fn main() {
+     let mut seed: u64 = args[3].parse().unwrap();
+     let mode = args[4].as_str();
+     let api = args.get(7).map_or("direct", String::as_str);
+-    assert!(matches!(api, "direct" | "demanded" | "standing"));
++    assert!(matches!(api, "direct" | "demanded" | "standing" | "region"));
+     assert!(api == "direct" || matches!(mode, "m4" | "m7" | "m10" | "k4" | "k7" | "k10"));
++    let mut region = region::Client::default();
++    let mut cuts = Vec::with_capacity(edits);
+     let mut sums = None;
+     let mut filters = None;
+     let verify = args[5] == "verify";
+@@ -219,6 +231,7 @@ fn main() {
+         let start = Instant::now();
+         let items = || xs.iter().enumerate().map(|(j, x)| (name(j + 1), *x));
+         let id = || name(n + i);
++        let mut changed = None;
+         let value = match mode {
+             "fresh" => {
+                 if i == 0 {
+@@ -242,11 +255,16 @@ fn main() {
+                         .collect();
+                     ed.build(&leaves)
+                 } else {
+-                    prepend_chunk(&mut ed, chunk_rope.take().unwrap(), id(), k)
++                    prepend_chunk(&mut ed, chunk_rope.take().unwrap(), id(), k, &mut changed)
+                 };
+                 let root = t.tree.clone();
+                 chunk_rope = Some(t);
+-                if reduce {
++                if api == "region" {
++                    if i > 0 && changed.is_none() {
++                        cuts.push(i);
++                    }
++                    region.demand(&root, changed, mode.starts_with('m'), reduce, &mut out)
++                } else if reduce {
+                     observation::read(&mut sums, api, root, sum, observation::sum_root, "sum")
+                 } else {
+                     out = observation::read(
+@@ -299,10 +317,19 @@ fn main() {
+                         first.extend_from_slice(&old.element);
+                         list::remove(&cursor);
+                     }
+-                    list::insert(&cursor, id(), Rc::new(first));
++                    let xs = Rc::new(first);
++                    if xs.len() > 1 {
++                        changed = Some(xs.clone());
++                    }
++                    list::insert(&cursor, id(), xs);
+                 }
+                 let root = level_tree::from_list(&get(h)).unwrap();
+-                if reduce {
++                if api == "region" {
++                    if i > 0 && changed.is_none() {
++                        cuts.push(i);
++                    }
++                    region.demand(&root, changed, mode.starts_with('m'), reduce, &mut out)
++                } else if reduce {
+                     observation::read(&mut sums, api, root, sum, observation::sum_root, "sum")
+                 } else {
+                     out = observation::read(
+@@ -333,6 +360,9 @@ fn main() {
+         let st = stats();
+         rows.push((i, ns, value, st.misses + st.reevaluations, st.edge_signals));
+     }
++    if api == "region" {
++        eprintln!("{cuts:?}");
++    }
+     for (i, t, v, b, e) in rows {
+         println!("{i},{t},{v},{b},{e}")
+     }
+diff --git a/adapton-bench/src/bin/filter44/region.rs b/adapton-bench/src/bin/filter44/region.rs
+new file mode 100644
+index 0000000..d91f49b
+--- /dev/null
++++ b/adapton-bench/src/bin/filter44/region.rs
+@@ -0,0 +1,100 @@
++// A Region has fixed wiring. The editor reports whether a prepend changed
++// only the first array. In that case the mrope edges and all level-tree
++// gaps are unchanged. Otherwise rebuild from the actual edited tree.
++use super::*;
++use adapton_rs::standing::region::{Input, Node as Slot, Region, Standing};
++
++pub(super) struct Reduction<T> {
++    first: Input<Chunk>,
++    answer: Standing<T>,
++}
++
++fn wire<T: PartialEq + 'static>(
++    r: &mut Region,
++    t: &Tree<Chunk>,
++    head: &mut Option<Input<Chunk>>,
++    leaf: fn(&Chunk) -> T,
++    combine: fn(&T, &T) -> T,
++) -> Slot<T> {
++    match get(t) {
++        LevelTree::Empty => unreachable!("nonempty chunk tree"),
++        LevelTree::Element { element, .. } => {
++            let input = r.input(element);
++            let value = r.map(input.watch(), leaf);
++            if head.is_none() {
++                *head = Some(input)
++            }
++            value
++        }
++        LevelTree::Binary { left, right, .. } => {
++            let l = wire(r, &left, head, leaf, combine);
++            let b = wire(r, &right, head, leaf, combine);
++            r.map2(&l, &b, combine)
++        }
++    }
++}
++
++fn read<T: Clone + PartialEq + 'static>(
++    slot: &mut Option<Reduction<T>>,
++    root: &Tree<Chunk>,
++    changed: Option<Chunk>,
++    leaf: fn(&Chunk) -> T,
++    combine: fn(&T, &T) -> T,
++) -> T {
++    if let Some(xs) = changed {
++        let state = slot.as_mut().unwrap();
++        state.answer.set(&state.first, xs);
++        state.answer.stabilize();
++    } else {
++        // Retire the only observer before reusing the private clock.
++        *slot = None;
++        let mut r = Region::new();
++        let mut head = None;
++        let result = wire(&mut r, root, &mut head, leaf, combine);
++        *slot = Some(Reduction {
++            first: head.unwrap(),
++            answer: r.observe(&result, Symbol::text("region44-clock")),
++        });
++    }
++    slot.as_ref().unwrap().answer.value()
++}
++
++#[derive(Default)]
++pub(super) struct Client {
++    sum: Option<Reduction<i64>>,
++    filter: Option<Reduction<Out>>,
++}
++impl Client {
++    pub(super) fn demand(
++        &mut self,
++        root: &Tree<Chunk>,
++        changed: Option<Chunk>,
++        rope: bool,
++        sum: bool,
++        out: &mut Out,
++    ) -> i64 {
++        if sum {
++            read(
++                &mut self.sum,
++                root,
++                changed,
++                |xs| xs.iter().map(|v| v.1).sum(),
++                |a, b| a + b,
++            )
++        } else {
++            let combine: fn(&Out, &Out) -> Out = if rope {
++                |a, b| join(a, b).balance(2)
++            } else {
++                join
++            };
++            *out = read(
++                &mut self.filter,
++                root,
++                changed,
++                |xs| Out::leaf(xs.iter().map(|v| v.1).filter(|x| *x > 20).collect()),
++                combine,
++            );
++            out.len() as i64
++        }
++    }
++}

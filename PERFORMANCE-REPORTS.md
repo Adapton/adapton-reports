@@ -12,6 +12,20 @@ Use the benchmark to explain the result. For example, a later declaration can en
 
 Verify every claim against all relevant curves. Separate the first answer, the cost of repairs and the whole session. A brief lead does not establish a sustained advantage. If the same implementation always finishes ahead, say so. Distinguish a measured source of time savings from a proposed explanation inside a library. Give a mechanism as a cause only when the experiment isolates it. Otherwise label the hypothesis and explain what remains unknown.
 
+### Connect the story to the measurements in each experiment
+
+Write the qualitative argument first. Give the reader a choice, explain why either option might win, then describe the condition that changes the answer. Carry that argument through the title, blurb, abstract, introduction, discussion and conclusion. Explain the implementation through what the edit changes and what it leaves intact. A reader should be able to retell the story without quoting a measurement.
+
+Put the quantitative argument in the experiments. Setup defines what varies, what stays fixed, the units, the observation and what the clock includes. Results connect the arguments where the reader can inspect the evidence.
+
+- **Ask** a question in the language of the example. Say what observation would distinguish the competing explanations.
+- **Measure** the relevant difference. Choose a small set of values that lets the reader check the claim. Name the baseline, units, scope and uncertainty. Put the full comparison in the figure, table or explorer and point to the revealing selection.
+- **Interpret** the evidence in words. Say how it changes the client’s choice, where the result might reverse and what question remains. If the evidence changes the story, revise the story everywhere.
+
+Keep the quantitative detail needed for audit. A worked example can show literal values in a diagram, an algorithm can require an exact bound, and an appendix can give complete replay parameters. Keep these details beside the object they explain. Moving a speedup from digits to words still leaves a speedup in the story.
+
+For example, [Report 044](reports/044/index.html#width) asks whether a cheap typical edit makes a tree worth building. The experiment compares a median edit with a complete session, then locates the expensive edits in a trace. The conclusion gives the reader a test they can apply to their own workload. Follow the sequence long enough to see what happens when the tree grows a leaf.
+
 ### Make the report stand on its own
 
 Write for someone opening this page directly. Motivate each experiment with a question about the workload. Introduce any control by what it holds fixed, and label runs by the actual differences a reader can interpret. Reserve revision history for reproduction notes. Apply the [first-time reader check](PERF_EXPLORE_REVISIONS.md#write-each-revision-for-a-first-time-reader) to the complete rendered page, including explorer options and captions.

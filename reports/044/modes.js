@@ -1,11 +1,12 @@
 // Group by matching prefix. Average both client orders before forming ratios.
 (()=>{
- const by=id=>document.getElementById('mode'+id);
+ function comparison(panel, file, variant, title){
+ const by=id=>document.getElementById(panel+id);
  const median=a=>a.slice().sort((a,b)=>a-b)[1];
  const fmt=v=>v.toFixed(2)+'×';
  const sizes=[100000,250000,500000,1000000];
- const modes=['demanded','standing'];
- const names=['Demanded','Standing'];
+ const modes=['demanded',variant];
+ const names=['Demanded',title];
  const color=['var(--b)','var(--a)'];
  function render(rows){
   const tree=by('Tree').value, task=by('Task').value;
@@ -15,13 +16,16 @@
   function pair(n,k){
    const triples=rows.filter(r=>r.n===n&&r.task===task&&r.client===tree+k);
    if(new Set(triples.map(r=>r.prefix)).size!==3||triples.length!==3)throw Error('Missing paired trial');
-   const cost=(r,m)=>r[m].reduce((a,[setup,edits])=>a+(editsOnly?edits/r.edits/1000:(setup+edits)/1e6),0)/r[m].length;
+   function cost(r,m){
+    const times=variant==='region'?[r[m]]:r[m];
+    return times.reduce((a,[setup,local,rebuild=0])=>a+(editsOnly?(local+rebuild)/r.edits/1000:(setup+local+rebuild)/1e6),0)/times.length;
+   }
    const ratios=(a,b)=>triples.map(r=>cost(r,a)/cost(r,b));
    return {
     fresh:median(triples.map(r=>cost(r,'fresh'))),
     times:modes.map(m=>median(triples.map(r=>cost(r,m)))),
     speeds:modes.map(m=>median(ratios('fresh',m))),
-    relative:ratios('demanded','standing')
+    relative:ratios('demanded',variant)
    }
   }
   const entries=sizes.map(n=>pair(n,10));
@@ -56,9 +60,31 @@
     '<td>'+fmt(median(p.relative))+'<small>'+fmt(Math.min(...p.relative))+' – '+fmt(Math.max(...p.relative))+'</small></td></tr>'
   }).join('');
  }
- fetch('modes.json').then(r=>r.json()).then(rows=>{
+ fetch(file).then(r=>r.json()).then(rows=>{
+  if(variant==='region'){
+   function detail(){
+    const [n,k]=by('Case').value.split('-');
+    const prefix=+by('Prefix').value;
+    const r=rows.find(r=>r.n===+n&&r.task===by('Task').value&&r.client===by('Tree').value+k&&r.prefix===prefix);
+    const total=m=>r[m].reduce((a,b)=>a+b,0);
+    const max=Math.max(...modes.map(total));
+    by('EventCount').textContent=(r.edits-r.cuts).toLocaleString('en-US')+' first-array updates and '+r.cuts+' new leaves in '+r.edits.toLocaleString('en-US')+' edits.';
+    by('Breakdown').innerHTML=modes.map((m,i)=>{
+     const bar=r[m].map((v,j)=>'<span style="width:'+100*v/max+'%;background:var(--'+['muted','b','c'][j]+')"></span>').join('');
+     return '<div class="cost44"><strong>'+names[i]+'</strong><div>'+bar+'</div></div>'
+    }).join('');
+    const ms=x=>(x/1e6).toFixed(2)+' ms';
+    by('Parts').innerHTML=modes.map((m,i)=>'<tr><th>'+names[i]+'</th>'+r[m].map((v,j)=>'<td>'+(j===2&&!r.cuts?'—':ms(v))+'</td>').join('')+'<td>'+ms(total(m))+'</td></tr>').join('');
+   }
+   for(const id of ['Case','Prefix'])by(id).onchange=detail;
+   for(const id of ['Tree','Task'])by(id).addEventListener('change',detail);
+   detail()
+  }
   for(const id of ['Tree','Task','Cost'])by(id).onchange=()=>render(rows);
   window.addEventListener('resize',()=>render(rows));
   render(rows)
  }).catch(()=>{by('Measure').textContent='Could not load the trials. See the replay appendix.'});
+ }
+ comparison('mode','modes.json','standing','Standing Group');
+ comparison('region','region.json','region','Standing Region');
 })();

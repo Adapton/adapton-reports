@@ -27,7 +27,11 @@ function prepare(){
   const ahead=v.map((x,i)=>x<curves.fresh[i]);
   const first=ahead.indexOf(true),held=ahead.lastIndexOf(false)+1;
   const mean=median(trials.map(t=>(t[last]-t[0])*1000/last));
-  const columns=[v[0].toFixed(3),mean.toFixed(2),v[last].toFixed(3),(speed<.01?speed.toPrecision(2):speed.toFixed(2))+'×',first<0?'—':first,held>last?'—':held];
+  const typical=median(rows.filter(r=>r.client===c).map(r=>{
+   const edits=r.ns.slice(1).sort((a,b)=>a-b);
+   return (edits[Math.floor((edits.length-1)/2)]+edits[Math.floor(edits.length/2)])/2000;
+  }));
+  const columns=[v[0].toFixed(3),typical.toFixed(2),mean.toFixed(2),v[last].toFixed(3),(speed<.01?speed.toPrecision(2):speed.toFixed(2))+'×',first<0?'—':first,held>last?'—':held];
   return '<tr><th>'+names[c]+'</th>'+columns.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
  }).join('');
  draw()

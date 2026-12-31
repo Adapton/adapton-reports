@@ -17,6 +17,13 @@ Name each experiment by the question it answers or the condition it tests. In pr
 - Search the whole page, including generated text, for references to prior versions and unexplained words such as “still,” “again” and “now.” Resolve the missing context wherever the words require knowledge of the revision process.
 - Read the conclusion against the opening example. It should answer the same question without relying on what changed between drafts.
 
+## Check the story against each experiment
+
+- Read the blurb, abstract, introduction, discussion and conclusion together. Move benchmark numbers into the experiments. Replace each removed number with its meaning for the client, including the condition that limits the claim.
+- Read the opening and closing sentences around each figure. The opening should make a prediction or pose a question. The closing should explain what the measured comparison settles and what remains open.
+- Trace each qualitative claim back to a particular trial, panel or control. Verify that the displayed baseline, time boundary and default selection support it. Keep contrary cases visible. If the interpretation changes, revise the opening and ending together.
+- Follow the [report guide](PERFORMANCE-REPORTS.md#connect-the-story-to-the-measurements-in-each-experiment) when deciding where exact examples, formulas and replay details belong.
+
 ## Decide what the evidence supports
 
 Write down the client’s decision, the question the old evidence left open, what the new experiment resolves and where the answer changes. Check the workload, demanded output, oracle, baseline, timing boundary, implementation revisions and machine before comparing runs.

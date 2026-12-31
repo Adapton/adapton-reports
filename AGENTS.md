@@ -3,6 +3,7 @@
 Read the [experiment guide](https://github.com/Adapton/adapton-consensus/blob/main/EXPERIMENTS.md), the [reuse audit](reports/022/study/README.md) and the relevant study README before selecting or adapting a driver. Verify the actual generator, two successive edits, demanded result and baseline against current instructions. Record the contract and deviations alongside the data. Preserve historical reproduction commands. Explain each plotted line and label measured, sampled and modeled evidence separately.
 
 For performance studies, follow [Writing a performance report](PERFORMANCE-REPORTS.md) when drafting or revising the narrative, experiment tour and evidence. Use [Derek Dreyer’s writing advice](DREYER.md) to check the narrative, paragraph coherence and sentence flow.
+Keep the main story qualitative. [Join the story and the measurements in each experiment](PERFORMANCE-REPORTS.md#connect-the-story-to-the-measurements-in-each-experiment). Ask the reader’s question, show the quantitative evidence, then explain in words how the result changes the reader’s choice.
 For each new batch of performance data, follow [Revising an exploratory performance report](PERF_EXPLORE_REVISIONS.md) before updating the report.
 
 Treat each published revision as a reader’s first visit. Follow the [first-time reader check](PERF_EXPLORE_REVISIONS.md#write-each-revision-for-a-first-time-reader) for the full page, including controls and captions. Introduce experiments by their scientific purpose and keep draft chronology in reproduction notes.

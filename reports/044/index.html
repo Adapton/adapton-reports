@@ -5,7 +5,7 @@
 :root{color-scheme:light dark;--bg:#faf9f3;--ink:#192f36;--muted:#50666b;--a:#6b409c;--b:#006d60;--c:#a4491e;--line:#c6d3cd;--panel:#eef2eb}
 @media(prefers-color-scheme:dark){:root{--bg:#121e24;--ink:#eef4ed;--muted:#b3c4ca;--a:#d2afff;--b:#65ddc3;--c:#ffae72;--line:#42565c;--panel:#1c3035}}
 *{box-sizing:border-box}body{max-width:1040px;margin:auto;padding:24px clamp(15px,4vw,50px) 90px;background:var(--bg);color:var(--ink);font:17px/1.58 system-ui}p{max-width:77ch}a{color:var(--b)}nav,small,aside,summary{color:var(--muted);font-size:.9rem}nav,.controls,h2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{justify-content:space-between}header{padding:42px 0 8px}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.12}h1{font-size:clamp(44px,7vw,76px);margin:12px 0}header p{font:1.4rem/1.45 Georgia;max-width:66ch}h2{margin-top:2em;font-size:2rem;border-top:1px solid var(--line);padding-top:18px;scroll-margin:14px}h2 a{text-decoration:none;font:18px system-ui}button,select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:14px system-ui;padding:7px;cursor:pointer}button:hover,button:focus,select:focus{border-color:var(--b)}.panel{padding:clamp(10px,2vw,24px);background:var(--panel);border-radius:12px;margin:20px 0}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.93rem}td,th{padding:10px 7px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}td small{display:block;font-size:.77rem;white-space:nowrap}th{font-size:.86rem}label,output{font-size:.9rem}input{width:100%;accent-color:var(--b)}canvas{display:block;width:100%;height:245px;cursor:crosshair}.mrope,b{color:var(--b)}.level{color:var(--a)}.ceal{color:var(--c)}.fresh{color:var(--ink)}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.86rem;font-weight:650}pre{overflow:auto;font:14px/1.6 monospace;background:var(--panel);padding:16px;border-radius:8px}aside{border-left:3px solid var(--a);padding-left:14px}summary{cursor:pointer}strong{font-weight:650}.tag{color:var(--a);font-size:.82rem;letter-spacing:.08em;text-transform:uppercase}
-.ratio{display:inline-grid;vertical-align:middle;text-align:center;font-weight:650;color:var(--b);margin:0 8px}.ratio span:first-child{border-bottom:1.5px solid}.filtertable{min-width:590px}.filtertable td{white-space:nowrap}.filtertable th:first-child{min-width:128px}.table{max-width:100%}#fplot{height:275px}.panel summary{font-weight:600}h2{overflow-wrap:anywhere}.compare44{margin-inline:0}.compare44 .controls{justify-content:space-between}
+.ratio{display:inline-grid;vertical-align:middle;text-align:center;font-weight:650;color:var(--b);margin:0 8px}.ratio span:first-child{border-bottom:1.5px solid}.filtertable{min-width:760px}.filtertable td{white-space:nowrap}.filtertable th:first-child{min-width:128px}.table{max-width:100%}#fplot{height:275px}.panel summary{font-weight:600}h2{overflow-wrap:anywhere}.compare44{margin-inline:0}.compare44 .controls{justify-content:space-between}
 .pair44{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;margin-top:12px}
 .pair44>div{background:var(--bg);border-radius:10px;padding:12px 2px 4px;min-width:0}
 .pair44 b{color:var(--a);font-size:clamp(14px,1.6vw,17px)}.pair44>div+div b{color:var(--b)}
@@ -21,6 +21,11 @@
 .scale44 td,.scale44 output{font-variant-numeric:tabular-nums}.scale44 table{min-width:610px}
 .scale44 output{font-weight:700}.scale44 .table{margin:14px 0}
 @media(max-width:500px){.scale44{padding:8px}.scale44 .legend{justify-content:flex-start}}
+
+.cost44{display:grid;grid-template-columns:145px 1fr;align-items:center;gap:10px;font-size:15px;margin:14px 0}
+.cost44>div{display:flex;height:20px;background:var(--line);border-radius:4px;overflow:hidden}
+#modePanel table,#regionPanel table{min-width:720px}
+@media(max-width:520px){.cost44{grid-template-columns:1fr;gap:4px}.compare44 select{max-width:100%}}
 .open44{display:grid;grid-template-columns:58fr 38fr;align-items:center;gap:4%}
 .open44 img,.prints44 img{display:block;width:100%;height:auto;border-radius:9px}
 .open44 h1{font-size:clamp(44px,6.4vw,66px);text-wrap:balance}
@@ -31,28 +36,30 @@
 <nav><a href="../">← Adapton reports</a><span>044 · Work in progress · 30 December 2026</span></nav>
 <header><div class="open44"><div><span class="tag">Revisiting CEAL &nbsp; / &nbsp; Benchmark study</span>
 <h1>Mropes versus level trees</h1>
-<p>When a new value arrives at the front of a sequence, is it cheaper to repair a tree or scan a vector?</p></div>
+<p>A tree can make most edits cheaper and still lose to a fresh scan. Which edits decide the race?</p>
 <a href="#artwork"><img width="1536" height="1024" src="lilac.webp" alt="View the four botanical prints. A golden stem leads to pink buds among lilac flowers."></a></div>
-<nav><a href="#question">Example</a><a href="#implementation">Two trees</a><a href="#method">Setup</a><a href="#chunking">Results by size</a><a href="#histories">Balancing costs</a><a href="#replay">Replay</a><a href="#artwork">Artwork</a></nav></header>
+<nav><a href="#question">The edit</a><a href="#implementation">The trees</a><a href="#method">Setup</a><a href="#width">Session cost</a><a href="#histories">New leaves</a><a href="#chunking">Scale</a><a href="#group">Standing</a><a href="#conclusion">Conclusion</a><a href="#replay">Replay</a><a href="#artwork">Artwork</a></nav></header>
 <main>
 <h2 id="abstract">Abstract</h2>
-<p>Adding a number to the front of a sequence leaves the rest of its filtered result intact. An incremental tree can reuse that result, but maintaining the tree can cost more than filtering a flat vector from scratch. We gave mropes and level trees the same groups of values and measured how long each took to recover its construction cost. With wide leaves, both trees beat the vector over sustained runs of filter and sum. For the CEAL mrope, the cost of filtering depended on how often the tree gained a leaf. A short run could miss the most expensive edits entirely. In Adapton, keeping the answer under a Standing observation performed the same repairs as asking for it after every edit. We found no consistent speed advantage from registration.</p>
-<h2 id="question">Introduction</h2>
-<p>Read a sequence from left to right and keep the numbers greater than 20. Given <code>[31, 8, 42]</code>, you keep <code>[31, 42]</code>. Now put 99 at the front. The answer becomes <code>[99, 31, 42]</code>. You know exactly what changed. How much work will it take to store the answer and report its length?</p>
-<p>A flat vector makes a strong case for starting over. Its values sit next to one another in memory, so one pass can collect the survivors. A tree lets you keep the part of the answer you already have. Each insertion, however, can change which values share a subtree. The tree may have to rebuild groups whose values never changed.</p>
-<p>Two choices determine how much work survives. How many values go in a leaf? How does the tree group those leaves? To separate those choices, we give two kinds of tree the same leaves and follow the same insertions. We also replace filter with sum. A sum fits in one number, so a fresh scan has no sequence of survivors to build.</p>
-<p>There is one more choice. If you know you will read the answer after every edit, can the engine save work by keeping that request active? We test that question on both Adapton trees.</p>
-<h2 id="implementation">Implementation</h2>
-<p><strong>Give each value a permanent name.</strong> The name, or <em>symbol</em>, stays with the value when its position changes. A hash of the symbol gives it a level. High levels are rare. We start a new group just before any value whose level reaches a threshold K. Each group, called a <em>chunk</em>, occupies one leaf.</p>
+<p>When a new value arrives at the front of a sequence, the old filtered answer remains a valid suffix. Is it worth building a tree to keep that work? We gave mropes and level trees the same groups of values and compared the cost of keeping each answer with the cost of scanning a vector afresh. Both designs paid for themselves over long runs with wide leaves. With narrow leaves, a typical edit could be cheaper than a scan even as the whole session cost much more. In the CEAL mrope, a few edits that added leaves consumed most of the repair time. In Adapton, keeping a request active saved no repairs on its own. With wide leaves, a fixed graph sped up ordinary filter updates, but adding a leaf could cost more than those updates saved.</p>
+<h2 id="question">What can the next insertion reuse?</h2>
+<p>Imagine a display that keeps the readings above a threshold in arrival order, newest first. Whenever a reading arrives, the display updates the list and shows its length. A reading above the threshold goes at the front. Every reading already on the list stays where it was relative to its neighbors.</p>
+<p>You could scan a flat vector each time. Its values sit together in memory, and a simple loop builds the answer. Or you could keep the answer in a tree. Like a vine growing at the tip, the tree can extend at the front while older branches stay intact. Building those branches costs time. How many edits will it take to earn that time back?</p>
+<p>Consider successive readings that both pass the filter. The first joins the group at the front. The next starts a group of its own. To the display these edits look alike. To the tree, the latter can mean a new branch and a change in how it holds the old answer together.</p>
+<p>We follow those edits through an mrope and a level tree. Giving them identical groups lets us ask how much the choice of tree matters once the grouping is fixed. We then ask what happens when the display needs only a sum, and whether keeping the request for an answer active saves work.</p>
+<h2 id="implementation">How the same insertion can change the tree</h2>
+<p><strong>Decide where a leaf begins.</strong> Each leaf holds an array of adjacent values called a <em>chunk</em>. Positions shift on every insertion, so we give each value a permanent name, or <em>symbol</em>. A hash assigns the symbol a level. A sufficiently high level marks the start of a chunk. The editor can therefore decide where a new value belongs by looking at the old front value.</p>
 <figure class="panel compare44">
 <div class="chunk44"><b>Input</b><span>31 &nbsp; 8</span><span>42</span></div>
 <div class="chunk44"><b>Prepend 99</b><span class="added">99 &nbsp; 31 &nbsp; 8</span><span>42</span></div>
 <div class="chunk44"><b>Prepend 75</b><span class="added">75</span><span>99 &nbsp; 31 &nbsp; 8</span><span>42</span></div>
-<figcaption>Each box is an input leaf. Suppose 42 and 99 have high levels. Inserting 99 copies the first group because 31 has a low level. Inserting 75 gives it a leaf of its own because the old head, 99, marks a boundary. Orange marks the new array.</figcaption>
+<figcaption>Keep values above 20. The answer grows from [31, 42] to [99, 31, 42] and then [75, 99, 31, 42]. Each box shows an input leaf. Orange marks the array the editor just created.</figcaption>
 </figure>
-<p><strong>Group the leaves.</strong> Mike Rainey and Matthew Hammer’s mrope records the depth and leaf count of each subtree. A new leaf extends the left edge. Depth counts edges on the longest path from the root to a leaf. As the editor walks back up, it checks whether a subtree of <em>n</em> leaves exceeds depth 2⌈log₂ <em>n</em>⌉. If it does, the editor splits the subtree in half by leaf count. It repairs each half recursively to the tighter bound ⌈log₂ <em>n</em>⌉ for that half, then joins them. A split keeps each array intact.</p>
+<p>In the middle row the old front value has a low level. The editor copies its chunk into a longer array. In the bottom row the old front value marks a boundary. The editor keeps that array intact and makes a leaf for the incoming value. This edit copies less of the input. What does it cost to join the new leaf to the tree?</p>
+<p><strong>An mrope repairs a branch when it gets too deep.</strong> Mike Rainey and Matthew Hammer’s mrope stores the depth and leaf count of every subtree. A new leaf extends the left edge. On the way back up, the editor checks the depth against a limit based on the leaf count. When a subtree exceeds its limit, the editor splits it halfway by leaf count, repairs the halves and rejoins them. Each array survives the split.</p>
+<details><summary>Exact depth limits for an mrope</summary><p>Depth counts edges on the longest path from the root to a leaf. As the editor walks back up, it checks whether a subtree of <em>n</em> leaves exceeds depth 2⌈log₂ <em>n</em>⌉. If it does, the editor splits the subtree in half by leaf count. It repairs each half recursively to the tighter bound ⌈log₂ <em>n</em>⌉ for that half, then joins them.</p></details>
 <p>A level tree chooses where to split by looking at the gaps between leaves. Each gap takes the level of the symbol immediately to its right. The highest gap splits the sequence at the root. The same rule groups the leaves on either side. A prepend can leave that split and an entire side of the tree intact.</p>
-<p>Try eight single-value leaves. Start with H and prepend G through A, giving them creation numbers 1 through 8. The numbers below the level tree rank the seven gaps by their actual symbol levels. The gap before F ranks highest. Watch what happens when A arrives.</p>
+<p>In the illustration, walk back to the step before A arrives. Then advance through the insertion and repair. Look for a branch that keeps its leaves together in one tree while the other tree regroups them.</p>
 <figure class="panel compare44">
 <div class="controls"><button id="treeBack">← Back</button><strong id="treePhase"></strong><button id="treeNext">Next →</button></div>
 <input aria-label="Insertion and repair step" type="range" min="1" max="10" value="8" id="treeStep">
@@ -63,91 +70,48 @@
 <svg id="levelSketch" viewBox="0 0 396 324" role="img" aria-label="A level tree split by the ranks of gaps between leaves"></svg></div>
 </div>
 <p id="treeNote" aria-live="polite"></p>
-<figcaption>One sequence, two ways to group the leaves. The filled square marks the newest leaf. Step back to seven leaves, then advance through the split and repair. This illustration models input trees. The call counts below measure a separate pass over filtered output.</figcaption>
+<figcaption>Start with H and prepend G through A. Creation numbers run from 1 to 8. The gap before F has the highest rank. The filled square marks the newest leaf. Step back to seven leaves, then advance through the split and repair. This illustration models input trees. The call counts below measure a separate pass over filtered output.</figcaption>
 </figure>
 
-<p><strong>Maintain the answer.</strong> A changed leaf can compute its subtotal or collect its survivors locally. For sum, parents add the child subtotals. For filter, parents link the nonempty children and add their survivor counts. The root then gives the length of the full result without flattening it.</p>
-<p>CEAL runs a separate balancing pass on the filtered tree. The Adapton mrope checks balance while joining the filtered children. The Adapton level tree keeps the grouping of surviving chunks. This difference matters when an edit changes the shape of the answer.</p>
-<p><strong>Keep the answer reachable.</strong> An insertion can replace the root of either tree. To compare observation modes, we give both modes a permanent cell that points to the current root. One named computation reads that cell and produces the answer. When a split replaces the root, the observation still follows the same computation.</p>
+<p><strong>Keep the filtered sequence in order.</strong> Each leaf collects the values that pass the filter. Each parent links the nonempty results in order and adds their lengths. The display reads the count at the root. The rest of the answer remains available as a tree. For sum, a leaf computes a subtotal and a parent adds its children’s subtotals.</p>
+<p>Filtering can remove whole leaves, so the answer may need a different tree from the input. CEAL’s mrope builds the filtered result and then balances it in a separate pass. Adapton’s mrope checks balance as it joins the filtered children. Adapton’s level tree preserves the grouping of the surviving chunks. We will count calls in CEAL’s separate pass to see when a small edit reaches beyond the front of the answer.</p>
 <h2 id="method">Experimental setup</h2>
-<p><strong>What do the labels mean?</strong> CEAL uses C and Adapton uses Rust. The name after the slash identifies the representation. CEAL/mrope and Adapton/mrope implement the rope policy. Adapton/levelTree builds a tree from a list of named cells. We time that conversion. Adapton uses Demanded unless the label specifies Standing.</p>
-<p><strong>When does Adapton compute the answer?</strong> With Demanded the client requests the answer after editing. With Standing it registers the answer once with Adapton’s <code>Group</code> API. After each edit the client asks the group to stabilize, then reads the answer. Stabilization requests the current value of every registered computation. Here the group holds just one.</p>
-<p>We run the mode comparison separately because both modes need the same permanent root for a fair comparison. The other experiments pass the current root directly to the memoized reduction. In the mode comparison we time each pair twice, reversing the order. For each symbol prefix we average the two times per mode before computing ratios. Both modes share one Fresh/vector trial.</p>
+<p><strong>Which clients do we compare?</strong> CEAL/mrope uses the C code generated by CEAL. Adapton/mrope and Adapton/levelTree use Rust. The latter converts a list of named cells into a level tree, and we charge it for the conversion. The Adapton clients compute the result when the display asks for it. We call this mode <em>Demanded</em>. The <a href="#group">Standing experiments</a> change how the engine schedules that computation.</p>
 <p><strong>What does Fresh/vector do?</strong> Both engines share one baseline per trial. Fresh/vector shifts a contiguous Rust vector to make room at the front, then scans the entire vector. It sums the numbers or constructs a fresh vector of survivors. The incremental clients maintain the complete filtered sequence as a tree. Every client reads the sum or the length of its filtered result after each edit.</p>
-<p><strong>What changes?</strong> Each sequence starts with integers from 0 through 999. We prepend 99,999 repeatedly, without undo. Each edit adds one survivor to the filter and 99,999 to the sum. We vary either the values or their symbols so that we can observe the effect of changing the grouping separately. K4, K7 and K10 target about 16, 128 and 1,024 values per leaf. The actual widths vary. Unqualified tree labels mean one value per leaf.</p>
-<p><strong>What does a session cost?</strong> We time construction through the first answer, then every insertion through its read. Session time adds those intervals. The sustained lead starts at the first edit from which a client stays strictly ahead of Fresh/vector through the end of the run. We report medians across paired trials. For each trial we divide Fresh/vector time by client time. We report the median of those ratios.</p>
+<p><strong>What changes?</strong> Initial values range from 0 to 999. Filter keeps values strictly greater than 20. We prepend 99,999 at every edit, without undo. For initial size N, the first insertions get creation numbers N+1 and N+2. The editor tests the old head each time, first symbol 1 and then symbol N+1. Each edit adds a survivor to the filtered sequence and increases the sum by 99,999. The display reads every answer, including the initial one.</p>
+<p><strong>How wide is a leaf?</strong> The editor starts a chunk before any value whose symbol level reaches the threshold K. K4, K7 and K10 target about 16, 128 and 1,024 values per leaf respectively. Higher levels occur less often. The same symbols give all clients the same input chunks at a given K. Changing the value seed changes the readings. Changing the shared prefix of their symbols moves the boundaries without changing the readings.</p>
+<p><strong>What counts as a win?</strong> Startup runs from construction through the first answer. Each edit runs from insertion through the next read. A session adds startup and every measured edit. A tree first leads when its cumulative time falls below Fresh/vector’s. Its sustained lead begins when it stays ahead through the measured endpoint. A speedup above 1× favors the tree. We divide paired times within each trial before taking the median.</p>
 <p>Separate processes check every sum and every value in the filtered sequence in order. The clock excludes process launch, engine initialization, generation of input values and verification. The <a href="#replay">replay notes</a> give compiler versions, run order and machine details.</p>
-<h2 id="chunking">Experimental results · 100,000 to 1,000,000 inputs</h2>
-<p>At all four sizes, both tree designs beat Fresh/vector by the end of both workloads. They started behind. The question for a client is whether it will make enough edits to recover the cost of building the tree.</p>
-<p>We held the leaf policy at K10 and tested 100,000, 250,000, 500,000 and 1,000,000 inputs. At each size, we ran the same values with three different symbol prefixes. Each prefix changes the names that determine the chunk boundaries. The X axis shows the initial number of values. The Y axis shows median speedup on a logarithmic scale. One step from 1× to 2× takes the same space as the step from 2× to 4×. Above the dashed 1× line the tree wins. Below it the vector wins. At 0.5× the tree takes twice as long.</p>
-<h2 id="filter-size">Filter · 512 edits at up to 1,000,000 inputs</h2>
-<p>At one million inputs, Fresh/vector took 821.28 ms. CEAL/mrope K10 took 72.65 ms, Adapton/mrope K10 took 88.28 ms and Adapton/levelTree K10 took 92.52 ms. Select 16 edits. Even at this size the vector wins that shorter session. By 128 edits all three trees lead at one million.</p>
-<figure class="panel compare44 scale44" id="filterScale">
-<div class="controls"><label for="filterHorizon">Completed edits · <output>512</output></label><button value="0">Startup</button><button value="16">16 edits</button><button value="128">128 edits</button><button value="512">Full run</button></div>
-<input type="range" min="0" max="512" value="512" id="filterHorizon">
-<div class="legend"><span class="ceal">● CEAL/mrope K10</span><span class="mrope">■ Adapton/mrope K10</span><span class="level">▲ Adapton/levelTree K10</span></div>
-<p><span class="ratio"><span>Fresh/vector session time</span><span>Client session time</span></span> includes startup through the selected edit.</p>
-<svg id="filterSpeed" viewBox="0 0 840 366" role="img" aria-label="Filter speedup by input size, including construction"></svg>
-<div class="table"><table><thead><tr><th>Inputs</th><th>Fresh/vector</th><th>CEAL/mrope K10</th><th>Adapton/mrope K10</th><th>Adapton/levelTree K10</th></tr></thead><tbody><tr><th>100,000</th><td>77.35</td><td>17.27</td><td>14.22</td><td>15.55</td></tr><tr><th>250,000</th><td>179.67</td><td>24.13</td><td>25.78</td><td>28.61</td></tr><tr><th>500,000</th><td>377.89</td><td>41.01</td><td>46.74</td><td>52.48</td></tr><tr><th>1,000,000</th><td>821.28</td><td>72.65</td><td>88.28</td><td>92.52</td></tr></tbody></table></div>
-<figcaption>Filter at four measured sizes. Lines connect observations. Times are medians in milliseconds. Ratios are medians of paired speedups, so dividing the displayed times can give a different value.</figcaption>
-</figure>
-<h2 id="sum-size">Sum · 2,048 edits at up to 1,000,000 inputs</h2>
-<p>A fresh sum only has to scan the vector. At one million inputs and 128 edits, CEAL/mrope K10 narrowly led at 1.12×. Adapton/mrope K10 and Adapton/levelTree K10 were still behind at 0.60× and 0.54×. Select the full run. By 2,048 edits their median paired speedups reached 14.31×, 7.49× and 6.01× respectively.</p>
-<figure class="panel compare44 scale44" id="sumScale">
-<div class="controls"><label for="sumHorizon">Completed edits · <output>2,048</output></label><button value="0">Startup</button><button value="16">16 edits</button><button value="128">128 edits</button><button value="2048">Full run</button></div>
-<input type="range" min="0" max="2048" value="2048" id="sumHorizon">
-<div class="legend"><span class="ceal">● CEAL/mrope K10</span><span class="mrope">■ Adapton/mrope K10</span><span class="level">▲ Adapton/levelTree K10</span></div>
-<p><span class="ratio"><span>Fresh/vector session time</span><span>Client session time</span></span> includes startup through the selected edit.</p>
-<svg id="sumSpeed" viewBox="0 0 840 366" role="img" aria-label="Sum speedup by input size, including construction"></svg>
-<div class="table"><table><thead><tr><th>Inputs</th><th>Fresh/vector</th><th>CEAL/mrope K10</th><th>Adapton/mrope K10</th><th>Adapton/levelTree K10</th></tr></thead><tbody><tr><th>100,000</th><td>48.64</td><td>16.66</td><td>29.25</td><td>37.34</td></tr><tr><th>250,000</th><td>160.81</td><td>19.89</td><td>40.95</td><td>43.85</td></tr><tr><th>500,000</th><td>329.91</td><td>29.32</td><td>62.59</td><td>65.35</td></tr><tr><th>1,000,000</th><td>852.38</td><td>64.43</td><td>123.02</td><td>136.02</td></tr></tbody></table></div>
-<figcaption>Sum at four measured sizes. Lines connect observations. Times are medians in milliseconds. Ratios are medians of paired speedups, so dividing the displayed times can give a different value.</figcaption>
-</figure>
-
-<h2 id="standing">Does a Standing observation help when every edit needs an answer?</h2>
-<p>We tried both modes on Adapton/mrope and Adapton/levelTree. For each tree we kept the editor, tree construction and answer computation fixed. We changed how the client requested that answer. Both modes read after every insertion. Neither could skip an intermediate edit.</p>
-<p><strong>The two modes performed the same repairs.</strong> At 100,000 inputs we counted work at startup and after each edit for filter and sum, at K4, K7 and K10. In all 46,116 paired observations, the modes executed the same number of computation bodies, signaled the same number of dependencies and performed the same number of repair checks.</p>
-<p>Standing made exactly one additional request for a result per observation. At startup, registration computed the result. After an edit, stabilization brought it up to date. In both cases the subsequent read found the result in the cache. Adapton calls a request for a computation’s value a <em>force</em>. Here that extra force never reran the computation.</p>
-<p><strong>Standing showed no consistent time advantage.</strong> It finished first in 53 of 144 paired sessions. Excluding construction, it also had the lower mean edit time in 53 pairs. For filter at one million inputs, the median ratio of Demanded time to Standing time was 0.94× for Adapton/mrope K10 and about 1.00× for Adapton/levelTree K10. Switch to sum. The ratios were 0.94× and 1.04×. Each of these four comparisons includes a prefix favoring each mode. Background load varied during the sweep. Reversing the order helps with run order effects, but the timings do not resolve small differences reliably.</p>
-<figure id="modePanel" class="panel compare44 scale44">
-<div class="controls">
-<label>Tree <select id="modeTree"><option value="m">Adapton/mrope</option><option value="k">Adapton/levelTree</option></select></label>
-<label>Workload <select id="modeTask"><option value="filter">Filter · 512 edits</option><option value="sum">Sum · 2,048 edits</option></select></label>
-<label>Cost <select id="modeCost"><option value="session">Whole session</option><option value="edits">Mean edit</option></select></label>
-</div>
-<p id="modeMeasure" aria-live="polite"></p>
-<p><span class="ratio"><span>Fresh/vector time</span><span>Mode time</span></span> Above 1× the selected tree beats the shared vector baseline.</p>
-<div id="modeLegend" class="legend"></div>
-<svg id="modePlot" viewBox="0 0 840 342" width="100%" role="img" aria-label="Demanded and Standing speedups over Fresh/vector at four input sizes"></svg>
-<p><span class="ratio"><span>Demanded time</span><span>Standing time</span></span> The last column compares modes directly. Above 1× Standing wins. The small numbers give the range across the three prefixes.</p>
-<div class="table"><table><thead><tr><th>Inputs · cut</th><th>Fresh/vector</th><th>Demanded</th><th>Standing</th><th>Standing vs Demanded</th></tr></thead><tbody id="modeRows"></tbody></table></div>
-<figcaption>Both modes use the same tree and answer computation. The plot shows K10. The table adds K4 and K7 at 100,000 inputs. Each time and ratio is a median across prefixes. Mean edit excludes construction.</figcaption>
-</figure>
-<h2 id="width">How much does leaf width matter at 100,000 inputs?</h2>
-<p>For filter, leaf width changed which client won. At 512 edits, Fresh/vector took 68.35 ms. CEAL/mrope took 2,657 ms at K4 and 78.18 ms at K7. At K10 it took 15.83 ms. Adapton/mrope K10 and Adapton/levelTree K10 took 12.52 and 13.06 ms. These trials use three sets of values with a common sequence of symbols.</p>
-<p>Look at the cost of getting started. CEAL/mrope K10 took 4.95 ms to build the filtered result, against 0.56 ms for Fresh/vector. It then averaged 21.02 µs per edit against 132.40 µs. Move the slider from edit 38 to 39 to see where the median curve pulls ahead for good.</p>
-<p>Sum took longer to repay construction. All nine chunked clients trailed Fresh/vector after 128 edits. CEAL/mrope K7 held a lead from edit 218 and finished 2,048 edits in 11.32 ms against 55.29 ms for Fresh/vector. Adapton/mrope K10 held a lead from edit 407 and Adapton/levelTree K10 from edit 551.</p>
-<p>Choose a size trial to vary the symbol prefix, or a width trial to vary the value seed. The AMD controls use a separate machine. Compare clients within one selection.</p>
+<p>The main trials ran on an Intel i7-1165G7 with AC power and timing pinned to CPU 2. We varied the order of clients. Background load varied, so we use separate traces to identify work and treat close timings cautiously. The <a href="#controls">AMD controls</a> use another machine and their own baseline.</p>
+<h2 id="width">Can a tree win on most edits and lose the session?</h2>
+<p><strong>Yes. Start with filter and narrow leaves.</strong> We held the symbols fixed and replayed 512 insertions into 100,000 values for each of 3 value seeds. At K4, CEAL/mrope beat the corresponding Fresh/vector edit at 429, 438 and 431 positions respectively for seeds 12345–12347. The median CEAL/mrope edit took 56.91 µs against 129.80 µs for Fresh/vector. Yet the tree took 2,657 ms for the session and the vector took 68.35 ms. The tree had already spent 80.66 ms on startup, but that explains only a small part of the gap.</p>
+<p><strong>Widening the leaves reversed the result.</strong> CEAL/mrope took 78.18 ms at K7 and 15.83 ms at K10. Inspect the K10 curve below. Startup cost 4.95 ms against 0.56 ms for Fresh/vector. Subsequent edits averaged 21.02 µs against 132.40 µs. Move from edit 38 to 39 to see the tree take a lead it keeps through the end.</p>
+<p><strong>Does the tree design decide the winner?</strong> At K10 the Adapton mrope and level tree both beat the vector, finishing in 12.52 and 13.06 ms. Even at K4 they finished in 28.21 and 36.50 ms. The severe loss at narrow widths calls for a closer look at the CEAL implementation.</p>
+<p>The table summarizes the entire run. Compare the median edit with the mean, which gives expensive edits their full weight. The slider changes the point on the cumulative plot. Choose <em>Width</em> to vary values, <em>Size</em> to vary symbol prefixes, or <em>AMD</em> for the separate controls.</p>
 <div class="panel">
 <div class="controls"><label>Workload <select id="fcase"><option value="matchedfilter100000">Width · filter · 100,000</option><option value="matchedsum100000">Width · sum · 100,000</option><option value="scalefilter100000">Size · filter · 100,000</option><option value="scalefilter250000">Size · filter · 250,000</option><option value="scalefilter500000">Size · filter · 500,000</option><option value="scalefilter1000000">Size · filter · 1,000,000</option><option value="scalesum100000">Size · sum · 100,000</option><option value="scalesum250000">Size · sum · 250,000</option><option value="scalesum500000">Size · sum · 500,000</option><option value="scalesum1000000">Size · sum · 1,000,000</option><option value="filter100000">AMD filter · 100,000 · Adapton</option><option value="sum100000">AMD sum · 100,000 · Adapton</option><option value="filter10000">AMD filter · 10,000 · with CEAL</option><option value="filter5000">AMD filter · 5,000 · with CEAL</option><option value="filter1000">AMD filter · 1,000 · with CEAL</option></select></label>
 <label>Trial <select id="fseed"><option value="0">Median</option><option>12345</option><option>12346</option><option>12347</option></select></label></div>
 <p><span class="ratio"><span>Fresh/vector session time</span><span>Client session time</span></span> includes startup. Above 1× means the client leads. The median uses ratios paired by trial.</p>
-<div class="table"><table class="filtertable"><thead><tr><th>Client</th><th>Startup<br>ms</th><th>Mean edit<br>µs</th><th>Session<br>ms</th><th>Speedup</th><th>First lead<br>edit</th><th>Sustained<br>edit</th></tr></thead><tbody id="ftable"></tbody></table></div>
-<p><small>Full sessions above. Each time column uses its own median. A dash means no strict lead. Sustained means ahead through the last measured edit. Crossings compare cumulative times for the selected trial or the pointwise median.</small></p>
+<div class="table"><table class="filtertable"><thead><tr><th>Client</th><th>Startup<br>ms</th><th>Median edit<br>µs</th><th>Mean edit<br>µs</th><th>Session<br>ms</th><th>Speedup</th><th>First lead<br>edit</th><th>Sustained<br>edit</th></tr></thead><tbody id="ftable"></tbody></table></div>
+<p><small>Full sessions above. We compute each statistic per trial, then take its median across trials. Both edit columns exclude startup. A dash means no strict lead. Sustained means ahead through the last measured edit. Crossings compare cumulative times for the selected trial or the pointwise median.</small></p>
 <label>Compare Fresh/vector with <select id="fclient"></select></label>
 <p class="legend"><span>— Fresh/vector</span><span class="level" id="flabel"></span></p>
 <canvas id="fplot" role="img" aria-label="Cumulative elapsed milliseconds including startup. Use the slider for exact times."></canvas>
 <label for="fedit">Completed edits · <output id="fwhich"></output></label><input id="fedit" type="range" min="0" max="512" value="39">
 <div aria-live="polite" id="fdetail"></div>
 </div>
-<h2 id="filter">Why does CEAL/mrope filter faster with wider leaves?</h2>
-<p>Wider leaves made the editor copy more numbers, yet the tree needed far fewer balance calls. For 100,000 inputs and value seed 12345, we counted how many old values the editor copied into the first chunk over 512 edits. We also counted entries into the recursive filter and balance functions in the C code generated by CEAL.</p>
-<div class="table"><table><thead><tr><th>Client</th><th>Initial leaves</th><th>New leaves</th><th>Copies</th><th>Filter calls</th><th>Balance calls</th></tr></thead><tbody>
-<tr><th>CEAL/mrope K4</th><td>6,354</td><td>31</td><td>7,100</td><td>268</td><td>381,103</td></tr>
-<tr><th>CEAL/mrope K7</th><td>785</td><td>10</td><td>46,365</td><td>56</td><td>14,117</td></tr>
-<tr><th>CEAL/mrope K10</th><td>115</td><td>1</td><td>189,226</td><td>6</td><td>5</td></tr>
+<p>For CEAL/mrope K4 the mean edit took about 5,040 µs. A typical edit conceals nearly all of that cost. Which insertions account for it?</p>
+<h2 id="filter">Where did the edit time go?</h2>
+<p>The editor copies a longer array when a value joins a wide leaf. If copying dominated the cost, wider leaves should have hurt. We counted copied values and entries into CEAL’s recursive filter and balance functions in a separate run with seed 12345. Then we matched the edit positions in that trace to the timed run with the same input.</p>
+<div class="table"><table><thead><tr><th>Client</th><th>Initial leaves</th><th>New leaves</th><th>Copies</th><th>Filter calls</th><th>Balance calls</th><th>Time on edits with balance calls</th><th>Other edits</th></tr></thead><tbody>
+<tr><th>CEAL/mrope K4</th><td>6,354</td><td>31</td><td>7,100</td><td>268</td><td>381,103</td><td>2,530.36 ms</td><td>49.97 ms</td></tr>
+<tr><th>CEAL/mrope K7</th><td>785</td><td>10</td><td>46,365</td><td>56</td><td>14,117</td><td>47.62 ms</td><td>17.74 ms</td></tr>
+<tr><th>CEAL/mrope K10</th><td>115</td><td>1</td><td>189,226</td><td>6</td><td>5</td><td>0.09 ms</td><td>10.79 ms</td></tr>
 </tbody></table></div>
-<p>At K4 the busiest edit alone accounted for 12,729 balance calls. At K10 only edit 60 entered that function. It also happened to be the only edit that added a leaf. Would a different choice of symbols have exposed more work?</p>
-<h2 id="histories">When does adding a leaf become expensive?</h2>
+<p>The last columns sum complete edits, excluding startup. They tell us <em>which edits</em> were expensive. They cannot tell us how much time the balance function itself took.</p>
+<p><strong>A lead can disappear in a single edit.</strong> In the <a href="#width">session explorer</a>, keep the median width trial for filter and select CEAL/mrope K7. The tree first leads at edit 174. Step from 334 to 335 and the vector takes back the lead for the rest of the run. At that position the separate trace records 1,566 balance calls.</p>
+<p><strong>At K4, 31 edits accounted for 98% of edit time.</strong> Those were the positions where the trace entered the balance function. At K10 the editor copied far more values, yet only edit 60 entered that function and it took less than a tenth of a millisecond. It was also the only new leaf. Did wide leaves make structural changes cheap, or did this sequence happen to avoid expensive ones?</p>
+<h2 id="histories">What can a short run miss?</h2>
 <p>We kept the same 100,000 values and changed only the names used to place chunk boundaries. Each name combines a shared prefix with a permanent creation number. In 512 edits at K10, eight of the sixteen prefixes produced no new leaf. Four produced one, two produced two and two produced three.</p>
 <p>Prefix 106 shows what a short run can miss. Adding the first leaf took eight recursive balance calls. Adding the second took 175. Both edits grew the filtered answer by one value.</p>
 <figure class="panel compare44">
@@ -168,6 +132,7 @@
 </figure>
 
 <p>We extended the first four prefixes to 32,768 edits each. Their first new leaves required 5–15 balance calls. Every subsequent leaf insertion, 132 in total, required 153–260 calls. Across all 137,216 edits in the CEAL/mrope K10 traces, the 149 edits that entered the recursive balance function matched the predicted chunk boundaries exactly.</p>
+<p>In these traces, a new leaf told us when the balance pass would run. Seeing the first such edit told us little about the cost of the next. To try the contrast yourself, switch from prefix 106 to 100 for the short filter run, then extend prefix 100 to the long run.</p>
 <div class="panel">
 <div class="controls"><label>Session <select id="historyTask"><option>Filter · 512 edits</option><option>Sum · 2,048 edits</option><option>Filter · 32,768 edits</option></select></label>
 <label>Symbol prefix <select id="historyPrefix"></select></label></div>
@@ -178,13 +143,162 @@
 </div>
 <p>All three K10 clients beat Fresh/vector in every filter trial at both horizons. For sum at 2,048 edits, CEAL/mrope K10 led in 16 of 16 trials, Adapton/mrope K10 in 15 and Adapton/levelTree K10 in 14. Background load varied substantially during this experiment. Fresh/vector ignores symbols, yet its time for the same short filter ranged from 102 to 894 ms. The recursive counts give stronger evidence about the effect of symbol placement than the differences in time.</p>
 
-<h2 id="controls">What if every value has its own leaf?</h2>
-<p>With a single value per leaf, every prepend adds a leaf. A control on the AMD machine shows the cost for CEAL/mrope. Of 10,000 inputs, 9,779 pass the filter. Each of the next two values also passes.</p>
+<h2 id="chunking">When does a wide leaf repay its cost?</h2>
+<p>The traces explain why the mix of edits matters. The display still has to pay for building the tree. We now vary the length of the session and the initial size of the sequence. At K10 every tree client started behind Fresh/vector and led by the end on the median curves for both workloads at every size.</p>
+<p>We held the leaf policy at K10 and tested 100,000, 250,000, 500,000 and 1,000,000 inputs. At each size, we ran the same values with three different symbol prefixes. Each prefix changes the names that determine the chunk boundaries. The X axis shows the initial number of values. The Y axis shows median speedup on a logarithmic scale. One step from 1× to 2× takes the same space as the step from 2× to 4×. Above the dashed 1× line the tree wins. Below it the vector wins. At 0.5× the tree takes twice as long.</p>
+<h2 id="filter-size">Filter gives the tree a sequence to reuse</h2>
+<p>At one million inputs, Fresh/vector took 821.28 ms. CEAL/mrope K10 took 72.65 ms, Adapton/mrope K10 took 88.28 ms and Adapton/levelTree K10 took 92.52 ms. Select 16 edits. Even at this size the vector wins that shorter session. By 128 edits all three trees lead at one million.</p>
+<figure class="panel compare44 scale44" id="filterScale">
+<div class="controls"><label for="filterHorizon">Completed edits · <output>512</output></label><button value="0">Startup</button><button value="16">16 edits</button><button value="128">128 edits</button><button value="512">Full run</button></div>
+<input type="range" min="0" max="512" value="512" id="filterHorizon">
+<div class="legend"><span class="ceal">● CEAL/mrope K10</span><span class="mrope">■ Adapton/mrope K10</span><span class="level">▲ Adapton/levelTree K10</span></div>
+<p><span class="ratio"><span>Fresh/vector session time</span><span>Client session time</span></span> includes startup through the selected edit.</p>
+<svg id="filterSpeed" viewBox="0 0 840 366" role="img" aria-label="Filter speedup by input size, including construction"></svg>
+<div class="table"><table><thead><tr><th>Inputs</th><th>Fresh/vector</th><th>CEAL/mrope K10</th><th>Adapton/mrope K10</th><th>Adapton/levelTree K10</th></tr></thead><tbody><tr><th>100,000</th><td>77.35</td><td>17.27</td><td>14.22</td><td>15.55</td></tr><tr><th>250,000</th><td>179.67</td><td>24.13</td><td>25.78</td><td>28.61</td></tr><tr><th>500,000</th><td>377.89</td><td>41.01</td><td>46.74</td><td>52.48</td></tr><tr><th>1,000,000</th><td>821.28</td><td>72.65</td><td>88.28</td><td>92.52</td></tr></tbody></table></div>
+<figcaption>Filter at four measured sizes. Lines connect observations. Times are medians in milliseconds. Ratios are medians of paired speedups, so dividing the displayed times can give a different value.</figcaption>
+</figure>
+<p>Each scan reads the input and writes the survivors. The tree keeps most of those survivors from the previous answer. How long would it take to pull ahead if the scan had nothing to write but a subtotal?</p>
+<h2 id="sum-size">Sum gives the scan less work</h2>
+<p>A fresh sum only has to scan the vector. At one million inputs and 128 edits, CEAL/mrope K10 narrowly led at 1.12×. Adapton/mrope K10 and Adapton/levelTree K10 were still behind at 0.60× and 0.54×. Select the full run. By 2,048 edits their median paired speedups reached 14.31×, 7.49× and 6.01× respectively.</p>
+<p>The <a href="#width">width experiment</a> shows the same delay. Select <em>Width · sum</em>. All 9 tree clients trailed after 128 edits at 100,000 inputs. CEAL/mrope K7 took a sustained lead at edit 218 and finished in 11.32 ms against 55.29 ms for Fresh/vector. Adapton/mrope K10 and Adapton/levelTree K10 took sustained leads at edits 407 and 551.</p>
+<figure class="panel compare44 scale44" id="sumScale">
+<div class="controls"><label for="sumHorizon">Completed edits · <output>2,048</output></label><button value="0">Startup</button><button value="16">16 edits</button><button value="128">128 edits</button><button value="2048">Full run</button></div>
+<input type="range" min="0" max="2048" value="2048" id="sumHorizon">
+<div class="legend"><span class="ceal">● CEAL/mrope K10</span><span class="mrope">■ Adapton/mrope K10</span><span class="level">▲ Adapton/levelTree K10</span></div>
+<p><span class="ratio"><span>Fresh/vector session time</span><span>Client session time</span></span> includes startup through the selected edit.</p>
+<svg id="sumSpeed" viewBox="0 0 840 366" role="img" aria-label="Sum speedup by input size, including construction"></svg>
+<div class="table"><table><thead><tr><th>Inputs</th><th>Fresh/vector</th><th>CEAL/mrope K10</th><th>Adapton/mrope K10</th><th>Adapton/levelTree K10</th></tr></thead><tbody><tr><th>100,000</th><td>48.64</td><td>16.66</td><td>29.25</td><td>37.34</td></tr><tr><th>250,000</th><td>160.81</td><td>19.89</td><td>40.95</td><td>43.85</td></tr><tr><th>500,000</th><td>329.91</td><td>29.32</td><td>62.59</td><td>65.35</td></tr><tr><th>1,000,000</th><td>852.38</td><td>64.43</td><td>123.02</td><td>136.02</td></tr></tbody></table></div>
+<figcaption>Sum at four measured sizes. Lines connect observations. Times are medians in milliseconds. Ratios are medians of paired speedups, so dividing the displayed times can give a different value.</figcaption>
+</figure>
+<p>The tree saved work by keeping the previous answer. The display also knows when it will need the next answer. Can the engine use that knowledge to reduce the work of each edit?</p>
+
+<h2 id="group">Does keeping a request active save repairs?</h2>
+<p>The display reads every answer. We call this an <em>eager</em> workload. To isolate the effect of keeping the request active, we run the same Adapton tree and the same computation graph under different observation policies.</p>
+<p><strong>Demanded</strong> computes the answer when the display reads it. <strong>Standing Group</strong> keeps a request for the answer active. After each edit the engine brings that answer up to date during a step called <em>stabilization</em>. The display then reads it. Both clients keep the current root in a permanent cell. If a split replaces the root, the same named computation can read its replacement.</p>
+<p>We use the size study’s prefixes 100–102 and run each pair in both orders. We charge for the edit, any stabilization and the read. Within each prefix we average the times for each mode across orders before dividing. Both modes share a Fresh/vector trial. The width and size studies passed the tree directly to the reduction. Compare times within this panel to hold the root access policy fixed.</p>
+<p><strong>The two modes performed the same repairs.</strong> At 100,000 inputs we counted work at startup and after each edit for filter and sum, at K4, K7 and K10. In all 46,116 paired observations, the modes executed the same number of computation bodies, signaled the same number of dependencies and performed the same number of repair checks.</p>
+<p>Standing Group made exactly one additional request for a result per observation. At startup, registration computed the result. After an edit, stabilization brought it up to date. In both cases the subsequent read found the result in the cache. Adapton calls a request for a computation’s value a <em>force</em>. Here that extra force never reran the computation.</p>
+<p><strong>Standing Group showed no consistent time advantage.</strong> It finished first in 53 of 144 paired sessions. Excluding construction, it also had the lower mean edit time in 53 pairs. For filter at one million inputs, the median ratio of Demanded time to Standing Group time was 0.94× for Adapton/mrope K10 and about 1.00× for Adapton/levelTree K10. Switch to sum. The ratios were 0.94× and 1.04×. Each of these four comparisons includes a prefix favoring each mode. Background load varied during the sweep. Reversing the order helps with run order effects, but the timings do not resolve small differences reliably.</p>
+<figure id="modePanel" class="panel compare44 scale44">
+<div class="controls">
+<label>Tree <select id="modeTree"><option value="m">Adapton/mrope</option><option value="k">Adapton/levelTree</option></select></label>
+<label>Workload <select id="modeTask"><option value="filter">Filter · 512 edits</option><option value="sum">Sum · 2,048 edits</option></select></label>
+<label>Cost <select id="modeCost"><option value="session">Whole session</option><option value="edits">Mean edit</option></select></label>
+</div>
+<p id="modeMeasure" aria-live="polite"></p>
+<p><span class="ratio"><span>Fresh/vector time</span><span>Mode time</span></span> Above 1× the selected tree beats the shared vector baseline.</p>
+<div id="modeLegend" class="legend"></div>
+<svg id="modePlot" viewBox="0 0 840 342" width="100%" role="img" aria-label="Demanded and Standing Group speedups over Fresh/vector at four input sizes"></svg>
+<p><span class="ratio"><span>Demanded time</span><span>Standing Group time</span></span> The last column compares modes directly. Above 1× Standing Group wins. The small numbers give the range across the three prefixes.</p>
+<div class="table"><table><thead><tr><th>Inputs · cut</th><th>Fresh/vector</th><th>Demanded</th><th>Standing Group</th><th>Standing Group vs Demanded</th></tr></thead><tbody id="modeRows"></tbody></table></div>
+<figcaption>Both modes use the same tree and answer computation. The plot shows K10. The table adds K4 and K7 at 100,000 inputs. Each time and ratio is a median across prefixes. Mean edit excludes construction.</figcaption>
+</figure>
+<p>Registration moved the repair earlier without reducing the work we counted. The opening example suggests another possibility. When an edit replaces the front array, every connection between the leaves and the answer can stay in place. Could the engine use those connections to schedule the repair?</p>
+<h2 id="standing">Can a fixed graph make ordinary edits cheaper?</h2>
+<p><strong>Standing Region</strong> records a fixed graph for the reduction. Each chunk feeds a computation that filters or sums it. Each branch combines its child results. When the display registers the root, the engine seals the connections and computes the answer. After an edit, it runs scheduled computations in dependency order before the read. An unchanged result can stop propagation.</p>
+<p>Return to the <a href="#implementation">front of the sequence</a>. When the editor replaces an array, the Region updates an input. When the editor adds a leaf, our prototype discards the old graph and builds a new one over the edited tree. The editor itself is the same in both modes. The cost of rebuilding belongs to the edit that triggered it.</p>
+<p>For the 100,000-input filter we chose symbol prefixes 100, 102 and 106 because they yield zero, one and three new K10 leaves respectively in 512 edits. Those prefixes illustrate different workloads. Their median does not estimate how often a particular history will occur. Other sizes and widths encounter different boundaries.</p>
+<p><strong>At 100,000 inputs, the answer depended on leaf width.</strong> For filter with K10, Standing Region beat Demanded by a median of 1.28× on Adapton/mrope and 1.13× on Adapton/levelTree over 512 edits. At K4, the same ratios fell to 0.12× and 0.13×. The cost of adding leaves helps explain that reversal.</p>
+<p>We repeat the paired protocol with separate Demanded and Fresh/vector trials. Choose <em>Whole session</em> to include startup or <em>Mean edit</em> to exclude it. The plot compares each mode with Fresh/vector. The last column compares the modes directly. These elapsed times come from the <a href="#region-clock">monitored run</a> with test workers paused.</p>
+<figure id="regionPanel" class="panel compare44 scale44">
+<div class="controls">
+<label>Tree <select id="regionTree"><option value="m">Adapton/mrope</option><option value="k">Adapton/levelTree</option></select></label>
+<label>Workload <select id="regionTask"><option value="filter">Filter · 512 edits</option><option value="sum">Sum · 2,048 edits</option></select></label>
+<label>Cost <select id="regionCost"><option value="session">Whole session</option><option value="edits">Mean edit</option></select></label>
+</div>
+<p id="regionMeasure" aria-live="polite"></p>
+<p><span class="ratio"><span>Fresh/vector time</span><span>Mode time</span></span> Above 1× the selected tree beats the shared vector baseline.</p>
+<div id="regionLegend" class="legend"></div>
+<svg id="regionPlot" viewBox="0 0 840 342" width="100%" role="img" aria-label="Demanded and Standing Region speedups over Fresh/vector at four input sizes"></svg>
+<p><span class="ratio"><span>Demanded time</span><span>Standing Region time</span></span> The last column compares modes directly. Above 1× Standing Region wins. The small numbers give the range across the three prefixes.</p>
+<div class="table"><table><thead><tr><th>Inputs · cut</th><th>Fresh/vector</th><th>Demanded</th><th>Standing Region</th><th>Standing Region vs Demanded</th></tr></thead><tbody id="regionRows"></tbody></table></div>
+<figcaption>Both modes use the same editor. Region time includes rebuilding the reduction graph whenever a leaf arrives. The plot shows K10. The table adds K4 and K7 at 100,000 inputs. Each time and ratio is a median across prefixes. Mean edit excludes construction.</figcaption>
+</figure>
+<p>A session combines the savings on ordinary edits with the cost of rebuilding. To see what each contributed, separate the edits by what happened to the front leaf.</p>
+<h2 id="region-cost">When does a rebuild consume the savings?</h2>
+<p>Choose a trial to separate ordinary updates from insertions that create a leaf. The two clients see the same edits. Demanded repairs dependencies on demand. This Standing Region client rebuilds the graph when a leaf arrives. Each bar totals the time spent on the three parts of one session, averaged over both run orders.</p>
+<div class="panel compare44">
+<div class="controls"><label>Inputs and width <select id="regionCase"><option value="100000-4">100,000 · K4</option><option value="100000-7">100,000 · K7</option><option value="100000-10" selected>100,000 · K10</option><option value="250000-10">250,000 · K10</option><option value="500000-10">500,000 · K10</option><option value="1000000-10">1,000,000 · K10</option></select></label>
+<label>Symbol prefix <select id="regionPrefix"><option>100</option><option>102</option><option selected>106</option></select></label></div>
+<p class="small44">The tree and workload follow the <a href="#regionPanel">Region plot</a> above. The bars always include startup.</p>
+<p id="regionEventCount" aria-live="polite"></p>
+<div class="legend"><span style="color:var(--muted)">■ Startup</span><span style="color:var(--b)">■ First-array updates</span><span style="color:var(--c)">■ New leaf edits</span></div>
+<div id="regionBreakdown" aria-hidden="true"></div>
+<div class="table"><table><thead><tr><th>Mode</th><th>Startup</th><th>First-array updates</th><th>New leaf edits</th><th>Session</th></tr></thead><tbody id="regionParts"></tbody></table></div>
+<p class="small44">A dash means the sequence added no leaves. New leaf time includes the entire insertion through the read, including any balance work and Region construction.</p>
+</div>
+
+<p>For Adapton/mrope, select filter, 100,000 inputs, K10 and prefix 106. Standing Region spent 1.13 ms on the 509 updates to the first array and 1.42 ms on the three edits that added leaves. Demanded spent 5.83 ms and 0.05 ms on those same two sets of edits. The three rebuilds cost more than all the ordinary Region updates together, yet the savings on ordinary edits still covered that cost.</p>
+<p>Change the width to K4. This time 34 edits added a leaf. Standing Region spent 308.30 ms on those edits alone. Demanded finished the entire session in 42.32 ms. Even the ordinary updates cost more in Region at this width.</p>
+<p>At <strong>1,000,000 inputs</strong>, even two new leaves could reverse the advantage on ordinary updates. Select Adapton/mrope K10, filter and prefix 100. Standing Region spent 1.66 ms on 510 ordinary edits, against 5.16 ms for Demanded. The two remaining edits took 8.68 ms in Region and 0.03 ms in Demanded. On ordinary edits the Region saved 3.50 ms. On the edits that grew a leaf it spent an extra 8.65 ms.</p>
+<p>Across the three prefixes at one million inputs, the median filter session was close to a tie on both trees. For sum over 2,048 edits, Standing Region led by 1.10× on Adapton/mrope and 1.06× on Adapton/levelTree.</p>
+<p>A fixed graph made ordinary updates cheaper in the wide-leaf example. Whether the display gained anything depended on how often it had to replace that graph.</p>
+<h2 id="discussion">Discussion · What should a client measure?</h2>
+<p><strong>Follow the answer as well as the input.</strong> Starting a new leaf can spare the editor a copy while making the filtered answer expensive to maintain. The CEAL trace locates the expensive edits. The Region experiment shows what happens when a client explicitly rebuilds its graph on those edits. They have different reasons to revisit old work, and both can look cheap on a run that never changes shape.</p>
+<p><strong>Choose a leaf policy before ranking trees.</strong> In the matched Adapton filter trials, widening the leaves changed session time more than switching between the trees at the widest setting. A comparison across languages bundles more choices together. CEAL runs a separate balancing pass, calls Rust to compute symbol levels and retains immutable arrays until exit. The Adapton mrope checks balance during the join. These measurements compare complete clients. Timing the passes separately would help isolate the cost of balancing.</p>
+<h2 id="pitfalls">What does an eager display really pay for?</h2>
+<p>A cheap read can hide an expensive update. The display waits for both. Keeping a request active moved work into stabilization. Scheduling a fixed graph changed the work itself. To tell these effects apart, time the whole path from the arrival of a reading to the moment the display can use the answer.</p>
+<p>A fixed graph is attractive when the same connections serve many edits. Our editor rebuilds it whenever a leaf arrives. Another editor might reserve capacity or partition the reduction into smaller regions. Either design would have to earn back the cost of maintaining that extra structure.</p>
+<p>A larger input also changes the names assigned to subsequent readings. That can move the next boundary. The size plots describe the measured workloads, and closely spaced curves could change order with different names. The <a href="#region-clock">load check</a> shows why small timing differences deserve particular caution.</p>
+<p>The choice of answer matters just as much. If the display needs a flat array every time, it must pay to traverse the filtered tree. If it only needs a sum and always prepends, it can add each reading to a running total. We use the full reduction to compare how the trees reuse work. The <a href="#controls">single-value controls</a> show the tradeoff when every insertion adds a leaf.</p>
+<h2 id="related">Related work</h2>
+<p>The <a href="https://matthewhammer.org/pldi09/">CEAL paper</a> explains how a compiler generates C code that propagates changes through a self-adjusting program. The mrope gives us a concrete place to see how far that propagation reaches. Our <a href="../027/">study of incremental sorting</a> asks how much work a client can defer by requesting part of an answer. Here the display keeps the entire filtered sequence current. The opportunity for savings comes from retaining the part that survives the edit.</p>
+<h2 id="conclusion">Conclusion · When is a tree worth keeping?</h2>
+<p>When a reading arrives, the old filtered list is already the right suffix. For a brief session, a fresh scan can finish before a tree repays its construction cost. For a display that keeps updating, both mropes and level trees earned that cost back with wide leaves. A sum took longer to repay it because a fresh scan writes so little.</p>
+<p>Before choosing, follow the display through several changes of shape. In our display, keeping the request active moved the work earlier. A fixed graph helped while its connections lasted. Include the work of keeping the old answer intact, even when it happens before the read. A tree earns its keep when the savings on ordinary edits cover both construction and the occasional cost of changing shape.</p>
+<h2 id="replay">Appendix · Reproduce the comparisons</h2>
+<p>Start with <a href="https://github.com/Adapton/adapton-rs/tree/24a890015cfadc62c743266915574ac4a3eb86a2">adapton-rs 24a8900</a> and <a href="https://github.com/matthewhammer/ceal/tree/cc67ef1ad336649b2362c39faaccdd08ba59d728">CEAL cc67ef1</a> in adjacent directories. Use <code>git apply</code> in the Rust checkout. Apply each patch in order, stopping at the experiment you want to replay. Follow <code>adapton-bench/ceal44/CHUNKS.md</code>.</p>
+<ol>
+<li><a href="chunks.patch">Leaf width</a> · <a href="chunks.json">60 timed sessions</a>. The CEAL/mrope counts for <a href="entries-k4.csv">K4</a>, <a href="entries-k7.csv">K7</a> and <a href="entries-k10.csv">K10</a> start with construction, then one row per edit. The columns count recursive filter and balance entries.<p>To reproduce the edit breakdown, select seed 12345 and CEAL/mrope filter in <code>chunks.json</code>. Match each timing with its row in the corresponding entries file. Skip startup at index zero. Sum the nanoseconds separately for rows with a positive balance count and rows with zero, then divide by a million for milliseconds.</p></li>
+<li><a href="symbols.patch">Symbol histories</a> · <a href="symbol-runs.json">240 timed sessions</a>, <a href="histories.json">totals in nanoseconds by prefix</a> and <a href="events.json">predicted boundaries and observed entries</a>. Triples give the edit, filter calls and balance calls. Omitted edits have zero entries in both functions.</li>
+<li><a href="scale.patch">Input size</a> · <a href="scale.json">96 timed sessions</a>. Each sample includes construction followed by the edit times in nanoseconds.</li>
+<li><a href="modes.patch">Demanded and Standing Group</a> · <a href="mode-runs.json">raw mode trials</a>, <a href="modes.json">paired times</a> and <a href="mode-counts.jsonl">force and repair counters</a>. The Group study uses seed 12345 and prefixes 100–102. The raw files include 24 Fresh/vector sessions and 144 pairs of Adapton sessions. We verified both modes separately for each input and workload. Each time pair in the summary gives startup and total edit time in nanoseconds. The counter columns are documented in the patch.</li>
+<li><a href="region.patch">Standing Region</a> · <a href="region-runs.json">raw sessions and new leaf indices</a> and <a href="region.json">paired time breakdowns</a>. For each of 24 input, prefix and workload combinations, one Fresh/vector trial serves all clients. The 144 paired runs compare Demanded with Standing Region in both orders. Time triples give construction, first-array edits and new leaf edits in nanoseconds, averaged over both orders. Each trial checks the sum or full ordered filter independently. The driver checks that both trees add leaves at the same edits. The <a href="region-cpu.json">thread CPU control</a> repeats the filter trials at 100,000 inputs on CPU 3 with the same three prefixes and a separate rustc -O build using <code>CLOCK_THREAD_CPUTIME_ID</code>. The CPU control overlapped the <a href="region-loaded.json">sweep under memory pressure</a>. For the plotted elapsed times we ran one process at a time on CPU 2 with AC power and the powersave governor. One-second samples showed both Hazel test workers paused and no increase in Dune CPU time. Available memory stayed above 6 GiB in quarter-second samples. The largest child peak resident set was about 126 MiB.</li>
+</ol>
+<p>The driver takes the low 32 bits of 1664525 times the previous state plus 1013904223 and reduces the new state modulo 1000 for each value. Width trials use seeds 12345–12347 and creation numbers as symbols. Symbol trials fix seed 12345 and put prefixes 100–115 in the high 32 bits of each name. The low word holds the creation number. Long trials use prefixes 100–103. Size trials use 100–102. The Standing Region trials use 100, 102 and 106. Every timed session passed a separate answer check.</p>
+<p>The main Intel runs used an Intel i7-1165G7 on AC power with the powersave governor, GCC 13.3 at -O2, OCaml 4.05 bytecode and Rust 1.91.1 release. We rotated the client order and pinned timing processes to CPU 2. We collected symbol trace counts on CPU 3. Background activity varied. The Region replay notes describe the separate load control.</p>
+<p>For the tree illustration, the packed levels of A through H are 12480, 20481, 266305, 286788, 262212, 1581569, 274496 and 291008. The first leaf has no gap on its left. The drawing ranks the remaining levels and shows the intermediate halves of the mrope repair.</p>
+<pre><b>if</b> (new_leaf()) {
+    mrope_insert_ib(&amp;mrope_input, 0, push_chunk(0));
+} <b>else</b> {
+    mrope_t m = mrope_sub_ib_node(mrope_input, 0);
+    m-&gt;node_u.leaf_s.d = push_chunk(mrope_data(m));
+}</pre>
+<aside>The old head decides whether the editor adds a leaf or replaces the array in the leftmost leaf.</aside>
+<p><strong>Standing Region.</strong> Each input chunk feeds a <code>map</code> and each join uses <code>map2</code>. The editor can identify a change to the first array as it constructs the new chunk. It passes that array to the first Region input on an ordinary edit.</p>
+<pre>state.answer.<b>set</b>(&amp;state.first, xs);
+state.answer.<b>stabilize</b>();
+state.answer.<b>value</b>()</pre>
+<aside>The <a href="https://github.com/Adapton/adapton-rs/blob/24a890015cfadc62c743266915574ac4a3eb86a2/src/standing/region.rs">Region scheduler</a> runs queued consumers in dependency order. For a new leaf the driver drops the old observation, walks the edited tree and constructs a fresh graph. The session charges that work to the edit.</aside>
+<p><strong>Standing Group registration.</strong> The driver registers one answer during construction and keeps the handle through all edits. Demanded and Standing Group publish the edited tree through the same cell. The code below shows what each does next.</p>
+<pre><b>if let</b> Some((group, handle)) = &amp;query.registration {
+    group.stabilize().unwrap();
+    group.value(handle).unwrap()
+} <b>else</b> {
+    force(&amp;query.root)
+}</pre>
+<aside>The <a href="https://github.com/Adapton/adapton-rs/blob/24a890015cfadc62c743266915574ac4a3eb86a2/src/standing.rs">Group implementation</a> forces the root during stabilization and again during the value read. The driver also counts the initial observation and read during construction.</aside>
+<h2 id="region-clock">Appendix · How sensitive are the Region timings to load?</h2>
+<p>At 500,000 inputs, the two Demanded filter sessions for Adapton/levelTree K10 with prefix 100 took 48.2 and 47.9 ms with the Hazel test workers paused. Under severe memory pressure the same sessions took 540 and 9,705 ms. The plots use the sweep with the workers paused.</p><p>For a separate check at 100,000 inputs we measured CPU time consumed by the benchmark thread under load. This clock excludes time waiting to be scheduled. Machine load and clock both differ between columns, so the comparison cannot isolate the effect of either.</p>
+<div class="panel compare44">
+<p><span class="ratio"><span>Demanded session time</span><span>Standing Region session time</span></span> Above 1× Standing Region wins. Each column gives the median paired ratio for 512 filter edits, including startup.</p>
+<div class="table"><table><thead><tr><th>Client · 100,000 inputs</th><th>Elapsed time</th><th>Thread CPU time</th></tr></thead>
+<tbody>
+<tr><th>Adapton/mrope K4</th><td>0.12×</td><td>0.08×</td></tr>
+<tr><th>Adapton/levelTree K4</th><td>0.13×</td><td>0.09×</td></tr>
+<tr><th>Adapton/mrope K7</th><td>1.05×</td><td>1.06×</td></tr>
+<tr><th>Adapton/levelTree K7</th><td>0.95×</td><td>0.89×</td></tr>
+<tr><th>Adapton/mrope K10</th><td>1.28×</td><td>1.23×</td></tr>
+<tr><th>Adapton/levelTree K10</th><td>1.13×</td><td>1.15×</td></tr>
+</tbody></table></div></div>
+<p>Both measurements favor Standing Region at K10 and Demanded at K4. At K7 the two trees differ. Standing Region leads narrowly on Adapton/mrope, while Demanded leads on Adapton/levelTree.</p>
+<h2 id="controls">Appendix · What if every value has its own leaf?</h2>
+<p>Here a tree label without K means a single value per leaf. In that setting, every prepend adds a leaf. A control on the AMD machine shows the cost for CEAL/mrope. Of 10,000 inputs, 9,779 pass the filter. Each of the next two values also passes.</p>
 <div class="table"><table><thead><tr><th>CEAL/mrope · seed 12345</th><th>Output length</th><th>Filter calls</th><th>Balance calls</th></tr></thead>
 <tbody><tr><th>Initial build</th><td>9,779</td><td>19,999</td><td>19,557</td></tr><tr><th>Prepend once</th><td>9,780</td><td>4</td><td>13</td></tr><tr><th>Prepend twice</th><td>9,781</td><td>4</td><td>19,546</td></tr></tbody></table></div>
 <p>Both edits entered the recursive filter four times. On the second edit the balancing pass entered nearly as many nodes as it did during construction. These <a href="entries.csv">counts</a> describe calls in a separate instrumented run. They do not measure time in each pass. Generated continuations can update a leaf without entering either recursive function.</p>
 <p>The AMD filter controls in the <a href="#width">session explorer</a> compare these single-value trees with chunked level trees. Fresh/vector led after 16 edits at 1,000, 5,000 and 10,000 inputs. At 100,000 inputs Adapton/levelTree K10 held a lead from edit 88 for filter and 747 for sum. The AMD trials have their own baseline and include chunks only for Adapton/levelTree.</p>
-<h2 id="results">Sum with single-value leaves · 10,000 to 100,000 inputs</h2>
+<h2 id="results">Appendix · Sum with single-value leaves on AMD</h2>
 <p>At 100,000 inputs, Adapton/levelTree had the lowest mean edit time among the three trees in the AMD control. Its median was 35.0 µs against 42.1 µs for Adapton/mrope and 75.3 µs for CEAL/mrope. Building Adapton/levelTree alone took 1,291 ms. Fresh/vector finished all 128 edits before any tree recovered its construction cost.</p>
 <p>To see what the two Adapton trees reuse, choose <em>Thunk bodies executed</em>. Each body is a computation that ran to produce or update the answer. <em>Edges signaled</em> counts notifications along dependencies. These measures include conversion from the list for Adapton/levelTree.</p>
 <div class="panel">
@@ -202,42 +316,6 @@
 <small>Choose a seed to see its sum. Adapton counts include reduction and, for Adapton/levelTree, list conversion. CEAL and Fresh have no Adapton counters. Edit plots start at one. Select zero for setup in the readout.</small>
 </div>
 <p>At edit 72, Adapton/mrope ran 171 bodies. Adapton/levelTree ran at most 24 on any edit. Over the 128 edits the totals were 3,674 and 2,030. Construction reversed the order at 199,999 and 399,997. The bodies perform different amounts of work, so counting them cannot establish the time spent balancing.</p>
-<h2 id="discussion">Discussion</h2>
-<p>Why did wide leaves help even though they copied more values? Copying a longer array makes one local operation more expensive. It also lets the editor make more changes without adding a leaf. In CEAL/mrope that second effect matters because a new leaf can bring much of the filtered tree back into the balancing pass. The trace associates those events. Timing the two passes independently would tell us how much of the slowdown each explains.</p>
-<p>The two mropes also make different implementation choices. CEAL/mrope preserves the two-pass filter. Adapton/mrope combines filtering and balance checks. CEAL/mrope calls Rust to compute symbol levels and keeps immutable arrays until the process exits. Reclaiming those arrays could change both allocation costs and memory use. The times compare complete clients and cannot isolate an engine effect.</p>
-<p>Reading every answer gives Standing the opportunity to prepare it before the read. In this implementation, stabilization requests the same root that Demanded would request immediately afterward. The client waits for both stabilization and the read, so moving work between them need not shorten the session. A fixed computation graph with its own scheduler, such as Adapton’s Standing Region, would be a different experiment. The trees here change shape.</p>
-<p>Longer runs expose more structural changes. Larger inputs can change <em>which</em> edits create leaves, since new names start after the last input name. The size plots therefore describe these workloads. Three prefixes give limited evidence for ranking closely spaced lines.</p>
-<p>The observation matters too. A client that needs a flat filtered array after every edit would pay to traverse the tree. A client that only prepends and wants a sum could add each new value to a running total. The full reduction lets us study reuse across two tree designs under the same operation.</p>
-<h2 id="related">Related work</h2>
-<p>The <a href="https://matthewhammer.org/pldi09/">CEAL paper</a> explains how a compiler turns a self-adjusting program into C code that can propagate changes. We use that compiler to run the mrope filter and count calls during propagation. <a href="../027/">Report 027</a> studies how much sorting work a client can defer by asking for part of the answer. Here the client asks for a complete sum or the length of a fully maintained filtered sequence after every edit.</p>
-<h2 id="conclusion">Conclusion</h2>
-<p>When 99 arrives at the front, the old filtered answer is still the right suffix. For a short session, scanning a vector can be the cheapest way to get that answer. For repeated edits, both trees can repay construction by keeping whole groups of survivors. To judge whether the savings will last, follow the sequence until it adds several leaves. The first new leaf can be unusually cheap. If you read after every edit, choose between Demanded and Standing Group according to how you want to manage the observation. Registration alone saved no repair work here.</p>
-<h2 id="replay">Appendix · Reproduce the comparisons</h2>
-<p>Start with <a href="https://github.com/Adapton/adapton-rs/tree/24a890015cfadc62c743266915574ac4a3eb86a2">adapton-rs 24a8900</a> and <a href="https://github.com/matthewhammer/ceal/tree/cc67ef1ad336649b2362c39faaccdd08ba59d728">CEAL cc67ef1</a> in adjacent directories. Use <code>git apply</code> in the Rust checkout. Apply each patch in order, stopping at the experiment you want to replay. Follow <code>adapton-bench/ceal44/CHUNKS.md</code>.</p>
-<ol>
-<li><a href="chunks.patch">Leaf width</a> · <a href="chunks.json">60 timed sessions</a>. The CEAL/mrope counts for <a href="entries-k4.csv">K4</a>, <a href="entries-k7.csv">K7</a> and <a href="entries-k10.csv">K10</a> start with construction, then one row per edit. The columns count recursive filter and balance entries.</li>
-<li><a href="symbols.patch">Symbol histories</a> · <a href="symbol-runs.json">240 timed sessions</a>, <a href="histories.json">totals in nanoseconds by prefix</a> and <a href="events.json">predicted boundaries and observed entries</a>. Triples give the edit, filter calls and balance calls. Omitted edits have zero entries in both functions.</li>
-<li><a href="scale.patch">Input size</a> · <a href="scale.json">96 timed sessions</a>. Each sample includes construction followed by the edit times in nanoseconds.</li>
-<li><a href="modes.patch">Demanded and Standing</a> · <a href="mode-runs.json">raw mode trials</a>, <a href="modes.json">paired times</a> and <a href="mode-counts.jsonl">force and repair counters</a>. The mode study uses seed 12345 and prefixes 100–102. The raw files include 24 Fresh/vector sessions and 144 pairs of Adapton sessions. We verified both modes separately for each input and workload. Each time pair in the summary gives startup and total edit time in nanoseconds. The counter columns are documented in the patch.</li>
-</ol>
-<p>The driver takes the low 32 bits of 1664525 times the previous state plus 1013904223 and reduces the new state modulo 1000 for each value. Width trials use seeds 12345–12347 and creation numbers as symbols. Symbol trials fix seed 12345 and put prefixes 100–115 in the high 32 bits of each name. The low word holds the creation number. Long trials use prefixes 100–103. Size trials use 100–102. Every timed session passed a separate answer check.</p>
-<p>These runs used an Intel i7-1165G7 on AC power with the powersave governor, GCC 13.3 at -O2, OCaml 4.05 bytecode and Rust 1.91.1 release. We rotated the client order and pinned timing processes to CPU 2. We collected symbol trace counts on CPU 3. Other activity was uncontrolled.</p>
-<p>For the tree illustration, the packed levels of A through H are 12480, 20481, 266305, 286788, 262212, 1581569, 274496 and 291008. The first leaf has no gap on its left. The drawing ranks the remaining levels and shows the intermediate halves of the mrope repair.</p>
-<pre><b>if</b> (new_leaf()) {
-    mrope_insert_ib(&amp;mrope_input, 0, push_chunk(0));
-} <b>else</b> {
-    mrope_t m = mrope_sub_ib_node(mrope_input, 0);
-    m-&gt;node_u.leaf_s.d = push_chunk(mrope_data(m));
-}</pre>
-<aside>The old head decides whether the editor adds a leaf or replaces the array in the leftmost leaf.</aside>
-<p><strong>Standing registration.</strong> The driver registers one answer during construction and keeps the handle through all edits. Both modes publish the edited tree through the same cell. The code below shows what each does next.</p>
-<pre><b>if let</b> Some((group, handle)) = &amp;query.registration {
-    group.stabilize().unwrap();
-    group.value(handle).unwrap()
-} <b>else</b> {
-    force(&amp;query.root)
-}</pre>
-<aside>The <a href="https://github.com/Adapton/adapton-rs/blob/24a890015cfadc62c743266915574ac4a3eb86a2/src/standing.rs">Group implementation</a> forces the root during stabilization and again during the value read. The driver also counts the initial observation and read during construction.</aside>
 <h2 id="sources">Appendix · Single-value sum on AMD</h2>
 <p><a href="runs.json">Clean build</a> · <a href="paired-first.json">Concurrent compiler load</a> · <a href="https://github.com/Adapton/adapton-rs/tree/4895d77a84f9115826dde110dae16e13ae75a523/adapton-bench/ceal44">CEAL build and replay instructions</a> · <a href="https://github.com/Adapton/adapton-rs/blob/4895d77a84f9115826dde110dae16e13ae75a523/adapton-bench/replay44.py">Paired driver</a></p>
 <details><summary>Workload and verification</summary>

@@ -35,6 +35,14 @@ Here is how we apply those principles to the [Adapton performance report templat
 
 Introduce background when the reader needs it. Put definitions close to the experiment they support. A new experiment with substantial new vocabulary can have its own setup before its results. Save detailed comparisons with prior work until the reader understands the contribution, as Dreyer recommends on [slide 86](https://people.mpi-sws.org/~dreyer/talks/talk-plmw20popl.pdf#page=86).
 
+## Let experiments join the two narratives
+
+For our performance reports, apply the point-sentence test at two levels. Read the story without the measurements. Can you explain the surprising result and say when you would choose differently? Then read each experiment on its own. Can you tell why the author measured this quantity and how it bears on the choice?
+
+In Report 044 the opening question is whether cheap edits repay the cost of keeping a tree. Inside the experiment, show the reader the typical edit and the total time for the same workload. When those comparisons favor different clients, ask which edits consumed the time. This gives the next trace a job. In the conclusion, return to the risk of missing a costly change in tree shape. The reader already knows where to check the numbers.
+
+See [how to connect the story to the measurements](PERFORMANCE-REPORTS.md#connect-the-story-to-the-measurements-in-each-experiment) for the house practice.
+
 ## Give each paragraph one point
 
 **Flow** connects neighboring sentences. **Coherence** connects each sentence to the paragraph’s purpose. A paragraph can flow smoothly while drifting away from the paper’s question. Dreyer illustrates the difference on [slides 36–49](https://people.mpi-sws.org/~dreyer/talks/talk-plmw20popl.pdf#page=36).

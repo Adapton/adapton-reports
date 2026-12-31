@@ -379,9 +379,9 @@
     "n": 44,
     "wip": true,
     "title": "Mropes versus level trees",
-    "subtitle": "When does repairing a tree beat scanning a vector?",
+    "subtitle": "When does keeping a filtered sequence pay off?",
     "date": "2026-12-30",
     "kind": "Benchmark study",
-    "blurb": "Step through the same insertions in two trees. Compare CEAL and Adapton with a flat vector through one million inputs. Does registering a Standing observation help when you read after every edit?"
+    "blurb": "A tree can make most edits cheaper and still lose to a fresh scan. Follow a new reading into a leaf, then watch what happens when the next reading starts a leaf of its own."
   }
 ]
