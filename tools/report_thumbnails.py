@@ -30,7 +30,14 @@ def thumbnail(number):
         for j,v in enumerate(entries):
             card(20+j*44,y,39,31,c if v is not None else line,'' if v is None else v)
 
-    if 39 <= number <= 44:
+    if number == 45:
+        for j, value in enumerate("ZBDFH"):
+            k = (j-1) % 5
+            color = rose if j == 0 else teal
+            path(f"M{42+j*54} 59 L{42+k*54} 126", color, 2)
+            card(21+j*54,20,42,36,color,value)
+            card(21+k*54,129,42,36,color,value)
+    elif 39 <= number <= 44:
         return (f'<img src="{number:03d}/art.webp" alt="" width="1536" height="1024" '
                 'style="display:block;width:100%;height:auto;border-radius:6px">')
     elif number==38:

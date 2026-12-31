@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where does a prepend land? · Adapton 045</title>
+<style>
+:root{--bg:#faf7ee;--ink:#202f30;--paper:#fffcf6;--rule:#ccc7b8;--a:#007162;--b:#9c421c;--c:#684ea1;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#172323;--ink:#eeeada;--paper:#202e30;--rule:#536363;--a:#6adbc5;--b:#ffac81;--c:#c6b3ff;color-scheme:dark}}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 system-ui;margin:4vw auto 10vh;width:min(92%,850px)}
+a,b,summary{color:var(--a)}h1,h2{font:normal clamp(36px,6vw,68px)/1.08 Georgia;margin:.55em 0}
+h2{font-size:clamp(28px,4vw,38px);margin-top:1.6em}h2 a,button{margin-left:.6em;font:14px system-ui}
+p{max-width:70ch}header,small,aside,figure{font-size:15px}header{letter-spacing:.07em}
+figure,aside,pre{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:clamp(10px,3vw,24px);margin:1.4em 0;overflow:auto}
+section{display:flex;gap:12px;flex-wrap:wrap;align-items:end}select,button{background:var(--paper);color:inherit;border:1px solid var(--rule);border-radius:6px;padding:5px;cursor:pointer}select{display:block;font:inherit}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;white-space:nowrap}
+td,th{padding:.45em;text-align:right;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left}
+svg{width:100%;display:block}input{accent-color:var(--a)}input[type=range]{width:100%}
+strong{color:var(--b)}span.frac{vertical-align:middle;display:inline-grid;text-align:center;margin:0 .5em}.frac span:first-child{border-bottom:1px solid}
+code,pre{font-size:.88em}pre b{color:var(--c)}
+</style>
+<header><a href="https://adapton.github.io/adapton-reports/">ADAPTON REPORTS</a> / 045 · EXPERIMENTAL DRAFT</header>
+<h1>Where does a prepend land?</h1>
+<p style="font:1.4em/1.4 Georgia">Runners start at staggered times. A scoreboard displays the fastest finishers. A runner arrives well behind the leaders. Do we have to sort again to leave the screen alone?</p>
+<p><b>Abstract.</b> We prepend each finish time to a log and ask incremental mergesort for the leaders. Even when the display stays exactly the same, merges deep in the tree can redo work. Asking for the complete standings gives the trees a better chance to repay their setup cost. When the application can maintain an ordered index directly, that index wins throughout this pilot.</p>
+<h2 id="rank">Same edit, different destination</h2>
+<p>In <a href="https://adapton.github.io/adapton-reports/044/">the filter study</a>, a new arrival could join the front of the answer or disappear. Either way, the old answer survived as a suffix. Sorting breaks that guarantee. The newest time goes at the front of the log, but it can land anywhere in the standings.</p>
+<aside>Suppose the leaders are <b>Ada, Bea</b> and the rest of the field follows. Zoe finishes last. The display still reads <b>Ada, Bea</b>. Now Cy posts a time between theirs. The display reads <b>Ada, Cy</b>. Both edits touched the same end of the log.</aside>
+<p>We give the same chunks of log entries to an mrope balanced by leaf count and a level tree whose shape follows named boundaries. Both use the same Rust Adapton mergesort. It sorts leaves and lazily merges child streams. To return a leader, a merge needs enough of each child to know who comes next. A changed child may have to produce its candidates again even when they all lose.</p>
+<h2 id="prefix">Does an unchanged display save the merge?</h2>
+<p>Start with 16,384 times and keep the fastest 1,639 on screen. Add a new slowest runner at every edit. Across all 3 seeds the answer stayed identical through all 64 edits. Yet the mrope emitted a median of <strong>8,702</strong> items inside merges and the level tree emitted <strong>10,263</strong>.</p>
+<p>Make each arrival the fastest instead. Every display changed, and those counts rose to 16,959 and 11,876. We count emissions across all merge levels after startup, including lookahead. An item can count repeatedly. The screen tells us whether the answer changed. It hides the work of establishing that answer.</p>
+<h2 id="full">When does reuse pay for setup?</h2>
+<p>Ask for the entire field. Fresh must now sort every entry on each read. With a short display it can select the leaders and sort just those. Here are median whole-session times in milliseconds for Lazy at the same input size and edit count, including the initial read.</p>
+<figure><table><thead><tr><th>Arrival</th><th>Fresh</th><th>Mrope</th><th>Level tree</th><th>Set</th></tr></thead><tbody id="fullRows"></tbody></table></figure>
+<p>At the minimum, the mrope pulls ahead of Fresh. At random ranks it falls behind. Its median internal emissions over the edits rise from 18,070 to 144,384. The same input edits admit very different amounts of reuse depending on where the arrivals land.</p>
+<p><b>Set</b> gets the incoming key directly and inserts it into a Rust BTreeSet. It exports the same ordered values and has no obligation to preserve the arrival log. It had the lowest mean session time in all 72 matched seed configurations. That advantage matters when the application needs only the standings.</p>
+<h2 id="explore">Follow the running cost</h2>
+<p>Start with a new maximum and a fixed prefix. Switch to full output, then try random ranks. The lower line has spent less time so far. Look for where the tree recovers its initial cost against Fresh and whether that lead lasts.</p>
+<figure>
+<section>
+<label>Starting keys<select id="size"><option>16384</option><option>4096</option></select></label>
+<label>Rank<select id="rankChoice"><option value="max">Maximum</option><option value="min">Minimum</option><option value="middle">Middle</option><option value="random">Random</option></select></label>
+<label>Read<select id="read"><option value="prefix">Fixed prefix</option><option value="first">First chunk</option><option value="full">Full output</option></select></label>
+<label>Tree<select id="tree"><option value="rope">Mrope</option><option value="level">Level tree</option></select></label>
+<label>Observation<select id="mode"><option value="">Lazy</option><option value="-group">Standing Group</option><option value="-region" disabled>Standing Region</option></select></label>
+<label><input type="checkbox" id="lx">Log X</label><label><input type="checkbox" id="ly">Log Y</label>
+</section>
+<p>Elapsed milliseconds · <b>Tree —</b> &nbsp; <strong>Fresh – –</strong> &nbsp; <b style="color:var(--c)">Set ···</b></p>
+<svg id="chart" role="img" aria-label="Cumulative median elapsed milliseconds versus completed edits"></svg>
+<label>Completed edits <output id="step"></output><input type="range" id="edit" min="0" max="64" value="64"></label>
+<div id="stats" aria-live="polite">Loading trials…</div>
+<p>Speedup = <span class="frac"><span>Fresh elapsed time</span><span>client elapsed time</span></span> above 1× favors the client.</p>
+<figcaption>Each point includes setup at edit 0. Log X plots edits + 1 and labels actual edit counts. Each seed averages the two timing orders before we take the median across seeds. Speedups use the median of paired ratios. First lead and sustained lead compare median elapsed times against Fresh through edit 64. A dash means no such lead.</figcaption>
+</figure>
+<h2 id="standing">Who asks for the answer?</h2>
+<p>Lazy pulls on the answer after each edit. Standing Group registers that answer once and stabilizes it before every read. Every edit gets observed here. Across 144 matched tree traces the leaf and merge counters agreed exactly. Timing differences alone give us little reason to prefer a schedule for this workload.</p>
+<p>Standing Region handles full output only. It eagerly merges sorted vectors, rebuilds the graph when a new leaf appears and copies the result for export. With 16,384 keys and new maxima, mrope Region took 14.24 ms against Lazy’s 8.68 ms. Representation, rebuilds and scheduling all change together.</p>
+<h2 id="choice">What should the scoreboard keep?</h2>
+<p>If the scoreboard owns its updates and needs only sorted contents, keep an ordered index. If it already consumes an editable log, ask where new entries tend to land and how much of the answer readers need. A quiet screen alone is a poor guide to the cost of maintaining it.</p>
+<p>The next experiment would let arrivals accumulate between reads. That would give demand-driven evaluation an opportunity to skip intermediate standings that nobody saw.</p>
+<h2 id="methods">Replaying the pilot</h2>
+<p>These are Rust clients. The mrope uses the editor from Report 044. The level-tree client pays for conversion from a named chunk list on reads. This study measures neither CEAL execution nor the removal workload in <a href="https://adapton.github.io/adapton-reports/027/">Report 027</a>.</p>
+<p>For each shuffled start we assign unique keys offline to realize each requested rank. The low bits preserve creation identity. Symbol levels depend on identity, so changing ranks preserves input cuts. At K = 6 the first sorted chunk ends before the next symbol of level at least 6 after the minimum. The fixed prefix stays at ⌈initial length / 10⌉. Full output grows with every edit.</p>
+<pre><b>let mut</b> cur = list_tree::sorted_stream(*k, less, &amp;Some(get(root)));</pre>
+<p>The tree client starts here and pulls chunks until it can export the requested values. Fresh prepends to a vector and copies it. For a fixed prefix it narrows that copy before sorting.</p>
+<pre>v.<b>select_nth_unstable</b>(count);
+v.truncate(count)</pre>
+<p>For first-chunk demand Fresh scans for the boundary using cached flags. Every client returns a contiguous vector. Timing covers setup through first answer and each prepend through export. It excludes input generation, launch, checksums, answer release and verification.</p>
+<p>Intel i7-1165G7, AC power, powersave, CPU 2, Rust 1.91.1 locked offline release. Seeds 12345–12347, reversed timing orders, serial processes. We checked 960 timed sessions by digest against 480 separate verification runs with exact fresh sorting after every edit. Background load was uncontrolled. Small differences deserve another run.</p>
+<p>Apply the <a href="sort45.patch" download>replay patch</a> with <code>git apply sort45.patch</code> at <a href="https://github.com/adapton/adapton-rs/tree/24a890015cfadc62c743266915574ac4a3eb86a2">adapton-rs 24a8900</a> and follow the <a href="workload.md">workload instructions</a>. Measured revision 04ed0be. <a href="trials.json" download>Download all trials</a>.</p>
+<script src="explore.js"></script></html>

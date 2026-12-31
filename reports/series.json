@@ -383,5 +383,14 @@
     "date": "2026-12-30",
     "kind": "Benchmark study",
     "blurb": "A tree can make most edits cheaper and still lose to a fresh scan. Follow a new reading into a leaf, then watch what happens when the next reading starts a leaf of its own."
+  },
+  {
+    "n": 45,
+    "wip": true,
+    "title": "Where does a prepend land?",
+    "subtitle": "Incremental mergesort on mropes and level trees",
+    "date": "2026-12-30",
+    "kind": "Benchmark study",
+    "blurb": "A new high score arrives. The lowest scores on screen stay put. How much work does mergesort do to discover that nothing changed?"
   }
 ]
