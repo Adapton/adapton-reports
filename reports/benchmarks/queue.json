@@ -1,0 +1,3472 @@
+[
+  {
+    "id": "a-editable-quadtree-ocaml-replay",
+    "benchmark": "A* · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/priority.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#a-editable-quadtree"
+  },
+  {
+    "id": "a-editable-quadtree-ocaml",
+    "benchmark": "A* · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/priority.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#a-editable-quadtree"
+  },
+  {
+    "id": "a-editable-quadtree-rust-replay",
+    "benchmark": "A* · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#a-editable-quadtree"
+  },
+  {
+    "id": "a-editable-quadtree-rust",
+    "benchmark": "A* · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#a-editable-quadtree"
+  },
+  {
+    "id": "allocation-sites-successive-deletions-ocaml-replay",
+    "benchmark": "Allocation sites · successive deletions",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/sites/sites.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#allocation-sites-successive-deletions"
+  },
+  {
+    "id": "allocation-sites-successive-deletions-ocaml",
+    "benchmark": "Allocation sites · successive deletions",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/sites/sites.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#allocation-sites-successive-deletions"
+  },
+  {
+    "id": "allocation-sites-successive-deletions-rust-replay",
+    "benchmark": "Allocation sites · successive deletions",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#allocation-sites-successive-deletions"
+  },
+  {
+    "id": "allocation-sites-successive-deletions-rust",
+    "benchmark": "Allocation sites · successive deletions",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#allocation-sites-successive-deletions"
+  },
+  {
+    "id": "bfs-editable-quadtree-ocaml-replay",
+    "benchmark": "BFS · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/frontier.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bfs-editable-quadtree"
+  },
+  {
+    "id": "bfs-editable-quadtree-ocaml",
+    "benchmark": "BFS · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/frontier.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bfs-editable-quadtree"
+  },
+  {
+    "id": "bfs-editable-quadtree-rust-replay",
+    "benchmark": "BFS · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bfs-editable-quadtree"
+  },
+  {
+    "id": "bfs-editable-quadtree-rust",
+    "benchmark": "BFS · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bfs-editable-quadtree"
+  },
+  {
+    "id": "bst-filter-ocaml-replay",
+    "benchmark": "BST filter",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bst-filter"
+  },
+  {
+    "id": "bst-filter-ocaml",
+    "benchmark": "BST filter",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bst-filter"
+  },
+  {
+    "id": "bst-filter-rust-replay",
+    "benchmark": "BST filter",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bst-filter"
+  },
+  {
+    "id": "batched-publication-ocaml-replay",
+    "benchmark": "Batched publication",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/blocks/main.ml",
+    "entry": "anderson-blocks",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#batched-publication"
+  },
+  {
+    "id": "batched-publication-ocaml",
+    "benchmark": "Batched publication",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/blocks/main.ml",
+    "entry": "anderson-blocks",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#batched-publication"
+  },
+  {
+    "id": "batched-publication-rust-replay",
+    "benchmark": "Batched publication",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_blocks.rs",
+    "entry": "anderson_blocks",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#batched-publication"
+  },
+  {
+    "id": "bipartite-window-ocaml-replay",
+    "benchmark": "Bipartite window",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bipartite-window"
+  },
+  {
+    "id": "bipartite-window-ocaml",
+    "benchmark": "Bipartite window",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bipartite-window"
+  },
+  {
+    "id": "bipartite-window-rust-replay",
+    "benchmark": "Bipartite window",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bipartite-window"
+  },
+  {
+    "id": "blocked-observations-ocaml-replay",
+    "benchmark": "Blocked observations",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/blocks/main.ml",
+    "entry": "anderson-blocks",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#blocked-observations"
+  },
+  {
+    "id": "blocked-observations-ocaml",
+    "benchmark": "Blocked observations",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/blocks/main.ml",
+    "entry": "anderson-blocks",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#blocked-observations"
+  },
+  {
+    "id": "blocked-observations-rust-replay",
+    "benchmark": "Blocked observations",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_blocks.rs",
+    "entry": "anderson_blocks",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#blocked-observations"
+  },
+  {
+    "id": "changing-forest-links-ocaml-replay",
+    "benchmark": "Changing forest links",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/forest/main.ml",
+    "entry": "anderson-forest",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#changing-forest-links"
+  },
+  {
+    "id": "changing-forest-links-ocaml",
+    "benchmark": "Changing forest links",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/forest/main.ml",
+    "entry": "anderson-forest",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#changing-forest-links"
+  },
+  {
+    "id": "changing-forest-links-rust-replay",
+    "benchmark": "Changing forest links",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_forest.rs",
+    "entry": "anderson_forest",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#changing-forest-links"
+  },
+  {
+    "id": "clustered-rc-ocaml-replay",
+    "benchmark": "Clustered RC",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#clustered-rc"
+  },
+  {
+    "id": "clustered-rc-ocaml",
+    "benchmark": "Clustered RC",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#clustered-rc"
+  },
+  {
+    "id": "clustered-rc-rust-replay",
+    "benchmark": "Clustered RC",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#clustered-rc"
+  },
+  {
+    "id": "comb-blocks-ocaml-replay",
+    "benchmark": "Comb blocks",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/comb/main.ml",
+    "entry": "anderson-comb",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#comb-blocks"
+  },
+  {
+    "id": "comb-blocks-ocaml",
+    "benchmark": "Comb blocks",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/comb/main.ml",
+    "entry": "anderson-comb",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#comb-blocks"
+  },
+  {
+    "id": "comb-blocks-rust-replay",
+    "benchmark": "Comb blocks",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_comb.rs",
+    "entry": "anderson_comb",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#comb-blocks"
+  },
+  {
+    "id": "component-root-lookup-ocaml-replay",
+    "benchmark": "Component root lookup",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#component-root-lookup"
+  },
+  {
+    "id": "component-root-lookup-ocaml",
+    "benchmark": "Component root lookup",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#component-root-lookup"
+  },
+  {
+    "id": "component-root-lookup-rust-replay",
+    "benchmark": "Component root lookup",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_roots.rs",
+    "entry": "anderson_roots",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#component-root-lookup"
+  },
+  {
+    "id": "connectivity-ocaml-replay",
+    "benchmark": "Connectivity",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#connectivity"
+  },
+  {
+    "id": "connectivity-ocaml",
+    "benchmark": "Connectivity",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#connectivity"
+  },
+  {
+    "id": "connectivity-rust-replay",
+    "benchmark": "Connectivity",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#connectivity"
+  },
+  {
+    "id": "cycle-free-window-ocaml-replay",
+    "benchmark": "Cycle-free window",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#cycle-free-window"
+  },
+  {
+    "id": "cycle-free-window-ocaml",
+    "benchmark": "Cycle-free window",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#cycle-free-window"
+  },
+  {
+    "id": "cycle-free-window-rust-replay",
+    "benchmark": "Cycle-free window",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#cycle-free-window"
+  },
+  {
+    "id": "demand-driven-distances-multiple-agents-ocaml-replay",
+    "benchmark": "Demand-driven distances · multiple agents",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/multi.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#demand-driven-distances-multiple-agents"
+  },
+  {
+    "id": "demand-driven-distances-multiple-agents-ocaml",
+    "benchmark": "Demand-driven distances · multiple agents",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/multi.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#demand-driven-distances-multiple-agents"
+  },
+  {
+    "id": "demand-driven-distances-multiple-agents-rust-replay",
+    "benchmark": "Demand-driven distances · multiple agents",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#demand-driven-distances-multiple-agents"
+  },
+  {
+    "id": "demand-driven-distances-multiple-agents-rust",
+    "benchmark": "Demand-driven distances · multiple agents",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#demand-driven-distances-multiple-agents"
+  },
+  {
+    "id": "dense-matrix-multiplication-edit-a-ocaml",
+    "benchmark": "Dense matrix multiplication · edit A",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/blocks/matrix.ml",
+    "entry": "matrix",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dense-matrix-multiplication-edit-a"
+  },
+  {
+    "id": "dense-matrix-multiplication-edit-a-rust-replay",
+    "benchmark": "Dense matrix multiplication · edit A",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dense-matrix-multiplication-edit-a"
+  },
+  {
+    "id": "dense-matrix-multiplication-edit-a-rust",
+    "benchmark": "Dense matrix multiplication · edit A",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dense-matrix-multiplication-edit-a"
+  },
+  {
+    "id": "dense-matrix-multiplication-edit-b-ocaml",
+    "benchmark": "Dense matrix multiplication · edit B",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/blocks/matrix.ml",
+    "entry": "matrix",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dense-matrix-multiplication-edit-b"
+  },
+  {
+    "id": "dense-matrix-multiplication-edit-b-rust-replay",
+    "benchmark": "Dense matrix multiplication · edit B",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dense-matrix-multiplication-edit-b"
+  },
+  {
+    "id": "dense-matrix-multiplication-edit-b-rust",
+    "benchmark": "Dense matrix multiplication · edit B",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dense-matrix-multiplication-edit-b"
+  },
+  {
+    "id": "dijkstra-editable-quadtree-ocaml-replay",
+    "benchmark": "Dijkstra · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/priority.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dijkstra-editable-quadtree"
+  },
+  {
+    "id": "dijkstra-editable-quadtree-ocaml",
+    "benchmark": "Dijkstra · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/priority.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dijkstra-editable-quadtree"
+  },
+  {
+    "id": "dijkstra-editable-quadtree-rust-replay",
+    "benchmark": "Dijkstra · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dijkstra-editable-quadtree"
+  },
+  {
+    "id": "dijkstra-editable-quadtree-rust",
+    "benchmark": "Dijkstra · editable quadtree",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dijkstra-editable-quadtree"
+  },
+  {
+    "id": "direct-binding-reads-ocaml-replay",
+    "benchmark": "Direct binding reads",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#direct-binding-reads"
+  },
+  {
+    "id": "direct-binding-reads-ocaml",
+    "benchmark": "Direct binding reads",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#direct-binding-reads"
+  },
+  {
+    "id": "direct-binding-reads-rust-replay",
+    "benchmark": "Direct binding reads",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#direct-binding-reads"
+  },
+  {
+    "id": "directed-transitive-closure-ocaml-replay",
+    "benchmark": "Directed transitive closure",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/closure/closure.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#directed-transitive-closure"
+  },
+  {
+    "id": "directed-transitive-closure-ocaml",
+    "benchmark": "Directed transitive closure",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/closure/closure.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#directed-transitive-closure"
+  },
+  {
+    "id": "directed-transitive-closure-rust-replay",
+    "benchmark": "Directed transitive closure",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#directed-transitive-closure"
+  },
+  {
+    "id": "directed-transitive-closure-rust",
+    "benchmark": "Directed transitive closure",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#directed-transitive-closure"
+  },
+  {
+    "id": "eight-name-scope-bespoke-ocaml",
+    "benchmark": "Eight-name scope · Bespoke",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/polished/scope.ml",
+    "entry": "scope",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#eight-name-scope-bespoke"
+  },
+  {
+    "id": "eight-name-scope-general-ocaml",
+    "benchmark": "Eight-name scope · General",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/polished/scope.ml",
+    "entry": "scope",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#eight-name-scope-general"
+  },
+  {
+    "id": "forest-cut-link-ocaml-replay",
+    "benchmark": "Forest cut/link",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-cut-link"
+  },
+  {
+    "id": "forest-cut-link-ocaml",
+    "benchmark": "Forest cut/link",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-cut-link"
+  },
+  {
+    "id": "forest-cut-link-rust-replay",
+    "benchmark": "Forest cut/link",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-cut-link"
+  },
+  {
+    "id": "forest-roots-ocaml-replay",
+    "benchmark": "Forest roots",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-roots"
+  },
+  {
+    "id": "forest-roots-ocaml",
+    "benchmark": "Forest roots",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-roots"
+  },
+  {
+    "id": "forest-roots-rust-replay",
+    "benchmark": "Forest roots",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#forest-roots"
+  },
+  {
+    "id": "general-chunking-and-trie-widths-ocaml-replay",
+    "benchmark": "General chunking and trie widths",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#general-chunking-and-trie-widths"
+  },
+  {
+    "id": "general-chunking-and-trie-widths-ocaml",
+    "benchmark": "General chunking and trie widths",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#general-chunking-and-trie-widths"
+  },
+  {
+    "id": "general-chunking-and-trie-widths-rust-replay",
+    "benchmark": "General chunking and trie widths",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#general-chunking-and-trie-widths"
+  },
+  {
+    "id": "global-light-ocaml-replay",
+    "benchmark": "Global light",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#global-light"
+  },
+  {
+    "id": "global-light-ocaml",
+    "benchmark": "Global light",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#global-light"
+  },
+  {
+    "id": "global-light-rust-replay",
+    "benchmark": "Global light",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#global-light"
+  },
+  {
+    "id": "greedy-tree-ocaml-replay",
+    "benchmark": "Greedy tree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#greedy-tree"
+  },
+  {
+    "id": "greedy-tree-ocaml",
+    "benchmark": "Greedy tree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#greedy-tree"
+  },
+  {
+    "id": "greedy-tree-rust-replay",
+    "benchmark": "Greedy tree",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#greedy-tree"
+  },
+  {
+    "id": "hazel-general-and-bespoke-ocaml-replay",
+    "benchmark": "Hazel General and Bespoke",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/hazel17/maintain.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-general-and-bespoke"
+  },
+  {
+    "id": "hazel-general-and-bespoke-ocaml",
+    "benchmark": "Hazel General and Bespoke",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/hazel17/maintain.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-general-and-bespoke"
+  },
+  {
+    "id": "hazel-general-and-bespoke-rust-replay",
+    "benchmark": "Hazel General and Bespoke",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-general-and-bespoke"
+  },
+  {
+    "id": "hazel-general-and-bespoke-rust",
+    "benchmark": "Hazel General and Bespoke",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-general-and-bespoke"
+  },
+  {
+    "id": "hazel-incremental-statics-ocaml-replay",
+    "benchmark": "Hazel incremental statics",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-incremental-statics"
+  },
+  {
+    "id": "hazel-incremental-statics-ocaml",
+    "benchmark": "Hazel incremental statics",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-incremental-statics"
+  },
+  {
+    "id": "hazel-incremental-statics-rust-replay",
+    "benchmark": "Hazel incremental statics",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-incremental-statics"
+  },
+  {
+    "id": "hazel-incremental-statics-rust",
+    "benchmark": "Hazel incremental statics",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-incremental-statics"
+  },
+  {
+    "id": "lca-ocaml-replay",
+    "benchmark": "LCA",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#lca"
+  },
+  {
+    "id": "lca-ocaml",
+    "benchmark": "LCA",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#lca"
+  },
+  {
+    "id": "lca-rust-replay",
+    "benchmark": "LCA",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#lca"
+  },
+  {
+    "id": "list-contraction-ocaml-replay",
+    "benchmark": "List contraction",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-contraction"
+  },
+  {
+    "id": "list-contraction-ocaml",
+    "benchmark": "List contraction",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-contraction"
+  },
+  {
+    "id": "list-contraction-rust-replay",
+    "benchmark": "List contraction",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-contraction"
+  },
+  {
+    "id": "list-splice-ocaml-replay",
+    "benchmark": "List splice",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-splice"
+  },
+  {
+    "id": "list-splice-ocaml",
+    "benchmark": "List splice",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-splice"
+  },
+  {
+    "id": "list-splice-rust-replay",
+    "benchmark": "List splice",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#list-splice"
+  },
+  {
+    "id": "local-material-ocaml-replay",
+    "benchmark": "Local material",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#local-material"
+  },
+  {
+    "id": "local-material-ocaml",
+    "benchmark": "Local material",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#local-material"
+  },
+  {
+    "id": "local-material-rust-replay",
+    "benchmark": "Local material",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#local-material"
+  },
+  {
+    "id": "msf-insertion-ocaml-replay",
+    "benchmark": "MSF insertion",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#msf-insertion"
+  },
+  {
+    "id": "msf-insertion-ocaml",
+    "benchmark": "MSF insertion",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#msf-insertion"
+  },
+  {
+    "id": "msf-insertion-rust-replay",
+    "benchmark": "MSF insertion",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#msf-insertion"
+  },
+  {
+    "id": "market-switch-ocaml-replay",
+    "benchmark": "Market switch",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/043/quote.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#market-switch"
+  },
+  {
+    "id": "market-switch-ocaml",
+    "benchmark": "Market switch",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/043/quote.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#market-switch"
+  },
+  {
+    "id": "market-switch-rust-replay",
+    "benchmark": "Market switch",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/043/quote.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#market-switch"
+  },
+  {
+    "id": "market-switch-rust",
+    "benchmark": "Market switch",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/043/quote.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#market-switch"
+  },
+  {
+    "id": "minimum-cut-ocaml-replay",
+    "benchmark": "Minimum cut",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#minimum-cut"
+  },
+  {
+    "id": "minimum-cut-ocaml",
+    "benchmark": "Minimum cut",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#minimum-cut"
+  },
+  {
+    "id": "minimum-cut-rust-replay",
+    "benchmark": "Minimum cut",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#minimum-cut"
+  },
+  {
+    "id": "mixed-path-ocaml-replay",
+    "benchmark": "Mixed path",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mixed-path"
+  },
+  {
+    "id": "mixed-path-ocaml",
+    "benchmark": "Mixed path",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mixed-path"
+  },
+  {
+    "id": "mixed-path-rust-replay",
+    "benchmark": "Mixed path",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mixed-path"
+  },
+  {
+    "id": "moving-forest-compact-k3-ocaml",
+    "benchmark": "Moving forest · Compact K3",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/forest/forest.ml",
+    "entry": "forest · compact",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-compact-k3"
+  },
+  {
+    "id": "moving-forest-compact-k3-rust-replay",
+    "benchmark": "Moving forest · Compact K3",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-compact-k3"
+  },
+  {
+    "id": "moving-forest-compact-k3-rust",
+    "benchmark": "Moving forest · Compact K3",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-compact-k3"
+  },
+  {
+    "id": "moving-forest-indexed-k3-ocaml",
+    "benchmark": "Moving forest · Indexed K3",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/forest/forest.ml",
+    "entry": "forest · indexed",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-indexed-k3"
+  },
+  {
+    "id": "moving-forest-indexed-k3-rust-replay",
+    "benchmark": "Moving forest · Indexed K3",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-indexed-k3"
+  },
+  {
+    "id": "moving-forest-indexed-k3-rust",
+    "benchmark": "Moving forest · Indexed K3",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-indexed-k3"
+  },
+  {
+    "id": "moving-forest-stable-tree-ocaml",
+    "benchmark": "Moving forest · stable tree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/forest/forest.ml",
+    "entry": "forest · tree",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-stable-tree"
+  },
+  {
+    "id": "moving-forest-stable-tree-rust-replay",
+    "benchmark": "Moving forest · stable tree",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-stable-tree"
+  },
+  {
+    "id": "moving-forest-stable-tree-rust",
+    "benchmark": "Moving forest · stable tree",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-stable-tree"
+  },
+  {
+    "id": "mrope-filtering-ocaml-replay",
+    "benchmark": "Mrope filtering",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-filtering"
+  },
+  {
+    "id": "mrope-filtering-ocaml",
+    "benchmark": "Mrope filtering",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-filtering"
+  },
+  {
+    "id": "mrope-filtering-rust-replay",
+    "benchmark": "Mrope filtering",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/filter44.rs",
+    "entry": "filter44",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-filtering"
+  },
+  {
+    "id": "mrope-mergesort-arrivals-ocaml-replay",
+    "benchmark": "Mrope mergesort · arrivals",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-mergesort-arrivals"
+  },
+  {
+    "id": "mrope-mergesort-arrivals-ocaml",
+    "benchmark": "Mrope mergesort · arrivals",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-mergesort-arrivals"
+  },
+  {
+    "id": "mrope-mergesort-arrivals-rust-replay",
+    "benchmark": "Mrope mergesort · arrivals",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/sort45.rs",
+    "entry": "sort45",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-mergesort-arrivals"
+  },
+  {
+    "id": "mrope-mergesort-corrections-ocaml-replay",
+    "benchmark": "Mrope mergesort · corrections",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-mergesort-corrections"
+  },
+  {
+    "id": "mrope-mergesort-corrections-ocaml",
+    "benchmark": "Mrope mergesort · corrections",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-mergesort-corrections"
+  },
+  {
+    "id": "mrope-mergesort-corrections-rust-replay",
+    "benchmark": "Mrope mergesort · corrections",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+    "entry": "mergesort45",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-mergesort-corrections"
+  },
+  {
+    "id": "mrope-reduction-ocaml-replay",
+    "benchmark": "Mrope reduction",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-reduction"
+  },
+  {
+    "id": "mrope-reduction-ocaml",
+    "benchmark": "Mrope reduction",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-reduction"
+  },
+  {
+    "id": "mrope-reduction-rust-replay",
+    "benchmark": "Mrope reduction",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mrope44.rs",
+    "entry": "mrope44",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mrope-reduction"
+  },
+  {
+    "id": "nearest-mark-ocaml-replay",
+    "benchmark": "Nearest mark",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#nearest-mark"
+  },
+  {
+    "id": "nearest-mark-ocaml",
+    "benchmark": "Nearest mark",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#nearest-mark"
+  },
+  {
+    "id": "nearest-mark-rust-replay",
+    "benchmark": "Nearest mark",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#nearest-mark"
+  },
+  {
+    "id": "ordered-tree-moves-ocaml-replay",
+    "benchmark": "Ordered tree moves",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/trees/main.ml",
+    "entry": "anderson-trees",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#ordered-tree-moves"
+  },
+  {
+    "id": "ordered-tree-moves-ocaml",
+    "benchmark": "Ordered tree moves",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/trees/main.ml",
+    "entry": "anderson-trees",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#ordered-tree-moves"
+  },
+  {
+    "id": "ordered-tree-moves-rust-replay",
+    "benchmark": "Ordered tree moves",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_trees.rs",
+    "entry": "anderson_trees",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#ordered-tree-moves"
+  },
+  {
+    "id": "quadtree-construction-clustered-ocaml",
+    "benchmark": "Quadtree construction · clustered",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/blocks/quad.ml",
+    "entry": "quad",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-construction-clustered"
+  },
+  {
+    "id": "quadtree-construction-clustered-rust-replay",
+    "benchmark": "Quadtree construction · clustered",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-construction-clustered"
+  },
+  {
+    "id": "quadtree-construction-clustered-rust",
+    "benchmark": "Quadtree construction · clustered",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-construction-clustered"
+  },
+  {
+    "id": "quadtree-construction-uniform-ocaml",
+    "benchmark": "Quadtree construction · uniform",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/blocks/quad.ml",
+    "entry": "quad",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-construction-uniform"
+  },
+  {
+    "id": "quadtree-construction-uniform-rust-replay",
+    "benchmark": "Quadtree construction · uniform",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-construction-uniform"
+  },
+  {
+    "id": "quadtree-construction-uniform-rust",
+    "benchmark": "Quadtree construction · uniform",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-construction-uniform"
+  },
+  {
+    "id": "quickhull-iterator-gaussian-ocaml-replay",
+    "benchmark": "QuickHull iterator · Gaussian",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/iterator.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-gaussian"
+  },
+  {
+    "id": "quickhull-iterator-gaussian-ocaml",
+    "benchmark": "QuickHull iterator · Gaussian",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/iterator.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-gaussian"
+  },
+  {
+    "id": "quickhull-iterator-gaussian-rust-replay",
+    "benchmark": "QuickHull iterator · Gaussian",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-gaussian"
+  },
+  {
+    "id": "quickhull-iterator-gaussian-rust",
+    "benchmark": "QuickHull iterator · Gaussian",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-gaussian"
+  },
+  {
+    "id": "quickhull-iterator-circle-ocaml-replay",
+    "benchmark": "QuickHull iterator · circle",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/iterator.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-circle"
+  },
+  {
+    "id": "quickhull-iterator-circle-ocaml",
+    "benchmark": "QuickHull iterator · circle",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/iterator.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-circle"
+  },
+  {
+    "id": "quickhull-iterator-circle-rust-replay",
+    "benchmark": "QuickHull iterator · circle",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-circle"
+  },
+  {
+    "id": "quickhull-iterator-circle-rust",
+    "benchmark": "QuickHull iterator · circle",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-circle"
+  },
+  {
+    "id": "quickhull-iterator-uniform-disk-ocaml-replay",
+    "benchmark": "QuickHull iterator · uniform disk",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/iterator.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-uniform-disk"
+  },
+  {
+    "id": "quickhull-iterator-uniform-disk-ocaml",
+    "benchmark": "QuickHull iterator · uniform disk",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/iterator.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-uniform-disk"
+  },
+  {
+    "id": "quickhull-iterator-uniform-disk-rust-replay",
+    "benchmark": "QuickHull iterator · uniform disk",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-uniform-disk"
+  },
+  {
+    "id": "quickhull-iterator-uniform-disk-rust",
+    "benchmark": "QuickHull iterator · uniform disk",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-iterator-uniform-disk"
+  },
+  {
+    "id": "quickhull-isolated-pivots-gaussian-ocaml",
+    "benchmark": "QuickHull · isolated pivots · Gaussian",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/quickhull/hull.ml",
+    "entry": "hull",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-gaussian"
+  },
+  {
+    "id": "quickhull-isolated-pivots-gaussian-rust-replay",
+    "benchmark": "QuickHull · isolated pivots · Gaussian",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-gaussian"
+  },
+  {
+    "id": "quickhull-isolated-pivots-gaussian-rust",
+    "benchmark": "QuickHull · isolated pivots · Gaussian",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-gaussian"
+  },
+  {
+    "id": "quickhull-isolated-pivots-circle-ocaml-replay",
+    "benchmark": "QuickHull · isolated pivots · circle",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/quickhull/hull.ml",
+    "entry": "hull",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-circle"
+  },
+  {
+    "id": "quickhull-isolated-pivots-circle-ocaml",
+    "benchmark": "QuickHull · isolated pivots · circle",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/quickhull/hull.ml",
+    "entry": "hull",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-circle"
+  },
+  {
+    "id": "quickhull-isolated-pivots-circle-rust-replay",
+    "benchmark": "QuickHull · isolated pivots · circle",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-circle"
+  },
+  {
+    "id": "quickhull-isolated-pivots-circle-rust",
+    "benchmark": "QuickHull · isolated pivots · circle",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-circle"
+  },
+  {
+    "id": "quickhull-isolated-pivots-uniform-disk-ocaml",
+    "benchmark": "QuickHull · isolated pivots · uniform disk",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/quickhull/hull.ml",
+    "entry": "hull",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-uniform-disk"
+  },
+  {
+    "id": "quickhull-isolated-pivots-uniform-disk-rust-replay",
+    "benchmark": "QuickHull · isolated pivots · uniform disk",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-uniform-disk"
+  },
+  {
+    "id": "quickhull-isolated-pivots-uniform-disk-rust",
+    "benchmark": "QuickHull · isolated pivots · uniform disk",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-isolated-pivots-uniform-disk"
+  },
+  {
+    "id": "quickhull-recursive-destinations-ocaml-replay",
+    "benchmark": "QuickHull · recursive destinations",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/023/expanded.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-recursive-destinations"
+  },
+  {
+    "id": "quickhull-recursive-destinations-ocaml",
+    "benchmark": "QuickHull · recursive destinations",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/023/expanded.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-recursive-destinations"
+  },
+  {
+    "id": "quickhull-recursive-destinations-rust-replay",
+    "benchmark": "QuickHull · recursive destinations",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-recursive-destinations"
+  },
+  {
+    "id": "quickhull-recursive-destinations-rust",
+    "benchmark": "QuickHull · recursive destinations",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-recursive-destinations"
+  },
+  {
+    "id": "random-rc-ocaml-replay",
+    "benchmark": "Random RC",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#random-rc"
+  },
+  {
+    "id": "random-rc-ocaml",
+    "benchmark": "Random RC",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#random-rc"
+  },
+  {
+    "id": "random-rc-rust-replay",
+    "benchmark": "Random RC",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#random-rc"
+  },
+  {
+    "id": "randomized-tree-ocaml-replay",
+    "benchmark": "Randomized tree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#randomized-tree"
+  },
+  {
+    "id": "randomized-tree-ocaml",
+    "benchmark": "Randomized tree",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#randomized-tree"
+  },
+  {
+    "id": "randomized-tree-rust-replay",
+    "benchmark": "Randomized tree",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#randomized-tree"
+  },
+  {
+    "id": "removal-and-prefix-demand-ocaml-replay",
+    "benchmark": "Removal and prefix demand",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+    "entry": "listtree sort-list",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#removal-and-prefix-demand"
+  },
+  {
+    "id": "removal-and-prefix-demand-ocaml",
+    "benchmark": "Removal and prefix demand",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+    "entry": "listtree sort-list",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#removal-and-prefix-demand"
+  },
+  {
+    "id": "removal-and-prefix-demand-rust-replay",
+    "benchmark": "Removal and prefix demand",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+    "entry": "listtree sort-list",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#removal-and-prefix-demand"
+  },
+  {
+    "id": "reverse-chunked-list-ocaml",
+    "benchmark": "Reverse chunked list",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/polished/reversal.ml",
+    "entry": "reversal",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#reverse-chunked-list"
+  },
+  {
+    "id": "reverse-chunked-list-rust-replay",
+    "benchmark": "Reverse chunked list",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#reverse-chunked-list"
+  },
+  {
+    "id": "reverse-chunked-list-rust",
+    "benchmark": "Reverse chunked list",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#reverse-chunked-list"
+  },
+  {
+    "id": "scattered-rc-ocaml-replay",
+    "benchmark": "Scattered RC",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#scattered-rc"
+  },
+  {
+    "id": "scattered-rc-ocaml",
+    "benchmark": "Scattered RC",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#scattered-rc"
+  },
+  {
+    "id": "scattered-rc-rust-replay",
+    "benchmark": "Scattered RC",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#scattered-rc"
+  },
+  {
+    "id": "single-name-scope-bespoke-ocaml",
+    "benchmark": "Single-name scope · Bespoke",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/polished/single.ml",
+    "entry": "single",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#single-name-scope-bespoke"
+  },
+  {
+    "id": "single-name-scope-general-ocaml",
+    "benchmark": "Single-name scope · General",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/polished/single.ml",
+    "entry": "single",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#single-name-scope-general"
+  },
+  {
+    "id": "sparse-matrix-multiplication-ocaml-replay",
+    "benchmark": "Sparse matrix multiplication",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/polish/scaled.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#sparse-matrix-multiplication"
+  },
+  {
+    "id": "sparse-matrix-multiplication-ocaml",
+    "benchmark": "Sparse matrix multiplication",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/polish/scaled.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#sparse-matrix-multiplication"
+  },
+  {
+    "id": "sparse-matrix-multiplication-rust-replay",
+    "benchmark": "Sparse matrix multiplication",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#sparse-matrix-multiplication"
+  },
+  {
+    "id": "sparse-matrix-multiplication-rust",
+    "benchmark": "Sparse matrix multiplication",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#sparse-matrix-multiplication"
+  },
+  {
+    "id": "spellcheck-ocaml-replay",
+    "benchmark": "Spellcheck",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/main.ml",
+    "entry": "anderson",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#spellcheck"
+  },
+  {
+    "id": "spellcheck-ocaml",
+    "benchmark": "Spellcheck",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/main.ml",
+    "entry": "anderson",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#spellcheck"
+  },
+  {
+    "id": "spellcheck-rust-replay",
+    "benchmark": "Spellcheck",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson.rs",
+    "entry": "anderson",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#spellcheck"
+  },
+  {
+    "id": "standing-scope-diagnostics-ocaml-replay",
+    "benchmark": "Standing scope diagnostics",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/standing/adapters.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#standing-scope-diagnostics"
+  },
+  {
+    "id": "standing-scope-diagnostics-ocaml",
+    "benchmark": "Standing scope diagnostics",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/standing/adapters.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#standing-scope-diagnostics"
+  },
+  {
+    "id": "standing-scope-diagnostics-rust-replay",
+    "benchmark": "Standing scope diagnostics",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/tools/standing36/src/main.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#standing-scope-diagnostics"
+  },
+  {
+    "id": "standing-scope-diagnostics-rust",
+    "benchmark": "Standing scope diagnostics",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/tools/standing36/src/main.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#standing-scope-diagnostics"
+  },
+  {
+    "id": "string-fingerprint-ocaml-replay",
+    "benchmark": "String fingerprint",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/main.ml",
+    "entry": "anderson",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#string-fingerprint"
+  },
+  {
+    "id": "string-fingerprint-ocaml",
+    "benchmark": "String fingerprint",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/main.ml",
+    "entry": "anderson",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#string-fingerprint"
+  },
+  {
+    "id": "string-fingerprint-rust-replay",
+    "benchmark": "String fingerprint",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson.rs",
+    "entry": "anderson",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#string-fingerprint"
+  },
+  {
+    "id": "tabled-datalog-hidden-ocaml",
+    "benchmark": "Tabled Datalog · Hidden",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/datalog/reach.ml",
+    "entry": "reach · hidden",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-hidden"
+  },
+  {
+    "id": "tabled-datalog-hidden-rust-replay",
+    "benchmark": "Tabled Datalog · Hidden",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-hidden"
+  },
+  {
+    "id": "tabled-datalog-hidden-rust",
+    "benchmark": "Tabled Datalog · Hidden",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-hidden"
+  },
+  {
+    "id": "tabled-datalog-share-ocaml",
+    "benchmark": "Tabled Datalog · Share",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/datalog/reach.ml",
+    "entry": "reach · share",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-share"
+  },
+  {
+    "id": "tabled-datalog-share-rust-replay",
+    "benchmark": "Tabled Datalog · Share",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-share"
+  },
+  {
+    "id": "tabled-datalog-share-rust",
+    "benchmark": "Tabled Datalog · Share",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-share"
+  },
+  {
+    "id": "tabled-datalog-swap-ocaml",
+    "benchmark": "Tabled Datalog · Swap",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/datalog/reach.ml",
+    "entry": "reach · swap",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-swap"
+  },
+  {
+    "id": "tabled-datalog-swap-rust-replay",
+    "benchmark": "Tabled Datalog · Swap",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-swap"
+  },
+  {
+    "id": "tabled-datalog-swap-rust",
+    "benchmark": "Tabled Datalog · Swap",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-swap"
+  },
+  {
+    "id": "tabled-datalog-switch-ocaml",
+    "benchmark": "Tabled Datalog · Switch",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/datalog/reach.ml",
+    "entry": "reach · switch",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-switch"
+  },
+  {
+    "id": "tabled-datalog-switch-rust-replay",
+    "benchmark": "Tabled Datalog · Switch",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-switch"
+  },
+  {
+    "id": "tabled-datalog-switch-rust",
+    "benchmark": "Tabled Datalog · Switch",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#tabled-datalog-switch"
+  },
+  {
+    "id": "two-respecting-cut-ocaml-replay",
+    "benchmark": "Two-respecting cut",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#two-respecting-cut"
+  },
+  {
+    "id": "two-respecting-cut-ocaml",
+    "benchmark": "Two-respecting cut",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+    "entry": "anderson-suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#two-respecting-cut"
+  },
+  {
+    "id": "two-respecting-cut-rust-replay",
+    "benchmark": "Two-respecting cut",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+    "entry": "anderson_suite",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#two-respecting-cut"
+  },
+  {
+    "id": "water-table-ocaml-replay",
+    "benchmark": "Water table",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/038/water-source.zip",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#water-table"
+  },
+  {
+    "id": "water-table-ocaml",
+    "benchmark": "Water table",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/038/water-source.zip",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#water-table"
+  },
+  {
+    "id": "water-table-rust-replay",
+    "benchmark": "Water table",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#water-table"
+  },
+  {
+    "id": "water-table-rust",
+    "benchmark": "Water table",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#water-table"
+  },
+  {
+    "id": "weighted-a-comparisons-ocaml-replay",
+    "benchmark": "Weighted A* comparisons",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/compare/weighted.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#weighted-a-comparisons"
+  },
+  {
+    "id": "weighted-a-comparisons-ocaml",
+    "benchmark": "Weighted A* comparisons",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/compare/weighted.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#weighted-a-comparisons"
+  },
+  {
+    "id": "weighted-a-comparisons-rust-replay",
+    "benchmark": "Weighted A* comparisons",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#weighted-a-comparisons"
+  },
+  {
+    "id": "weighted-a-comparisons-rust",
+    "benchmark": "Weighted A* comparisons",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#weighted-a-comparisons"
+  },
+  {
+    "id": "mergesort-tree-10-ocaml",
+    "benchmark": "mergeSort-tree · 10%",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/demand/sorts.ml",
+    "entry": "demand · 10",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-10"
+  },
+  {
+    "id": "mergesort-tree-25-ocaml",
+    "benchmark": "mergeSort-tree · 25%",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/demand/sorts.ml",
+    "entry": "demand · 25",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-25"
+  },
+  {
+    "id": "mergesort-tree-25-rust-replay",
+    "benchmark": "mergeSort-tree · 25%",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+    "entry": "mergesort45 · 25",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-25"
+  },
+  {
+    "id": "mergesort-tree-50-ocaml",
+    "benchmark": "mergeSort-tree · 50%",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/demand/sorts.ml",
+    "entry": "demand · 50",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-50"
+  },
+  {
+    "id": "mergesort-tree-50-rust-replay",
+    "benchmark": "mergeSort-tree · 50%",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+    "entry": "mergesort45 · 50",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-50"
+  },
+  {
+    "id": "mergesort-tree-first-chunk-ocaml",
+    "benchmark": "mergeSort-tree · First chunk",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/demand/sorts.ml",
+    "entry": "demand · first",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-first-chunk"
+  },
+  {
+    "id": "mergesort-tree-full-demand-100-ocaml",
+    "benchmark": "mergeSort-tree · Full demand (100%)",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/demand/sorts.ml",
+    "entry": "demand · 100",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-full-demand-100"
+  },
+  {
+    "id": "mergesort-tree-full-demand-100-rust-replay",
+    "benchmark": "mergeSort-tree · Full demand (100%)",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-full-demand-100"
+  },
+  {
+    "id": "mergesort-tree-full-demand-100-rust",
+    "benchmark": "mergeSort-tree · Full demand (100%)",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-tree-full-demand-100"
+  },
+  {
+    "id": "mergesort-list-ocaml-replay",
+    "benchmark": "mergesort-list",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+    "entry": "listtree sort-list",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-list"
+  },
+  {
+    "id": "mergesort-list-ocaml",
+    "benchmark": "mergesort-list",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+    "entry": "listtree sort-list",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-list"
+  },
+  {
+    "id": "mergesort-list-rust-replay",
+    "benchmark": "mergesort-list",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+    "entry": "listtree sort-list",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#mergesort-list"
+  },
+  {
+    "id": "quicksort-tree-full-demand-100-ocaml-replay",
+    "benchmark": "quickSort-tree · Full demand (100%)",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/quick/eager.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quicksort-tree-full-demand-100"
+  },
+  {
+    "id": "quicksort-tree-full-demand-100-ocaml",
+    "benchmark": "quickSort-tree · Full demand (100%)",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/quick/eager.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quicksort-tree-full-demand-100"
+  },
+  {
+    "id": "quicksort-tree-full-demand-100-rust-replay",
+    "benchmark": "quickSort-tree · Full demand (100%)",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/quick/eager.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quicksort-tree-full-demand-100"
+  },
+  {
+    "id": "quicksort-tree-full-demand-100-rust",
+    "benchmark": "quickSort-tree · Full demand (100%)",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/quick/eager.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quicksort-tree-full-demand-100"
+  },
+  {
+    "id": "typecheck-ocaml-replay",
+    "benchmark": "typecheck",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck"
+  },
+  {
+    "id": "typecheck-ocaml",
+    "benchmark": "typecheck",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck"
+  },
+  {
+    "id": "typecheck-rust-replay",
+    "benchmark": "typecheck",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck"
+  },
+  {
+    "id": "typecheck-scope-ocaml-replay",
+    "benchmark": "typecheck-scope",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-scope"
+  },
+  {
+    "id": "typecheck-scope-ocaml",
+    "benchmark": "typecheck-scope",
+    "role": "Whole benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-scope"
+  },
+  {
+    "id": "typecheck-scope-rust-replay",
+    "benchmark": "typecheck-scope",
+    "role": "Whole benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-scope"
+  },
+  {
+    "id": "a-on-a-fork-ocaml-replay",
+    "benchmark": "A* on a fork",
+    "role": "Retired benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/scale/level.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#a-on-a-fork"
+  },
+  {
+    "id": "a-on-a-fork-ocaml",
+    "benchmark": "A* on a fork",
+    "role": "Retired benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/scale/level.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#a-on-a-fork"
+  },
+  {
+    "id": "a-on-a-fork-rust-replay",
+    "benchmark": "A* on a fork",
+    "role": "Retired benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#a-on-a-fork"
+  },
+  {
+    "id": "a-on-a-fork-rust",
+    "benchmark": "A* on a fork",
+    "role": "Retired benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#a-on-a-fork"
+  },
+  {
+    "id": "array-block-sort-ocaml-replay",
+    "benchmark": "Array block sort",
+    "role": "Retired benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/main.ml",
+    "entry": "sort",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#array-block-sort"
+  },
+  {
+    "id": "array-block-sort-ocaml",
+    "benchmark": "Array block sort",
+    "role": "Retired benchmark",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/main.ml",
+    "entry": "sort",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#array-block-sort"
+  },
+  {
+    "id": "array-block-sort-rust-replay",
+    "benchmark": "Array block sort",
+    "role": "Retired benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#array-block-sort"
+  },
+  {
+    "id": "array-block-sort-rust",
+    "benchmark": "Array block sort",
+    "role": "Retired benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#array-block-sort"
+  },
+  {
+    "id": "bfs-on-distinct-boards-ocaml-replay",
+    "benchmark": "BFS on distinct boards",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/scale/scale.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bfs-on-distinct-boards"
+  },
+  {
+    "id": "bfs-on-distinct-boards-ocaml",
+    "benchmark": "BFS on distinct boards",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/scale/scale.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bfs-on-distinct-boards"
+  },
+  {
+    "id": "bfs-on-distinct-boards-rust-replay",
+    "benchmark": "BFS on distinct boards",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bfs-on-distinct-boards"
+  },
+  {
+    "id": "bfs-on-distinct-boards-rust",
+    "benchmark": "BFS on distinct boards",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#bfs-on-distinct-boards"
+  },
+  {
+    "id": "dijkstra-proposal-trace-ocaml-replay",
+    "benchmark": "Dijkstra proposal trace",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/dijkstra/study.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dijkstra-proposal-trace"
+  },
+  {
+    "id": "dijkstra-proposal-trace-ocaml",
+    "benchmark": "Dijkstra proposal trace",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/dijkstra/study.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dijkstra-proposal-trace"
+  },
+  {
+    "id": "dijkstra-proposal-trace-rust-replay",
+    "benchmark": "Dijkstra proposal trace",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dijkstra-proposal-trace"
+  },
+  {
+    "id": "dijkstra-proposal-trace-rust",
+    "benchmark": "Dijkstra proposal trace",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#dijkstra-proposal-trace"
+  },
+  {
+    "id": "direct-signaling-counts-ocaml-replay",
+    "benchmark": "Direct signaling counts",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/src/engine.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#direct-signaling-counts"
+  },
+  {
+    "id": "direct-signaling-counts-ocaml",
+    "benchmark": "Direct signaling counts",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/src/engine.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#direct-signaling-counts"
+  },
+  {
+    "id": "direct-signaling-counts-rust-replay",
+    "benchmark": "Direct signaling counts",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/src/lib.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#direct-signaling-counts"
+  },
+  {
+    "id": "direct-signaling-counts-rust",
+    "benchmark": "Direct signaling counts",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/src/lib.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#direct-signaling-counts"
+  },
+  {
+    "id": "fifo-command-replay-ocaml-replay",
+    "benchmark": "FIFO command replay",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/fifo/fifo.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#fifo-command-replay"
+  },
+  {
+    "id": "fifo-command-replay-ocaml",
+    "benchmark": "FIFO command replay",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/fifo/fifo.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#fifo-command-replay"
+  },
+  {
+    "id": "fifo-command-replay-rust-replay",
+    "benchmark": "FIFO command replay",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#fifo-command-replay"
+  },
+  {
+    "id": "fifo-command-replay-rust",
+    "benchmark": "FIFO command replay",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#fifo-command-replay"
+  },
+  {
+    "id": "geo19-insert-and-remove-ocaml-replay",
+    "benchmark": "Geo19 insert and remove",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo19/bench.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#geo19-insert-and-remove"
+  },
+  {
+    "id": "geo19-insert-and-remove-ocaml",
+    "benchmark": "Geo19 insert and remove",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo19/bench.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#geo19-insert-and-remove"
+  },
+  {
+    "id": "geo19-insert-and-remove-rust-replay",
+    "benchmark": "Geo19 insert and remove",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#geo19-insert-and-remove"
+  },
+  {
+    "id": "geo19-insert-and-remove-rust",
+    "benchmark": "Geo19 insert and remove",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#geo19-insert-and-remove"
+  },
+  {
+    "id": "geo19-move-replace-and-swap-ocaml-replay",
+    "benchmark": "Geo19 move, replace and swap",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo19/bench.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#geo19-move-replace-and-swap"
+  },
+  {
+    "id": "geo19-move-replace-and-swap-ocaml",
+    "benchmark": "Geo19 move, replace and swap",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo19/bench.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#geo19-move-replace-and-swap"
+  },
+  {
+    "id": "geo19-move-replace-and-swap-rust-replay",
+    "benchmark": "Geo19 move, replace and swap",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#geo19-move-replace-and-swap"
+  },
+  {
+    "id": "geo19-move-replace-and-swap-rust",
+    "benchmark": "Geo19 move, replace and swap",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#geo19-move-replace-and-swap"
+  },
+  {
+    "id": "gnome-dig-bfs-ocaml-replay",
+    "benchmark": "Gnome Dig BFS",
+    "role": "Retired benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/bfs/integrated.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#gnome-dig-bfs"
+  },
+  {
+    "id": "gnome-dig-bfs-ocaml",
+    "benchmark": "Gnome Dig BFS",
+    "role": "Retired benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/bfs/integrated.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#gnome-dig-bfs"
+  },
+  {
+    "id": "gnome-dig-bfs-rust-replay",
+    "benchmark": "Gnome Dig BFS",
+    "role": "Retired benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#gnome-dig-bfs"
+  },
+  {
+    "id": "gnome-dig-bfs-rust",
+    "benchmark": "Gnome Dig BFS",
+    "role": "Retired benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#gnome-dig-bfs"
+  },
+  {
+    "id": "hazel-rename-and-scope-ocaml-replay",
+    "benchmark": "Hazel rename and scope",
+    "role": "Reference",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/hazelgrove/hazel/blob/a82e5ef5f87b23b824fd944e07eab3e08d86fad9/experiments/driver.re.txt",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-rename-and-scope"
+  },
+  {
+    "id": "hazel-rename-and-scope-ocaml",
+    "benchmark": "Hazel rename and scope",
+    "role": "Reference",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/hazelgrove/hazel/blob/a82e5ef5f87b23b824fd944e07eab3e08d86fad9/experiments/driver.re.txt",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-rename-and-scope"
+  },
+  {
+    "id": "hazel-rename-and-scope-rust-replay",
+    "benchmark": "Hazel rename and scope",
+    "role": "Reference",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-rename-and-scope"
+  },
+  {
+    "id": "hazel-rename-and-scope-rust",
+    "benchmark": "Hazel rename and scope",
+    "role": "Reference",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-rename-and-scope"
+  },
+  {
+    "id": "hazel-sparse-traversal-and-gaps-ocaml-replay",
+    "benchmark": "Hazel sparse traversal and gaps",
+    "role": "Reference",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/hazelgrove/hazel/blob/a82e5ef5f87b23b824fd944e07eab3e08d86fad9/experiments/driver.re.txt",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-sparse-traversal-and-gaps"
+  },
+  {
+    "id": "hazel-sparse-traversal-and-gaps-ocaml",
+    "benchmark": "Hazel sparse traversal and gaps",
+    "role": "Reference",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/hazelgrove/hazel/blob/a82e5ef5f87b23b824fd944e07eab3e08d86fad9/experiments/driver.re.txt",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-sparse-traversal-and-gaps"
+  },
+  {
+    "id": "hazel-sparse-traversal-and-gaps-rust-replay",
+    "benchmark": "Hazel sparse traversal and gaps",
+    "role": "Reference",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-sparse-traversal-and-gaps"
+  },
+  {
+    "id": "hazel-sparse-traversal-and-gaps-rust",
+    "benchmark": "Hazel sparse traversal and gaps",
+    "role": "Reference",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-sparse-traversal-and-gaps"
+  },
+  {
+    "id": "hazel-summaries-and-browser-replay-ocaml-replay",
+    "benchmark": "Hazel summaries and browser replay",
+    "role": "Reference",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/hazelgrove/hazel/blob/a82e5ef5f87b23b824fd944e07eab3e08d86fad9/experiments/driver.re.txt",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-summaries-and-browser-replay"
+  },
+  {
+    "id": "hazel-summaries-and-browser-replay-ocaml",
+    "benchmark": "Hazel summaries and browser replay",
+    "role": "Reference",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/hazelgrove/hazel/blob/a82e5ef5f87b23b824fd944e07eab3e08d86fad9/experiments/driver.re.txt",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-summaries-and-browser-replay"
+  },
+  {
+    "id": "hazel-summaries-and-browser-replay-rust-replay",
+    "benchmark": "Hazel summaries and browser replay",
+    "role": "Reference",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-summaries-and-browser-replay"
+  },
+  {
+    "id": "hazel-summaries-and-browser-replay-rust",
+    "benchmark": "Hazel summaries and browser replay",
+    "role": "Reference",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#hazel-summaries-and-browser-replay"
+  },
+  {
+    "id": "live-dcg-and-obsolete-readers-ocaml-replay",
+    "benchmark": "Live DCG and obsolete readers",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/live15/live.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#live-dcg-and-obsolete-readers"
+  },
+  {
+    "id": "live-dcg-and-obsolete-readers-ocaml",
+    "benchmark": "Live DCG and obsolete readers",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/live15/live.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#live-dcg-and-obsolete-readers"
+  },
+  {
+    "id": "live-dcg-and-obsolete-readers-rust-replay",
+    "benchmark": "Live DCG and obsolete readers",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/live15/live.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#live-dcg-and-obsolete-readers"
+  },
+  {
+    "id": "live-dcg-and-obsolete-readers-rust",
+    "benchmark": "Live DCG and obsolete readers",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/live15/live.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#live-dcg-and-obsolete-readers"
+  },
+  {
+    "id": "loop-reduce-and-trie-paths-ocaml-replay",
+    "benchmark": "Loop.reduce and trie paths",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/src/loop.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#loop-reduce-and-trie-paths"
+  },
+  {
+    "id": "loop-reduce-and-trie-paths-ocaml",
+    "benchmark": "Loop.reduce and trie paths",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/src/loop.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#loop-reduce-and-trie-paths"
+  },
+  {
+    "id": "loop-reduce-and-trie-paths-rust-replay",
+    "benchmark": "Loop.reduce and trie paths",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/src/loops.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#loop-reduce-and-trie-paths"
+  },
+  {
+    "id": "loop-reduce-and-trie-paths-rust",
+    "benchmark": "Loop.reduce and trie paths",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/src/loops.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#loop-reduce-and-trie-paths"
+  },
+  {
+    "id": "moving-forest-named-sites-ocaml",
+    "benchmark": "Moving forest · named sites",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/forest/forest.ml",
+    "entry": "forest · sites",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-named-sites"
+  },
+  {
+    "id": "moving-forest-named-sites-rust-replay",
+    "benchmark": "Moving forest · named sites",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-named-sites"
+  },
+  {
+    "id": "moving-forest-named-sites-rust",
+    "benchmark": "Moving forest · named sites",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#moving-forest-named-sites"
+  },
+  {
+    "id": "nearest-neighbors-and-lazy-buckets-ocaml-replay",
+    "benchmark": "Nearest neighbors and lazy buckets",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo18/bench.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#nearest-neighbors-and-lazy-buckets"
+  },
+  {
+    "id": "nearest-neighbors-and-lazy-buckets-ocaml",
+    "benchmark": "Nearest neighbors and lazy buckets",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo18/bench.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#nearest-neighbors-and-lazy-buckets"
+  },
+  {
+    "id": "nearest-neighbors-and-lazy-buckets-rust-replay",
+    "benchmark": "Nearest neighbors and lazy buckets",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#nearest-neighbors-and-lazy-buckets"
+  },
+  {
+    "id": "nearest-neighbors-and-lazy-buckets-rust",
+    "benchmark": "Nearest neighbors and lazy buckets",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#nearest-neighbors-and-lazy-buckets"
+  },
+  {
+    "id": "quadtree-hits-and-intersections-ocaml-replay",
+    "benchmark": "Quadtree hits and intersections",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo18/bench.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-hits-and-intersections"
+  },
+  {
+    "id": "quadtree-hits-and-intersections-ocaml",
+    "benchmark": "Quadtree hits and intersections",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo18/bench.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-hits-and-intersections"
+  },
+  {
+    "id": "quadtree-hits-and-intersections-rust-replay",
+    "benchmark": "Quadtree hits and intersections",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-hits-and-intersections"
+  },
+  {
+    "id": "quadtree-hits-and-intersections-rust",
+    "benchmark": "Quadtree hits and intersections",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quadtree-hits-and-intersections"
+  },
+  {
+    "id": "quickhull-chunked-y-coordinates-ocaml-replay",
+    "benchmark": "QuickHull · chunked y-coordinates",
+    "role": "Stale component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/heights.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-chunked-y-coordinates"
+  },
+  {
+    "id": "quickhull-chunked-y-coordinates-ocaml",
+    "benchmark": "QuickHull · chunked y-coordinates",
+    "role": "Stale component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/heights.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-chunked-y-coordinates"
+  },
+  {
+    "id": "quickhull-chunked-y-coordinates-rust-replay",
+    "benchmark": "QuickHull · chunked y-coordinates",
+    "role": "Stale component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-chunked-y-coordinates"
+  },
+  {
+    "id": "quickhull-chunked-y-coordinates-rust",
+    "benchmark": "QuickHull · chunked y-coordinates",
+    "role": "Stale component",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-chunked-y-coordinates"
+  },
+  {
+    "id": "quickhull-earlier-global-iterator-ocaml-replay",
+    "benchmark": "QuickHull · earlier global iterator",
+    "role": "Retired benchmark",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/cloud.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-earlier-global-iterator"
+  },
+  {
+    "id": "quickhull-earlier-global-iterator-ocaml",
+    "benchmark": "QuickHull · earlier global iterator",
+    "role": "Retired benchmark",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/cloud.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-earlier-global-iterator"
+  },
+  {
+    "id": "quickhull-earlier-global-iterator-rust-replay",
+    "benchmark": "QuickHull · earlier global iterator",
+    "role": "Retired benchmark",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-earlier-global-iterator"
+  },
+  {
+    "id": "quickhull-earlier-global-iterator-rust",
+    "benchmark": "QuickHull · earlier global iterator",
+    "role": "Retired benchmark",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#quickhull-earlier-global-iterator"
+  },
+  {
+    "id": "rust-report-95-comparison-ocaml-replay",
+    "benchmark": "Rust Report 95 comparison",
+    "role": "Reference",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#rust-report-95-comparison"
+  },
+  {
+    "id": "rust-report-95-comparison-ocaml",
+    "benchmark": "Rust Report 95 comparison",
+    "role": "Reference",
+    "port": "OCaml",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#rust-report-95-comparison"
+  },
+  {
+    "id": "rust-report-95-comparison-rust-replay",
+    "benchmark": "Rust Report 95 comparison",
+    "role": "Reference",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/tools/report95/src/bin/bench.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#rust-report-95-comparison"
+  },
+  {
+    "id": "rust-report-95-comparison-rust",
+    "benchmark": "Rust Report 95 comparison",
+    "role": "Reference",
+    "port": "Rust",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/tools/report95/src/bin/bench.rs",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#rust-report-95-comparison"
+  },
+  {
+    "id": "split-distance-and-hop-ocaml-replay",
+    "benchmark": "Split distance and hop",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/hop/hop.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#split-distance-and-hop"
+  },
+  {
+    "id": "split-distance-and-hop-ocaml",
+    "benchmark": "Split distance and hop",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Verify and package",
+    "source": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/hop/hop.ml",
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#split-distance-and-hop"
+  },
+  {
+    "id": "split-distance-and-hop-rust-replay",
+    "benchmark": "Split distance and hop",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#split-distance-and-hop"
+  },
+  {
+    "id": "split-distance-and-hop-rust",
+    "benchmark": "Split distance and hop",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#split-distance-and-hop"
+  },
+  {
+    "id": "two-gnomes-and-all-pairs-ocaml-replay",
+    "benchmark": "Two gnomes and all pairs",
+    "role": "Planned",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#two-gnomes-and-all-pairs"
+  },
+  {
+    "id": "two-gnomes-and-all-pairs-ocaml",
+    "benchmark": "Two gnomes and all pairs",
+    "role": "Planned",
+    "port": "OCaml",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#two-gnomes-and-all-pairs"
+  },
+  {
+    "id": "two-gnomes-and-all-pairs-rust-replay",
+    "benchmark": "Two gnomes and all pairs",
+    "role": "Planned",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#two-gnomes-and-all-pairs"
+  },
+  {
+    "id": "two-gnomes-and-all-pairs-rust",
+    "benchmark": "Two gnomes and all pairs",
+    "role": "Planned",
+    "port": "Rust",
+    "action": "Find or implement",
+    "source": null,
+    "entry": null,
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#two-gnomes-and-all-pairs"
+  },
+  {
+    "id": "listtree-list-ocaml-replay",
+    "benchmark": "listtree-list",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+    "entry": "listtree list",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-list"
+  },
+  {
+    "id": "listtree-list-ocaml",
+    "benchmark": "listtree-list",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+    "entry": "listtree list",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-list"
+  },
+  {
+    "id": "listtree-list-rust-replay",
+    "benchmark": "listtree-list",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+    "entry": "listtree list",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-list"
+  },
+  {
+    "id": "listtree-tree-ocaml-replay",
+    "benchmark": "listtree-tree",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+    "entry": "listtree tree",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-tree"
+  },
+  {
+    "id": "listtree-tree-ocaml",
+    "benchmark": "listtree-tree",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+    "entry": "listtree tree",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-tree"
+  },
+  {
+    "id": "listtree-tree-rust-replay",
+    "benchmark": "listtree-tree",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+    "entry": "listtree tree",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#listtree-tree"
+  },
+  {
+    "id": "typecheck-rename-17-ocaml-replay",
+    "benchmark": "typecheck-rename-17",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-17"
+  },
+  {
+    "id": "typecheck-rename-17-ocaml",
+    "benchmark": "typecheck-rename-17",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-17"
+  },
+  {
+    "id": "typecheck-rename-17-rust-replay",
+    "benchmark": "typecheck-rename-17",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-17"
+  },
+  {
+    "id": "typecheck-rename-8-ocaml-replay",
+    "benchmark": "typecheck-rename-8",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-8"
+  },
+  {
+    "id": "typecheck-rename-8-ocaml",
+    "benchmark": "typecheck-rename-8",
+    "role": "Component",
+    "port": "OCaml",
+    "action": "Release and verify",
+    "source": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-8"
+  },
+  {
+    "id": "typecheck-rename-8-rust-replay",
+    "benchmark": "typecheck-rename-8",
+    "role": "Component",
+    "port": "Rust",
+    "action": "Define replay or document exclusion",
+    "source": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+    "entry": "typecheck",
+    "link": "https://adapton.github.io/adapton-reports/benchmarks/#typecheck-rename-8"
+  }
+]

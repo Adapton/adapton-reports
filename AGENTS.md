@@ -31,3 +31,5 @@ Keep the abstract, introduction and conclusion qualitative. Reserve numerical ev
 For performance work across language ports, consult [the optimization guide](OPTIMIZATIONS.md) for implementation examples, invariants and validation cases.
 
 Before porting a shortcut, check the [implementation pitfalls](PITFALLS.md) and run the relevant counterexamples against the proposed change.
+
+Keep Report 022 frozen. Maintain grades, implementation links, replay coverage and gaps in [the live dashboard](reports/benchmarks/README.md).

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark status · Adapton</title>
+<style>
+:root{color-scheme:light;--bg:#f7f7f0;--sheet:#fffffb;--ink:#172e2d;--muted:#505f60;--edge:#d4d9cf;--green:#006858;--rust:#a23f1b;--violet:#644391;--tint:#e0efe7}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#102020;--sheet:#182a29;--ink:#eef1e8;--muted:#b9c8c3;--edge:#3a504f;--green:#8ce3c9;--rust:#ffb58e;--violet:#d9bcff;--tint:#24483d}}
+*{box-sizing:border-box}body{font:16px/1.55 system-ui;margin:0;background:var(--bg);color:var(--ink)}
+main,nav{width:min(1160px,94%);margin:auto}nav{padding:22px 0;border-bottom:1px solid var(--edge);display:flex;gap:18px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto;font:bold 23px Georgia}a{color:var(--green);text-underline-offset:.2em}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(38px,5vw,62px)/1.15 Georgia;margin:.2em 0}h2{font:normal 28px Georgia;margin:1em 0 .5em}
+header{margin:2.3em 0 1.7em}header p,details p{max-width:79ch;margin:.5em 0}
+small,.muted,footer{color:var(--muted);font-size:14px}.tag,dt{font-weight:650}.tag{letter-spacing:.12em;font-size:12px;color:var(--green);text-transform:uppercase}
+#summary,.filters{display:flex;flex-wrap:wrap;gap:10px;margin:1em 0}
+#summary a{padding:13px 16px;border:1px solid var(--edge);border-radius:9px;background:var(--sheet);flex:1;min-width:155px;text-decoration:none}
+#summary strong{display:block;font:34px Georgia;font-variant-numeric:tabular-nums}
+#summary a:hover,#summary a:focus-visible{border-color:var(--green)}
+.filters{align-items:end}label{font-size:14px;flex:1;min-width:145px}label:first-child{flex:2;min-width:200px}
+input,select,button{background:var(--sheet);color:var(--ink);font:inherit;border:1px solid var(--edge);border-radius:6px;padding:.6em;width:100%;display:block}
+button{cursor:pointer;width:auto;font-size:14px}button:hover,button:focus-visible{color:var(--green)}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+details{font-size:15px}dl{display:grid;grid-template-columns:auto 1fr;gap:.6em}dd{margin:0}
+#list{margin-top:12px;border-top:1px solid var(--edge)}
+article,.columns{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px 20px;padding:16px;background:var(--sheet);border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+.columns{position:sticky;top:0;background:var(--tint);z-index:1;font-weight:650;padding-block:9px}
+article:target{box-shadow:inset 4px 0 var(--green);background:var(--tint)}article{scroll-margin-top:60px}
+h3{font-size:17px;line-height:1.35;margin:.15em 0 .3em}article details{grid-column:1/-1}article details p{max-width:96ch}
+.port{font-size:14px}.port span,.port a,.port small{display:block;margin-block:3px}
+.port strong{font-size:16px}.grade{color:var(--green)}.problem{color:var(--rust)}.neutral{color:var(--muted)}.evidence{color:var(--violet)}
+.mobile{display:none}.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:1.5rem 0 .6rem}.bar p{margin-right:auto}
+footer{padding:25px 0 60px}#list:empty{padding:12px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+@media(max-width:690px){article{grid-template-columns:1fr 1fr;gap:10px;padding:14px 10px}article>div:first-child{grid-column:1/-1}.mobile{display:block;color:var(--muted);font-size:13px}.columns{display:none}label:first-child{min-width:100%}label{min-width:42%}nav{gap:10px;font-size:14px}#summary a{min-width:42%;font-size:14px;padding:10px}dl{display:block}dd{margin-bottom:.8em}header{margin:1em 0}}
+</style></head>
+<body><nav><a href="https://adapton.org/">adapton</a><a href="../">Reports</a><a href="../022/#inventory">Report 22 snapshot</a><a href="?work=Missing#inventory">Work queue</a></nav>
+<main>
+<header><p class="tag">Implementation notes · live register</p>
+<h1>Benchmark status</h1>
+<p>Which programs recover the cost of maintaining an answer? Each grade covers a particular port, workload, edit and demand. Open a row’s evidence to see the limits of that claim.</p>
+<p class="muted">Started from <a href="../022/#inventory">Report 22</a>, preserved as a historical snapshot. Last review <time>2026-12-31</time>. Grades and package availability are tracked independently.</p></header>
+<div id="summary"></div>
+<details><summary>How to read grades and package labels</summary>
+<dl>
+<dt>Well polished</dt><dd>Meets the polish checks and sustains a lead before edit 10.</dd>
+<dt>Polished</dt><dd>Meets the stated setup, interface, cumulative gain and repair checks.</dd>
+<dt>Evidence</dt><dd>Useful measurements with outstanding questions.</dd>
+<dt>Constraint</dt><dd>A known obstacle limits the result.</dd>
+<dt>Audit</dt><dd>The experiment needs a review before judging performance.</dd>
+<dt>Planned</dt><dd>The proposed workload needs a runnable experiment.</dd>
+<dt>Unassessed</dt><dd>No grade has been assigned for this port and contract.</dd>
+</dl>
+<p><b>Local</b> identifies an entry in preparation for the next release. <b>Source only</b> means code is available but the exact packaged driver is unconfirmed. <b>Missing</b> means we have no verified implementation link for that port. A study, component or patch link can lead to research code outside the main repository.</p>
+<p><b>Released</b> means the driver ships in <a href="https://crates.io/crates/adapton-bench/0.1.0">adapton-bench 0.1.0</a>. Some drivers require separate circuit inputs. OCaml candidates are still in preparation. See the <a href="https://github.com/Adapton/adapton-reports/blob/main/BENCHMARKS.md">benchmark guide</a>.</p></details>
+<h2>Reproduce a comparison</h2>
+<p>Filter by language and replay recipe. Rust recipes ship in the crate. OCaml recipes currently require the local candidate. The sizes beside a driver identify the matched cases in its package. A local candidate requires a development build. Open the <a href="https://github.com/Adapton/adapton-reports/blob/main/reports/benchmarks/README.md">replay instructions</a> for installation and coverage.</p>
+<p>Compare when repair pulls ahead of Fresh and whether it keeps that lead. Check the final gain as well. A change in either pattern calls for review before changing a grade.</p>
+<h2 id="inventory">Benchmark inventory</h2>
+<form class="filters" id="filters">
+<label>Find a benchmark<input type="search" name="q" placeholder="Mergesort, scope, forest…"></label>
+<label>Family<select name="family"></select></label>
+<label>Role<select name="role"></select></label>
+<label>OCaml grade<select name="ocaml"></select></label>
+<label>Rust grade<select name="rust"></select></label>
+<label>Work queue<select name="work"></select></label>
+<label>Replay<select name="replay"></select></label>
+<label>Language<select name="port"></select></label>
+<button type="reset">Reset</button></form>
+<div class="bar"><p id="result" aria-live="polite">Loading catalog…</p><a href="catalog.json">Catalog JSON</a><a href="queue.json">Queue JSON</a></div>
+<div class="columns"><span>Benchmark</span><span>OCaml</span><span>Rust</span></div>
+<section id="list" aria-label="Benchmark list"></section>
+<footer><a href="#inventory">Back to filters</a> · <a href="https://github.com/Adapton/adapton-reports/blob/main/reports/benchmarks/README.md">Maintaining this register</a> · <a href="https://github.com/Adapton/adapton-reports/blob/main/BENCHMARK-QUEUE.md">Full work queue</a></footer>
+</main><script src="dashboard.js"></script></body></html>

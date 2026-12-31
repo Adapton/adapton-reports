@@ -197,4 +197,4 @@ are client designs. Keep them separate from changes to the standard.
 
 ## Choosing the next experiment
 
-Start with the [polish register](reports/022/benchmarks.json) and [DCG explorers](reports/029/index.html). Use a high-coverage client and a negative control. For example, compare quadtree joins with scope loops for memo contraction, or short-prefix demand with full output for edited chunks. Inspect the real path in the target port first. Keep implementation code and executable checks in the port, then publish pinned sources, raw evidence and limitations in the report.
+Start with the [polish register](reports/benchmarks/catalog.json) and [DCG explorers](reports/029/index.html). Use a high-coverage client and a negative control. For example, compare quadtree joins with scope loops for memo contraction, or short-prefix demand with full output for edited chunks. Inspect the real path in the target port first. Keep implementation code and executable checks in the port, then publish pinned sources, raw evidence and limitations in the report.

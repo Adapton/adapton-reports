@@ -1,6 +1,6 @@
 # Adapton benchmarks, papers and backlog
 
-[Report 22 dashboard](https://adapton.github.io/adapton-reports/022/#inventory) · [Paper comparison](#reading-the-earlier-experiments) · [Release plan](#how-the-benchmark-suite-grows-with-each-release) · [Backlog](#backlog) · [Papers](#papers) · [Design patterns](https://adapton.github.io/adapton-reports/design-patterns/)
+[Live benchmark dashboard](https://adapton.github.io/adapton-reports/benchmarks/) · [Frozen Report 22](https://adapton.github.io/adapton-reports/022/#inventory) · [Paper comparison](#reading-the-earlier-experiments) · [Release plan](#how-the-benchmark-suite-grows-with-each-release) · [Backlog](#backlog) · [Papers](#papers) · [Design patterns](https://adapton.github.io/adapton-reports/design-patterns/)
 
 Follow a workload name for its measurements. Grades apply to a particular implementation, input distribution, edit and demand contract. A component can be useful even when it has no standalone crossover. Retired rows preserve earlier results.
 
@@ -16,10 +16,10 @@ When comparing results, record the [Adapton mode](TERMINOLOGY.md), observed outp
 
 | Experiment | Role | OCaml | Rust | Earlier work |
 |---|---|---|---|---|
-| [listtree-list](https://adapton.github.io/adapton-reports/001/) | Component | Audit | Unassessed | Related · [Names][names] level trees. Standalone conversion open. |
-| [listtree-tree](https://adapton.github.io/adapton-reports/001/) | Component | Audit | Unassessed | Related · [Names][names] level trees. Standalone conversion open. |
+| [listtree-list](https://adapton.github.io/adapton-reports/001) | Component | Audit | Unassessed | Related · [Names][names] level trees. Standalone conversion open. |
+| [listtree-tree](https://adapton.github.io/adapton-reports/001) | Component | Audit | Unassessed | Related · [Names][names] level trees. Standalone conversion open. |
 | [Reverse chunked list](https://adapton.github.io/adapton-reports/022/#reverse) | Whole benchmark | Well polished | Evidence | Family · [CEAL][ceal], [compiler][compiler], [Names][names] and [SAC][sac] reversal. |
-| [mergesort-list](https://adapton.github.io/adapton-reports/012/) | Whole benchmark | Evidence | Unassessed | Family · [Adapton][adapton], [CEAL][ceal], [compiler][compiler], [Traceable][trace] and [Large data][large] merge sort. |
+| [mergesort-list](https://adapton.github.io/adapton-reports/012) | Whole benchmark | Evidence | Unassessed | Family · [Adapton][adapton], [CEAL][ceal], [compiler][compiler], [Traceable][trace] and [Large data][large] merge sort. |
 | [mergeSort-tree · First chunk](https://adapton.github.io/adapton-reports/027/#first) | Whole benchmark | Polished | Polished | Family · [Adapton][tr] varying sorted demand. Exact cutoffs differ. |
 | [mergeSort-tree · 10%](https://adapton.github.io/adapton-reports/027/#filter) | Whole benchmark | Polished | Polished | Family · [Adapton][tr] varying sorted demand. Exact cutoffs differ. |
 | [mergeSort-tree · 25%](https://adapton.github.io/adapton-reports/027/#filter) | Whole benchmark | Polished | Constraint | Family · [Adapton][tr] varying sorted demand. Exact cutoffs differ. |
@@ -29,32 +29,36 @@ When comparing results, record the [Adapton mode](TERMINOLOGY.md), observed outp
 | [Array block sort](https://adapton.github.io/adapton-reports/013/#verification) | Retired benchmark | Evidence | Unassessed | Related · [Large data][large] blocked sorting. |
 | [Removal and prefix demand](https://adapton.github.io/adapton-reports/012/#removals) | Whole benchmark | Evidence | Unassessed | Family · [Adapton][tr] varying sorted demand. Exact cutoffs differ. |
 | [Rust Report 95 comparison](https://github.com/Adapton/adapton-rs/tree/main/tools/report95) | Reference | Audit | Unassessed | Open · internal comparison. |
+| [Mrope mergesort · corrections](https://adapton.github.io/adapton-reports/045/#width) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Mrope mergesort · arrivals](https://adapton.github.io/adapton-reports/045/arrivals.html#arrivals) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
 
 ### Type checking
 
 | Experiment | Role | OCaml | Rust | Earlier work |
 |---|---|---|---|---|
-| [typecheck](https://adapton.github.io/adapton-reports/002/) | Whole benchmark | Constraint | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [typecheck](https://adapton.github.io/adapton-reports/002) | Whole benchmark | Constraint | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
 | [typecheck-rename-8](https://adapton.github.io/adapton-reports/002/#rename) | Component | Constraint | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
 | [typecheck-rename-17](https://adapton.github.io/adapton-reports/002/#rename) | Component | Constraint | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
 | [Single-name scope · General](https://adapton.github.io/adapton-reports/026/#movie) | Whole benchmark | Polished | Evidence | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
 | [Single-name scope · Bespoke](https://adapton.github.io/adapton-reports/026/#movie) | Whole benchmark | Polished | Evidence | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
 | [Eight-name scope · General](https://adapton.github.io/adapton-reports/026/#paired) | Whole benchmark | Polished | Evidence | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
 | [Eight-name scope · Bespoke](https://adapton.github.io/adapton-reports/026/#paired) | Whole benchmark | Polished | Evidence | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
-| [typecheck-scope](https://adapton.github.io/adapton-reports/011/) | Whole benchmark | Audit | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
-| [General chunking and trie widths](https://adapton.github.io/adapton-reports/011/) | Whole benchmark | Evidence | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
-| [Direct binding reads](https://adapton.github.io/adapton-reports/003/) | Whole benchmark | Evidence | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
-| [Hazel General and Bespoke](https://adapton.github.io/adapton-reports/017/) | Whole benchmark | Evidence | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
-| [Hazel rename and scope](https://adapton.github.io/adapton-reports/004/) | Reference | Audit | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
-| [Hazel sparse traversal and gaps](https://adapton.github.io/adapton-reports/007/) | Reference | Audit | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
-| [Hazel summaries and browser replay](https://adapton.github.io/adapton-reports/009/) | Reference | Audit | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [typecheck-scope](https://adapton.github.io/adapton-reports/011) | Whole benchmark | Audit | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [General chunking and trie widths](https://adapton.github.io/adapton-reports/011) | Whole benchmark | Evidence | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [Direct binding reads](https://adapton.github.io/adapton-reports/003) | Whole benchmark | Evidence | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [Hazel General and Bespoke](https://adapton.github.io/adapton-reports/017) | Whole benchmark | Evidence | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [Hazel rename and scope](https://adapton.github.io/adapton-reports/004) | Reference | Audit | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [Hazel sparse traversal and gaps](https://adapton.github.io/adapton-reports/007) | Reference | Audit | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [Hazel summaries and browser replay](https://adapton.github.io/adapton-reports/009) | Reference | Audit | Unassessed | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [Standing scope diagnostics](https://adapton.github.io/adapton-reports/036/#setup) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Hazel incremental statics](https://adapton.github.io/adapton-reports/037/#experimental-setup) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
 
 ### Engine
 
 | Experiment | Role | OCaml | Rust | Earlier work |
 |---|---|---|---|---|
 | [Live DCG and obsolete readers](https://adapton.github.io/adapton-reports/015/#readers) | Component | Audit | Unassessed | Related · [Adapton][adapton] invalidation. Exact counter experiment open. |
-| [Loop.reduce and trie paths](https://adapton.github.io/adapton-reports/019/) | Component | Audit | Unassessed | Related · [Names][names] reduction. Trie diagnostic open. |
+| [Loop.reduce and trie paths](https://adapton.github.io/adapton-reports/019) | Component | Audit | Unassessed | Related · [Names][names] reduction. Trie diagnostic open. |
 | [Direct signaling counts](https://adapton.github.io/adapton-reports/020/#costs) | Component | Audit | Unassessed | Related · [Adapton][adapton] invalidation. Exact counter experiment open. |
 
 ### Search
@@ -82,10 +86,10 @@ When comparing results, record the [Adapton mode](TERMINOLOGY.md), observed outp
 |---|---|---|---|---|
 | [Quadtree construction · uniform](https://adapton.github.io/adapton-reports/024/#fused) | Whole benchmark | Well polished | Evidence | Related · [Point sets][points] dynamic spatial subdivision. |
 | [Quadtree construction · clustered](https://adapton.github.io/adapton-reports/024/#fused) | Whole benchmark | Well polished | Evidence | Related · [Point sets][points] dynamic spatial subdivision. |
-| [Quadtree hits and intersections](https://adapton.github.io/adapton-reports/018/) | Component | Constraint | Unassessed | Open · no verified matching intersection workload. |
-| [Nearest neighbors and lazy buckets](https://adapton.github.io/adapton-reports/018/) | Component | Evidence | Unassessed | Family · [Distance browsing][near] incremental nearest neighbors. |
-| [Geo19 insert and remove](https://adapton.github.io/adapton-reports/019/) | Component | Evidence | Unassessed | Related · [Point sets][points] dynamic spatial subdivision. |
-| [Geo19 move, replace and swap](https://adapton.github.io/adapton-reports/019/) | Component | Audit | Unassessed | Related · [Point sets][points] dynamic spatial subdivision. |
+| [Quadtree hits and intersections](https://adapton.github.io/adapton-reports/018) | Component | Constraint | Unassessed | Open · no verified matching intersection workload. |
+| [Nearest neighbors and lazy buckets](https://adapton.github.io/adapton-reports/018) | Component | Evidence | Unassessed | Family · [Distance browsing][near] incremental nearest neighbors. |
+| [Geo19 insert and remove](https://adapton.github.io/adapton-reports/019) | Component | Evidence | Unassessed | Related · [Point sets][points] dynamic spatial subdivision. |
+| [Geo19 move, replace and swap](https://adapton.github.io/adapton-reports/019) | Component | Audit | Unassessed | Related · [Point sets][points] dynamic spatial subdivision. |
 
 ### Geometry
 
@@ -122,20 +126,78 @@ When comparing results, record the [Adapton mode](TERMINOLOGY.md), observed outp
 | [Moving forest · Indexed K3](https://adapton.github.io/adapton-reports/035/#forest-submission) | Whole benchmark | Well polished | Unassessed | Related · [Names][names]. Dynamic predecessors. |
 | [Moving forest · Compact K3](https://adapton.github.io/adapton-reports/035/#forest-compact) | Whole benchmark | Well polished | Unassessed | Related · [Names][names]. Dynamic predecessors. |
 
+### Simulations
+
+| Experiment | Role | OCaml | Rust | Earlier work |
+|---|---|---|---|---|
+| [Water table](https://adapton.github.io/adapton-reports/038/#model) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+
+### Anderson circuits
+
+| Experiment | Role | OCaml | Rust | Earlier work |
+|---|---|---|---|---|
+| [List contraction](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [BST filter](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Local material](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Global light](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Clustered RC](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Scattered RC](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Random RC](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Forest cut/link](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Nearest mark](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Mixed path](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Connectivity](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [MSF insertion](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Minimum cut](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Two-respecting cut](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [List splice](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Forest roots](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [LCA](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Bipartite window](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Cycle-free window](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Greedy tree](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Randomized tree](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+
+### Anderson clients
+
+| Experiment | Role | OCaml | Rust | Earlier work |
+|---|---|---|---|---|
+| [String fingerprint](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Spellcheck](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Comb blocks](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Ordered tree moves](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Changing forest links](https://adapton.github.io/adapton-reports/039/#coverage) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Component root lookup](https://adapton.github.io/adapton-reports/040/#setup) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Blocked observations](https://adapton.github.io/adapton-reports/041/#setup) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Batched publication](https://adapton.github.io/adapton-reports/042/#setup) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+
+### Demand
+
+| Experiment | Role | OCaml | Rust | Earlier work |
+|---|---|---|---|---|
+| [Market switch](https://adapton.github.io/adapton-reports/043/#switch) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+
+### Sequences
+
+| Experiment | Role | OCaml | Rust | Earlier work |
+|---|---|---|---|---|
+| [Mrope reduction](https://adapton.github.io/adapton-reports/044/#sum-size) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+| [Mrope filtering](https://adapton.github.io/adapton-reports/044/#filter-size) | Whole benchmark | Unassessed | Unassessed | Open · literature review pending. |
+
 ### Browser OCaml (js_of_ocaml)
 
 | Experiment | Browser grade | Earlier work |
 |---|---|---|
+| [Reverse chunked list](https://adapton.github.io/adapton-reports/028/#reverse) | Evidence | Family · [CEAL][ceal], [compiler][compiler], [Names][names] and [SAC][sac] reversal. |
+| [mergeSort-tree · Full demand (100%)](https://adapton.github.io/adapton-reports/028/#sort) | Evidence | Family · [Adapton][adapton], [CEAL][ceal], [compiler][compiler], [Traceable][trace] and [Large data][large] merge sort. |
+| [Single-name scope · General](https://adapton.github.io/adapton-reports/028/#scope-general1) | Evidence | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [Single-name scope · Bespoke](https://adapton.github.io/adapton-reports/028/#scope-bespoke1) | Evidence | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [Eight-name scope · General](https://adapton.github.io/adapton-reports/028/#scope-general8) | Evidence | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [Eight-name scope · Bespoke](https://adapton.github.io/adapton-reports/028/#scope-bespoke8) | Evidence | Related · [Type rules][types] §6 incremental checking. Different language and scope edits. |
+| [Quadtree construction · uniform](https://adapton.github.io/adapton-reports/028/#quad) | Evidence | Related · [Point sets][points] dynamic spatial subdivision. |
+| [Quadtree construction · clustered](https://adapton.github.io/adapton-reports/028/#cluster) | Evidence | Related · [Point sets][points] dynamic spatial subdivision. |
 | [Moving forest · Indexed K3, large](https://adapton.github.io/adapton-reports/035/#forest-submission) | Well polished | Related · [Names][names]. Dynamic predecessors. |
 | [Moving forest · Compact K3, medium and large](https://adapton.github.io/adapton-reports/035/#forest-compact) | Well polished | Related · [Names][names]. Dynamic predecessors. |
-| [Reversal](https://adapton.github.io/adapton-reports/028/#reverse) | Evidence | Family · [Names][names] |
-| [mergeSort · full](https://adapton.github.io/adapton-reports/028/#sort) | Evidence | Family · [Adapton][adapton] |
-| [Quadtree · uniform](https://adapton.github.io/adapton-reports/028/#quad) | Evidence | Related · [Point sets][points] |
-| [Quadtree · clusters](https://adapton.github.io/adapton-reports/028/#cluster) | Evidence | Related · [Point sets][points] |
-| [General · one name](https://adapton.github.io/adapton-reports/028/#scope-general1) | Evidence | Related · [Type rules][types] |
-| [Bespoke · one name](https://adapton.github.io/adapton-reports/028/#scope-bespoke1) | Evidence | Related · [Type rules][types] |
-| [General · eight names](https://adapton.github.io/adapton-reports/028/#scope-general8) | Evidence | Related · [Type rules][types] |
-| [Bespoke · eight names](https://adapton.github.io/adapton-reports/028/#scope-bespoke8) | Evidence | Related · [Type rules][types] |
 
 <!-- end inventory -->
 
@@ -347,4 +409,4 @@ Source — [Incremental Computation with Names][names], IMP evaluation, and the 
 
 ## Maintaining the index
 
-Edit grades in [Report 22’s data](reports/022/benchmarks.json) and keep its embedded copy in sync. Run `python3 tools/update_benchmarks.py` to regenerate the tables and `python3 tools/update_benchmarks.py --check` to detect drift. Add literature matches in the script. Edit the backlog and bibliography here.
+Maintain [the live catalog](reports/benchmarks/catalog.json) following the [dashboard guide](reports/benchmarks/README.md). Preserve Report 022 as a historical snapshot. Run `python3 tools/update_benchmarks.py` to regenerate the tables and `python3 tools/update_benchmarks.py --check` to detect drift. Add literature matches in the script. Edit the backlog and bibliography here.

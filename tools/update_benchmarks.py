@@ -1,11 +1,10 @@
 """Refresh only the inventory. Preserve the hand-written backlog and bibliography."""
 import argparse
 import json
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "reports/022"
+REPORT = ROOT / "reports/benchmarks"
 SITE = "https://adapton.github.io/adapton-reports/"
 MATCHES = {'Related · [Points-to][pta]. Seed and copy constraints only.': ['Allocation sites · successive deletions'],
  'Family · [Dynamic closure][closure]. Related · [Large data][large] bounded reachability.': ['Directed transitive closure'],
@@ -139,42 +138,31 @@ MATCHES['Related · [Names][names]. Dynamic predecessors.'] = [
     'Moving forest · Compact K3']
 
 def inventory():
-    rows = json.loads((REPORT / "benchmarks.json").read_text())
-    html = (REPORT / "index.html").read_text()
-    embedded = html.split('id="data">', 1)[1].split('</script>', 1)[0]
-    if json.loads(embedded) != rows:
-        raise SystemExit("The embedded inventory differs from benchmarks.json")
+    catalog = json.loads((REPORT / "catalog.json").read_text())
     notes = {name: note for note, names in MATCHES.items() for name in names}
-    diff = notes.keys() ^ {r[1] for r in rows}
+    diff = notes.keys() - {r["name"] for r in catalog}
     if diff:
         raise SystemExit(f"Review literature matches for {sorted(diff)}")
-    for family in dict.fromkeys(r[0] for r in rows):
+    for family in dict.fromkeys(r["family"] for r in catalog):
         yield f"\n### {family}\n"
         yield "| Experiment | Role | OCaml | Rust | Earlier work |"
         yield "|---|---|---|---|---|"
-        for r in rows:
-            if r[0] != family:
+        for r in catalog:
+            if r["family"] != family:
                 continue
-            name, path = r[1], r[5]
-            url = path if path.startswith("https:") else SITE + path[:3] + "/" + path[3:]
-            yield f"| [{name}]({url}) | {r[9]} | {r[4]} | {r[11]['status']} | {notes[name]} |"
-    browser = html.split('id="browser">', 1)[1].split('</section>', 1)[0]
-    grade = re.search(r'Browser OCaml · ([^<]+)', browser)[1]
+            name, path = r["name"], r["report"]
+            url = path if path.startswith("https:") else SITE + path.replace("#", "/#", 1) if "/" not in path else SITE + path
+            yield f"| [{name}]({url}) | {r['role']} | {r['ocaml']['grade']} | {r['rust']['grade']} | {notes.get(name, 'Open · literature review pending.')} |"
     yield "\n### Browser OCaml (js_of_ocaml)\n"
     yield "| Experiment | Browser grade | Earlier work |"
     yield "|---|---|---|"
-    links = re.findall(r'href="../028/#([^"]+)">([^<]+)</a>', browser)
-    yield f"| [Moving forest · Indexed K3, large]({SITE}035/#forest-submission) | Well polished | Related · [Names][names]. Dynamic predecessors. |"
-    yield f"| [Moving forest · Compact K3, medium and large]({SITE}035/#forest-compact) | Well polished | Related · [Names][names]. Dynamic predecessors. |"
-    if not links:
-        raise SystemExit("Review browser workloads")
-    for anchor, name in links:
-        if anchor.startswith("scope-"):
-            match = "Related · [Type rules][types]"
-        else:
-            match = {"reverse": "Family · [Names][names]", "sort": "Family · [Adapton][adapton]",
-                     "quad": "Related · [Point sets][points]", "cluster": "Related · [Point sets][points]"}[anchor]
-        yield f"| [{name}]({SITE}028/#{anchor}) | {grade} | {match} |"
+    for r in catalog:
+        if "browser" in r:
+            data = r["browser"]
+            url = SITE + data["report"].replace("#", "/#", 1)
+            name = r["name"] + (", " + data["size"] if "size" in data else "")
+            yield f"| [{name}]({url}) | {data['grade']} | {notes.get(r['name'], 'Open')} |"
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)

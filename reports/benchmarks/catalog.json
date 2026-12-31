@@ -1,0 +1,3219 @@
+[
+  {
+    "id": "listtree-list",
+    "name": "listtree-list",
+    "family": "Sorting",
+    "role": "Component",
+    "report": "001",
+    "finding": "10K K7. A fresh array copy produces the same values. It omits the structured tree output, so this is a lower-cost reference only.",
+    "limit": "Keep the structural checks. Use reversal for the fresh comparison.",
+    "contract": "One predecessor link changes. OutTree forces a forward copy through the conversion pipeline. Use it to isolate mergeSort preparation.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "Retired · copy",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+      "entry": "listtree list",
+      "sourceStatus": "v7",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+      "entry": "listtree list",
+      "sourceStatus": "Merged",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 1,
+    "inputs": null
+  },
+  {
+    "id": "listtree-tree",
+    "name": "listtree-tree",
+    "family": "Sorting",
+    "role": "Component",
+    "report": "001",
+    "finding": "10K K7. A fresh array copy produces the same values. It omits the structured tree output, so this is a lower-cost reference only.",
+    "limit": "Keep the structural checks. Use reversal for the fresh comparison.",
+    "contract": "The editor descends to a leaf and rewrites its chunk. OutTree forces a forward copy through the conversion pipeline. Use it to isolate mergeSort preparation.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "Retired · copy",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+      "entry": "listtree tree",
+      "sourceStatus": "v7",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+      "entry": "listtree tree",
+      "sourceStatus": "Merged",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 2,
+    "inputs": null
+  },
+  {
+    "id": "reverse-chunked-list",
+    "name": "Reverse chunked list",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "022#reverse",
+    "finding": "K10 · 10K / 50K. First answer 1.17× / 1.22×. Cumulative speedup 3.21× / 9.74× at edit 128 against fresh chunked reversal.",
+    "limit": "K10 only. At most 18 / 87 signals and 7 / 18 reevaluations. Recheck for different partitions and larger sizes.",
+    "contract": "One indexed omission or restoration changes one source block. One root demands the reversed chunk stream and output tree.",
+    "ocaml": {
+      "grade": "Well polished",
+      "crossing": "1 / 2 · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/polished/reversal.ml",
+      "entry": "reversal",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        10000,
+        50000
+      ]
+    },
+    "rust": {
+      "grade": "Evidence",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+      "entry": null,
+      "sourceStatus": "Study",
+      "study": "027#reverse",
+      "package": "Source only"
+    },
+    "origin": 3,
+    "inputs": null,
+    "browser": {
+      "grade": "Evidence",
+      "report": "028#reverse"
+    }
+  },
+  {
+    "id": "mergesort-list",
+    "name": "mergesort-list",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "012",
+    "finding": "10K K7, 128 replacements vs fresh native stable sort. Initial 8.18× and cumulative speedup 2.25×.",
+    "limit": "Chunk the source list. Include the handle index at setup and rerun before promotion.",
+    "contract": "One predecessor link changes. InTree feeds the sort and one OutTree demand completes it. The source list still allocates per item.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "15 · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+      "entry": "listtree sort-list",
+      "sourceStatus": "v7",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+      "entry": "listtree sort-list",
+      "sourceStatus": "Merged",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 4,
+    "inputs": null
+  },
+  {
+    "id": "mergesort-tree-first-chunk",
+    "name": "mergeSort-tree · First chunk",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "027#first",
+    "finding": "Deferred first chunk, 100K K10. Startup 2.05× OCaml and 4.11× Rust. Sustained at 1 and 8 edits. Peak 11 signals, 10 reruns, one miss and 2,757 merge items.",
+    "limit": "Stress repeated edits to one leaf and transitions into the fallback.",
+    "contract": "One direct replacement, one output root. Stop after the first chunk.",
+    "ocaml": {
+      "grade": "Polished",
+      "crossing": "1 · 100K K10",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/demand/sorts.ml",
+      "entry": "demand · first",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        100000
+      ]
+    },
+    "rust": {
+      "grade": "Polished",
+      "crossing": "100K · K10 · 8",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+      "entry": "mergesort45 · first",
+      "sourceStatus": "Study",
+      "study": "027#first",
+      "package": "Released",
+      "replay": [
+        100000
+      ],
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 5,
+    "inputs": null,
+    "related": "045#splits"
+  },
+  {
+    "id": "mergesort-tree-10",
+    "name": "mergeSort-tree · 10%",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "027#filter",
+    "finding": "Filtered K9 at 100K. Startup 4.06× OCaml and 9.39× Rust. Sustained crossings 4 and 19. Peak 48 misses and 15,721 merge items.",
+    "limit": "Guard against exhausting the filter. K8 at 25% needed two fallbacks. Repeated leaf patches still need a bound.",
+    "contract": "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
+    "ocaml": {
+      "grade": "Polished",
+      "crossing": "4 · 100K K9",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/demand/sorts.ml",
+      "entry": "demand · 10",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        100000
+      ]
+    },
+    "rust": {
+      "grade": "Polished",
+      "crossing": "100K · K9 · 19",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+      "entry": "mergesort45 · 10",
+      "sourceStatus": "Study",
+      "study": "027#filter",
+      "package": "Released",
+      "replay": [
+        100000
+      ],
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 6,
+    "inputs": null,
+    "related": "045#splits"
+  },
+  {
+    "id": "mergesort-tree-25",
+    "name": "mergeSort-tree · 25%",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "027#filter",
+    "finding": "Filtered K9 at 100K. Startup 4.28× OCaml and 17.66× Rust. Sustained crossings 4 and 57. Peak 112 misses and 25,584 merge items.",
+    "limit": "Guard against exhausting the filter. K8 at 25% needed two fallbacks. Repeated leaf patches still need a bound.",
+    "contract": "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
+    "ocaml": {
+      "grade": "Polished",
+      "crossing": "4 · 100K K9",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/demand/sorts.ml",
+      "entry": "demand · 25",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        100000
+      ]
+    },
+    "rust": {
+      "grade": "Constraint",
+      "crossing": "100K · K9 · 57",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+      "entry": "mergesort45 · 25",
+      "sourceStatus": "Study",
+      "study": "027#filter",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 7,
+    "inputs": null,
+    "related": "045#splits"
+  },
+  {
+    "id": "mergesort-tree-50",
+    "name": "mergeSort-tree · 50%",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "027#filter",
+    "finding": "Filtered K9 at 100K. Startup 4.95× OCaml and 34.84× Rust. Sustained crossings 5 and —. Peak 170 misses and 42,036 merge items.",
+    "limit": "Guard against exhausting the filter. K8 at 25% needed two fallbacks. Repeated leaf patches still need a bound.",
+    "contract": "One direct replacement, one output root. Stop after the first chunk covering the requested live rank. Keep local symbol cuts.",
+    "ocaml": {
+      "grade": "Polished",
+      "crossing": "5 · 100K K9",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/demand/sorts.ml",
+      "entry": "demand · 50",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        100000
+      ]
+    },
+    "rust": {
+      "grade": "Constraint",
+      "crossing": "100K · K9 · —",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+      "entry": "mergesort45 · 50",
+      "sourceStatus": "Study",
+      "study": "027#filter",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 8,
+    "inputs": null,
+    "related": "045#splits"
+  },
+  {
+    "id": "mergesort-tree-full-demand-100",
+    "name": "mergeSort-tree · Full demand (100%)",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "027#prefix",
+    "finding": "Balanced + sticky K9 at 10K / 50K / 100K. Startup 2.15× / 3.03× / 3.80×. At edit 128, 1.88× / 5.06× / 6.22×. Worst cut repairs emitted 16,389 / 33,286 / 43,086 items. At 100K in the seven-seed repeat, OCaml crosses at 4 and Rust at 18.",
+    "limit": "Bound repeated patch replay without losing O(1) submission. A persistent map saved 20–34% in the same-leaf diagnostic, with logarithmic updates.",
+    "contract": "A direct handle updates one named leaf. One force demands the full output tree. Study variant adds balanced forks and sticky sorted cuts.",
+    "ocaml": {
+      "grade": "Polished",
+      "crossing": "4 · 100K K9",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/demand/sorts.ml",
+      "entry": "demand · 100",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        100000
+      ]
+    },
+    "rust": {
+      "grade": "Evidence",
+      "crossing": "100K · K9 · 18",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+      "entry": null,
+      "sourceStatus": "Study",
+      "study": "027#prefix",
+      "package": "Source only"
+    },
+    "origin": 9,
+    "inputs": null,
+    "related": "045#splits",
+    "browser": {
+      "grade": "Evidence",
+      "report": "028#sort"
+    }
+  },
+  {
+    "id": "quicksort-tree-full-demand-100",
+    "name": "quickSort-tree · Full demand (100%)",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "027#quick",
+    "finding": "At 50K K10 the root pivot edit causes 1,062 misses and 138,706 partition visits in both ports.",
+    "limit": "Separate high pivot edits and measure larger inputs.",
+    "contract": "A direct handle replaces one key. One root force demands the eager output tree.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "K10 · 10K / 50K · — / 7",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/quick/eager.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Evidence",
+      "crossing": "K10 · 9 / 8",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/quick/eager.rs",
+      "entry": null,
+      "sourceStatus": "Study",
+      "study": "027#quick",
+      "package": "Source only"
+    },
+    "origin": 10,
+    "inputs": null
+  },
+  {
+    "id": "array-block-sort",
+    "name": "Array block sort",
+    "family": "Sorting",
+    "role": "Retired benchmark",
+    "report": "013#verification",
+    "finding": "Report 012, 32,768 values, all output. Ahead at 1, 2, 4, 8 and 16 vs fresh. Report 013 compares optimizations.",
+    "limit": "Preserve the historical comparison. Use the tree-input sort for new work.",
+    "contract": "The 256-item block sorter is an older complete comparison. Its fixed blocks and bounded array merges are outside the current stream design.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 · sampled",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/main.ml",
+      "entry": "sort",
+      "sourceStatus": "Port",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Different driver",
+      "package": "Missing"
+    },
+    "origin": 11,
+    "inputs": null
+  },
+  {
+    "id": "removal-and-prefix-demand",
+    "name": "Removal and prefix demand",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "012#removals",
+    "finding": "10K K7, sort-list with 128 kept removals. Fresh compacts survivors and sorts. Final speedup 2.56×.",
+    "limit": "Match survivor compaction and chunk the source. Keep prefix trials separate.",
+    "contract": "The measured removal unlinks one item and forces the full sorted tree. Prefix experiments have a different demand.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "13 · full removal",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/listtree.ml",
+      "entry": "listtree sort-list",
+      "sourceStatus": "Port",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/listtree.rs",
+      "entry": "listtree sort-list",
+      "sourceStatus": "Merged",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 12,
+    "inputs": null
+  },
+  {
+    "id": "rust-report-95-comparison",
+    "name": "Rust Report 95 comparison",
+    "family": "Sorting",
+    "role": "Reference",
+    "report": "https://github.com/Adapton/adapton-rs/tree/main/tools/report95",
+    "finding": "A Rust-only comparison with Salsa, retained as historical evidence.",
+    "limit": "No OCaml port planned for this comparator. Use the matched Adapton sorting drivers.",
+    "contract": "Rust-only comparison. No equivalent OCaml edit and root audited here.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "Rust only",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Reference",
+      "package": "Missing"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/tools/report95/src/bin/bench.rs",
+      "entry": null,
+      "sourceStatus": "Merged",
+      "package": "Source only"
+    },
+    "origin": 13,
+    "inputs": null
+  },
+  {
+    "id": "typecheck",
+    "name": "typecheck",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "002",
+    "finding": "5K large-body definitions, K4. Default trie costs 45.18× initially and wins 1.81× through 72 edits.",
+    "limit": "Profile initial trie construction and compare with direct reads.",
+    "contract": "One expression replacement updates one Loop chunk. One Loop.run forces the definition tree and returns its final state. Check the cost of rebuilding the input chunk.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "41 · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+      "entry": "typecheck",
+      "sourceStatus": "v7",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "entry": "typecheck",
+      "sourceStatus": "Merged",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 14,
+    "inputs": null
+  },
+  {
+    "id": "typecheck-rename-8",
+    "name": "typecheck-rename-8",
+    "family": "Type checking",
+    "role": "Component",
+    "report": "002#rename",
+    "finding": "One logical rename rewrites a binder and its uses. Update cost depends on the number of uses. Includes the spelling rewrite on both sides. Tiny agreement fixture only.",
+    "limit": "Preserve the agreement fixture. Test a single spelling cell keyed by binder identity separately.",
+    "contract": "The driver rewrites the binder and its uses, then submits multiple Loop replacements before one root demand. This tests rename fan-out.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "None by 5",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+      "entry": "typecheck",
+      "sourceStatus": "v7",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "entry": "typecheck",
+      "sourceStatus": "Merged",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 15,
+    "inputs": null
+  },
+  {
+    "id": "typecheck-rename-17",
+    "name": "typecheck-rename-17",
+    "family": "Type checking",
+    "role": "Component",
+    "report": "002#rename",
+    "finding": "The second seed is a separate agreement case with the same variable-size edit. Includes the spelling rewrite on both sides. Tiny agreement fixture only.",
+    "limit": "Preserve the agreement fixture. Test a single spelling cell keyed by binder identity separately.",
+    "contract": "The driver rewrites the binder and its uses, then submits multiple Loop replacements before one root demand. This tests rename fan-out.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "None by 5",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+      "entry": "typecheck",
+      "sourceStatus": "v7",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "entry": "typecheck",
+      "sourceStatus": "Merged",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 16,
+    "inputs": null
+  },
+  {
+    "id": "single-name-scope-general",
+    "name": "Single-name scope · General",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "026#movie",
+    "finding": "K9 at 10K / 50K / 100K. A depth-one environment trie gives 31.01× cumulative speedup at 100K after 128 edits.",
+    "limit": "See the paired eight-name sweep. Vary shadow distance next.",
+    "contract": "One omission offset and a single Loop root demand all chunks. ",
+    "ocaml": {
+      "grade": "Polished",
+      "crossing": "3 / 1 / 1 · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/polished/single.ml",
+      "entry": "single",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        10000,
+        50000,
+        100000
+      ]
+    },
+    "rust": {
+      "grade": "Evidence",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/scope.rs",
+      "entry": "scope",
+      "sourceStatus": "Study",
+      "study": "027#scope-general1",
+      "package": "Released",
+      "replay": [
+        10000,
+        50000
+      ],
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 17,
+    "inputs": null,
+    "browser": {
+      "grade": "Evidence",
+      "report": "028#scope-general1"
+    }
+  },
+  {
+    "id": "single-name-scope-bespoke",
+    "name": "Single-name scope · Bespoke",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "026#movie",
+    "finding": "Same K9 workload with direct exports. At 100K the 128-edit speedup is 37.01×.",
+    "limit": "The eight-name sweep checks identity. Test sparse shadowing next.",
+    "contract": "The same chunked Loop carries an export handle. ",
+    "ocaml": {
+      "grade": "Polished",
+      "crossing": "1 / 1 / 1 · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/polished/single.ml",
+      "entry": "single",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        10000,
+        50000,
+        100000
+      ]
+    },
+    "rust": {
+      "grade": "Evidence",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/scope.rs",
+      "entry": "scope",
+      "sourceStatus": "Study",
+      "study": "027#scope-bespoke1",
+      "package": "Released",
+      "replay": [
+        10000,
+        50000
+      ],
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 18,
+    "inputs": null,
+    "browser": {
+      "grade": "Evidence",
+      "report": "028#scope-bespoke1"
+    }
+  },
+  {
+    "id": "eight-name-scope-general",
+    "name": "Eight-name scope · General",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "026#paired",
+    "finding": "K9 at 10K / 50K / 100K. Startup 2.71× / 1.97× / 2.59×. At 128 edits 5.55× / 16.42× / 30.88×. Peak signals 13 / 22 / 21. At most three reruns.",
+    "limit": "Stress longer shadow distances and larger vocabularies.",
+    "contract": "One slot edit, one Loop root and batched trie updates. ",
+    "ocaml": {
+      "grade": "Polished",
+      "crossing": "2 / 2 / 2 · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/polished/scope.ml",
+      "entry": "scope",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        10000,
+        50000,
+        100000
+      ]
+    },
+    "rust": {
+      "grade": "Evidence",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/scope.rs",
+      "entry": "scope",
+      "sourceStatus": "Study",
+      "study": "027#scope-general8",
+      "package": "Released",
+      "replay": [
+        10000,
+        50000
+      ],
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 19,
+    "inputs": null,
+    "browser": {
+      "grade": "Evidence",
+      "report": "028#scope-general8"
+    }
+  },
+  {
+    "id": "eight-name-scope-bespoke",
+    "name": "Eight-name scope · Bespoke",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "026#paired",
+    "finding": "K9 at 10K / 50K / 100K. Startup 2.33× / 2.07× / 1.79×. At 128 edits 5.63× / 19.81× / 28.79×. Peak signals 12 / 21 / 19. At most three reruns.",
+    "limit": "Measure the cost of forwarding handle vectors as vocabulary grows.",
+    "contract": "One slot edit, one Loop root and direct export handles. ",
+    "ocaml": {
+      "grade": "Polished",
+      "crossing": "2 / 2 / 1 · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/polished/scope.ml",
+      "entry": "scope",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        10000,
+        50000,
+        100000
+      ]
+    },
+    "rust": {
+      "grade": "Evidence",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/scope.rs",
+      "entry": "scope",
+      "sourceStatus": "Study",
+      "study": "027#scope-bespoke8",
+      "package": "Released",
+      "replay": [
+        10000,
+        50000
+      ],
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 20,
+    "inputs": null,
+    "browser": {
+      "grade": "Evidence",
+      "report": "028#scope-bespoke8"
+    }
+  },
+  {
+    "id": "typecheck-scope",
+    "name": "typecheck-scope",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "011",
+    "finding": "Six slots, ten transitions vs a fresh binding and diagnostic scan. The fixture is close to clock resolution.",
+    "limit": "Scale scope changes and retain binder identity in the oracle.",
+    "contract": "Each transition replaces one slot, then Loop.run demands the scope result. Six slots at K0 are a correctness fixture.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "None by 10",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+      "entry": "typecheck",
+      "sourceStatus": "v7",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "entry": "typecheck",
+      "sourceStatus": "Merged",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 21,
+    "inputs": null
+  },
+  {
+    "id": "general-chunking-and-trie-widths",
+    "name": "General chunking and trie widths",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "011",
+    "finding": "5K large-body definitions at K4, trie depth reduced by three. Initial 26.07× and final 1.71× vs fresh.",
+    "limit": "Sweep widths independently of depth and K.",
+    "contract": "One expression replacement updates one Loop chunk. One Loop.run forces the definition tree and returns its final state. Check the cost of rebuilding the input chunk.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "24 · shallow",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+      "entry": "typecheck",
+      "sourceStatus": "v7",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "entry": "typecheck",
+      "sourceStatus": "Merged",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 22,
+    "inputs": null
+  },
+  {
+    "id": "direct-binding-reads",
+    "name": "Direct binding reads",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "003",
+    "finding": "5K large-body definitions at K4. Initial 3.43×, final 19.48× over 72 edits vs fresh. Report 003 used a different protocol.",
+    "limit": "Check worst fan-out and re-run with shuffled edit sites.",
+    "contract": "One expression replacement updates one Loop chunk. One Loop.run forces the definition tree and returns its final state. Check the cost of rebuilding the input chunk.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "3 · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/experiments/typecheck.ml",
+      "entry": "typecheck",
+      "sourceStatus": "Study",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/typecheck.rs",
+      "entry": "typecheck",
+      "sourceStatus": "Study",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": 23,
+    "inputs": null
+  },
+  {
+    "id": "hazel-general-and-bespoke",
+    "name": "Hazel General and Bespoke",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "017",
+    "finding": "Report 017 large-1000, 12 edits vs Fresh + fix. General K4B5 leads from zero, Bespoke from one. Against DefStatics only General finishes ahead.",
+    "limit": "Replay the same real edits, charge input preparation and record count tails.",
+    "contract": "The definition-edit clients replace a definition and demand the checker. Limit this rating to that interface. Audit external program preparation separately.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "0 / 1 · sustained",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/hazel17/maintain.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 24,
+    "inputs": null
+  },
+  {
+    "id": "hazel-rename-and-scope",
+    "name": "Hazel rename and scope",
+    "family": "Type checking",
+    "role": "Reference",
+    "report": "004",
+    "finding": "A rename can rewrite many uses and shadowing can redirect them.",
+    "limit": "Replay renames and scope changes separately. Track work per affected use.",
+    "contract": "Program-wide rename and scope replay. No matched single-edit OCaml demand established for this external study.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "External Hazel",
+      "url": "https://github.com/hazelgrove/hazel/blob/a82e5ef5f87b23b824fd944e07eab3e08d86fad9/experiments/driver.re.txt",
+      "entry": null,
+      "sourceStatus": "External",
+      "external": true,
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 25,
+    "inputs": null
+  },
+  {
+    "id": "hazel-sparse-traversal-and-gaps",
+    "name": "Hazel sparse traversal and gaps",
+    "family": "Type checking",
+    "role": "Reference",
+    "report": "007",
+    "finding": "Repeated insertion can exhaust a gap and require a larger rebuild.",
+    "limit": "Report the worst packed-gap insertion separately from the median.",
+    "contract": "Sparse gap maintenance. No matched single-edit OCaml demand established for this external study.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "External Hazel",
+      "url": "https://github.com/hazelgrove/hazel/blob/a82e5ef5f87b23b824fd944e07eab3e08d86fad9/experiments/driver.re.txt",
+      "entry": null,
+      "sourceStatus": "External",
+      "external": true,
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 26,
+    "inputs": null
+  },
+  {
+    "id": "hazel-summaries-and-browser-replay",
+    "name": "Hazel summaries and browser replay",
+    "family": "Type checking",
+    "role": "Reference",
+    "report": "009",
+    "finding": "The browser and statics experiments use external Hazel drivers.",
+    "limit": "Identify a bounded demand and isolate engine costs from elaboration and rendering.",
+    "contract": "Browser and summary replay. No matched single-edit OCaml demand established for this external study.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "External Hazel",
+      "url": "https://github.com/hazelgrove/hazel/blob/a82e5ef5f87b23b824fd944e07eab3e08d86fad9/experiments/driver.re.txt",
+      "entry": null,
+      "sourceStatus": "External",
+      "external": true,
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 27,
+    "inputs": null
+  },
+  {
+    "id": "live-dcg-and-obsolete-readers",
+    "name": "Live DCG and obsolete readers",
+    "family": "Engine",
+    "role": "Component",
+    "report": "015#readers",
+    "finding": "Repeated one-leaf edits stress stale readers. Both ports have open regression work.",
+    "limit": "Check maximum readers scanned and retained space after 10K edits. Keep this diagnostic separate from speedup.",
+    "contract": "Reader retention is an engine regression used across clients. No independent end-to-end answer is claimed.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "Diagnostic",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/live15/live.ml",
+      "entry": null,
+      "sourceStatus": "PR",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/live15/live.rs",
+      "entry": null,
+      "sourceStatus": "PR #9",
+      "package": "Source only"
+    },
+    "origin": 28,
+    "inputs": null
+  },
+  {
+    "id": "loop-reduce-and-trie-paths",
+    "name": "Loop.reduce and trie paths",
+    "family": "Engine",
+    "role": "Component",
+    "report": "019",
+    "finding": "ML #17 proposes a balanced reduction. ML #15 shares immutable paths. These are building blocks.",
+    "limit": "Isolate the reduction and path optimization using matched Geo19 inputs.",
+    "contract": "Reduction and path sharing support the spatial and type-checking clients. No independent end-to-end answer is claimed.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "Diagnostic",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/src/loop.ml",
+      "entry": null,
+      "sourceStatus": "PR",
+      "component": true,
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/src/loops.rs",
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "component": true,
+      "package": "Source only"
+    },
+    "origin": 29,
+    "inputs": null
+  },
+  {
+    "id": "direct-signaling-counts",
+    "name": "Direct signaling counts",
+    "family": "Engine",
+    "role": "Component",
+    "report": "020#costs",
+    "finding": "ML #18 and consensus #45 propose direct counters. ML #19 adds comparisons and split filtering.",
+    "limit": "Keep Timing, direct counts and History distinct. Measure the cost of counting separately.",
+    "contract": "Counters and comparison reads diagnose work inside other benchmarks. No independent end-to-end answer is claimed.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "Diagnostic",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/src/engine.ml",
+      "entry": null,
+      "sourceStatus": "PR",
+      "component": true,
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/src/lib.rs",
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "component": true,
+      "package": "Source only"
+    },
+    "origin": 30,
+    "inputs": null
+  },
+  {
+    "id": "fifo-command-replay",
+    "name": "FIFO command replay",
+    "family": "Search",
+    "role": "Component",
+    "report": "020#qbench",
+    "finding": "K7 commands, K5 items. Against fresh, payload wins 1.60× and paired insertion 1.04× after eight edits plus undo. Push alone loses. Only totals survive.",
+    "limit": "Keep this FIFO test for BFS. To promote it, edit one command chunk and demand the complete result through a cached root.",
+    "contract": "The driver maps over command blocks, memoizing each and collecting result arrays. There is no single replay demand root.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "Ahead at 16",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/fifo/fifo.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 31,
+    "inputs": null
+  },
+  {
+    "id": "gnome-dig-bfs",
+    "name": "Gnome Dig BFS",
+    "family": "Search",
+    "role": "Retired benchmark",
+    "report": "020#bfs",
+    "finding": "112 × 128 fork, fixed-count control. Fresh BFS wins. The original game replay also ends behind.",
+    "limit": "Keep this control. Continue with level-based BFS on distinct boards.",
+    "contract": "The plotted fork is a fixed-count control. Publishing the move can update two pages before one BFS force. The game replay changes additional inputs.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "None by 64 · fork",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/bfs/integrated.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 32,
+    "inputs": null
+  },
+  {
+    "id": "bfs-on-distinct-boards",
+    "name": "BFS on distinct boards",
+    "family": "Search",
+    "role": "Component",
+    "report": "020#unique",
+    "finding": "99 of 192 moves rejoined a cached suffix. The incremental runs still lost on time.",
+    "limit": "Drive occupancy from one boulder-position cell and charge derived page repair inside the demand.",
+    "contract": "A single boulder move changes two occupancy locations. One BFS root answers the query. The current evidence does not establish a one-cell interface for every move.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "None by 64",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/scale/scale.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 33,
+    "inputs": null
+  },
+  {
+    "id": "bfs-editable-quadtree",
+    "name": "BFS · editable quadtree",
+    "family": "Search",
+    "role": "Whole benchmark",
+    "report": "022#rejoin",
+    "finding": "Two-layer BFS, cached K4 on 64 × 64. Gem-side removals cross at 1 (seeds 1 / 3 / 1), 2.06× at 32. Largest repair pops 3,292 tiles.",
+    "limit": "Test larger boards, routes that change, and edits that close passages.",
+    "contract": "One direct bucket edit and one demand root for distance and next step. Fixed branches, unmarked removals only.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 · gem K4",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/frontier.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 34,
+    "inputs": null
+  },
+  {
+    "id": "dijkstra-editable-quadtree",
+    "name": "Dijkstra · editable quadtree",
+    "family": "Search",
+    "role": "Whole benchmark",
+    "report": "022#priority",
+    "finding": "Both K4 runs crossed at edit 1 in each region. Peak repairs repeated at 3,262 pops near the gem and 3,209 near the gnome.",
+    "limit": "Seed 12346, edit 20. Separate expansion reduced 3,209 pops to 752. Test more passage openings.",
+    "contract": "One direct obstacle edit, one demand for weighted cost and first step. Static terrain.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 / 1 · gem / gnome K4",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/priority.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 35,
+    "inputs": null
+  },
+  {
+    "id": "a-editable-quadtree",
+    "name": "A* · editable quadtree",
+    "family": "Search",
+    "role": "Whole benchmark",
+    "report": "022#priority",
+    "finding": "K4 near the gem crossed at 30 then 1, with one seed never crossing in the repeat. Near the gnome it crossed at 6 then 1. Peak repairs repeated at 3,293 and 2,505 pops.",
+    "limit": "A local guard avoided both seed 12346 peaks. Check more connected boards before promotion.",
+    "contract": "One direct obstacle edit, one demand for weighted cost and first step. Static terrain.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "30 → 1 / 6 → 1 · gem / gnome K4",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/priority.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 36,
+    "inputs": null
+  },
+  {
+    "id": "a-on-a-fork",
+    "name": "A* on a fork",
+    "family": "Search",
+    "role": "Retired benchmark",
+    "report": "020#levels",
+    "finding": "112 × 128 fork, fixed-count control vs fresh A*. Lead holds through 64 edits, ending 2.41× ahead. Fresh BFS remains cheaper.",
+    "limit": "Use local-level spans and one boulder-position cell for new trials.",
+    "contract": "The plotted fork uses fixed-count spans and up to two page writes. Its crossover belongs to the historical control.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "12 · sustained",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/scale/level.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 37,
+    "inputs": null
+  },
+  {
+    "id": "weighted-a-comparisons",
+    "name": "Weighted A* comparisons",
+    "family": "Search",
+    "role": "Whole benchmark",
+    "report": "020#comparisons",
+    "finding": "112 × 128 K5 comparison reads vs fresh A*. Directed costs win 1.35× at the endpoint. Tile costs lose. Intermediate times unavailable.",
+    "limit": "Separate exact winners from losing relaxations and measure misses after a change.",
+    "contract": "One directed cost cell changes. A single search force returns the answer. The 128-edit total still hides the crossing.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "Mixed at 128",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/compare/weighted.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 38,
+    "inputs": null
+  },
+  {
+    "id": "dijkstra-proposal-trace",
+    "name": "Dijkstra proposal trace",
+    "family": "Search",
+    "role": "Component",
+    "report": "020#dijkstra",
+    "finding": "1K weighted grid, 64 edges deleted and restored in generator order. Initial 2.87×, final 43.81× vs fresh Dijkstra. This prefix favors one corner.",
+    "limit": "Retain the proposal test. Share one edge cell and demand the full distance structure through a single root.",
+    "contract": "One undirected deletion writes two adjacency cells. The driver drains a work queue and maintains an array of distances without one cached answer root.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "2 · pilot",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/dijkstra/study.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 39,
+    "inputs": null
+  },
+  {
+    "id": "split-distance-and-hop",
+    "name": "Split distance and hop",
+    "family": "Search",
+    "role": "Component",
+    "report": "020#hop",
+    "finding": "A 224 × 256 start edit gave 21.1× overall. On recorded trajectories fresh won 2.30 to 13.01 ms.",
+    "limit": "Test a single combined demand over the two inner memos. Separate one cost edit from a trajectory.",
+    "contract": "The split variant asks distance and hop separately. A trajectory can also publish several pages and move the start.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "None on timeline",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/020/study/hop/hop.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 40,
+    "inputs": null
+  },
+  {
+    "id": "demand-driven-distances-multiple-agents",
+    "name": "Demand-driven distances · multiple agents",
+    "family": "Search",
+    "role": "Whole benchmark",
+    "report": "022#multi",
+    "finding": "16 agents, one destination. K4 crossed at 1 in both regions against grouped fresh Dijkstra. Peak pops 3,311 / 1,852.",
+    "limit": "Vary requested pairs between edits and target worst repairs.",
+    "contract": "One obstacle edit and one root for all requested pairs. Fixed endpoints and batches.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 / 1 · 16 → 1",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/quad-bfs/multi.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 41,
+    "inputs": null
+  },
+  {
+    "id": "directed-transitive-closure",
+    "name": "Directed transitive closure",
+    "family": "Search",
+    "role": "Whole benchmark",
+    "report": "022#closure",
+    "finding": "4,096 vertices K6. Head and shortcut cross at 1. Tail and single ring never cross through edit 32.",
+    "limit": "Compare with successive deletions above. Test insertions that introduce cycles.",
+    "contract": "One omitted directed edge and one binary demand root for all nonempty paths.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 / — · head / tail",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/closure/closure.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 42,
+    "inputs": null
+  },
+  {
+    "id": "allocation-sites-successive-deletions",
+    "name": "Allocation sites · successive deletions",
+    "family": "Search",
+    "role": "Whole benchmark",
+    "report": "022#sites",
+    "finding": "4,096 variables K6. Tail crosses at 3, diamond arm at 2. A single ring still solves all rows.",
+    "limit": "Add editable IMP statements, including new copy edges and cycles.",
+    "contract": "32 successive deletions. One binary demand tree for all variable-to-site sets.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "3 / 2 · tail / arm",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/sites/sites.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 43,
+    "inputs": null
+  },
+  {
+    "id": "two-gnomes-and-all-pairs",
+    "name": "Two gnomes and all pairs",
+    "family": "Search",
+    "role": "Planned",
+    "report": "020#two-gnomes",
+    "finding": "Fixed pair batches now have a separate Evidence row. The two-gnome simulation with moving endpoints remains planned.",
+    "limit": "Compare changing requests with a maintained distance matrix and account for quadratic storage.",
+    "contract": "Define a shared world edit and one root for both decisions before rating the proposed client.",
+    "ocaml": {
+      "grade": "Planned",
+      "crossing": "Planned",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Design",
+      "package": "Missing"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 44,
+    "inputs": null
+  },
+  {
+    "id": "quadtree-construction-uniform",
+    "name": "Quadtree construction · uniform",
+    "family": "Spatial",
+    "role": "Whole benchmark",
+    "report": "024#fused",
+    "finding": "Guard + fuse at K9 through 1M. At 1M uniform / clustered, startup was 1.15× / 0.88× and speedup reached 96.26× / 106.09× by edit 128.",
+    "limit": "One omission at a time. Test accumulating edits and more skewed cluster sizes.",
+    "contract": "One indexed omission or restoration. One force publishes the sparse point-region quadtree.",
+    "ocaml": {
+      "grade": "Well polished",
+      "crossing": "1 · 1M · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/blocks/quad.ml",
+      "entry": "quad",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        100000,
+        1000000
+      ]
+    },
+    "rust": {
+      "grade": "Evidence",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+      "entry": null,
+      "sourceStatus": "Study",
+      "study": "027#quad",
+      "package": "Source only"
+    },
+    "origin": 45,
+    "inputs": null,
+    "browser": {
+      "grade": "Evidence",
+      "report": "028#quad"
+    }
+  },
+  {
+    "id": "quadtree-construction-clustered",
+    "name": "Quadtree construction · clustered",
+    "family": "Spatial",
+    "role": "Whole benchmark",
+    "report": "024#fused",
+    "finding": "Guard + fuse at K9 through 1M. At 1M uniform / clustered, startup was 1.15× / 0.88× and speedup reached 96.26× / 106.09× by edit 128.",
+    "limit": "One omission at a time. Test accumulating edits and more skewed cluster sizes.",
+    "contract": "One indexed omission or restoration. One force publishes the sparse point-region quadtree.",
+    "ocaml": {
+      "grade": "Well polished",
+      "crossing": "0 · 1M · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/blocks/quad.ml",
+      "entry": "quad",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        100000,
+        1000000
+      ]
+    },
+    "rust": {
+      "grade": "Evidence",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/027/ports/trial.rs",
+      "entry": null,
+      "sourceStatus": "Study",
+      "study": "027#quad",
+      "package": "Source only"
+    },
+    "origin": 46,
+    "inputs": null,
+    "browser": {
+      "grade": "Evidence",
+      "report": "028#cluster"
+    }
+  },
+  {
+    "id": "quadtree-hits-and-intersections",
+    "name": "Quadtree hits and intersections",
+    "family": "Spatial",
+    "role": "Component",
+    "report": "018",
+    "finding": "4,096 objects, far edits. Side trees beat scan at checkpoints 64 through 1,024 for point, rectangle and object queries. Against plain side trees the first winning sample is 1,024.",
+    "limit": "Isolate one object cell and charge index maintenance under one query root. Separate first witness and all hits.",
+    "contract": "The overlap query has one thunk. The driver can also maintain old and new bucket membership around the edited object.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "64 · sampled",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo18/bench.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 47,
+    "inputs": null
+  },
+  {
+    "id": "nearest-neighbors-and-lazy-buckets",
+    "name": "Nearest neighbors and lazy buckets",
+    "family": "Spatial",
+    "role": "Component",
+    "report": "018",
+    "finding": "1M, first and long demands. Set-only wins vs scan from checkpoint 256. It still trails plain set maintenance at 1,024.",
+    "limit": "Demand a chunked prefix tree once. Charge any flattening separately.",
+    "contract": "The client calls take and forces successive tails for a prefix. Demand work grows with the requested count.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "256 · sampled",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo18/bench.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 48,
+    "inputs": null
+  },
+  {
+    "id": "geo19-insert-and-remove",
+    "name": "Geo19 insert and remove",
+    "family": "Spatial",
+    "role": "Component",
+    "report": "019",
+    "finding": "1M, demand 8. Reusing edits and query beats rebuilding from edit 1 through 32 on insert and remove. Explicit maintenance wins throughout the final comparison.",
+    "limit": "Bring delta discovery and the query under one demand. Replace fixed input blocks with local cuts.",
+    "contract": "One input block changes. The reuse driver observes and reconciles the snapshot outside the nearest-query root before forcing it.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 · rebuild",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo19/bench.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 49,
+    "inputs": null
+  },
+  {
+    "id": "geo19-move-replace-and-swap",
+    "name": "Geo19 move, replace and swap",
+    "family": "Spatial",
+    "role": "Component",
+    "report": "019",
+    "finding": "1M, demand 8. Reusing edits and query beats rebuilding from edit 1 through 32 on replacement, swap and moving onto the probe. Explicit maintenance wins throughout the final comparison.",
+    "limit": "Separate swaps. Test one named update and one end-to-end demand.",
+    "contract": "Replacements and probe moves touch one block, swaps touch two. The driver also reconciles snapshots before forcing nearest.",
+    "ocaml": {
+      "grade": "Audit",
+      "crossing": "1 · rebuild",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/tools/geo19/bench.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 50,
+    "inputs": null
+  },
+  {
+    "id": "quickhull-earlier-global-iterator",
+    "name": "QuickHull · earlier global iterator",
+    "family": "Geometry",
+    "role": "Retired benchmark",
+    "report": "021#clouds",
+    "finding": "10K. Global QuickHull loses to fresh on all three distributions under paired removals and reinsertions.",
+    "limit": "Keep for reproduction. Use the single pivot stream for paired membership edits.",
+    "contract": "The earlier global iterator is a superseded whole implementation. Its grouped-coordinate and iterator measurements do not rate the current membership client.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "None by 128",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/cloud.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 51,
+    "inputs": null
+  },
+  {
+    "id": "quickhull-chunked-y-coordinates",
+    "name": "QuickHull · chunked y-coordinates",
+    "family": "Geometry",
+    "role": "Stale component",
+    "report": "021#heights",
+    "finding": "At 1M, K7 cut nodes to 257,782 but retained 5,655,807 edges. Page copying and broad reader scans remain.",
+    "limit": "Do not tune height pages for removal. Retain for coordinate-change research only.",
+    "contract": "The height-page input belongs to the coordinate-edit QuickHull study. The current point membership driver uses one omission slot per input chunk.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "Historical only",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/heights.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 52,
+    "inputs": null
+  },
+  {
+    "id": "quickhull-isolated-pivots-gaussian",
+    "name": "QuickHull · isolated pivots · Gaussian",
+    "family": "Geometry",
+    "role": "Whole benchmark",
+    "report": "022#no-append",
+    "finding": "Targeted pivot edits, 10K / 50K, K7. Cumulative speedup at edit 32 is 9.44× / 24.69×.",
+    "limit": "Check larger inputs and memory retained by geometry plans.",
+    "contract": "One omission slot and one root over the full stream. No append.",
+    "ocaml": {
+      "grade": "Well polished",
+      "crossing": "1 / 1 · pivots",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/quickhull/hull.ml",
+      "entry": "hull",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        10000,
+        50000
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 53,
+    "inputs": null
+  },
+  {
+    "id": "quickhull-isolated-pivots-uniform-disk",
+    "name": "QuickHull · isolated pivots · uniform disk",
+    "family": "Geometry",
+    "role": "Whole benchmark",
+    "report": "022#no-append",
+    "finding": "Targeted pivot edits, 10K / 50K, K7. Cumulative speedup at edit 32 is 8.45× / 20.32×.",
+    "limit": "Check larger inputs and memory retained by geometry plans.",
+    "contract": "One omission slot and one root over the full stream. No append.",
+    "ocaml": {
+      "grade": "Well polished",
+      "crossing": "1 / 1 · pivots",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/quickhull/hull.ml",
+      "entry": "hull",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        10000,
+        50000
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 54,
+    "inputs": null
+  },
+  {
+    "id": "quickhull-isolated-pivots-circle",
+    "name": "QuickHull · isolated pivots · circle",
+    "family": "Geometry",
+    "role": "Whole benchmark",
+    "report": "022#no-append",
+    "finding": "Targeted pivot edits, 10K / 50K, K7. Cumulative speedup at edit 32 is 0.89× / 1.29×.",
+    "limit": "50K peak of 9,471 misses. Limit geometry plan churn.",
+    "contract": "One omission slot and one root over the full stream. No append.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "— / 15 · pivots",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/quickhull/hull.ml",
+      "entry": "hull",
+      "sourceStatus": "Study",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 55,
+    "inputs": null
+  },
+  {
+    "id": "quickhull-iterator-gaussian",
+    "name": "QuickHull iterator · Gaussian",
+    "family": "Geometry",
+    "role": "Whole benchmark",
+    "report": "021#pivot-stream",
+    "finding": "50K / 100K / 1M. K7 pivot list and demanded tree. Worst signals 0 / 0 / 0. Worst reruns 0 / 0 / 0.",
+    "limit": "No sampled removal signaled. Test boundary edits, including earlier pivots.",
+    "contract": "One omission slot per input chunk. One root force demands the entire tree over a single no-append pivot stream. The producer uses an explicit stack.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "0 / 0 / 0 · fresh",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/iterator.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 56,
+    "inputs": null
+  },
+  {
+    "id": "quickhull-iterator-uniform-disk",
+    "name": "QuickHull iterator · uniform disk",
+    "family": "Geometry",
+    "role": "Whole benchmark",
+    "report": "021#pivot-stream",
+    "finding": "50K / 100K / 1M. K7 pivot list and demanded tree. Worst signals 0 / 2 / 0. Worst reruns 0 / 2 / 0.",
+    "limit": "One 100K pair signaled. Compare early and late boundary pivots at 1M.",
+    "contract": "One omission slot per input chunk. One root force demands the entire tree over a single no-append pivot stream. The producer uses an explicit stack.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "0 / 0 / 0 · fresh",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/iterator.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 57,
+    "inputs": null
+  },
+  {
+    "id": "quickhull-iterator-circle",
+    "name": "QuickHull iterator · circle",
+    "family": "Geometry",
+    "role": "Whole benchmark",
+    "report": "021#pivot-stream",
+    "finding": "50K / 100K / 1M. K7 pivot list and demanded tree. Worst signals 44 / 67 / 91. Worst reruns 31 / 42 / 22.",
+    "limit": "First upper pivot at 1M sent 7,033 signals and caused 2,810 misses. Separate changed partitions from allocation cost.",
+    "contract": "One omission slot per input chunk. One root force demands the entire tree over a single no-append pivot stream. The producer uses an explicit stack.",
+    "ocaml": {
+      "grade": "Constraint",
+      "crossing": "2 / 2 / 1 · fresh",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/021/study/iterator.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 58,
+    "inputs": null
+  },
+  {
+    "id": "quickhull-recursive-destinations",
+    "name": "QuickHull · recursive destinations",
+    "family": "Geometry",
+    "role": "Whole benchmark",
+    "report": "023#quickhull-play",
+    "finding": "24 circle points. Inspect removal and restoration of point 6. This history shows the child calls and pivot allocations.",
+    "limit": "Run the same recursion with chunked output allocation on all three distributions before assigning a performance rating.",
+    "contract": "One point edit and one demand root. Each pivot reserves a cons and tail, then two named calls fill the destinations. Packing happens downstream.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "Unmeasured",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/023/expanded.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 59,
+    "inputs": null
+  },
+  {
+    "id": "dense-matrix-multiplication-edit-a",
+    "name": "Dense matrix multiplication · edit A",
+    "family": "Linear algebra",
+    "role": "Whole benchmark",
+    "report": "022#matrix-scale",
+    "finding": "K3, 128–512 square. Setup included. At 512 the lead reaches 11.98× / 13.68× at edit 32.",
+    "limit": "Test direct structural edits and a blocked fresh kernel.",
+    "contract": "One entry removed and restored. One root demands a binary tree of all tiles. Fixed dimensions.",
+    "ocaml": {
+      "grade": "Well polished",
+      "crossing": "1 · 512 · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/blocks/matrix.ml",
+      "entry": "matrix",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        128,
+        256,
+        512
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 60,
+    "inputs": null
+  },
+  {
+    "id": "dense-matrix-multiplication-edit-b",
+    "name": "Dense matrix multiplication · edit B",
+    "family": "Linear algebra",
+    "role": "Whole benchmark",
+    "report": "022#matrix-scale",
+    "finding": "K3, 128–512 square. Setup included. At 512 the lead reaches 11.98× / 13.68× at edit 32.",
+    "limit": "Test direct structural edits and a blocked fresh kernel.",
+    "contract": "One entry removed and restored. One root demands a binary tree of all tiles. Fixed dimensions.",
+    "ocaml": {
+      "grade": "Well polished",
+      "crossing": "1 · 512 · sustained",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/report030/blocks/matrix.ml",
+      "entry": "matrix",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        128,
+        256,
+        512
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 61,
+    "inputs": null
+  },
+  {
+    "id": "sparse-matrix-multiplication",
+    "name": "Sparse matrix multiplication",
+    "family": "Linear algebra",
+    "role": "Whole benchmark",
+    "report": "022#matrix-scale",
+    "finding": "K6 at 4096, degree 8. Against touched columns, startup reaches 7.67× / 5.73× and speedup reaches 2.31× / 2.73× at 32.",
+    "limit": "Reduce strip-wide signaling and avoid scanning empty tile columns.",
+    "contract": "One entry removed and restored. One root demands a binary tree of all tiles. Fixed dimensions.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "8 / 6 · A / B",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/022/polish/scaled.ml",
+      "entry": null,
+      "sourceStatus": "Study",
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 62,
+    "inputs": null
+  },
+  {
+    "id": "tabled-datalog-share",
+    "name": "Tabled Datalog · Share",
+    "family": "Logic and dependencies",
+    "role": "Whole benchmark",
+    "report": "035#logic-status",
+    "finding": "Large · 120 edits. Native 68.6×, Chrome 23.9× vs Fresh. K5, 1,000,128 vertices. All native seeds led from edit one.",
+    "limit": "Inspect the physical input chunks and preserve the shared table.",
+    "contract": "Change a gate or a redundant proof in a shared table. One indexed edit and one root.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 native · 2 Chrome",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/datalog/reach.ml",
+      "entry": "reach · share",
+      "sourceStatus": "Merged",
+      "package": "Local",
+      "replay": [
+        100032,
+        1000128
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 63,
+    "inputs": null
+  },
+  {
+    "id": "tabled-datalog-swap",
+    "name": "Tabled Datalog · Swap",
+    "family": "Logic and dependencies",
+    "role": "Whole benchmark",
+    "report": "035#logic-status",
+    "finding": "Large · 120 edits. Native 93.5×, Chrome 28.9× vs Fresh. K5, 1,000,128 vertices. All native seeds led from edit one.",
+    "limit": "Audit input layout and confirm zero fact rescans on longer traces.",
+    "contract": "Exchange the order of two complete answers. One indexed edit and one root.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 native · 2 Chrome",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/datalog/reach.ml",
+      "entry": "reach · swap",
+      "sourceStatus": "Merged",
+      "package": "Local",
+      "replay": [
+        100032,
+        1000128
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 64,
+    "inputs": null
+  },
+  {
+    "id": "tabled-datalog-hidden",
+    "name": "Tabled Datalog · Hidden",
+    "family": "Logic and dependencies",
+    "role": "Whole benchmark",
+    "report": "035#logic-status",
+    "finding": "Large · 120 edits. Native 55.1×, Chrome 19.0× vs Fresh. K5, 1,000,128 vertices. All native seeds led from edit one.",
+    "limit": "Audit input layout and extend the inactive interval.",
+    "contract": "Edit a hidden goal, demand it and return. One indexed edit and one root.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 native · 3 Chrome",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/datalog/reach.ml",
+      "entry": "reach · hidden",
+      "sourceStatus": "Merged",
+      "package": "Local",
+      "replay": [
+        100032,
+        1000128
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 65,
+    "inputs": null
+  },
+  {
+    "id": "tabled-datalog-switch",
+    "name": "Tabled Datalog · Switch",
+    "family": "Logic and dependencies",
+    "role": "Whole benchmark",
+    "report": "035#logic-status",
+    "finding": "Large · 120 edits. Native 61.9×, Chrome 18.9× vs Fresh. K5, 1,000,128 vertices. All native seeds led from edit one.",
+    "limit": "Audit input layout and isolate the cold partition scan.",
+    "contract": "Alternate overlapping goals. One indexed edit and one root.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 native · 4 Chrome",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/datalog/reach.ml",
+      "entry": "reach · switch",
+      "sourceStatus": "Merged",
+      "package": "Local",
+      "replay": [
+        100032,
+        1000128
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 66,
+    "inputs": null
+  },
+  {
+    "id": "moving-forest-named-sites",
+    "name": "Moving forest · named sites",
+    "family": "Logic and dependencies",
+    "role": "Component",
+    "report": "035#forest-replay",
+    "finding": "Large · 120 edits. Native 98.6×, Chrome 17.7× vs Fresh. 1M linked. The driver maintains the sum.",
+    "limit": "Use this to isolate repair when dependencies reverse.",
+    "contract": "Demand the edited paths after a reversal or a tail exchange.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "0 native · 0 Chrome",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/forest/forest.ml",
+      "entry": "forest · sites",
+      "sourceStatus": "Merged",
+      "package": "Local",
+      "replay": [
+        10000,
+        50000,
+        100000,
+        1000000
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 67,
+    "inputs": null
+  },
+  {
+    "id": "moving-forest-stable-tree",
+    "name": "Moving forest · stable tree",
+    "family": "Logic and dependencies",
+    "role": "Whole benchmark",
+    "report": "035#forest-root",
+    "finding": "Large · 120 edits. Native 26.1×, Chrome 9.9× vs Fresh. 1M linked at K3. The editor copies affected branches.",
+    "limit": "Move the tree descent from the editor under demand.",
+    "contract": "One named snapshot and one stable scalar root. The editor copies affected branches.",
+    "ocaml": {
+      "grade": "Evidence",
+      "crossing": "1 native · 5 Chrome",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/forest/forest.ml",
+      "entry": "forest · tree",
+      "sourceStatus": "Merged",
+      "package": "Local",
+      "replay": [
+        10000,
+        50000,
+        100000,
+        1000000
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 68,
+    "inputs": null
+  },
+  {
+    "id": "moving-forest-indexed-k3",
+    "name": "Moving forest · Indexed K3",
+    "family": "Logic and dependencies",
+    "role": "Whole benchmark",
+    "report": "035#forest-submission",
+    "finding": "Large · 120 edits. Native 57.8×, Chrome 10.8× vs Fresh. 1M linked, 261 leaves. Opening 1.09× native, 3.76× Chrome. Native median repair 3.74 µs. Chrome led by edits 4, 5 and 5.",
+    "limit": "The follow-up traced the recurring Chrome peaks to minor collections. The Indexed rows retain the first submission run at all four sizes.",
+    "contract": "One bounded command and one stable root producing a scalar and the next snapshot handle. A persistent map updates each changed leaf.",
+    "ocaml": {
+      "grade": "Well polished",
+      "crossing": "1 native · 5 Chrome",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/forest/forest.ml",
+      "entry": "forest · indexed",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        10000,
+        50000,
+        100000,
+        1000000
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 69,
+    "inputs": null,
+    "browser": {
+      "grade": "Well polished",
+      "report": "035#forest-submission",
+      "size": "large"
+    }
+  },
+  {
+    "id": "moving-forest-compact-k3",
+    "name": "Moving forest · Compact K3",
+    "family": "Logic and dependencies",
+    "role": "Whole benchmark",
+    "report": "035#forest-compact",
+    "finding": "Medium and large · 120 linked edits. Native 55.49× and 61.08× vs Fresh. Chrome 8.15× and 21.34×. Chrome opening 2.94× and 3.41×. All seeds led by edit 7 at medium and 4 at large.",
+    "limit": "Like JSI Patch, requires complete replacement paths, ordered delivery and an additive sum. Compact retains a path snapshot where Patch keeps scores. The grade covers only these two sizes and this demand.",
+    "contract": "One command cell and one stable root. Copy an affected branch and adjust the total by the score difference. Demand after every command.",
+    "ocaml": {
+      "grade": "Well polished",
+      "crossing": "0 / 1 native · 7 / 4 Chrome",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/forest/forest.ml",
+      "entry": "forest · compact",
+      "sourceStatus": "Study",
+      "package": "Local",
+      "replay": [
+        100000,
+        1000000
+      ]
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "sourceStatus": "Deferred",
+      "package": "Missing"
+    },
+    "origin": 70,
+    "inputs": null,
+    "browser": {
+      "grade": "Well polished",
+      "report": "035#forest-compact",
+      "size": "medium and large"
+    }
+  },
+  {
+    "id": "standing-scope-diagnostics",
+    "name": "Standing scope diagnostics",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "036#setup",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Correct a binder and refresh diagnostics and an occasional panel.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/tools/standing/adapters.ml",
+      "entry": null,
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/tools/standing36/src/main.rs",
+      "entry": null,
+      "package": "Source only"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "hazel-incremental-statics",
+    "name": "Hazel incremental statics",
+    "family": "Type checking",
+    "role": "Whole benchmark",
+    "report": "037#experimental-setup",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Edit a program and update the checker’s answer.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/hazelgrove/hazel/blob/6103a927accab1f916c0cec6c743e875be6dda06/src/haz3lcore/derived/DefStatics.re",
+      "entry": null,
+      "external": true,
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "package": "Missing"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "water-table",
+    "name": "Water table",
+    "family": "Simulations",
+    "role": "Whole benchmark",
+    "report": "038#model",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Adjust flow in the water-table model. The OCaml source bundle is a ZIP.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/038/water-source.zip",
+      "entry": null,
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "package": "Missing"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "list-contraction",
+    "name": "List contraction",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the List contraction circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "bst-filter",
+    "name": "BST filter",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the BST filter circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "local-material",
+    "name": "Local material",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Local material circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "global-light",
+    "name": "Global light",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Global light circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "clustered-rc",
+    "name": "Clustered RC",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Clustered RC circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "scattered-rc",
+    "name": "Scattered RC",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Scattered RC circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "random-rc",
+    "name": "Random RC",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Random RC circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "forest-cut-link",
+    "name": "Forest cut/link",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Forest cut/link circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "nearest-mark",
+    "name": "Nearest mark",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Nearest mark circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "mixed-path",
+    "name": "Mixed path",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Mixed path circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "connectivity",
+    "name": "Connectivity",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Connectivity circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "msf-insertion",
+    "name": "MSF insertion",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the MSF insertion circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "minimum-cut",
+    "name": "Minimum cut",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Minimum cut circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "two-respecting-cut",
+    "name": "Two-respecting cut",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Two-respecting cut circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "list-splice",
+    "name": "List splice",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the List splice circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "forest-roots",
+    "name": "Forest roots",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Forest roots circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "lca",
+    "name": "LCA",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the LCA circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "bipartite-window",
+    "name": "Bipartite window",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Bipartite window circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "cycle-free-window",
+    "name": "Cycle-free window",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Cycle-free window circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "greedy-tree",
+    "name": "Greedy tree",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Greedy tree circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "randomized-tree",
+    "name": "Randomized tree",
+    "family": "Anderson circuits",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Run the Randomized tree circuit with a checked output after each batch. Both ports consume the same generated circuit.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/suite/main.ml",
+      "entry": "anderson-suite",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_suite.rs",
+      "entry": "anderson_suite",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": "https://github.com/Adapton/adapton-rs/blob/a86dc55551cc398baff1149160cd5f25d334b57d/docs/anderson/suite/cases.py"
+  },
+  {
+    "id": "string-fingerprint",
+    "name": "String fingerprint",
+    "family": "Anderson clients",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Change one byte and read the sequence fingerprint.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/main.ml",
+      "entry": "anderson",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson.rs",
+      "entry": "anderson",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "spellcheck",
+    "name": "Spellcheck",
+    "family": "Anderson clients",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Edit one byte and find the smallest distance.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/main.ml",
+      "entry": "anderson",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson.rs",
+      "entry": "anderson",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "comb-blocks",
+    "name": "Comb blocks",
+    "family": "Anderson clients",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Edit weights in a fixed comb.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/comb/main.ml",
+      "entry": "anderson-comb",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_comb.rs",
+      "entry": "anderson_comb",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "ordered-tree-moves",
+    "name": "Ordered tree moves",
+    "family": "Anderson clients",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Move a subtree and demand the ordered result.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/trees/main.ml",
+      "entry": "anderson-trees",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_trees.rs",
+      "entry": "anderson_trees",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "changing-forest-links",
+    "name": "Changing forest links",
+    "family": "Anderson clients",
+    "role": "Whole benchmark",
+    "report": "039#coverage",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Replace links between comb trees.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/forest/main.ml",
+      "entry": "anderson-forest",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_forest.rs",
+      "entry": "anderson_forest",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "component-root-lookup",
+    "name": "Component root lookup",
+    "family": "Anderson clients",
+    "role": "Whole benchmark",
+    "report": "040#setup",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Move a branch and find the root of a marked leaf.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "package": "Missing"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_roots.rs",
+      "entry": "anderson_roots",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "blocked-observations",
+    "name": "Blocked observations",
+    "family": "Anderson clients",
+    "role": "Whole benchmark",
+    "report": "041#setup",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Observe demands over affected blocks.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/blocks/main.ml",
+      "entry": "anderson-blocks",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_blocks.rs",
+      "entry": "anderson_blocks",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "batched-publication",
+    "name": "Batched publication",
+    "family": "Anderson clients",
+    "role": "Whole benchmark",
+    "report": "042#setup",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Publish edited blocks at a batch boundary.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-ml/blob/7195654d8a4b63ea9f21136a6f2f0a82635a90c5/bench/anderson/blocks/main.ml",
+      "entry": "anderson-blocks",
+      "package": "Local"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/anderson_blocks.rs",
+      "entry": "anderson_blocks",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "market-switch",
+    "name": "Market switch",
+    "family": "Demand",
+    "role": "Whole benchmark",
+    "report": "043#switch",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Switch the live market and read a quote.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/043/quote.ml",
+      "entry": null,
+      "package": "Source only"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-reports/blob/fa16e2e003cdc70033a355e54b2fa770ad93f1ef/reports/043/quote.rs",
+      "entry": null,
+      "package": "Source only"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "mrope-reduction",
+    "name": "Mrope reduction",
+    "family": "Sequences",
+    "role": "Whole benchmark",
+    "report": "044#sum-size",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Prepend a value and demand the result over the sequence.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "package": "Missing"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mrope44.rs",
+      "entry": "mrope44",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "mrope-filtering",
+    "name": "Mrope filtering",
+    "family": "Sequences",
+    "role": "Whole benchmark",
+    "report": "044#filter-size",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Prepend a value and demand the result over the sequence.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "package": "Missing"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/filter44.rs",
+      "entry": "filter44",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "mrope-mergesort-corrections",
+    "name": "Mrope mergesort · corrections",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "045#width",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Replace one time, then demand a whole-chunk prefix or the entire order. Source links to the checked-in Rust patch.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "package": "Missing"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/mergesort45/main.rs",
+      "entry": "mergesort45",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  },
+  {
+    "id": "mrope-mergesort-arrivals",
+    "name": "Mrope mergesort · arrivals",
+    "family": "Sorting",
+    "role": "Whole benchmark",
+    "report": "045/arrivals.html#arrivals",
+    "finding": "No independent polish assessment recorded.",
+    "limit": "Check the exact edit, demand, Fresh control and cost of startup before assigning a grade.",
+    "contract": "Prepend a runner and export the standings. Source links to the Rust patch.",
+    "ocaml": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": null,
+      "entry": null,
+      "package": "Missing"
+    },
+    "rust": {
+      "grade": "Unassessed",
+      "crossing": "",
+      "url": "https://github.com/Adapton/adapton-rs/blob/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/src/bin/sort45.rs",
+      "entry": "sort45",
+      "package": "Released",
+      "release": "https://crates.io/crates/adapton-bench/0.1.0",
+      "check": "https://github.com/Adapton/adapton-rs/actions/runs/52977938528"
+    },
+    "origin": null,
+    "inputs": null
+  }
+]
