@@ -13,8 +13,13 @@ Install Python 3.10 or newer. Use an idle machine on steady power. The Rust crat
 
 The [published Rust source](https://github.com/Adapton/adapton-rs/tree/bb9e14c0f69d0e14e1825bf37b300badd498f0c1/adapton-bench/dashboard) uses the [core crate](https://crates.io/crates/adapton-rs/0.4.1) from that revision. The earlier Git tag v0.4.1 lacks its byte-block support.
 
-The OCaml runner is in a local release candidate. From an adapton-ml checkout containing that candidate with its package dependencies installed, run
+The [OCaml candidate](https://github.com/Adapton/adapton-ml/tree/99833164dc3215c35dba70bb7b08711f6ab315fd/bench/dashboard) is available from GitHub. Use a dedicated OCaml 5.4 switch with the dependencies from both opam files. The candidate has no opam release.
 
+    git clone --branch bench/release-inventory https://github.com/Adapton/adapton-ml.git
+    cd adapton-ml
+    git checkout --detach 99833164dc3215c35dba70bb7b08711f6ab315fd
+    opam install . --deps-only
+    eval "$(opam env)"
     dune build --profile release @install
     dune exec --profile release adapton-bench-replay-ocaml -- --list
     dune exec --profile release adapton-bench-replay-ocaml -- --output ocaml.jsonl --note "record compiler, profile, revision, machine load and power"
@@ -25,7 +30,7 @@ A sustained lead begins when repair is strictly cheaper than Fresh at every rema
 
 ## Maintain the register
 
-Edit catalog.json here. Preserve stable IDs. Describe the workload, edit, demand, reference and limitations. Link the study and pin each implementation to a GitHub revision. Use Missing for an unverified implementation, Source only for research code, Local for a candidate driver and Released for a shipped driver with registry and verification links. A shipped driver can still require inputs and a replay recipe.
+Edit catalog.json here. Preserve stable IDs. Describe the workload, edit, demand, reference and limitations. Link the study and pin each implementation to a GitHub revision. Use Missing for an unverified implementation, Source only for research code, Candidate for a development driver and Released for a shipped driver with registry and verification links. A shipped driver can still require inputs and a replay recipe.
 
 For each port copy supported sizes from its package manifest into replay only after checking the executable and case ID. Record any change in the crossover pattern with the study. Review grades independently in each port using the [benchmark guide](../../BENCHMARKS.md). Keep missing ports in the queue. For components, audits and retired studies, document whether a standalone comparison is meaningful before implementing one.
 

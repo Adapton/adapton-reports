@@ -30,7 +30,7 @@ h3{font-size:17px;line-height:1.35;margin:.15em 0 .3em}article details{grid-colu
 .mobile{display:none}.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:1.5rem 0 .6rem}.bar p{margin-right:auto}
 footer{padding:25px 0 60px}#list:empty{padding:12px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 @media(max-width:690px){article{grid-template-columns:1fr 1fr;gap:10px;padding:14px 10px}article>div:first-child{grid-column:1/-1}.mobile{display:block;color:var(--muted);font-size:13px}.columns{display:none}label:first-child{min-width:100%}label{min-width:42%}nav{gap:10px;font-size:14px}#summary a{min-width:42%;font-size:14px;padding:10px}dl{display:block}dd{margin-bottom:.8em}header{margin:1em 0}}
-</style></head>
+code{overflow-wrap:anywhere}</style></head>
 <body><nav><a href="https://adapton.org/">adapton</a><a href="../">Reports</a><a href="../022/#inventory">Report 22 snapshot</a><a href="?work=Missing#inventory">Work queue</a></nav>
 <main>
 <header><p class="tag">Implementation notes · live register</p>
@@ -48,10 +48,10 @@ footer{padding:25px 0 60px}#list:empty{padding:12px}a:focus-visible,button:focus
 <dt>Planned</dt><dd>The proposed workload needs a runnable experiment.</dd>
 <dt>Unassessed</dt><dd>No grade has been assigned for this port and contract.</dd>
 </dl>
-<p><b>Local</b> identifies an entry in preparation for the next release. <b>Source only</b> means code is available but the exact packaged driver is unconfirmed. <b>Missing</b> means we have no verified implementation link for that port. A study, component or patch link can lead to research code outside the main repository.</p>
+<p><b>Candidate</b> identifies an entry in preparation for the next release. <b>Source only</b> means code is available but the exact packaged driver is unconfirmed. <b>Missing</b> means we have no verified implementation link for that port. A study, component or patch link can lead to research code outside the main repository.</p>
 <p><b>Released</b> means the driver ships in <a href="https://crates.io/crates/adapton-bench/0.1.0">adapton-bench 0.1.0</a>. Some drivers require separate circuit inputs. OCaml candidates are still in preparation. See the <a href="https://github.com/Adapton/adapton-reports/blob/main/BENCHMARKS.md">benchmark guide</a>.</p></details>
 <h2>Reproduce a comparison</h2>
-<p>Filter by language and replay recipe. Rust recipes ship in the crate. OCaml recipes currently require the local candidate. The sizes beside a driver identify the matched cases in its package. A local candidate requires a development build. Open the <a href="https://github.com/Adapton/adapton-reports/blob/main/reports/benchmarks/README.md">replay instructions</a> for installation and coverage.</p>
+<p>Filter by language and replay recipe. Rust recipes ship in the crate. OCaml recipes require the <a href="https://github.com/Adapton/adapton-ml/tree/99833164dc3215c35dba70bb7b08711f6ab315fd/bench">public candidate branch</a>. The sizes beside a driver identify the matched cases in its package.  Open the <a href="https://github.com/Adapton/adapton-reports/blob/main/reports/benchmarks/README.md">replay instructions</a> for installation and coverage.</p>
 <p>Compare when repair pulls ahead of Fresh and whether it keeps that lead. Check the final gain as well. A change in either pattern calls for review before changing a grade.</p>
 <h2 id="inventory">Benchmark inventory</h2>
 <form class="filters" id="filters">

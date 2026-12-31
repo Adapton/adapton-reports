@@ -7,7 +7,7 @@ import re
 ROOT=Path(__file__).resolve().parents[1]
 DASH=ROOT/'reports/benchmarks'
 GRADES={'Well polished','Polished','Constraint','Evidence','Audit','Planned','Unassessed'}
-ACTIONS={'Missing':'Find or implement','Source only':'Verify and package','Local':'Release and verify'}
+ACTIONS={'Missing':'Find or implement','Source only':'Verify and package','Candidate':'Release and verify'}
 PORTS={'ocaml':'OCaml','rust':'Rust'}
 
 
@@ -35,7 +35,7 @@ def build():
                                   link='https://adapton.github.io/adapton-reports/benchmarks/#'+key))
             if p['package']=='Released':
                 continue
-            if p['package']=='Local':
+            if p['package']=='Candidate':
                 assert p['entry'],key
             queue.append(dict(id=key+'-'+port,benchmark=row['name'],role=row['role'],port=name,
                               action=ACTIONS[p['package']],source=p['url'],entry=p['entry'],

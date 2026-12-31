@@ -21,6 +21,7 @@ function card(row){
   const info=Object.entries(ports).map(([port,name])=>{
     const t=row[port]
     return '<p><b>'+name+'</b> '+(t.crossing?' · Register crossing '+esc(t.crossing):'')+
+     (t.replay?'<br><code>adapton-bench-replay-'+port+' --case '+row.id+' --output '+row.id+'-'+port+'.jsonl</code>':'')+
      (t.study?' · <a href="'+esc(evidence(t.study))+'">Port study</a>':'')+
      (t.sourceStatus?' · Snapshot source status '+esc(t.sourceStatus):'')+'</p>'
   }).join('')
@@ -35,7 +36,7 @@ function card(row){
 function start(rows){
  const fields=form.elements
  const choices={family:[...new Set(rows.map(r=>r.family))].sort(),role:[...new Set(rows.map(r=>r.role))],
-  ocaml:grades,rust:grades,replay:['Recipe','Gap'],work:['Missing','Source only','Local','Released'],port:Object.values(ports)}
+  ocaml:grades,rust:grades,replay:['Recipe','Gap'],work:['Missing','Source only','Candidate','Released'],port:Object.values(ports)}
  for(const [key,options] of Object.entries(choices)){
   fields[key].add(new Option('All',''))
   for(const option of options)fields[key].add(new Option(option,option))
@@ -45,7 +46,7 @@ function start(rows){
   [rows.length,'Benchmarks',''],[rows.filter(r=>r.role==='Whole benchmark').length,'Whole benchmarks','role=Whole+benchmark'],
   [pairs.filter(t=>t.package==='Missing').length,'Missing ports','work=Missing'],
   [pairs.filter(t=>t.package==='Source only').length,'Source only','work=Source+only'],
-  [pairs.filter(t=>t.replay).length,'Replay recipes','replay=Recipe'],[pairs.filter(t=>t.package==='Released').length,'Released entries','work=Released'],[pairs.filter(t=>t.package==='Local').length,'Local candidates','work=Local']]
+  [pairs.filter(t=>t.replay).length,'Replay recipes','replay=Recipe'],[pairs.filter(t=>t.package==='Released').length,'Released entries','work=Released'],[pairs.filter(t=>t.package==='Candidate').length,'Candidates','work=Local']]
  $('summary').innerHTML=summary.map(([n,name,query])=>'<a href="?'+query+'#inventory"><strong>'+n+'</strong>'+name+'</a>').join('')
  function render(update=false){
   const filters=Object.fromEntries(new FormData(form))
