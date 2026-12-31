@@ -21,12 +21,19 @@
 .scale44 td,.scale44 output{font-variant-numeric:tabular-nums}.scale44 table{min-width:610px}
 .scale44 output{font-weight:700}.scale44 .table{margin:14px 0}
 @media(max-width:500px){.scale44{padding:8px}.scale44 .legend{justify-content:flex-start}}
+.open44{display:grid;grid-template-columns:58fr 38fr;align-items:center;gap:4%}
+.open44 img,.prints44 img{display:block;width:100%;height:auto;border-radius:9px}
+.open44 h1{font-size:clamp(44px,6.4vw,66px);text-wrap:balance}
+.prints44{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.prints44 figure{margin:0}
+@media(max-width:740px){.open44,.prints44{display:block}.prints44 figure{margin:24px 0}.open44 img{margin-bottom:20px}}
 </style>
 <nav><a href="../">← Adapton reports</a><span>044 · Work in progress · 30 December 2026</span></nav>
-<header><span class="tag">Revisiting CEAL &nbsp; / &nbsp; Benchmark study</span>
+<header><div class="open44"><div><span class="tag">Revisiting CEAL &nbsp; / &nbsp; Benchmark study</span>
 <h1>Mropes versus level trees</h1>
-<p>When a new value arrives at the front of a sequence, is it cheaper to repair a tree or scan a vector?</p>
-<nav><a href="#question">Example</a><a href="#implementation">Two trees</a><a href="#method">Setup</a><a href="#chunking">Results by size</a><a href="#histories">Balancing costs</a><a href="#replay">Replay</a></nav></header>
+<p>When a new value arrives at the front of a sequence, is it cheaper to repair a tree or scan a vector?</p></div>
+<a href="#artwork"><img width="1536" height="1024" src="lilac.webp" alt="View the four botanical prints. A golden stem leads to pink buds among lilac flowers."></a></div>
+<nav><a href="#question">Example</a><a href="#implementation">Two trees</a><a href="#method">Setup</a><a href="#chunking">Results by size</a><a href="#histories">Balancing costs</a><a href="#replay">Replay</a><a href="#artwork">Artwork</a></nav></header>
 <main>
 <h2 id="abstract">Abstract</h2>
 <p>Adding a number to the front of a sequence leaves the rest of its filtered result intact. An incremental tree can reuse that result, but maintaining the tree can cost more than filtering a flat vector from scratch. We gave mropes and level trees the same groups of values and measured how long each took to recover its construction cost. With wide leaves, both trees beat the vector over sustained runs of filter and sum. For the CEAL mrope, the cost of filtering depended on how often the tree gained a leaf. A short run could miss the most expensive edits entirely. In Adapton, keeping the answer under a Standing observation performed the same repairs as asking for it after every edit. We found no consistent speed advantage from registration.</p>
@@ -281,4 +288,12 @@ memo(Symbol::text("sum"), sum, root)</pre>
     |_, a, b| join(a, b),
 )</pre>
 <aside>Adapton/levelTree collects the survivors of each chunk into an array. A parent holds references to its children, so joining them leaves those arrays in place.</aside>
+<h2 id="artwork">Artwork</h2>
+<p><strong>Lilacs and vines.</strong> A lilac spray gathers flowers into clusters. A grapevine adds a leaf while the rest of the vine stays in place. Select any of these four AI-generated prints to see it full size, or <a href="https://adapton.org/art/#lilacs-and-vines">visit the gallery to download the set</a>.</p>
+<div class="prints44">
+<figure id="floret"><a href="art.webp"><img loading="lazy" width="1536" height="1024" src="art.webp" alt="A drop reflects lilac flowers beneath a lavender petal. A gold line leads to a pink bud."></a><figcaption><strong>I · In a drop of dew.</strong> A drop beneath one flower holds a whole spray in miniature. Above it, a single bud begins to open.</figcaption></figure>
+<figure id="lilac"><a href="lilac.webp"><img loading="lazy" width="1536" height="1024" src="lilac.webp" alt="Two sprays of lilac flowers and heart-shaped leaves branch from a stem with coral buds at its tip."></a><figcaption><strong>II · A cluster of lilacs.</strong> Follow the pink buds down to the first fork. Each little spray joins another until the stem holds them all.</figcaption></figure>
+<figure id="vine"><a href="vine.webp"><img loading="lazy" width="1536" height="1024" src="vine.webp" alt="A grapevine with curling tendrils, dark grapes and a single coral leaf at the end of a golden stem."></a><figcaption><strong>III · The growing tip.</strong> A new leaf unfolds at the tip. Follow the gold line back past the older leaves and the grapes that stay in place.</figcaption></figure>
+<figure id="arbor"><a href="arbor.webp"><img loading="lazy" width="1536" height="1024" src="arbor.webp" alt="A dormouse sleeps in a gnarled grapevine. A golden path leads from the roots to a red leaf on the opposite branch."></a><figcaption><strong>IV · The other branch.</strong> The right arm of the vine has grown a leaf. In the left fork, the dormouse sleeps through the change.</figcaption></figure>
+</div>
 </main><script src="modes.js"></script><script src="explore.js"></script><script src="filter.js"></script><script src="trees.js"></script><script src="scale.js"></script></html>
