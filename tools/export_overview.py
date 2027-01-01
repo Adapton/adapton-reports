@@ -75,6 +75,8 @@ def export(site, home):
 <!-- Generated from tools/key_figures.json by adapton-reports/tools/export_overview.py. -->
 <html lang="en"><head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="../appearance.css">
+<script src="../appearance.js" data-section="overview"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{TITLE}</title>
 <meta name="description" content="Follow an edit from one changed cell through a demanded computation graph. See when repair pays off, how chunking changes the cost and how Hazel checks types.">

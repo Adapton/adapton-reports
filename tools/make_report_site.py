@@ -16,6 +16,7 @@ To add a report: put its page at reports/NNN/index.html, add its entry to report
 """
 import html, json, os, shutil, sys
 from report_thumbnails import thumbnail
+from report_theme import install
 from figures import build as build_figures
 
 out = sys.argv[1] if len(sys.argv) > 1 else "_site"
@@ -79,4 +80,5 @@ CARDS
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(PAGE.replace("CARDS", "\n".join(cards)))
 open(os.path.join(out, ".nojekyll"), "w").close()
 build_figures(Path(out), series)
+install(Path(out))
 print(f"{out}: {len(cards)} report(s)")

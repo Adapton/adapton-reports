@@ -313,7 +313,11 @@ def write_index(root, entries):
 <meta property="og:image" content="{BASE}figures/{cover}.png">
 <link rel="canonical" href="{BASE}figures/">
 <style>{style}</style></head>
-<body id="top"><main><header><a href="../">← Adapton implementation notes</a>
+<body id="top"><main>
+<label id="report-appearance">Theme
+<select><option value="light">Light</option><option value="dark">Dark</option><option value="auto" selected>Auto</option></select>
+</label>
+<header><a href="../">← Adapton implementation notes</a>
 <h1>List of Figures</h1>
 <p>{len(entries)} figures from {len(groups)} reports. Each pair shows the same figure as a vector and a bitmap.
 The excerpts come from the paragraphs before and after each figure.</p>

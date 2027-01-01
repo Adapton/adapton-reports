@@ -33,3 +33,16 @@ li a { margin-left: .6rem }
 .keys img { background: white; height: 8rem; object-fit: contain; border: 1px solid #cbd4cf; border-radius: .4rem }
 .keys strong { font-size: 1rem; line-height: 1.3; display: inline-block }
 .keys p { font-size: .93rem; line-height: 1.5; margin-top: .45rem }
+/* Keep this catalogue usable offline and with scripts disabled. */
+:root { color-scheme: light dark }
+:root:has(option[value="light"]:checked) { color-scheme: light }
+:root:has(option[value="dark"]:checked) { color-scheme: dark }
+#report-appearance { display:flex; justify-content:end; align-items:center; gap:.6em; font:600 14px system-ui; margin-bottom:1rem }
+#report-appearance select { font:inherit; padding:6px 12px; border:1px solid currentColor; border-radius:2em }
+body { background:light-dark(#faf9f4,#102128); color:light-dark(#202f32,#e9f2ee) }
+a,summary { color:light-dark(#08665f,#93e5cf) }
+a:hover,summary:hover { color:light-dark(#9c3825,#ffb995) }
+.path,.source { color:light-dark(#506363,#bdcec8) }
+code { background:light-dark(#edf0eb,#24434a) }
+.pair a { color:#08665f }
+@media print { #report-appearance {display:none} }

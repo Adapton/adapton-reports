@@ -1,0 +1,29 @@
+/* Fixed-palette studies keep their illustrations and legends together.
+   Panels containing a chart with fixed ink retain their original canvas. */
+html[data-palette] body {color-scheme:inherit}
+[data-report-theme="night"][data-palette="light"] body {background:#fbfaf5;color:#163238}
+[data-report-theme="night"][data-palette="light"] :is(section,article) {background:#eef5f3}
+[data-report-theme="night"][data-palette="light"] :is(nav a,button,select,i,tr[aria-current=true]) {background:#d7eae7;color:#13373a}
+[data-report-theme="night"][data-palette="light"] :is(a,b,summary,.inc) {color:#006653}
+[data-report-theme="night"][data-palette="light"] :is(figcaption,th,#names) {color:#35595e}
+[data-report-theme="night"][data-palette="light"] :is(small,strong,output,#names .rerun) {color:#873c19}
+[data-report-theme="night"][data-palette="light"] :is(.fresh,.typical) {color:#683da1}
+[data-report-theme="night"][data-palette="light"] :is(.c2,.c3,.c4,.c5) {color:white}
+[data-report-theme="night"][data-palette="light"] svg {background:#142933;color:#e4eff3}
+[data-report-theme="night"][data-palette="light"] :is(#stage,#stage *) {color:#e7f1f4}
+[data-report-theme="day"][data-palette="dark"] body {background:#102128;color:#e9f2ee}
+[data-report-theme="day"][data-palette="dark"] :is(a,summary,th,h2,h3,h4,.source,.path) {color:#93e5cf}
+[data-report-theme="day"][data-palette="dark"] :is(aside,button,select,pre,code,th,.units,.metric,h2:target,h3:target,h4:target) {background:#1d373e;color:#e9f2ee}
+[data-report-theme="day"][data-palette="dark"] :is(.metric b,.units,.metric a) {color:#a8eedb}
+[data-report-theme="day"][data-palette="dark"] :is(.listing,.listing pre,.listing code) {background:#f8f8f8;color:#193745}
+
+/* Replays, charts and transaction tables in the fixed-palette reports. */
+[data-report-theme="night"][data-palette="light"] :is(#details,#note,#ratio,#read,#info) {color:#345365}
+[data-report-theme="night"][data-palette="light"] :is(aside,#paired tr:nth-child(odd),#chart) {background:#dfedeb;color:#163238}
+[data-report-theme="day"][data-palette="dark"] :is(header,strong,b,small,nav a,dt,.k,.kicker,.intro,.legend,.graphintro,.stats span,footer,details) {color:#aedfd4}
+[data-report-theme="day"][data-palette="dark"] :is(.k,strong) {color:#ffbf87}
+[data-report-theme="day"][data-palette="dark"] :is(nav a,.warning,#experiment,.graphbox,.hint,#sessions-panel) {background:#203943;color:#eef5f2}
+[data-report-theme="day"][data-palette="dark"] :is(.good,#sessions-panel .best) {background:#205246;color:#dbf8e9}
+[data-report-theme="day"][data-palette="dark"] .bad {background:#633921;color:#ffe3c6}
+[data-report-theme="day"][data-palette="dark"] :is(#focus,#inspect,#inspect b,#match,#gnote,.volume) {color:#bde5da}
+[data-report-theme="day"][data-palette="dark"] #world button {background:transparent}
